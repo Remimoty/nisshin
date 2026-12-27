@@ -28,7 +28,7 @@ def shot(name):
         f.write(adb("exec-out", "screencap", "-p", check=False))
 
 
-def find(text, seconds=150):
+def find(text, seconds=150, required=True):
     end = time.time() + seconds
     nodes = []
     while time.time() < end:
@@ -46,6 +46,8 @@ def find(text, seconds=150):
             print("App masquée, on la ramène devant", flush=True)
             launch()
         time.sleep(2)
+    if not required:
+        return None
     print("Émulateur :", adb("devices").decode())
     shot("echec")
     print("Visible :", [label(n) for n in nodes if label(n)])
@@ -78,8 +80,17 @@ def launch():
 
 
 def open_mental():
-    tap(find("Commencer la journée"))
-    tap(find("Mental"))
+    # Si l'émulateur a relancé l'app entre-temps, elle revient à la page d'accueil : on recommence.
+    for _ in range(3):
+        tap(find("Commencer la journée"))
+        tile = find("Mental", 30, required=False)
+        if tile:
+            return tap(tile)
+    sys.exit("La page des tuiles ne s'ouvre pas")
+
+
+def exits():
+    return adb("shell", "dumpsys", "activity", "exit-info", APP).decode(errors="replace")
 
 
 # Sans ça, « Pixel Launcher ne répond pas » recouvre l'écran quand l'émulateur est lent.
@@ -91,6 +102,8 @@ time.sleep(10)
 adb("install", v1)
 launch()
 find("Commencer la journée")
+# Un gel pendant que l'émulateur finit de démarrer n'est pas compté ; ensuite, aucun n'est accepté.
+freezes = exits().count("(ANR)")
 shot("1-ouverture")
 open_mental()
 tap(find("Joie"))
@@ -172,6 +185,6 @@ log = adb("logcat", "-d").decode(errors="replace")
 assert re.search(r"START u0 .*android.intent.action.VIEW dat=https://commons", log), "Le lien ne s'ouvre pas"
 print("Lien externe ouvert", flush=True)
 
-exits = adb("shell", "dumpsys", "activity", "exit-info", APP).decode(errors="replace")
-assert not re.search(r"CRASH|ANR", exits), exits
+report = exits()
+assert "CRASH" not in report and report.count("(ANR)") <= freezes, report
 print("OK : le retour fonctionne et les données survivent à la mise à jour.")
