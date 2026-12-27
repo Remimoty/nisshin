@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [7b447514dbec71b76296dc59b297e0cc3d8d05d3, 81c4b1337dbbccacb85b11d0d4976cb006ef75fa]
-        essai: [1, 2, 3]
+        ref: [7b447514dbec71b76296dc59b297e0cc3d8d05d3, 2fbb91e172799194aa25a4ec13f9e20125f70f82]
+        essai: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
