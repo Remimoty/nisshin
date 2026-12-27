@@ -84,7 +84,7 @@ def open_mental():
     for _ in range(3):
         tap(find("Commencer la journée"))
         tile = find("Mental", 30, required=False)
-        if tile:
+        if tile is not None:
             return tap(tile)
     sys.exit("La page des tuiles ne s'ouvre pas")
 
