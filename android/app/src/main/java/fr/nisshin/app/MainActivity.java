@@ -1,15 +1,21 @@
 package fr.nisshin.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.provider.CalendarContract;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,21 +31,30 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.temporal.JulianFields;
 import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends Activity {
     // Ne jamais changer cette adresse : le journal enregistré y est rattaché.
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
+    private static final Set<String> METEO = Set.of("api.open-meteo.com", "geocoding-api.open-meteo.com");
     private static final int PICK_FILE = 1;
+    private static final int ASK_CALENDAR = 2;
 
     private WebView web;
     private AudioManager audio;
     private ValueCallback<Uri[]> fileCallback;
     private LocalDate loadedOn;
+    private long askedAt;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -82,6 +97,45 @@ public class MainActivity extends Activity {
             this.root = root;
         }
 
+        /** Événements du jour, tous agendas visibles confondus, sans ceux que l'on a refusés. */
+        @JavascriptInterface
+        public String agenda() {
+            JSONObject answer = new JSONObject();
+            try {
+                if (checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
+                    return answer.put("etat", "permission").toString();
+                }
+                JSONArray events = new JSONArray();
+                long today = LocalDate.now().getLong(JulianFields.JULIAN_DAY);
+                Uri uri = CalendarContract.Instances.CONTENT_BY_DAY_URI.buildUpon()
+                        .appendPath(String.valueOf(today)).appendPath(String.valueOf(today)).build();
+                String[] columns = {CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
+                        CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY};
+                String shown = CalendarContract.Instances.VISIBLE + "=1 AND ("
+                        + CalendarContract.Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
+                        + CalendarContract.Instances.SELF_ATTENDEE_STATUS + "!="
+                        + CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED + ")";
+                try (Cursor c = getContentResolver().query(uri, columns, shown, null,
+                        CalendarContract.Instances.ALL_DAY + " DESC, " + CalendarContract.Instances.BEGIN)) {
+                    while (c != null && c.moveToNext()) {
+                        events.put(new JSONObject().put("titre", c.getString(0)).put("debut", c.getLong(1))
+                                .put("fin", c.getLong(2)).put("jour", c.getInt(3) == 1));
+                    }
+                }
+                return answer.put("etat", "ok").put("evenements", events).toString();
+            } catch (JSONException | RuntimeException e) {
+                return "{\"etat\":\"erreur\"}";
+            }
+        }
+
+        @JavascriptInterface
+        public void autoriserAgenda() {
+            runOnUiThread(() -> {
+                askedAt = SystemClock.elapsedRealtime();
+                requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, ASK_CALENDAR);
+            });
+        }
+
         @JavascriptInterface
         public void barres(int red, int green, int blue, boolean light) {
             runOnUiThread(() -> {
@@ -109,7 +163,10 @@ public class MainActivity extends Activity {
         web.onResume();
         // La page fixe la date du jour à son ouverture : on la recharge si la date a changé.
         if (!LocalDate.now().equals(loadedOn)) load();
-        else showMediaState();
+        else {
+            showMediaState();
+            web.evaluateJavascript("window.revenir&&revenir()", null);
+        }
     }
 
     @Override
@@ -198,6 +255,17 @@ public class MainActivity extends Activity {
         return null;
     }
 
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        if (request != ASK_CALENDAR) return;
+        boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        // Après deux refus, Android ne pose plus la question : on ouvre la page de réglages de l'app.
+        if (!granted && SystemClock.elapsedRealtime() - askedAt < 500) {
+            start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+        }
+        web.evaluateJavascript("window.revenir&&revenir()", null);
+    }
+
     private class Chrome extends WebChromeClient {
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -234,7 +302,9 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri url = request.getUrl();
-            if (!HOST.equals(url.getHost()) || url.getPath() == null) return null;
+            // Seules les adresses de la météo sont joignables ; null laisse passer la requête.
+            if (METEO.contains(String.valueOf(url.getHost())) && "https".equals(url.getScheme())) return null;
+            if (!HOST.equals(url.getHost()) || url.getPath() == null) return refused();
             String path = url.getPath().substring(1);
             String type = path.endsWith(".html") ? "text/html"
                     : path.endsWith(".webp") ? "image/webp"
@@ -244,9 +314,13 @@ public class MainActivity extends Activity {
                 return new WebResourceResponse(type, type.startsWith("text") ? "utf-8" : null,
                         getAssets().open(path));
             } catch (IOException e) {
-                return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null,
-                        new ByteArrayInputStream(new byte[0]));
+                return refused();
             }
+        }
+
+        private WebResourceResponse refused() {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null,
+                    new ByteArrayInputStream(new byte[0]));
         }
 
         @Override

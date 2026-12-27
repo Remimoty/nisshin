@@ -99,7 +99,7 @@ select.chip{appearance:none;-webkit-appearance:none;color:var(--ink);font:inheri
 /* Accueil : œuvre, mot du jour, agenda */
 .home{position:relative}.tools{position:absolute;right:0;top:0;display:flex;gap:6px}.tools .btn{padding:7px 9px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:calc(14px*var(--fs,1))}.home .frame{width:100%;padding:0;background:none;color:inherit;border:0;border-radius:10px;min-height:60px}.home .frame img{object-fit:contain}
-.home .chips{gap:6px}.art .chip{padding:3px 11px;font-size:calc(14px*var(--fs,1))}.home p{line-height:1.25}
+.duo>div{min-width:0}.duo small{color:var(--soft);display:block}.event{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home .chips{gap:6px}.art .chip{padding:3px 11px;font-size:calc(14px*var(--fs,1))}.home p{line-height:1.25}
 .zoom{position:fixed;inset:0;z-index:20;background:#000;border:0;padding:0}.zoom img{width:100%;height:100%;object-fit:contain}
 .quiz img{display:block;width:100%;max-height:240px;object-fit:contain;border-radius:10px}.quiz p{margin:10px 0}.quiz .chip{text-align:left;border-radius:14px}.quiz .btn{margin-top:10px}
 [data-s=japan] .grid .tile.end{color:#fff}
@@ -570,13 +570,6 @@ Pause|Pause
 Lancer ma playlist|Play my playlist
 Changer d'ambiance|Change ambience
 L’œuvre du jour|Artwork of the day
-Agenda · exemple|Calendar · example
-09:00 Repérage photo|09:00 Photo scouting
-10:30 Rendez-vous client|10:30 Client meeting
-Matin libre|Free morning
-15:00 Karting|15:00 Karting
-18:30 Guitare|18:30 Guitar
-21:00 Montage|21:00 Editing
 Commencer la journée|Start the day
 Journée bouclée. Va créer quelque chose.|Day complete. Go create something.
 Une journée non notée s'oublie. On commence ?|A day not written down is forgotten. Shall we start?
@@ -659,7 +652,30 @@ La question de ce jour-là|That day’s question
 Valider|Check
 Mode|Mode
 Sombre|Dark
-Clair|Light`.split("\n").map(l=>l.split("|")));
+Clair|Light
+Ciel dégagé|Clear
+Éclaircies|Partly cloudy
+Couvert|Overcast
+Bruine|Drizzle
+Choisir ma ville|Choose my city
+Météo indisponible|Weather unavailable
+Météo en cours…|Loading weather…
+Agenda|Calendar
+Visible dans l'app du téléphone|Visible in the phone app
+Connecter mon agenda|Connect my calendar
+Agenda illisible|Can't read the calendar
+Plus rien aujourd'hui|Nothing left today
+Rien de prévu aujourd'hui|Nothing planned today
+Météo et agenda|Weather and calendar
+Ville pour la météo|City for the weather
+Nom de la ville|City name
+Chercher|Search
+Recherche…|Searching…
+Aucune ville trouvée.|No city found.
+Pas de connexion. Réessaie plus tard.|No connection. Try again later.
+Agenda du téléphone|Phone calendar
+✓ Connecté. Les agendas masqués dans ton appli d'agenda n'apparaissent pas ici.|✓ Connected. Calendars hidden in your calendar app don't show here.
+Lu sur ton téléphone seulement, jamais modifié ni envoyé.|Read on your phone only, never changed or sent.`.split("\n").map(l=>l.split("|")));
 const L=(f,e)=>db.lang=="en"?e:f,raw=s=>({raw:s});function tr(s){return db.lang=="en"&&EN.get(s)||s}
 const EMO="Neutre,Joie,Bonheur,Sérénité,Reconnaissance,Fierté,Motivation,Tristesse,Déception,Nostalgie,Solitude,Ennui,Stress,Anxiété,Colère,Frustration,Autre";
 const T=[
@@ -868,7 +884,7 @@ const ok=pts.filter(p=>p[1]!=null).map(p=>p[1]),max=Math.max(1,...ok);el("h3",0,
 if(!ok.length){el("p",0,"Rien à afficher. Remplis une journée et reviens.",par);return}
 par.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 280 150">${pts.map(([d,n],i)=>`<text x="${i*20+10}" y="145" text-anchor="middle">${d}</text>`+(n==null?"":`<rect x="${i*20+4}" y="${130-Math.max(2,n/max*110)}" width="12" height="${Math.max(2,n/max*110)}" rx="6" fill="${cur[2]}"/><text x="${i*20+10}" y="${124-Math.max(2,n/max*110)}" text-anchor="middle">${+n.toFixed(1)}</text>`)).join("")}</svg>`);
 el("p",0,L("Moyenne des jours remplis : ","Average of filled days: ")+(ok.reduce((a,b)=>a+b)/ok.length).toFixed(1),par);const av=l=>{const v=l.map(p=>p[1]).filter(n=>n!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null};badge(el("p",0,"7 jours vs les 7 d'avant",par),av(pts.slice(7)),av(pts.slice(0,7)),["san","mai"].includes(cur[0])?0:["men","fin","tec"].includes(cur[0])?-1:1,nb,L(" en moyenne"," on average"))}
-const ICO={Aube:"M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.5 11l2 2M19.500 11l-2 2",Recap:"M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",Son:"M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",Pause:"M8 5v14M16 5v14",Lire:"M8 5l11 7-11 7z",Changer:"M5 5l10 7-10 7zM19 5v14",Modifier:"M5 19l1-4L16 5l3 3L9 18z",Soleil:"M12 8a4 4 0 1 0 .1 0zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",Pluie:"M7 14a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7zM8 17l-1 3M13 17l-1 3M17 17l-1 3",Vent:"M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7",Remplir:"M7 5l12 7-12 7z",Cercle:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5",Retour:"M14 5l-7 7 7 7",Courbe:"M4 19h16M5 15l4-5 4 3 6-7",Saisie:"M5 19l1-4L16 5l3 3L9 18z",Terminer:"M5 12l5 5 9-10",Rouvrir:"M5 12a7 7 0 1 0 2-5M7 3v4h4",Effacer:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",Calendrier:"M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4",Accueil:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",Raconte:"M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3","Réglages":"M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",Sommeil:"M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z","Santé":"M3 12h4l2-6 4 12 2-6h6",Mental:"M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zm0 0c0-5 4-7 8-7 0 5-3 7-8 7z",Relations:"M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z","Découvertes":"M12 3a9 9 0 1 0 .1 0zM15.5 8.5l-2 5-5 2 2-5z","Numérique":"M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",Plus:"M12 5v14M5 12h14",Quotidien:"M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 5h-2M8 3v3M12 3v3","Bibliothèque":"M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-1 3 15-3 1z"};
+const ICO={Aube:"M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.5 11l2 2M19.500 11l-2 2",Recap:"M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",Son:"M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",Pause:"M8 5v14M16 5v14",Lire:"M8 5l11 7-11 7z",Changer:"M5 5l10 7-10 7zM19 5v14",Modifier:"M5 19l1-4L16 5l3 3L9 18z",Soleil:"M12 8a4 4 0 1 0 .1 0zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",Nuage:"M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7z",Neige:"M7 13a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7zM8 17v.1M12 17v.1M16 17v.1M10 21v.1M14 21v.1",Orage:"M7 13a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7M13 11l-3 5h4l-3 5",Brouillard:"M5 7h11M3 11h18M6 15h13M4 19h10",Pluie:"M7 14a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7zM8 17l-1 3M13 17l-1 3M17 17l-1 3",Vent:"M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7",Remplir:"M7 5l12 7-12 7z",Cercle:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5",Retour:"M14 5l-7 7 7 7",Courbe:"M4 19h16M5 15l4-5 4 3 6-7",Saisie:"M5 19l1-4L16 5l3 3L9 18z",Terminer:"M5 12l5 5 9-10",Rouvrir:"M5 12a7 7 0 1 0 2-5M7 3v4h4",Effacer:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",Calendrier:"M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4",Accueil:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",Raconte:"M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3","Réglages":"M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",Sommeil:"M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z","Santé":"M3 12h4l2-6 4 12 2-6h6",Mental:"M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zm0 0c0-5 4-7 8-7 0 5-3 7-8 7z",Relations:"M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z","Découvertes":"M12 3a9 9 0 1 0 .1 0zM15.5 8.5l-2 5-5 2 2-5z","Numérique":"M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",Plus:"M12 5v14M5 12h14",Quotidien:"M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 5h-2M8 3v3M12 3v3","Bibliothèque":"M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-1 3 15-3 1z"};
 const ico=n=>`<svg viewBox="0 0 24 24"><path d="${ICO[n.split(" ")[0]]}"/></svg>`;
 const LIB=["Bibliothèque","#8a6d4b",[]];let tab="Livre",del=null;
 function cover(it,par){const lab=el("label",0,null,par),f=el("input",0,null,lab);f.type="file";f.accept="image/*";f.hidden=true;const c=el(it.img?"img":"div","cover",it.img?null:"+ photo",lab);if(it.img){c.src=it.img;c.alt=L("Couverture de ","Cover of ")+it.title}
@@ -1184,17 +1200,43 @@ const end=ok=>{(db.quiz??={})[day]={ok};tries=0;typed=hint="";save();draw()},sim
 if(done){el("p",0,raw((done.ok?L("✓ Bien vu : ","✓ Well done: "):L("Raté, c’était : ","Missed, it was: "))+z.good),p).style.fontWeight="500";const all=Object.values(db.quiz),ok=all.filter(x=>x.ok).length;el("small",0,L(`${ok} bonne${ok>1?"s":""} réponse${ok>1?"s":""} sur ${all.length}`,`${ok} right out of ${all.length}`),p);return}
 if(z.write){const i=input("text",typed,p,v=>typed=v);i.placeholder=tr("Écris le mot");i.autocomplete="off";i.spellcheck=false;i.setAttribute("autocorrect","off");const go=()=>{if(!typed.trim())return;if(simple(typed)==simple(z.good))return end(true);if(++tries>1)return end(false);hint=L("Presque ! Il commence par ","Not quite! It starts with ")+z.good[0]+L(" et compte "," and has ")+z.good.length+L(" lettres."," letters.");draw()};i.onkeydown=e=>{if(e.key=="Enter")go()};btn("btn","Valider",p,0,go);if(hint)el("p",0,raw(hint),p).setAttribute("role","status")}
 else{const c=el("div","chips",null,p);z.opts.forEach(o=>btn("chip",raw(o),c,0,()=>end(o==z.good)))}}
+/* Météo réelle (Open-Meteo, pour la ville choisie) et agenda du téléphone. */
+const SKY=[[[0,1],"Soleil","Ciel dégagé"],[[2],"Nuage","Éclaircies"],[[3],"Nuage","Couvert"],[[45,48],"Brouillard","Brouillard"],[[51,53,55,56,57],"Pluie","Bruine"],[[61,63,65,66,67,80,81,82],"Pluie","Pluie"],[[71,73,75,77,85,86],"Neige","Neige"],[[95,96,99],"Orage","Orage"]];
+let meteo=null,meteoBusy=false,meteoKo=0;try{meteo=JSON.parse(localStorage.meteo)}catch(e){}
+const cityKey=()=>db.city&&db.city.lat+","+db.city.lon;
+async function ask(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function loadMeteo(){const key=cityKey();if(!key||meteoBusy||Date.now()-meteoKo<6e4||(meteo?.key==key&&Date.now()-meteo.at<18e5))return;meteoBusy=true;
+try{const r=await ask(`https://api.open-meteo.com/v1/forecast?latitude=${db.city.lat}&longitude=${db.city.lon}&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
+meteo={key,at:Date.now(),t:Math.round(r.current.temperature_2m),code:r.current.weather_code,day:r.current.is_day,wind:r.current.wind_speed_10m,max:Math.round(r.daily.temperature_2m_max[0]),min:Math.round(r.daily.temperature_2m_min[0])};localStorage.meteo=JSON.stringify(meteo)}catch(e){meteoKo=Date.now()}
+meteoBusy=false;if(intro||key!=cityKey())draw()}
+function openSetting(name){intro=false;cur=SET;opened.add(name);draw();[...document.querySelectorAll("summary")].find(x=>x._k==name)?.scrollIntoView({block:"center"})}
+function skyCard(p){if(!db.city){btn("chip","Choisir ma ville",p,0,()=>openSetting("Ville pour la météo"));return}
+loadMeteo();const m=meteo?.key==cityKey()&&Date.now()-meteo.at<216e5?meteo:null;if(!m){el("small",0,meteoKo?"Météo indisponible":"Météo en cours…",p);return}
+const [,icon,name]=SKY.find(s=>s[0].includes(m.code))||SKY[2],windy=m.wind>=40&&m.code<4,r=el("div","sky",null,p);r.innerHTML=ico(windy?"Vent":icon=="Soleil"&&!m.day?"Sommeil":icon);r.append(m.t+"° · "+tr(windy?"Vent":name));
+const old=Date.now()-m.at>36e5,h=new Date(m.at);el("small",0,raw(db.city.name+" · "+m.min+"° / "+m.max+"°"+(old?L(" · relevé à "," · as of ")+String(h.getHours()).padStart(2,"0")+":"+String(h.getMinutes()).padStart(2,"0"):"")),p)}
+const phone=window.Telephone;function readAgenda(){try{return phone?.agenda?JSON.parse(phone.agenda()):null}catch(e){return{etat:"erreur"}}}
+const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function agendaCard(p){const a=readAgenda();if(!a){el("small",0,"Visible dans l'app du téléphone",p);return}
+if(a.etat=="permission"){btn("chip","Connecter mon agenda",p,0,()=>phone.autoriserAgenda());return}if(a.etat!="ok"){el("small",0,"Agenda illisible",p);return}
+const now=Date.now(),l=a.evenements.filter(e=>e.jour||e.fin>now);if(!l.length){el("small",0,a.evenements.length?"Plus rien aujourd'hui":"Rien de prévu aujourd'hui",p);return}
+const n=l.length>3?2:3;l.slice(0,n).forEach(e=>{const start=new Date(e.debut),t=e.jour?"":iso(start)==today()?hhmm(e.debut)+" ":L("→ ","→ ")+hhmm(e.fin)+" ";el("div","event",raw(t+(e.titre||L("(sans titre)","(untitled)"))),p)});if(l.length>n)el("small",0,L(`+ ${l.length-n} autres`,`+ ${l.length-n} more`),p)}
+// Appelé par l'app au retour à l'écran et après la réponse à la demande d'autorisation.
+function revenir(){if(intro||cur==SET&&!document.activeElement?.matches("input,textarea"))draw()}
+let cityQ="",cities=null,cityMsg="";
+async function findCity(){const q=cityQ.trim();if(!q)return;cityMsg="Recherche…";cities=null;draw();try{const r=await ask("https://geocoding-api.open-meteo.com/v1/search?count=6&format=json&language="+(db.lang||"fr")+"&name="+encodeURIComponent(q));cities=r.results||[];cityMsg=cities.length?"":"Aucune ville trouvée."}catch(e){cityMsg="Pas de connexion. Réessaie plus tard."}if(cur==SET)draw()}
+function skySettings(p){el("h3",0,"Ville pour la météo",p);if(db.city)el("p",0,raw(L("Ville actuelle : ","Current city: ")+db.city.name),p);const i=input("text",cityQ,p,v=>cityQ=v);i.placeholder=tr("Nom de la ville");i.onkeydown=e=>{if(e.key=="Enter")findCity()};btn("btn","Chercher",p,0,findCity);if(cityMsg)el("p",0,cityMsg,p).setAttribute("role","status");
+if(cities?.length){const c=el("div","chips",null,p);cities.forEach(x=>btn("chip",raw([x.name,x.admin2||x.admin1,x.country].filter(Boolean).join(", ")),c,0,()=>{db.city={name:x.name,lat:+x.latitude.toFixed(2),lon:+x.longitude.toFixed(2)};cities=null;cityQ="";cityMsg="";meteoKo=0;save();loadMeteo();draw()}))}
+const s=el("small",0,raw(L("Seul le nom cherché et la position de la ville sont envoyés. Données : ","Only the name you search and the city’s position are sent. Data: ")),p),a=el("a",0,"Open-Meteo.com",s);a.href="https://open-meteo.com/";a.target="_blank";a.rel="noopener";a.style.color="inherit";
+el("h3",0,"Agenda du téléphone",p);const g=readAgenda();if(g?.etat=="permission")btn("btn","Connecter mon agenda",p,0,()=>phone.autoriserAgenda());el("p",0,!g?"Visible dans l'app du téléphone":g.etat=="ok"?"✓ Connecté. Les agendas masqués dans ton appli d'agenda n'apparaissent pas ici.":g.etat=="permission"?"Lu sur ton téléphone seulement, jamais modifié ni envoyé.":"Agenda illisible",p)}
 function welcome(){const w=el("div","home",null,app);logo(w);music(el("div","tools",null,w));
-const pick=a=>a[Math.random()*a.length|0],card=(c,cls)=>{const p=el("div","g panel "+(cls||""),null,w);p.style.cssText="--c:"+c;return p};
-demo??={sky:pick(["Soleil","Pluie","Vent"]),ev:[pick(["09:00 Repérage photo","10:30 Rendez-vous client","Matin libre"]),pick(["15:00 Karting","18:30 Guitare","21:00 Montage"])]};
-const top=card("#f2a541","duo"),hi=el("div",0,null,top),ag=el("div",0,null,top);el("h3",0,(new Date().getHours()<18?L("Bonjour","Hello"):L("Bonsoir","Good evening"))+" Rémi",hi);const m=el("div","sky",null,hi);m.innerHTML=ico(demo.sky);m.append(tr(demo.sky)+L(" · exemple"," · example"));
-el("h3",0,"Agenda · exemple",ag);demo.ev.forEach(e=>el("div",0,e,ag));
+const card=(c,cls)=>{const p=el("div","g panel "+(cls||""),null,w);p.style.cssText="--c:"+c;return p};
+const top=card("#f2a541","duo"),hi=el("div",0,null,top),ag=el("div",0,null,top);el("h3",0,(new Date().getHours()<18?L("Bonjour","Hello"):L("Bonsoir","Good evening"))+" Rémi",hi);skyCard(hi);
+el("h3",0,"Agenda",ag);agendaCard(ag);
 artCard(card("#ee5a3f","art"));wordCard(card("#2a9d8f"));
 btn("btn start",'Commencer la journée',w,0,()=>{intro=false;artBack=0;draw();scrollTo(0,0)})}
-let demo=null;
 const opened=new Set();
 function tidy(p){const parts={};let box;[...p.children].forEach(n=>{if(n.tagName=="H3"){const t=n._k;box=parts[t]=el("details");el("summary",0,t,box);box.open=opened.has(t);box.ontoggle=function(){this.open?opened.add(t):opened.delete(t)};n.remove()}else box?.append(n)});p.remove();
-[["Apparence",["Mode","Style","Palette","Police","Taille du texte","Épaisseur du texte"]],["Formes",["Angles","Épaisseur des bordures","Opacité des tuiles","Sélection"]],["Musique",["Ma playlist","Bouton musique"]],["Langue",["Langue de l'application"]],["Sauvegarde",["Mon style","Sauvegarde des données"]]].forEach(([g,l])=>{const q=el("div","g panel",null,app);q.style.cssText="margin-bottom:12px;--c:#8a9bb0";el("h3",0,g,q);l.forEach(k=>parts[k]&&q.append(parts[k]))})}
+[["Apparence",["Mode","Style","Palette","Police","Taille du texte","Épaisseur du texte"]],["Formes",["Angles","Épaisseur des bordures","Opacité des tuiles","Sélection"]],["Musique",["Ma playlist","Bouton musique"]],["Langue",["Langue de l'application"]],["Météo et agenda",["Ville pour la météo","Agenda du téléphone"]],["Sauvegarde",["Mon style","Sauvegarde des données"]]].forEach(([g,l])=>{const q=el("div","g panel",null,app);q.style.cssText="margin-bottom:12px;--c:#8a9bb0";el("h3",0,g,q);l.forEach(k=>parts[k]&&q.append(parts[k]))})}
 function play(h){music(h);}
 function hello(){const n=steps().filter(ended).length,len=steps().length,hr=new Date().getHours(),b=btn("g panel",null,app,0,()=>go(Math.max(0,steps().findIndex(g=>!ended(g)))));b.style.cssText="width:100%;text-align:left;margin-bottom:12px;--c:#8b6fc0";el("h3",0,(hr<18&&hr>4?L("Bonjour","Hello"):L("Bonsoir","Good evening"))+" Rémi",b);el("div",0,n==len?"Journée bouclée. Va créer quelque chose.":n?L(`Encore ${len-n} tuiles et ta journée est gardée.`,`${len-n} more tiles and your day is saved.`):"Une journée non notée s'oublie. On commence ?",b);const m=el("progress",0,null,b);m.max=len;m.value=n;m.style.width="100%"}
 function extra(f,r,id,x){const k=f.l;
@@ -1216,7 +1258,7 @@ function extras(p){const px=devicePixelRatio||1;[["fs","Taille du texte",80,140,
 el("h3",0,"Sélection",p);const c=el("div","chips",null,p);btn("chip","Inverser plein / vide",c,db.inv,()=>{db.inv=db.inv?"":"1";save();draw()});
 el("h3",0,"Mon style",p);const m=el("div","chips",null,p);btn("chip","Enregistrer",m,0,()=>{db.preset=Object.fromEntries(KEYS.map(k=>[k,db[k]]));save();draw()});if(db.preset)btn("chip","Revenir au mien",m,0,()=>{Object.assign(db,db.preset);save();draw()});btn("chip","Réinitialiser",m,0,()=>{KEYS.forEach(k=>delete db[k]);save();draw()});
 el("h3",0,"Ma playlist",p);const pl=input("url",db.playlist,p,v=>{db.playlist=v;save()});pl.placeholder=tr("Lien Spotify, Deezer ou Tidal");const go2=el("a","btn","Ouvrir la playlist",p);go2.target="_blank";go2.rel="noopener";const say=el("p",0,"",p),tell=()=>{const u=URLRE();say.textContent=u?L("✓ Enregistrée : ","✓ Saved: ")+u.replace(/^https?:\/\/(www\.|open\.)?/,"").split("/")[0]:""};tell();pl.addEventListener("input",tell);go2.onclick=e=>{const u=URLRE();if(u)go2.href=u;else{e.preventDefault();say.textContent=tr("Colle d'abord un lien de playlist.")}};go2.href="#";el("h3",0,"Bouton musique",p);const mb=el("div","chips",null,p);[["pl","Ma playlist"],["amb","Ambiance de l'app"]].forEach(([k,l])=>btn("chip",l,mb,(db.mus||"pl")==k,()=>{db.mus=k;save();draw()}));el("p",0,"Le bouton musique relance la dernière écoute de ton appli, sans l'ouvrir. Pour ta playlist au hasard : ouvre-la une fois ici, puis lance-la en aléatoire.",p);
-el("h3",0,"Langue de l'application",p);const lg=el("div","chips",null,p);[["fr","Français"],["en","English"]].forEach(([k,l])=>btn("chip",l,lg,(db.lang||"fr")==k,()=>{db.lang=k;status="";info="";save();draw()}));el("h3",0,"Sauvegarde des données",p);const t=input("area","",p,()=>{});t.placeholder=tr("Colle ici une sauvegarde pour la restaurer");const q=el("div","chips",null,p);btn("chip","Afficher la mienne",q,0,()=>{t.value=JSON.stringify(db);t.select();navigator.clipboard?.writeText(t.value).catch(()=>{})});btn("chip","Restaurer",q,0,()=>{try{const o=JSON.parse(t.value);if(o.d){db=o;save();draw()}}catch(e){t.value="";t.placeholder=tr("Sauvegarde illisible")}})}
+skySettings(p);el("h3",0,"Langue de l'application",p);const lg=el("div","chips",null,p);[["fr","Français"],["en","English"]].forEach(([k,l])=>btn("chip",l,lg,(db.lang||"fr")==k,()=>{db.lang=k;status="";info="";save();draw()}));el("h3",0,"Sauvegarde des données",p);const t=input("area","",p,()=>{});t.placeholder=tr("Colle ici une sauvegarde pour la restaurer");const q=el("div","chips",null,p);btn("chip","Afficher la mienne",q,0,()=>{t.value=JSON.stringify(db);t.select();navigator.clipboard?.writeText(t.value).catch(()=>{})});btn("chip","Restaurer",q,0,()=>{try{const o=JSON.parse(t.value);if(o.d){db=o;save();draw()}}catch(e){t.value="";t.placeholder=tr("Sauvegarde illisible")}})}
 // Accorde les barres du téléphone au fond de la page.
 let barsAt="";function bars(){const s=getComputedStyle(document.body),c=s.backgroundColor,light=s.colorScheme=="light";document.documentElement.style.colorScheme=light?"light":"dark";if(c!=barsAt){barsAt=c;const [r,g,b]=c.match(/[\d.]+/g).map(Number);window.Telephone?.barres(r,g,b,light)}}
 // Le décor garde sa taille quand le clavier s'ouvre ou que la page s'allonge.

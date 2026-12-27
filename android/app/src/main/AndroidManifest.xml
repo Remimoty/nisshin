@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pas de permission INTERNET : l'app ne peut rien envoyer. Les liens s'ouvrent dans le navigateur. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Internet ne sert qu'à la météo : MainActivity refuse toute autre adresse. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <!-- Pour retrouver Lexu et Letterboxd parmi les applis installées. -->
     <queries>
         <intent>
@@ -14,6 +17,9 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Nisshin"
         android:theme="@style/Nisshin">
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"

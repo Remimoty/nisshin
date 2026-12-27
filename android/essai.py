@@ -28,7 +28,7 @@ def shot(name):
         f.write(adb("exec-out", "screencap", "-p", check=False))
 
 
-def find(text, seconds=150, required=True):
+def find(text, seconds=150, required=True, foreign=False):
     end = time.time() + seconds
     nodes = []
     while time.time() < end:
@@ -42,7 +42,7 @@ def find(text, seconds=150, required=True):
         if "Wait" in titles and not any("Nisshin" in t for t in titles):
             tap(nodes[titles.index("Wait")])
         # L'écran d'accueil d'un émulateur qui finit de démarrer peut passer devant l'app.
-        if nodes and all(n.get("package") != APP for n in nodes):
+        if not foreign and nodes and all(n.get("package") != APP for n in nodes):
             print("App masquée, on la ramène devant", flush=True)
             launch()
         time.sleep(2)
@@ -175,6 +175,50 @@ player_got("SUIVANT")
 find("Sommeil et rêves")
 shot("7-musique")
 print("Musique commandée sans quitter l'app", flush=True)
+
+# Agenda : un événement du téléphone doit apparaître sur l'accueil une fois l'accès accordé.
+adb("shell", "am", "force-stop", APP)
+sync = "?caller_is_syncadapter=true&account_name=essai&account_type=LOCAL"
+adb("shell", f"content insert --uri 'content://com.android.calendar/calendars{sync}' --bind account_name:s:essai "
+    "--bind account_type:s:LOCAL --bind name:s:essai --bind calendar_displayName:s:essai --bind calendar_color:i:255 "
+    "--bind calendar_access_level:i:700 --bind ownerAccount:s:essai --bind visible:i:1 --bind sync_events:i:1")
+found = re.search(rb"_id=(\d+)", adb("shell", "content query --uri content://com.android.calendar/calendars --projection _id --where \"name='essai'\""))
+assert found, "Calendrier d'essai non créé"
+now = int(adb("shell", "date", "+%s"))
+adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1].decode()} "
+    f"--bind title:s:Karting --bind dtstart:l:{(now - 60) * 1000} --bind dtend:l:{(now + 1200) * 1000} --bind eventTimezone:s:UTC")
+launch()
+tap(find("Connecter mon agenda"))
+shot("8-autorisation")
+tap(find("Allow", foreign=True))
+for _ in range(20):
+    if any("Karting" in label(n) for n in screen()):
+        break
+    time.sleep(2)
+else:
+    shot("echec")
+    sys.exit("L'événement n'apparaît pas")
+print("Agenda lu", flush=True)
+
+# Météo : vraie recherche de ville et vrai relevé.
+tap(find("Choisir ma ville"))
+tap_field()
+adb("shell", "input", "text", "Toulouse")
+adb("shell", "input", "keyevent", "ENTER")
+tap(find("Toulouse,"))
+find("Ville actuelle : Toulouse")
+tap(find("Accueil"))
+tap(find("Page d’accueil"))
+for _ in range(30):
+    if any(re.match(r"-?\d+° · ", label(n)) for n in screen()):
+        break
+    time.sleep(2)
+else:
+    shot("echec")
+    print([label(n) for n in screen()])
+    sys.exit("Pas de relevé météo")
+shot("9-accueil")
+print("Météo reçue", flush=True)
 
 # Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
 adb("shell", "am", "force-stop", APP)
