@@ -37,6 +37,10 @@ def find(text, seconds=150):
             if label(n).startswith(text):
                 print("Vu :", text, flush=True)
                 return n
+        # L'écran d'accueil d'un émulateur qui finit de démarrer peut passer devant l'app.
+        if nodes and all(n.get("package") != APP for n in nodes):
+            print("App masquée, on la ramène devant", flush=True)
+            launch()
         time.sleep(2)
     print("Émulateur :", adb("devices").decode())
     shot("echec")
@@ -76,6 +80,8 @@ find("Joie : pourquoi")
 shot("2-saisie")
 adb("shell", "input", "keyevent", "BACK")
 find("Sommeil et rêves")
+top = int(re.findall(r"\d+", find("Page d’accueil").get("bounds"))[1])
+assert top >= 60, f"Le contenu passe sous la barre d'état ({top} px)"
 shot("3-retour")
 time.sleep(8)  # laisse le stockage s'écrire sur le disque
 
@@ -85,4 +91,6 @@ launch()
 open_mental()
 find("Joie : pourquoi")
 shot("4-apres-mise-a-jour")
+exits = adb("shell", "dumpsys", "activity", "exit-info", APP).decode(errors="replace")
+assert not re.search(r"CRASH|ANR", exits), exits
 print("OK : le retour fonctionne et les données survivent à la mise à jour.")
