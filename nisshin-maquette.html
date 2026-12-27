@@ -1216,18 +1216,20 @@ const [,icon,name]=SKY.find(s=>s[0].includes(m.code))||SKY[2],windy=m.wind>=40&&
 const old=Date.now()-m.at>36e5,h=new Date(m.at);el("small",0,raw(db.city.name+" · "+m.min+"° / "+m.max+"°"+(old?L(" · relevé à "," · as of ")+String(h.getHours()).padStart(2,"0")+":"+String(h.getMinutes()).padStart(2,"0"):"")),p)}
 const phone=window.Telephone;function readAgenda(){try{return phone?.agenda?JSON.parse(phone.agenda()):null}catch(e){return{etat:"erreur"}}}
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
-function agendaCard(p){const a=readAgenda();if(!a){el("small",0,"Visible dans l'app du téléphone",p);return}
+function agendaCard(p){const a=readAgenda();seen=agendaNow();if(!a){el("small",0,"Visible dans l'app du téléphone",p);return}
 if(a.etat=="permission"){btn("chip","Connecter mon agenda",p,0,()=>phone.autoriserAgenda());return}if(a.etat!="ok"){el("small",0,"Agenda illisible",p);return}
 const now=Date.now(),l=a.evenements.filter(e=>e.jour||e.fin>now);if(!l.length){el("small",0,a.evenements.length?"Plus rien aujourd'hui":"Rien de prévu aujourd'hui",p);return}
 const n=l.length>3?2:3;l.slice(0,n).forEach(e=>{const start=new Date(e.debut),t=e.jour?"":iso(start)==today()?hhmm(e.debut)+" ":L("→ ","→ ")+hhmm(e.fin)+" ";el("div","event",raw(t+(e.titre||L("(sans titre)","(untitled)"))),p)});if(l.length>n)el("small",0,L(`+ ${l.length-n} autres`,`+ ${l.length-n} more`),p)}
 // Appelé par l'app au retour à l'écran et après la réponse à la demande d'autorisation.
-function revenir(){if(intro||cur==SET&&!document.activeElement?.matches("input,textarea"))draw()}
+// Redessine seulement si l'agenda a changé, si un événement vient de finir ou si la météo est à rafraîchir.
+let seen=null;const agendaNow=()=>{const a=readAgenda();return JSON.stringify([a?.etat,a?.evenements?.filter(e=>e.jour||e.fin>Date.now())])};
+function revenir(){if(!intro&&cur!=SET||document.activeElement?.matches("input,textarea"))return;if(agendaNow()!=seen)draw();else if(intro&&db.city)loadMeteo()}
 let cityQ="",cities=null,cityMsg="";
 async function findCity(){const q=cityQ.trim();if(!q)return;cityMsg="Recherche…";cities=null;draw();try{const r=await ask("https://geocoding-api.open-meteo.com/v1/search?count=6&format=json&language="+(db.lang||"fr")+"&name="+encodeURIComponent(q));cities=r.results||[];cityMsg=cities.length?"":"Aucune ville trouvée."}catch(e){cityMsg="Pas de connexion. Réessaie plus tard."}if(cur==SET)draw()}
 function skySettings(p){el("h3",0,"Ville pour la météo",p);if(db.city)el("p",0,raw(L("Ville actuelle : ","Current city: ")+db.city.name),p);const i=input("text",cityQ,p,v=>cityQ=v);i.placeholder=tr("Nom de la ville");i.onkeydown=e=>{if(e.key=="Enter")findCity()};btn("btn","Chercher",p,0,findCity);if(cityMsg)el("p",0,cityMsg,p).setAttribute("role","status");
 if(cities?.length){const c=el("div","chips",null,p);cities.forEach(x=>btn("chip",raw([x.name,x.admin2||x.admin1,x.country].filter(Boolean).join(", ")),c,0,()=>{db.city={name:x.name,lat:+x.latitude.toFixed(2),lon:+x.longitude.toFixed(2)};cities=null;cityQ="";cityMsg="";meteoKo=0;save();loadMeteo();draw()}))}
 const s=el("small",0,null,el("p",0,null,p));s.append(L("Seul le nom cherché et la position de la ville sont envoyés. Données : ","Only the name you search and the city’s position are sent. Data: "));const a=el("a",0,"Open-Meteo.com",s);a.href="https://open-meteo.com/";a.target="_blank";a.rel="noopener";a.style.color="inherit";
-el("h3",0,"Agenda du téléphone",p);const g=readAgenda();if(g?.etat=="permission")btn("btn","Connecter mon agenda",p,0,()=>phone.autoriserAgenda());el("p",0,!g?"Visible dans l'app du téléphone":g.etat=="ok"?"✓ Connecté. Les agendas masqués dans ton appli d'agenda n'apparaissent pas ici.":g.etat=="permission"?"Lu sur ton téléphone seulement, jamais modifié ni envoyé.":"Agenda illisible",p)}
+el("h3",0,"Agenda du téléphone",p);const g=readAgenda();seen=agendaNow();if(g?.etat=="permission")btn("btn","Connecter mon agenda",p,0,()=>phone.autoriserAgenda());el("p",0,!g?"Visible dans l'app du téléphone":g.etat=="ok"?"✓ Connecté. Les agendas masqués dans ton appli d'agenda n'apparaissent pas ici.":g.etat=="permission"?"Lu sur ton téléphone seulement, jamais modifié ni envoyé.":"Agenda illisible",p)}
 function welcome(){const w=el("div","home",null,app);logo(w);music(el("div","tools",null,w));
 const card=(c,cls)=>{const p=el("div","g panel "+(cls||""),null,w);p.style.cssText="--c:"+c;return p};
 const top=card("#f2a541","duo"),hi=el("div",0,null,top),ag=el("div",0,null,top);el("h3",0,(new Date().getHours()<18?L("Bonjour","Hello"):L("Bonsoir","Good evening"))+" Rémi",hi);skyCard(hi);

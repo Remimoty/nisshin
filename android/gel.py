@@ -12,7 +12,7 @@ adb("install", sys.argv[1])
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity"); time.sleep(30)
 print("GEL au premier démarrage :", anrs(), flush=True)
 total = 0
-for i in range(14):
+for i in range(6):
     before = anrs()
     if i % 2 == 0:  # comme dans l'essai : app relancée, page des tuiles, puis lecteur démarré
         adb("shell", "am", "force-stop", APP); adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity"); time.sleep(8)
@@ -26,6 +26,8 @@ for i in range(14):
         tr = adb("shell", "cat $(ls -t /data/anr/anr_* | head -1)")
         print("\n".join(re.findall(r"^Subject:.*", tr, re.M)))
         m = re.search(r"Cmd line: " + re.escape(APP) + r"\n.*?(\"main\" prio.*?)\n\n", tr, re.S)
-        print(m[1][:3500] if m else "pas de trace")
+        print(m[1][:900] if m else "pas de trace")
+        r = re.search(r'"RenderThread" .*?\n\n', tr[m.start():] if m else tr, re.S)
+        print(r[0][:3000] if r else "pas de RenderThread")
         print("\n".join(re.findall(r"^.*(?:Load:|CPU usage from|TOTAL).*$", tr, re.M)[:6]), flush=True)
 print("GEL TOTAL", total)
