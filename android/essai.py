@@ -28,14 +28,11 @@ def shot(name):
         f.write(adb("exec-out", "screencap", "-p", check=False))
 
 
-def find(text, seconds=90):
+def find(text, seconds=150):
     end = time.time() + seconds
     nodes = []
     while time.time() < end:
         nodes = screen()
-        for n in nodes:
-            if label(n) == "Wait":  # « L'application système ne répond pas », fréquent sur émulateur lent
-                tap(n)
         for n in nodes:
             if label(n).startswith(text):
                 print("Vu :", text, flush=True)
@@ -63,6 +60,8 @@ def open_mental():
     tap(find("Mental"))
 
 
+# Sans ça, « Pixel Launcher ne répond pas » recouvre l'écran quand l'émulateur est lent.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("install", v1)
 launch()
 find("Commencer la journée")
