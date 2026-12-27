@@ -37,6 +37,10 @@ def find(text, seconds=150):
             if label(n).startswith(text):
                 print("Vu :", text, flush=True)
                 return n
+        # « Pixel Launcher ne répond pas » : on ferme, sauf si la fenêtre parle de notre app.
+        titles = [label(n) for n in nodes]
+        if "Wait" in titles and not any("Nisshin" in t for t in titles):
+            tap(nodes[titles.index("Wait")])
         # L'écran d'accueil d'un émulateur qui finit de démarrer peut passer devant l'app.
         if nodes and all(n.get("package") != APP for n in nodes):
             print("App masquée, on la ramène devant", flush=True)
