@@ -99,6 +99,15 @@ launch()
 open_mental()
 find("Joie : pourquoi")
 shot("4-apres-mise-a-jour")
+# Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
+adb("shell", "am", "force-stop", APP)
+adb("logcat", "-c")
+launch()
+tap(find("Trouver l’image"))
+log = adb("logcat", "-d").decode(errors="replace")
+assert re.search(r"START u0 .*android.intent.action.VIEW dat=https://commons", log), "Le lien ne s'ouvre pas"
+print("Lien externe ouvert", flush=True)
+
 exits = adb("shell", "dumpsys", "activity", "exit-info", APP).decode(errors="replace")
 assert not re.search(r"CRASH|ANR", exits), exits
 print("OK : le retour fonctionne et les données survivent à la mise à jour.")
