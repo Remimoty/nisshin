@@ -2,7 +2,9 @@ package fr.nisshin.app;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,7 +21,9 @@ import android.widget.FrameLayout;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.time.LocalDate;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     // Ne jamais changer cette adresse : le journal enregistré y est rattaché.
@@ -88,7 +92,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("(()=>{const b=document.querySelector('[aria-label=\"Retour\"]');"
+        web.evaluateJavascript("(()=>{const b=document.getElementById('back');"
                 + "if(b)b.click();return !!b})()", handled -> {
             if (!"true".equals(handled)) moveTaskToBack(true);
         });
@@ -100,6 +104,52 @@ public class MainActivity extends Activity {
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
         fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
         fileCallback = null;
+    }
+
+    private void openOutside(Uri url) {
+        String scheme = url.getScheme();
+        if ("intent".equals(scheme)) {
+            // Lecture dans une appli de musique ; si elle n'est pas installée, on suit le lien web.
+            try {
+                Intent intent = Intent.parseUri(url.toString(), Intent.URI_INTENT_SCHEME);
+                String fallback = intent.getStringExtra("browser_fallback_url");
+                intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                intent.setComponent(null);
+                intent.setSelector(null);
+                if (!start(intent) && fallback != null) openOutside(Uri.parse(fallback));
+            } catch (URISyntaxException ignored) {
+                // Lien mal formé : rien à ouvrir.
+            }
+            return;
+        }
+        if (!"https".equals(scheme) && !"http".equals(scheme)) return;
+        String host = String.valueOf(url.getHost());
+        Intent app = host.endsWith("lexu.fr") ? installedApp("lexu")
+                : host.endsWith("letterboxd.com") ? installedApp("letterboxd") : null;
+        if (app == null || !start(app)) start(new Intent(Intent.ACTION_VIEW, url));
+    }
+
+    private boolean start(Intent intent) {
+        try {
+            startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            return false;
+        }
+    }
+
+    /** Cherche une appli par le nom affiché sous son icône, y compris une appli web installée. */
+    private Intent installedApp(String name) {
+        Intent launchers = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        for (ResolveInfo info : getPackageManager().queryIntentActivities(launchers, 0)) {
+            String label = info.loadLabel(getPackageManager()).toString().toLowerCase(Locale.ROOT);
+            if (label.contains(name)) {
+                return new Intent(launchers)
+                        .setComponent(new ComponentName(info.activityInfo.packageName, info.activityInfo.name))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+        }
+        return null;
     }
 
     private class Chrome extends WebChromeClient {
@@ -126,13 +176,7 @@ public class MainActivity extends Activity {
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri url = request.getUrl();
             if (HOST.equals(url.getHost())) return false;
-            if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, url));
-                } catch (ActivityNotFoundException ignored) {
-                    // Aucun navigateur installé : rien à ouvrir.
-                }
-            }
+            openOutside(url);
             return true;
         }
 

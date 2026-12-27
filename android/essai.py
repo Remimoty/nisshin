@@ -99,6 +99,25 @@ launch()
 open_mental()
 find("Joie : pourquoi")
 shot("4-apres-mise-a-jour")
+# Récit : trié puis enregistré. Le clavier de l'émulateur ne tape pas les accents.
+adb("shell", "input", "keyevent", "BACK")
+tap(find("Raconte"))
+field = next(n for n in screen() if n.get("class") == "android.widget.EditText")
+tap(field)
+adb("shell", "input", "text", "couru%s30%smin")
+tap(find("Ranger"))
+tap(find("Enregistrer dans ma journée"))
+find("Enregistré dans")
+shot("5-raconte")
+
+# Lexu doit s'ouvrir dans son appli quand elle est installée.
+tap(find("Bibliothèque"))
+adb("logcat", "-c")
+tap(find("Ouvrir Lexu"))
+log = adb("logcat", "-d").decode(errors="replace")
+assert re.search(r"START u0 .*cmp=fr\.nisshin\.app/\.FausseLexu", log), "Lexu ne s'ouvre pas dans son appli"
+print("Lexu ouverte dans son appli", flush=True)
+
 # Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
 adb("shell", "am", "force-stop", APP)
 adb("logcat", "-c")
