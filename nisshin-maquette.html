@@ -119,6 +119,17 @@ body[data-m=light][data-s=notion]{--bg:#fff}body[data-m=light][data-s=notion] :i
 body[data-m=light][data-s=clay]{--bg:#e4e8f4}body[data-m=light][data-s=clay] :is(.tile:not(.end),.panel,.btn:not(.start)){background:#f0f2fb;box-shadow:inset 3px 3px 8px #fff,inset -5px -5px 12px #aab3d044,0 12px 22px -10px #6b769980}body[data-m=light][data-s=clay] .tile:not(.end){background:color-mix(in srgb,var(--c) 28%,#f4f6ff)}
 body[data-m=light][data-s=flat] .panel{background:#fff;box-shadow:none}body[data-m=light][data-s=flat] .tile:not(.end){background:color-mix(in srgb,var(--c) 38%,#fff);box-shadow:none}
 body[data-m=light][data-s=japan]{--bg:#f4eee3;--ink:#33292b;--soft:#7d6d68;--edge:#e3d3c3}
+/* Orbe et carte du cercle */
+.ring{fill:none;stroke:var(--c);transform-box:fill-box;transform-origin:center;opacity:.8}.spin{animation:turn 60s linear infinite}.spin.back{animation:turn 34s linear infinite reverse}.spin.fast{animation-duration:22s}@keyframes turn{to{transform:rotate(360deg)}}
+[data-v=t] main{padding-bottom:96px}.talk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}.talk h3{margin:6px 0 0;font-size:calc(20px*var(--fs,1))}.talk small{color:var(--soft);max-width:34em}.talk p{margin:0}.talk textarea{width:100%;box-sizing:border-box}
+.orb{width:max(140px,min(64vw,calc(100dvh - 440px),300px));margin:clamp(4px,1.5vh,14px) 0;aspect-ratio:1;padding:0;border:0;background:none;border-radius:50%;color:inherit;--lvl:0;cursor:pointer}.orb svg{width:100%;height:100%;display:block;overflow:visible}
+.core{fill:color-mix(in srgb,var(--c) 28%,var(--bg));stroke:var(--c);stroke-width:1.5}.glow{fill:var(--c);opacity:calc(.14 + var(--lvl)*.3);transform:scale(calc(1.08 + var(--lvl)*.45));transition:transform .12s,opacity .12s}
+.wave{fill:var(--c);transform:scaleY(.35);transform-origin:0 0}.orb.live .wave{fill:var(--ink);animation:wave .9s ease-in-out calc(var(--i)*-.17s) infinite alternate}@keyframes wave{to{transform:scaleY(calc(.7 + var(--lvl)*1.1))}}.orb.live .core{fill:color-mix(in srgb,var(--c) 55%,var(--bg))}.orb.live .spin{animation-duration:14s}.orb.live .spin.fast{animation-duration:5s}
+.wide{display:block;width:100%}.mid{text-align:center}
+.web{position:relative;margin:4px -8px 8px}.web svg{display:block;width:100%;max-height:62vh;overflow:hidden}.web text{fill:var(--ink);text-anchor:middle;font-size:14px}.web .ini{font-weight:500}.web [role=button]{cursor:pointer;outline:none}.web [role=button]:focus-visible .base{stroke-width:4}
+.orbit{fill:none;stroke:var(--edge);stroke-dasharray:1 6;stroke-linecap:round;stroke-width:2}.link path{fill:none;stroke:var(--c);stroke-dasharray:.1 6;stroke-linecap:round;opacity:.85}.link circle{fill:var(--c)}
+.node .base,.me .base{fill:color-mix(in srgb,var(--c) 20%,var(--bg));stroke:var(--c);stroke-width:1.6}.me .base{stroke:none;fill:var(--bg)}.halo{fill:none;stroke:var(--c);stroke-width:1;stroke-dasharray:14 7;opacity:.55}.node.on .base{fill:color-mix(in srgb,var(--c) 55%,var(--bg));stroke-width:3}.node.on .halo{opacity:1;stroke-width:2}.ghost .base{stroke-dasharray:3 4;fill:var(--bg)}
+.zoomer{position:absolute;right:4px;bottom:0;display:flex;gap:6px}.legend{justify-content:center;margin-bottom:12px}.card{border:1px solid var(--c);border-radius:16px;padding:4px 14px 14px;margin-top:12px}.card h3{margin:10px 0 4px}.card>small{color:var(--soft)}.card>input+input{margin-top:10px}.card>.lab{display:block;margin-top:14px}.card>.chips{margin-top:10px}.card>textarea,.card>input{width:100%;box-sizing:border-box}
 </style></head><body><main id="app"></main><script>
 /* Français = clés des données enregistrées ; l'anglais n'est appliqué qu'à l'affichage. */
 const EN=new Map(`Sommeil et rêves|Sleep and dreams
@@ -490,9 +501,7 @@ Cercle|Circle
 Réglages|Settings
 Accueil|Home
 Ce qui t'est arrivé, ressenti, lu, vu…|What happened, what you felt, read, watched…
-Pour parler : micro de ton clavier.|To speak: use your keyboard's microphone.
 Ranger|Sort
-Écris d'abord quelques mots.|Write a few words first.
 Vérifie, puis enregistre|Check, then save
 Repéré dans ton récit|Spotted in your story
 Touche une information pour l'écarter.|Tap an item to leave it out.
@@ -580,8 +589,6 @@ En vrai|In person
 Message|Message
 Replier|Collapse
 Aucun échange noté.|No contact noted.
-Arbre|Tree
-Ajoute des personnes dans Relations et sorties.|Add people in People and outings.
 Depuis quand|Since when
 Contexte de la rencontre|How you met
 Moments marquants|Memorable moments
@@ -675,7 +682,42 @@ Aucune ville trouvée.|No city found.
 Pas de connexion. Réessaie plus tard.|No connection. Try again later.
 Agenda du téléphone|Phone calendar
 ✓ Connecté. Les agendas masqués dans ton appli d'agenda n'apparaissent pas ici.|✓ Connected. Calendars hidden in your calendar app don't show here.
-Lu sur ton téléphone seulement, jamais modifié ni envoyé.|Read on your phone only, never changed or sent.`.split("\n").map(l=>l.split("|")));
+Lu sur ton téléphone seulement, jamais modifié ni envoyé.|Read on your phone only, never changed or sent.
+Famille proche|Close family
+Famille éloignée|Extended family
+Meilleurs amis|Best friends
+Amis proches|Close friends
+Relations spéciales|Special relationships
+Carte de mon cercle|Map of my circle
+Tout mon cercle|My whole circle
+Zoomer|Zoom in
+Dézoomer|Zoom out
+Lien avec moi|Link with me
+Ajouter quelqu’un|Add someone
++ Ajouter quelqu’un|+ Add someone
+Prénom ou surnom|First name or nickname
+Son rôle : mère, collègue, coach…|Their role: mother, colleague, coach…
+Son rôle|Their role
+Prénom|First name
+Écris un prénom.|Write a first name.
+Choisis un lien.|Choose a link.
+Ce prénom est déjà dans ton cercle.|This name is already in your circle.
+Plus d’infos|More info
+Touche un cercle pour ajouter la première personne.|Tap a circle to add the first person.
+Parler|Speak
+Arrêter|Stop
+Je t’écoute…|I'm listening…
+Raconte-moi ta journée|Tell me about your day
+Touche l’orbe quand tu as fini.|Tap the orb when you're done.
+Touche l’orbe et parle, ou écris.|Tap the orb and speak, or write.
+Raconte d'abord quelques mots.|Say a few words first.
+Ta voix est transcrite par le service vocal du téléphone (souvent Google). Nisshin ne garde que le texte.|Your voice is transcribed by the phone's speech service (often Google). Nisshin only keeps the text.
+La dictée marche dans l'app du téléphone. Ici, écris ton récit.|Dictation works in the phone app. Here, write your story.
+Le micro est refusé. Touche l'orbe pour l'autoriser.|The microphone is blocked. Tap the orb to allow it.
+Aucun service vocal sur ce téléphone. Utilise le micro du clavier.|No speech service on this phone. Use your keyboard's microphone.
+Pas de connexion pour la dictée. Écris, ou réessaie plus tard.|No connection for dictation. Write, or try again later.
+La dictée s'est arrêtée. Touche l'orbe pour réessayer.|Dictation stopped. Tap the orb to try again.
+Fermer|Close`.split("\n").map(l=>l.split("|")));
 const L=(f,e)=>db.lang=="en"?e:f,raw=s=>({raw:s});function tr(s){return db.lang=="en"&&EN.get(s)||s}
 const EMO="Neutre,Joie,Bonheur,Sérénité,Reconnaissance,Fierté,Motivation,Tristesse,Déception,Nostalgie,Solitude,Ennui,Stress,Anxiété,Colère,Frustration,Autre";
 const T=[
@@ -950,9 +992,23 @@ found.gains.filter(g=>g.on).forEach(({t,f,v,type,top})=>{const old=vals(t)[f];if
 found.people.filter(p=>p.on).forEach(p=>{const l=(db.meet??={})[day]??=[],m=l.find(q=>q.name==p.name);m?m.how??=p.how:l.push({name:p.name,how:p.how,ok:true})});
 status=L("Enregistré dans : ","Saved in: ")+[...new Set([...found.items.map(i=>i.t),...found.gains.filter(g=>g.on).map(g=>g.t),...(found.people.some(p=>p.on)?["soc"]:[])])].map(t=>tr(T.find(q=>q[0]==t)[1])).join(", ")+".";db.draft="";found=null;save();draw()}
 function told(par,theme){(db.told?.[day]||[]).filter(e=>!theme||e.t==theme).forEach(e=>{const r=el("div","told",null,par);const d=el("div",0,null,r);if(!theme)el("small",0,T.find(t=>t[0]==e.t)[1],d);el("div",0,raw(e.x),d);const b=btn("chip",del==e?"Confirmer la suppression":"×",r,0,()=>{if(del==e){db.told[day].splice(db.told[day].indexOf(e),1);del=null;save()}else del=e;draw()});if(del!=e)b.setAttribute("aria-label",tr("Supprimer"))})}
-function voice(){const p=el("div","g panel",null,app);p.style.cssText="margin-bottom:12px;--c:"+VOICE[1];
-if(!found){el("h3",0,"Raconte",p);area=input("area",db.draft,p,v=>{db.draft=v;save()});area.rows=5;area.placeholder=tr("Ce qui t'est arrivé, ressenti, lu, vu…");const c=el("div","chips",null,p);btn("btn","Ranger",c,0,()=>{const t=(db.draft||"").trim();status=t?"":"Écris d'abord quelques mots.";if(t)found=sortStory(t);draw();scrollTo(0,0)});el("small",0,"Pour parler : micro de ton clavier.",c).style.alignSelf="center";if(status)el("p",0,status,p).setAttribute("role","status")}
-else{el("h3",0,"Vérifie, puis enregistre",p);found.items.forEach(i=>{const r=el("div","told",null,p);el("div",0,raw(i.x),r);const s=el("select","chip",null,r);s.setAttribute("aria-label",tr("Catégorie"));T.forEach(t=>{const o=el("option",0,t[1],s);o.value=t[0]});s.value=i.t;s.onchange=()=>{i.t=s.value}});
+/* Dictée : l'orbe lance le service vocal du téléphone, qui rappelle voix() au fil de la parole. */
+let mic=false,half="",orb=null;
+const glue=(a,b)=>{a=(a||"").trim();b=(b||"").trim();if(!b)return a;b=b[0].toUpperCase()+b.slice(1);return a?(/[.!?…]$/.test(a)?a:a+".")+" "+b:b};
+function commit(){if(half){db.draft=glue(db.draft,half);half="";save()}if(area?.isConnected)area.value=db.draft||""}
+function hush(cancel){if(cancel)commit();if(mic){mic=false;phone?.arreter?.(!!cancel)}}
+function speak(){status="";if(mic){hush();draw();return}if(!phone?.ecouter){status="La dictée marche dans l'app du téléphone. Ici, écris ton récit.";draw();return}mic=true;half="";phone.ecouter(db.lang=="en"?"en-US":"fr-FR");draw()}
+const VOIX={permission:"Le micro est refusé. Touche l'orbe pour l'autoriser.",absent:"Aucun service vocal sur ce téléphone. Utilise le micro du clavier.",reseau:"Pas de connexion pour la dictée. Écris, ou réessaie plus tard.",autre:"La dictée s'est arrêtée. Touche l'orbe pour réessayer."};
+function voix(type,v){if(type=="niveau"){orb?.style.setProperty("--lvl",v);return}
+if(type=="partiel"){if(!mic)return;half=v;if(area?.isConnected){area.value=glue(db.draft,v);area.scrollTop=1e6}return}
+if(type=="texte"){half=v||half;commit();return}
+commit();mic=false;if(type=="erreur")status=VOIX[v]||VOIX.autre;if(cur==VOICE&&!intro&&!found)draw()}
+function voice(){if(!found){const p=el("div","talk",null,app);p.style.setProperty("--c",VOICE[1]);
+el("h3",0,mic?"Je t’écoute…":"Raconte-moi ta journée",p);el("small",0,mic?"Touche l’orbe quand tu as fini.":"Touche l’orbe et parle, ou écris.",p);
+orb=btn("orb"+(mic?" live":""),"",p,0,speak);orb.setAttribute("aria-label",tr(mic?"Arrêter":"Parler"));const s=svg("svg",{viewBox:"-100 -100 200 200","aria-hidden":"true"},orb);rings(s,96);svg("circle",{r:50,class:"glow"},s);svg("circle",{r:42,class:"core"},s);[-20,-10,0,10,20].forEach((x,i)=>svg("rect",{x:x-2.5,y:-13,width:5,height:26,rx:2.5,class:"wave",style:"--i:"+i},s));
+area=input("area",glue(db.draft,mic?half:""),p,v=>{db.draft=v;save()});area.rows=2;area.readOnly=mic;area.placeholder=tr("Ce qui t'est arrivé, ressenti, lu, vu…");
+btn("btn wide","Ranger",p,0,()=>{hush(true);const t=(db.draft||"").trim();status=t?"":"Raconte d'abord quelques mots.";if(t)found=sortStory(t);draw();scrollTo(0,0)});if(status)el("p",0,status,p).setAttribute("role","status");el("small",0,"Ta voix est transcrite par le service vocal du téléphone (souvent Google). Nisshin ne garde que le texte.",p)}
+else{const p=el("div","g panel",null,app);p.style.cssText="margin-bottom:12px;--c:"+VOICE[1];el("h3",0,"Vérifie, puis enregistre",p);found.items.forEach(i=>{const r=el("div","told",null,p);el("div",0,raw(i.x),r);const s=el("select","chip",null,r);s.setAttribute("aria-label",tr("Catégorie"));T.forEach(t=>{const o=el("option",0,t[1],s);o.value=t[0]});s.value=i.t;s.onchange=()=>{i.t=s.value}});
 const extra=[...found.gains.map(g=>[g,tr(T.find(t=>t[0]==g.t)[1])+" › "+tr(g.f)+" : "+show1(g)]),...found.people.map(q=>[q,q.name+" · "+tr(q.how)])];if(extra.length){el("h3",0,"Repéré dans ton récit",p);el("small",0,"Touche une information pour l'écarter.",p);const c=el("div","chips",null,p);extra.forEach(([g,l])=>btn("chip",raw(l),c,g.on,()=>{g.on=!g.on;draw()}))}
 const c=el("div","chips",null,p);btn("btn","Enregistrer dans ma journée",c,0,keep);btn("btn","Annuler",c,0,()=>{found=null;draw()})}
 if(db.told?.[day]?.length){const q=el("div","g panel",null,app);q.style.setProperty("--c",VOICE[1]);el("h3",0,"Raconté ce jour-là",q);told(q)}}
@@ -972,7 +1028,7 @@ function pic(b,name,label){b.textContent="";b.insertAdjacentHTML("beforeend",ico
 function slider(r,id,k,x,tap){const w=el("div","slide",null,r),i=el("input",0,null,w),out=el("span","val",null,w),bad=DOWN.includes(k)||(id=="san"&&k=="Intensité"),flat=k=="Difficulté"||(k=="Intensité"&&id!="san");i.type="range";i.min=0;i.max=10;i.value=x??5;i.setAttribute("aria-label",tr(k)+L(", note de 0 à 10",", rating from 0 to 10"));
 const paint=set=>{const v=+i.value,c=!set?"#7d8794":flat?`color-mix(in srgb,var(--c) ${25+v*7.5}%,#7d8794)`:`hsl(${(bad?10-v:v)*12},${55+Math.abs(v-5)*7}%,55%)`;i.style.accentColor=out.style.color=c;out.textContent=set?v:"–"};paint(x!=null);i.oninput=()=>paint(true);i.onchange=i.onpointerup=()=>tap(+i.value);
 if(x!=null)btn("chip","×",w,0,()=>tap(null)).setAttribute("aria-label",tr("Effacer la note"))}
-const CIRC=["Cercle","#d0607e",[]],RELS=["Famille","Amis","Connaissances","Autre"],relName=q=>q=="Connaissances"?L(q,"Acquaintances"):tr(q);
+const CIRC=["Cercle","#d0607e",[]],RELC={"Famille proche":"#ff6b6b","Famille éloignée":"#ff9f5a","Meilleurs amis":"#ffd166","Amis proches":"#5fd38d",Amis:"#35c9c0",Connaissances:"#5b9dff","Relations spéciales":"#c78bff",Autre:"#93a4b8"},RELS=Object.keys(RELC),relOf=p=>p.rel=="Famille"?"Famille proche":RELC[p.rel]?p.rel:"Autre",relName=q=>q=="Connaissances"?L(q,"Acquaintances"):tr(q);
 function logo(h,short){const t=el("h1",0,null,h);t.innerHTML='<svg viewBox="0 0 32 32" width="30" height="30" style="vertical-align:-8px;margin-right:8px"><circle cx="16" cy="16" r="8" fill="#ee5a3f"/><path d="M25 7a13 13 0 1 0 4 10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>'+(short?'<span lang="ja">日新</span>':'nisshin <span lang="ja" style="font-size:calc(12px*var(--fs,1));opacity:.6">日新</span>');if(short){t.setAttribute("aria-label","Nisshin");t.style.cssText="white-space:nowrap;font-size:calc(22px*var(--fs,1))";t.firstChild.style.width="30px"};t.style.letterSpacing=".08em"}
 const editing=new Set();
 function fold(r,text,open){const b=btn("chip","",r,0,()=>{open();draw()});b.innerHTML=ico("Modifier");b.append(" "+text);b.style.margin="4px 6px 0 0";b.setAttribute("aria-label",L("Modifier ","Edit ")+text)}
@@ -1249,12 +1305,47 @@ if(k=="Température (°C)"){r.querySelector("input").remove();const w=el("div","
 if(k=="Interactions")meetings(r)}
 let np="";
 function meetings(r){db.people??=[];const l=((db.meet??={})[day]??=[]);el("label","lab","Avec qui ?",r);const c=el("div","chips",null,r);db.people.forEach(p=>btn("chip",raw(p.name),c,l.some(m=>m.name==p.name),()=>{const i=l.findIndex(m=>m.name==p.name);i<0?l.push({name:p.name}):l.splice(i,1);save();draw()}));
-const n=input("text",np,r,t=>np=t);n.placeholder=tr("Nouvelle personne");const a=el("div","chips",null,r);RELS.forEach(rel=>btn("chip","+ "+relName(rel),a,0,()=>{const name=np.trim();if(!name)return;if(!db.people.some(p=>p.name==name))db.people.push({name,rel});if(!l.some(m=>m.name==name))l.push({name});np="";save();draw()}));
-l.forEach(m=>{if(m.ok){fold(r,m.name+(m.how?" · "+tr(m.how):"")+(m.at?" · "+m.at:""),()=>{m.ok=false;save()});return}const p=db.people.find(q=>q.name==m.name);el("label","lab",raw(m.name+(p?" · "+relName(p.rel):"")+L(", comment et quand ?",", how and when?")),r);const h=el("div","chips",null,r);["En vrai","Appel","Message"].forEach(t=>btn("chip",t,h,m.how==t,()=>{m.how=t;save();draw()}));input("time",m.at,r,t=>{m.at=t;save()});pic(btn("btn","",r,0,()=>{m.ok=true;save();draw()}),"Terminer","Replier")})}
+const n=input("text",np,r,t=>np=t);n.placeholder=tr("Nouvelle personne");const a=el("div","chips",null,r);RELS.forEach(rel=>btn("chip","+ "+relName(rel),a,0,()=>{const name=np.trim();if(!name)return;const old=db.people.find(p=>norm(p.name).trim()==norm(name).trim()),n=old?old.name:name;if(!old)db.people.push({name,rel});if(!l.some(m=>m.name==n))l.push({name:n});np="";save();draw()}));
+l.forEach(m=>{if(m.ok){fold(r,m.name+(m.how?" · "+tr(m.how):"")+(m.at?" · "+m.at:""),()=>{m.ok=false;save()});return}const p=db.people.find(q=>q.name==m.name);el("label","lab",raw(m.name+(p?" · "+relName(relOf(p)):"")+L(", comment et quand ?",", how and when?")),r);const h=el("div","chips",null,r);["En vrai","Appel","Message"].forEach(t=>btn("chip",t,h,m.how==t,()=>{m.how=t;save();draw()}));input("time",m.at,r,t=>{m.at=t;save()});pic(btn("btn","",r,0,()=>{m.ok=true;save();draw()}),"Terminer","Replier")})}
 function week(len){const n={};for(let i=0;i<len;i++){const d=new Date(day+"T12:00");d.setDate(d.getDate()-i);(db.meet?.[iso(d)]||[]).forEach(m=>n[m.name]=(n[m.name]||0)+1)}return Object.entries(n).sort((a,b)=>b[1]-a[1])}
-let who=null;
-function circle(){const p=el("div","g panel",null,app);p.style.setProperty("--c",CIRC[1]);[7,30].forEach(len=>{el("h3",0,L(`Sur ${len} jours`,`Over ${len} days`),p);const w=week(len);if(!w.length)el("p",0,"Aucun échange noté.",p);w.forEach(([n,c])=>el("div",0,L(`Vous avez échangé ${c} fois avec ${n}`,`You were in touch ${c} time${c>1?"s":""} with ${n}`),p))});
-el("h3",0,"Arbre",p);if(!(db.people||[]).length)el("p",0,"Ajoute des personnes dans Relations et sorties.",p);RELS.forEach(rel=>{const l=(db.people||[]).filter(x=>x.rel==rel);if(!l.length)return;el("div",0,raw(relName(rel)),p);const b=el("div","kids",null,p);l.forEach(x=>{btn("chip",raw(x.name),b,who==x,()=>{who=who==x?null:x;draw()});if(who!=x)return;const c=el("div","chips",null,b);RELS.forEach(q=>btn("chip",raw(relName(q)),c,x.rel==q,()=>{x.rel=q;save();draw()}));[["since","Depuis quand","text"],["ctx","Contexte de la rencontre","area"],["marks","Moments marquants","area"]].forEach(([k,lab,t])=>{el("label","lab",lab,b);input(t,x[k],b,v=>{x[k]=v;save()})})})})}
+let who=null,only=null,adding=null,delWho=false,view={s:1,x:0,y:0};
+const svg=(n,a,par)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const k in a)e.setAttribute(k,a[k]);par?.append(e);return e};
+const initials=n=>n.trim().split(/[\s-]+/).slice(0,2).map(w=>[...w][0]).join("").toUpperCase();
+// Anneaux façon « interface de pilotage » autour d'un centre ; r = rayon extérieur.
+function rings(g,r){[[1,.012,`${r*.02} ${r*.045}`,"spin"],[.88,.035,`${r*1.5} ${r*.34}`,"spin back"],[.76,.012,"",""],[.68,.05,`${r*.5} ${r*.2} ${r*.12} ${r*.2}`,"spin fast"]].forEach(([k,w,d,c])=>svg("circle",{r:r*k,"stroke-width":r*w,"stroke-dasharray":d,class:"ring "+c},g))}
+// Une place par personne : les liens d'un même groupe se suivent, sur autant d'anneaux que nécessaire.
+function places(list){const n=list.length,m=Math.max(1,Math.ceil(n/(n>18?8:9))),turn=2*Math.PI/n;return list.map((p,i)=>{const r=(m==2?112:128)+(i%m)*(m==2?76:92),a=-Math.PI/2+(i+.5)*turn;return{p,a,x:Math.cos(a)*r,y:Math.sin(a)*r*1.18}})}
+function web(p){const all=RELS.flatMap(r=>(db.people||[]).filter(x=>relOf(x)==r)),ghost=!all.length,list=ghost?RELS.slice(0,-1).map(r=>({name:"+",rel:r})):only?all.filter(x=>relOf(x)==only):all,nodes=places(list),box=el("div","web",null,p),seenNow=Object.fromEntries(week(30));
+const half=Math.max(...nodes.map(n=>Math.abs(n.x)))+46,tall=Math.max(...nodes.map(n=>Math.abs(n.y)))+58,s=svg("svg",{viewBox:`${-half} ${-tall} ${half*2} ${tall*2}`,role:"group","aria-label":tr("Carte de mon cercle")},box),size=Math.max(12.5,Math.min(nodes.length>18?15:18,half*2/28)),g=svg("g",{},s);
+svg("circle",{r:78,class:"orbit"},g);nodes.forEach(n=>{const c=RELC[relOf(n.p)],l=svg("g",{class:"link",style:"--c:"+c},g),hx=Math.cos(n.a)*78,hy=Math.sin(n.a)*78;svg("path",{d:`M${Math.cos(n.a)*46} ${Math.sin(n.a)*46}L${hx} ${hy}Q${hx*1.2} ${hy*1.2} ${n.x} ${n.y}`,"stroke-width":ghost?1.4:1.4+Math.min(3,(seenNow[n.p.name]||0)*.5)},l);svg("circle",{cx:hx,cy:hy,r:3.6},l)});
+const press=(e,name,fn)=>{e.setAttribute("role","button");e.setAttribute("tabindex","0");e.setAttribute("aria-label",name);e.onclick=()=>{if(!moved)fn()};e.onkeydown=k=>{if(k.key=="Enter"||k.key==" "){k.preventDefault();fn()}}};
+const me=svg("g",{class:"me"},g);svg("circle",{r:46,class:"base"},me);rings(me,44);svg("circle",{r:25,class:"core"},me);svg("text",{y:5},me).textContent=L("Moi","Me");press(me,tr("Tout mon cercle"),()=>{only=null;who=null;adding=null;reset();draw()});
+nodes.forEach(n=>{const r=relOf(n.p),t=svg("g",{class:"node"+(who==n.p?" on":"")+(ghost?" ghost":""),transform:`translate(${n.x} ${n.y})`,style:"--c:"+RELC[r]},g);svg("circle",{r:23,class:"base"},t);svg("circle",{r:27,class:"halo"},t);svg("text",{y:5.5,class:"ini"},t).textContent=ghost?"+":initials(n.p.name);
+const cap=ghost?relName(r):n.p.name,words=ghost?cap.split(" "):[cap.length>11?cap.slice(0,10)+"…":cap];words.forEach((w,i)=>svg("text",{y:29+size+i*13,class:"cap",style:`font-size:${size}px`},t).textContent=w);
+press(t,ghost?L("Ajouter : ","Add: ")+cap:n.p.name+", "+relName(r),()=>{if(ghost){adding={name:"",role:"",rel:r};who=null}else{who=who==n.p?null:n.p;adding=null;delWho=false}draw();(document.querySelector(".card"))?.scrollIntoView({block:"nearest",behavior:"smooth"})})});
+// Un doigt fait défiler la page tant que la carte est entière ; deux doigts, ou les boutons, zooment.
+let moved=false,pts=new Map(),gap=0;const place=()=>{const mx=half*(view.s-1)+1,my=tall*(view.s-1)+1;view.x=Math.max(-mx,Math.min(mx,view.x));view.y=Math.max(-my,Math.min(my,view.y));g.setAttribute("transform",`translate(${view.x} ${view.y}) scale(${view.s})`);s.style.touchAction=view.s>1?"none":"pan-y"},zoomTo=z=>{const k=Math.max(1,Math.min(4,z))/view.s;view.s*=k;view.x*=k;view.y*=k;place()},reset=()=>{view={s:1,x:0,y:0}};place();
+const spread=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+s.onpointerdown=e=>{if(!pts.size)moved=false;pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});if(pts.size==2)gap=spread()};
+s.onpointermove=e=>{const q=pts.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;if(Math.hypot(q.x-q.x0,q.y-q.y0)>8)moved=true;if(pts.size==2){const d=spread();if(gap)zoomTo(view.s*d/gap);gap=d}else if(view.s>1){const u=half*2/s.getBoundingClientRect().width;view.x+=dx*u;view.y+=dy*u;place()}};
+s.onpointerup=s.onpointercancel=s.onpointerleave=e=>{pts.delete(e.pointerId);gap=0};
+if(list.length>5&&!ghost){const z=el("div","zoomer",null,box);[["−","Dézoomer",.7],["+","Zoomer",1.45]].forEach(([t,l,k])=>btn("btn",t,z,0,()=>zoomTo(view.s*k)).setAttribute("aria-label",tr(l)))}
+if(ghost)return;const c=el("div","chips legend",null,p);RELS.forEach(r=>{const n=all.filter(x=>relOf(x)==r).length;if(n)btn("chip",raw(relName(r)+" "+n),c,only==r,()=>{only=only==r?null:r;if(who&&relOf(who)!=only)who=null;view={s:1,x:0,y:0};draw()}).style.setProperty("--c",RELC[r])})}
+const sameName=(n,but)=>(db.people||[]).some(x=>x!=but&&norm(x.name).trim()==norm(n).trim());
+let circleMsg="";
+function relChips(par,now,fn){el("label","lab","Lien avec moi",par);const c=el("div","chips",null,par);RELS.forEach(q=>btn("chip",raw(relName(q)),c,now==q,()=>fn(q)).style.setProperty("--c",RELC[q]))}
+function addForm(p){const f=el("div","card",null,p);f.style.setProperty("--c",RELC[adding.rel]||CIRC[1]);el("h3",0,"Ajouter quelqu’un",f);const n=input("text",adding.name,f,v=>adding.name=v);n.placeholder=tr("Prénom ou surnom");const r=input("text",adding.role,f,v=>adding.role=v);r.placeholder=tr("Son rôle : mère, collègue, coach…");relChips(f,adding.rel,q=>{adding.rel=q;circleMsg="";draw()});if(circleMsg)el("p",0,circleMsg,f).setAttribute("role","status");
+const c=el("div","chips",null,f);btn("btn","Ajouter",c,0,()=>{const name=adding.name.trim(),role=adding.role.trim();circleMsg=!name?"Écris un prénom.":!adding.rel?"Choisis un lien.":sameName(name)?"Ce prénom est déjà dans ton cercle.":"";if(!circleMsg){(db.people??=[]).push({name,rel:adding.rel,...(role&&{role})});save();adding=null;only=null}draw()});btn("btn","Annuler",c,0,()=>{adding=null;circleMsg="";draw()})}
+function personCard(p){const x=who,f=el("div","card",null,p),n30=Object.fromEntries(week(30))[x.name]||0;f.style.setProperty("--c",RELC[relOf(x)]);el("h3",0,raw(x.name),f);el("small",0,raw([x.role,relName(relOf(x)),L(`${n30} échange${n30>1?"s":""} en 30 jours`,`${n30} contact${n30==1?"":"s"} in 30 days`)].filter(Boolean).join(" · ")),f);
+relChips(f,relOf(x),q=>{x.rel=q;if(only)only=q;save();draw()});el("label","lab","Son rôle",f);input("text",x.role,f,v=>{x.role=v.trim();save()});
+fold2(f,()=>{el("label","lab","Prénom",f);const i=input("text",x.name,f,()=>{});i.onchange=()=>{const v=i.value.trim();if(!v||sameName(v,x)){i.value=x.name;return}for(const l of Object.values(db.meet||{}))l.forEach(m=>{if(m.name==x.name)m.name=v});x.name=v;save();draw()};
+[["since","Depuis quand","text"],["ctx","Contexte de la rencontre","area"],["marks","Moments marquants","area"]].forEach(([k,lab,t])=>{el("label","lab",lab,f);input(t,x[k],f,v=>{x[k]=v;save()})})});
+const c=el("div","chips",null,f);btn("btn","Fermer",c,0,()=>{who=null;draw()});btn("btn",delWho?"Confirmer la suppression":"Supprimer",c,0,()=>{if(!delWho){delWho=true;draw();return}db.people.splice(db.people.indexOf(x),1);who=null;delWho=false;save();draw()})}
+let moreWho=false;function fold2(f,fn){btn("btn",moreWho?"Moins":"Plus d’infos",el("div","chips",null,f),0,()=>{moreWho=!moreWho;draw()});if(moreWho)fn()}
+function circle(){const p=el("div","g panel hud",null,app);p.style.cssText="margin-bottom:12px;--c:"+CIRC[1];if(!db.people?.includes(who))who=null;if(only&&!(db.people||[]).some(x=>relOf(x)==only))only=null;
+web(p);if(!db.people?.length&&!adding)el("p","mid","Touche un cercle pour ajouter la première personne.",p);
+if(adding)addForm(p);else{if(who)personCard(p);if(!who)btn("btn wide","+ Ajouter quelqu’un",p,0,()=>{adding={name:"",role:"",rel:only};who=null;draw();document.querySelector(".card input")?.focus()})}
+if(!db.people?.length)return;const q=el("div","g panel",null,app);q.style.setProperty("--c",CIRC[1]);[7,30].forEach(len=>{el("h3",0,L(`Sur ${len} jours`,`Over ${len} days`),q);const w=week(len);if(!w.length)el("p",0,"Aucun échange noté.",q);w.forEach(([n,c])=>el("div",0,L(`Vous avez échangé ${c} fois avec ${n}`,`You were in touch ${c} time${c>1?"s":""} with ${n}`),q))})}
 const KEYS=["mode","skin","pal","font","rad","bw","op","inv","fs","fw"];
 function extras(p){const px=devicePixelRatio||1;[["fs","Taille du texte",80,140,5,100,v=>v+" %"],["fw","Épaisseur du texte",200,600,50,300,v=>v],["bw","Épaisseur des bordures",0,Math.round(4*px),1,1,v=>nb(v)+" px"],["op","Opacité des tuiles",0,40,2,8,v=>v+" %"]].forEach(([k,l,a,b,st,d,fmt])=>{const u=k=="bw"?px:1;el("h3",0,l,p);const w=el("div","slide",null,p),i=el("input",0,null,w),o=el("span","val",fmt(db[k]??d),w);i.type="range";i.min=a;i.max=b;i.step=st;i.value=Math.round((db[k]??d)*u);i.setAttribute("aria-label",tr(l));i.oninput=()=>{db[k]=i.value/u;o.textContent=fmt(db[k]);save();look()}});
 el("h3",0,"Sélection",p);const c=el("div","chips",null,p);btn("chip","Inverser plein / vide",c,db.inv,()=>{db.inv=db.inv?"":"1";save();draw()});
@@ -1269,7 +1360,7 @@ function look(){const b=document.body;for(const [k,f] of [["bw",v=>v+(v?.01:0)+"
 let sx=null,sy=0;
 addEventListener("touchstart",e=>{sx=e.target.closest("input,textarea,nav")?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 addEventListener("touchend",e=>{if(sx==null||!GR.includes(cur))return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)<80||Math.abs(e.changedTouches[0].clientY-sy)>50)return;const i=GR.indexOf(cur)+(dx<0?1:-1);if(!GR[i])return;clearTimeout(timer);if(flow!=null&&i<steps().length)go(i);else{flow=null;cur=GR[i];chart=false;draw();scrollTo(0,0)}},{passive:true});
-function draw(){document.documentElement.lang=db.lang||"fr";look();tint();Object.assign(document.body.dataset,{s:db.skin||"",f:db.font||"",r:db.rad||"",m:db.mode||""});requestAnimationFrame(bars);bar();const y=scrollY;app.textContent="";if(intro)document.body.dataset.v="w";else if(!cur)document.body.dataset.v="h";else delete document.body.dataset.v;if(intro){document.querySelector("nav")?.remove();welcome();return}const head=el("header",0,null,app);
+function draw(){if(mic&&(intro||cur!=VOICE))hush(true);document.documentElement.lang=db.lang||"fr";look();tint();Object.assign(document.body.dataset,{s:db.skin||"",f:db.font||"",r:db.rad||"",m:db.mode||""});requestAnimationFrame(bars);bar();const y=scrollY;app.textContent="";if(intro)document.body.dataset.v="w";else if(!cur)document.body.dataset.v="h";else if(cur==VOICE&&!found)document.body.dataset.v="t";else delete document.body.dataset.v;if(intro){document.querySelector("nav")?.remove();welcome();return}const head=el("header",0,null,app);
 const th=id=>T.find(t=>t[0]==id);
 if(!cur){logo(head,true);cal(head);const au=pic(btn("btn","",head,0,()=>{intro=true;draw();scrollTo(0,0)}),"Aube","Page d’accueil");au.style.cssText="border:2px solid #f2a541;color:#f2a541";play(head);hello();
 const g=el("div","grid",null,app);GR.forEach(t=>{const b=btn("g tile",null,g,0,()=>{cur=t;chart=false;draw();scrollTo(0,0)});b.style.setProperty("--c",t[1]);b.insertAdjacentHTML("beforeend",ico(t[0]));el("span",0,t[0],b);const n=t[2].reduce((s,i)=>s+Object.keys(vals(i)).length,0);const fin=ended(t);if(fin)b.classList.add("end");});return}

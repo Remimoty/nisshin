@@ -183,6 +183,26 @@ find("Sommeil et rêves")
 shot("7-musique")
 print("Musique commandée sans quitter l'app", flush=True)
 
+# Dictée : l'orbe demande le micro, écrit deux phrases à la suite, puis le micro se ferme.
+adb("shell", "settings", "put", "secure", "voice_recognition_service", f"{APP}/.FausseVoix")
+tap(find("Raconte"))
+tap(find("Parler"))
+tap(find("While using the app", foreign=True))
+for _ in range(20):
+    said = [label(n) for n in screen()]
+    if any("J'ai couru 20 minutes. J'ai lu un livre" in t for t in said):
+        break
+    time.sleep(2)
+else:
+    shot("echec")
+    print(adb("logcat", "-d", "-s", "FausseVoix", "SpeechRecognizer").decode(errors="replace")[-3000:])
+    sys.exit(f"Dictée non reçue : {said}")
+shot("8-dictee")
+tap(find("Arrêter"))
+find("Parler")
+adb("shell", "input", "keyevent", "BACK")
+print("Dictée écrite, micro fermé", flush=True)
+
 # Agenda : un événement du téléphone doit apparaître sur l'accueil une fois l'accès accordé.
 adb("shell", "am", "force-stop", APP)
 sync = "?caller_is_syncadapter=true&account_name=essai&account_type=LOCAL"

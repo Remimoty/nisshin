@@ -49,12 +49,15 @@ public class MainActivity extends Activity {
     private static final Set<String> METEO = Set.of("api.open-meteo.com", "geocoding-api.open-meteo.com");
     private static final int PICK_FILE = 1;
     private static final int ASK_CALENDAR = 2;
+    private static final int ASK_MIC = 3;
 
     private WebView web;
     private AudioManager audio;
     private ValueCallback<Uri[]> fileCallback;
     private LocalDate loadedOn;
     private long askedAt;
+    private Dictee dictee;
+    private String dicteeLang;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -137,6 +140,27 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void ecouter(String lang) {
+            runOnUiThread(() -> {
+                dicteeLang = lang;
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    listen();
+                    return;
+                }
+                askedAt = SystemClock.elapsedRealtime();
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, ASK_MIC);
+            });
+        }
+
+        @JavascriptInterface
+        public void arreter(boolean cancel) {
+            runOnUiThread(() -> {
+                if (dictee == null) return;
+                if (cancel) dictee.cancel(); else dictee.stop();
+            });
+        }
+
+        @JavascriptInterface
         public void barres(int red, int green, int blue, boolean light) {
             runOnUiThread(() -> {
                 int color = Color.rgb(red, green, blue);
@@ -150,6 +174,15 @@ public class MainActivity extends Activity {
                 decor.setSystemUiVisibility(light ? now | flags : now & ~flags);
             });
         }
+    }
+
+    private void listen() {
+        if (dictee != null) dictee.cancel();
+        dictee = new Dictee(this, dicteeLang, (type, value) -> {
+            if (!isDestroyed()) web.evaluateJavascript("window.voix&&voix(" + JSONObject.quote(type) + ","
+                    + (value instanceof String ? JSONObject.quote((String) value) : String.valueOf(value)) + ")", null);
+        });
+        dictee.start();
     }
 
     private void load() {
@@ -171,12 +204,15 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        // Le micro ne reste jamais ouvert quand l'app n'est plus devant.
+        if (dictee != null) dictee.leave();
         web.onPause();
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
+        if (dictee != null) dictee.cancel();
         web.destroy();
         super.onDestroy();
     }
@@ -257,13 +293,15 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
-        if (request != ASK_CALENDAR) return;
+        if (request != ASK_CALENDAR && request != ASK_MIC) return;
         boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         // Après deux refus, Android ne pose plus la question : on ouvre la page de réglages de l'app.
         if (!granted && SystemClock.elapsedRealtime() - askedAt < 500) {
             start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
         }
-        web.evaluateJavascript("window.revenir&&revenir()", null);
+        if (request == ASK_CALENDAR) web.evaluateJavascript("window.revenir&&revenir()", null);
+        else if (granted) listen();
+        else web.evaluateJavascript("window.voix&&voix('erreur','permission')", null);
     }
 
     private class Chrome extends WebChromeClient {

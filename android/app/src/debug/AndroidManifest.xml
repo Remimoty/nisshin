@@ -3,6 +3,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <service android:name=".FausseMusique" android:exported="true" />
+        <service android:name=".FausseVoix" android:exported="true">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+            </intent-filter>
+        </service>
         <activity-alias android:name=".FausseLexu" android:exported="true" android:label="Lexu"
             android:targetActivity=".MainActivity">
             <intent-filter>
