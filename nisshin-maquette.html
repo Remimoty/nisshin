@@ -70,6 +70,14 @@ header{gap:6px}header h1{font-size:19px}header .btn{padding:7px 9px}.chip svg{wi
 .frame{display:grid;place-items:center;min-height:190px;margin-bottom:10px;border:1px dashed var(--edge);border-radius:14px;overflow:hidden;cursor:pointer}.frame img{width:100%;max-height:360px;object-fit:contain}
 .btn.start{width:100%;padding:17px;border:0;color:#fff;font-weight:500;background:linear-gradient(110deg,#ee5a3f,#f2a541)}
 details{border-top:1px solid var(--edge);padding:10px 0}summary{cursor:pointer;padding:2px 0}details[open] summary{margin-bottom:10px}
+/* Accueil (w) et tuiles (h) : tout tient dans un écran, l'image et les tuiles absorbent la hauteur disponible. */
+[data-v] main{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+[data-v=w] main{padding:clamp(8px,1.8vh,16px) 16px}[data-v=h] main{padding-top:12px;padding-bottom:84px}
+.home{flex:1;gap:clamp(6px,1.3vh,14px);line-height:1.3}.home .panel{padding:clamp(6px,1.2vh,12px) 14px}.home h3{margin:0 0 4px}.home p{margin:4px 0;font-size:14px}
+.home .art{flex:1;display:flex;flex-direction:column}.home .frame{flex:1;position:relative;min-height:44px;margin-bottom:6px}.home .frame img{position:absolute;inset:0;height:100%;max-height:none}
+.home .btn.start{padding:clamp(11px,2vh,17px)}
+[data-v=h] header{margin-bottom:10px}[data-v=h] main>.panel{padding:8px 14px}[data-v=h] main>.panel h3{margin:0 0 2px}
+[data-v=h] .grid{flex:1;grid-auto-rows:1fr}[data-v=h] .tile{min-height:60px;padding:4px 6px;font-size:clamp(14px,2.1vh,16px);line-height:1.2;gap:clamp(2px,.8vh,6px)}[data-v=h] .tile svg{width:clamp(30px,5vh,42px);height:clamp(30px,5vh,42px);padding:clamp(5px,.9vh,8px)}
 </style></head><body><main id="app"></main><script>
 const EMO="Joie,Bonheur,Sérénité,Reconnaissance,Fierté,Motivation,Tristesse,Déception,Nostalgie,Solitude,Ennui,Stress,Anxiété,Colère,Frustration,Autre";
 const T=[
@@ -322,7 +330,7 @@ function slider(r,id,k,x,tap){const w=el("div","slide",null,r),i=el("input",0,nu
 const paint=set=>{const v=+i.value,c=!set?"#7d8794":flat?`color-mix(in srgb,var(--c) ${25+v*7.5}%,#7d8794)`:`hsl(${(bad?10-v:v)*12},${55+Math.abs(v-5)*7}%,55%)`;i.style.accentColor=out.style.color=c;out.textContent=set?v:"–"};paint(x!=null);i.oninput=()=>paint(true);i.onchange=i.onpointerup=()=>tap(+i.value);
 if(x!=null)btn("chip","×",w,0,()=>tap(null)).setAttribute("aria-label","Effacer la note")}
 const CIRC=["Cercle","#d0607e",[]],RELS=["Famille","Amis","Connaissances","Autre"];
-function logo(h){const t=el("h1",0,null,h);t.innerHTML='<svg viewBox="0 0 32 32" width="30" height="30" style="vertical-align:-8px;margin-right:8px"><circle cx="16" cy="16" r="8" fill="#ee5a3f"/><path d="M25 7a13 13 0 1 0 4 10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>nisshin <span style="font-size:12px;opacity:.6">日新</span>';t.style.letterSpacing=".08em"}
+function logo(h,short){const t=el("h1",0,null,h);t.innerHTML='<svg viewBox="0 0 32 32" width="30" height="30" style="vertical-align:-8px;margin-right:8px"><circle cx="16" cy="16" r="8" fill="#ee5a3f"/><path d="M25 7a13 13 0 1 0 4 10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>'+(short?'<span lang="ja">日新</span>':'nisshin <span lang="ja" style="font-size:12px;opacity:.6">日新</span>');if(short){t.setAttribute("aria-label","Nisshin");t.style.cssText="white-space:nowrap;font-size:22px";t.firstChild.style.width="30px"};t.style.letterSpacing=".08em"}
 const editing=new Set();
 function fold(r,text,open){const b=btn("chip","",r,0,()=>{open();draw()});b.innerHTML=ico("Modifier");b.append(" "+text);b.style.margin="4px 6px 0 0";b.setAttribute("aria-label","Modifier "+text)}
 let intro=true,ac=null,beat=null,mood=0,playing=false;
@@ -336,7 +344,7 @@ function welcome(){const w=el("div","home",null,app);logo(w);const bar_=el("div"
 const pick=a=>a[Math.random()*a.length|0],card=(c,title)=>{const p=el("div","g panel",null,w);p.style.cssText="--c:"+c;if(title)el("h3",0,title,p);return p};
 demo??={sky:pick(["Soleil","Pluie","Vent"]),ev:[pick(["09:00 Repérage photo","10:30 Rendez-vous client","Matin libre"]),pick(["15:00 Karting","18:30 Guitare","21:00 Montage"])]};
 const hi=card("#f2a541",(new Date().getHours()<18?"Bonjour":"Bonsoir")+" Rémi"),m=el("div","sky",null,hi);m.innerHTML=ico(demo.sky);m.append(demo.sky+" · exemple");
-const [t,by,fact]=ARTS[Math.floor(Date.now()/864e5)%ARTS.length],a=card("#ee5a3f","L’œuvre du jour"),src=(db.art??={})[t],lab=el("label","frame",null,a),f=el("input",0,null,lab);f.type="file";f.accept="image/*";f.hidden=true;
+const [t,by,fact]=ARTS[Math.floor(Date.now()/864e5)%ARTS.length],a=card("#ee5a3f","L’œuvre du jour"),_=a.classList.add("art"),src=(db.art??={})[t],lab=el("label","frame",null,a),f=el("input",0,null,lab);f.type="file";f.accept="image/*";f.hidden=true;
 if(src){const im=el("img",0,null,lab);im.src=src;im.alt=t}else el("span",0,"Touche pour ajouter l’image",lab);
 f.onchange=()=>f.files[0]&&shrink(f.files[0],d=>{db.art[t]=d;save();draw()});
 el("div",0,t,a);el("small",0,by,a);el("p",0,fact,a);
@@ -372,9 +380,9 @@ function look(){const b=document.body;for(const k of ["bw","op"]){db[k]==null?b.
 let sx=null,sy=0;
 addEventListener("touchstart",e=>{sx=e.target.closest("input,textarea,nav")?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 addEventListener("touchend",e=>{if(sx==null||!GR.includes(cur))return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)<80||Math.abs(e.changedTouches[0].clientY-sy)>50)return;const i=GR.indexOf(cur)+(dx<0?1:-1);if(!GR[i])return;clearTimeout(timer);if(flow!=null&&i<steps().length)go(i);else{flow=null;cur=GR[i];chart=false;draw();scrollTo(0,0)}},{passive:true});
-function draw(){look();tint();Object.assign(document.body.dataset,{s:db.skin||"",f:db.font||"",r:db.rad||""});bar();const y=scrollY;app.textContent="";if(intro){document.querySelector("nav")?.remove();welcome();return}const head=el("header",0,null,app);
+function draw(){look();tint();Object.assign(document.body.dataset,{s:db.skin||"",f:db.font||"",r:db.rad||""});bar();const y=scrollY;app.textContent="";if(intro)document.body.dataset.v="w";else if(!cur)document.body.dataset.v="h";else delete document.body.dataset.v;if(intro){document.querySelector("nav")?.remove();welcome();return}const head=el("header",0,null,app);
 const th=id=>T.find(t=>t[0]==id);
-if(!cur){logo(head);cal(head);const au=pic(btn("btn","",head,0,()=>{intro=true;draw();scrollTo(0,0)}),"Aube","Page d’accueil");au.style.cssText="border:2px solid #f2a541;color:#f2a541";play(head);hello();
+if(!cur){logo(head,true);cal(head);const au=pic(btn("btn","",head,0,()=>{intro=true;draw();scrollTo(0,0)}),"Aube","Page d’accueil");au.style.cssText="border:2px solid #f2a541;color:#f2a541";play(head);hello();
 const g=el("div","grid",null,app);GR.forEach(t=>{const b=btn("g tile",null,g,0,()=>{cur=t;chart=false;draw();scrollTo(0,0)});b.style.setProperty("--c",t[1]);b.insertAdjacentHTML("beforeend",ico(t[0]));el("span",0,t[0],b);const n=t[2].reduce((s,i)=>s+Object.keys(vals(i)).length,0);const fin=ended(t);if(fin)b.classList.add("end");});return}
 pic(btn("btn","",head,0,()=>{clearTimeout(timer);flow=null;cur=null;draw()}),"Retour","Retour");el("h1",0,cur[0],head);if(cur==LIB||cur==VOICE||cur==SET||cur==CIRC){cur==LIB?library():cur==SET?settings():cur==CIRC?circle():voice();scrollTo(0,y);return}
 play(head);pic(btn("btn","",head,0,()=>{chart=!chart;draw()}),chart?"Saisie":"Courbe",chart?"Saisie":"Courbe");
