@@ -25,7 +25,7 @@ def label(node):
 
 def shot(name):
     with open(f"{shots}/{name}.png", "wb") as f:
-        f.write(adb("exec-out", "screencap", "-p"))
+        f.write(adb("exec-out", "screencap", "-p", check=False))
 
 
 def find(text, seconds=90):
@@ -38,8 +38,10 @@ def find(text, seconds=90):
                 tap(n)
         for n in nodes:
             if label(n).startswith(text):
+                print("Vu :", text, flush=True)
                 return n
         time.sleep(2)
+    print("Émulateur :", adb("devices").decode())
     shot("echec")
     print("Visible :", [label(n) for n in nodes if label(n)])
     print(adb("logcat", "-d", "-t", "150", "AndroidRuntime:E", "chromium:I", "*:S").decode(errors="replace"))
