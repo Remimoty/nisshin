@@ -118,6 +118,41 @@ log = adb("logcat", "-d").decode(errors="replace")
 assert re.search(r"START u0 .*cmp=fr\.nisshin\.app/\.FausseLexu", log), "Lexu ne s'ouvre pas dans son appli"
 print("Lexu ouverte dans son appli", flush=True)
 
+# Musique : pause, lecture et suivant doivent commander un autre lecteur sans quitter l'app.
+def player_got(word):
+    for _ in range(10):
+        if word in adb("logcat", "-d", "-s", "FausseMusique:I").decode(errors="replace"):
+            return adb("logcat", "-c")
+        time.sleep(1)
+    sys.exit(f"Le lecteur n'a pas reçu : {word}")
+
+
+launch()
+tap(find("Réglages"))
+adb("shell", "input", "swipe", "270", "800", "270", "300", "600")
+time.sleep(2)
+tap(find("Ma playlist"))
+tap(next(n for n in screen() if n.get("class") == "android.widget.EditText"))
+adb("shell", "input", "text", "tidal.com/playlist/ab")
+find("✓ Enregistrée")
+shot("6-reglages")
+adb("shell", "am", "startservice", "-n", f"{APP}/.FausseMusique")
+player_got("LECTURE")
+tap(find("Accueil"))
+adb("shell", "input", "keyevent", "HOME")
+time.sleep(2)
+launch()
+tap(find("Mettre en pause"))
+player_got("PAUSE")
+tap(find("Lancer ma playlist"))
+player_got("LECTURE")
+tap(find("Morceau suivant"))
+player_got("SUIVANT")
+find("Sommeil et rêves")
+shot("7-musique")
+adb("shell", "am", "stopservice", "-n", f"{APP}/.FausseMusique")
+print("Musique commandée sans quitter l'app", flush=True)
+
 # Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
 adb("shell", "am", "force-stop", APP)
 adb("logcat", "-c")
