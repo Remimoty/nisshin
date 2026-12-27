@@ -161,7 +161,6 @@ tap(find("Morceau suivant"))
 player_got("SUIVANT")
 find("Sommeil et rêves")
 shot("7-musique")
-adb("shell", "am", "stopservice", "-n", f"{APP}/.FausseMusique")
 print("Musique commandée sans quitter l'app", flush=True)
 
 # Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
