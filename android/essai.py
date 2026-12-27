@@ -63,6 +63,16 @@ def tap(node):
     time.sleep(2)
 
 
+def tap_field():
+    for _ in range(20):
+        for n in screen():
+            if n.get("class") == "android.widget.EditText":
+                return tap(n)
+        time.sleep(1)
+    shot("echec")
+    sys.exit("Champ de texte introuvable")
+
+
 def launch():
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 
@@ -102,8 +112,7 @@ shot("4-apres-mise-a-jour")
 # Récit : trié puis enregistré. Le clavier de l'émulateur ne tape pas les accents.
 adb("shell", "input", "keyevent", "BACK")
 tap(find("Raconte"))
-field = next(n for n in screen() if n.get("class") == "android.widget.EditText")
-tap(field)
+tap_field()
 adb("shell", "input", "text", "couru%s30%smin")
 tap(find("Ranger"))
 tap(find("Enregistrer dans ma journée"))
@@ -127,12 +136,14 @@ def player_got(word):
     sys.exit(f"Le lecteur n'a pas reçu : {word}")
 
 
+adb("shell", "am", "force-stop", APP)
 launch()
+tap(find("Commencer la journée"))
 tap(find("Réglages"))
 adb("shell", "input", "swipe", "270", "800", "270", "300", "600")
 time.sleep(2)
 tap(find("Ma playlist"))
-tap(next(n for n in screen() if n.get("class") == "android.widget.EditText"))
+tap_field()
 adb("shell", "input", "text", "tidal.com/playlist/ab")
 find("✓ Enregistrée")
 shot("6-reglages")
