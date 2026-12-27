@@ -70,6 +70,10 @@ def open_mental():
 
 # Sans ça, « Pixel Launcher ne répond pas » recouvre l'écran quand l'émulateur est lent.
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+# Pas de vraie carte graphique ici : à pleine résolution, les flous de la page bloquent l'émulateur.
+adb("shell", "wm", "size", "540x1200")
+adb("shell", "wm", "density", "210")
+time.sleep(10)
 adb("install", v1)
 launch()
 find("Commencer la journée")
@@ -81,7 +85,7 @@ shot("2-saisie")
 adb("shell", "input", "keyevent", "BACK")
 find("Sommeil et rêves")
 top = int(re.findall(r"\d+", find("Page d’accueil").get("bounds"))[1])
-assert top >= 60, f"Le contenu passe sous la barre d'état ({top} px)"
+assert top >= 30, f"Le contenu passe sous la barre d'état ({top} px)"
 shot("3-retour")
 time.sleep(8)  # laisse le stockage s'écrire sur le disque
 
