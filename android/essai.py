@@ -1,5 +1,5 @@
 """Essai sur émulateur : saisir une émotion, mettre à jour l'app, vérifier qu'elle est toujours là."""
-import os, re, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 v1, v2, shots = sys.argv[1:]
@@ -248,6 +248,50 @@ else:
     sys.exit("Pas de relevé météo")
 shot("9-accueil")
 print("Météo reçue", flush=True)
+
+# Copie : créer le fichier par le sélecteur d'Android, vérifier son contenu, puis le relire après une réinstallation.
+def open_copy():
+    tap(find("Réglages"))
+    for _ in range(4):
+        adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
+    time.sleep(2)
+    tap(find("Google Drive"))
+    adb("shell", "input", "swipe", "270", "900", "270", "500", "400")
+    time.sleep(2)
+
+
+def in_downloads():
+    # Le sélecteur s'ouvre parfois ailleurs : on passe par son menu.
+    if not any(label(n) in ("Downloads", "Files in Downloads") for n in screen()):
+        tap(find("Show roots", foreign=True))
+        tap(find("Downloads", foreign=True))
+
+
+tap(find("Commencer la journée"))
+open_copy()
+tap(find("Connecter Google Drive"))
+in_downloads()
+tap(next(n for n in screen() if label(n).upper() == "SAVE"))
+find("✓ Copie automatique")
+find("Dernière copie")
+shot("10-copie")
+saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
+assert '"Joie"' in saved and '"Cardio"' in saved and json.loads(saved)["d"], saved[:300]
+adb("uninstall", APP)
+adb("install", v2)
+launch()
+tap(find("Commencer la journée"))
+open_copy()
+tap(find("J'ai déjà une sauvegarde"))
+in_downloads()
+tap(find("nisshin-sauvegarde.json", foreign=True))
+tap(find("Remplacer par la sauvegarde"))
+tap(find("Accueil"))
+tap(find("Mental"))
+find("Joie : pourquoi")
+print("Copie écrite, puis journal retrouvé après réinstallation", flush=True)
+tap(find("Accueil"))
+tap(find("Page d’accueil"))
 
 # Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
 adb("shell", "am", "force-stop", APP)

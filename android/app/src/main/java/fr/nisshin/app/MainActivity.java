@@ -40,6 +40,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.temporal.JulianFields;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 public class MainActivity extends Activity {
@@ -47,9 +48,16 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final Set<String> METEO = Set.of("api.open-meteo.com", "geocoding-api.open-meteo.com");
+    // Même si un texte piégé arrivait dans la page, elle ne pourrait parler qu'à la météo.
+    private static final String CSP = "default-src 'none'; script-src 'unsafe-inline'; "
+            + "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; "
+            + "connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; "
+            + "base-uri 'none'; form-action 'none'";
     private static final int PICK_FILE = 1;
     private static final int ASK_CALENDAR = 2;
     private static final int ASK_MIC = 3;
+    private static final int NEW_COPY = 4;
+    private static final int OLD_COPY = 5;
 
     private WebView web;
     private AudioManager audio;
@@ -57,6 +65,7 @@ public class MainActivity extends Activity {
     private LocalDate loadedOn;
     private long askedAt;
     private Dictee dictee;
+    private Copie copie;
     private String dicteeLang;
 
     @Override
@@ -64,6 +73,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         FrameLayout root = new FrameLayout(this);
         audio = getSystemService(AudioManager.class);
+        copie = new Copie(this, (type, value) -> tell("copie", type, value));
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.fond));
         root.addView(web, new FrameLayout.LayoutParams(
@@ -161,6 +171,37 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String copieLieu() {
+            return copie.place();
+        }
+
+        @JavascriptInterface
+        public void copieEcrire(String journal) {
+            copie.write(journal);
+        }
+
+        @JavascriptInterface
+        public void copieChoisir(boolean existing) {
+            runOnUiThread(() -> {
+                try {
+                    startActivityForResult(Copie.picker(existing), existing ? OLD_COPY : NEW_COPY);
+                } catch (ActivityNotFoundException e) {
+                    tell("copie", "rate", null);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void copieAdopter() {
+            copie.adopt();
+        }
+
+        @JavascriptInterface
+        public void copieOublier() {
+            copie.forget();
+        }
+
+        @JavascriptInterface
         public void barres(int red, int green, int blue, boolean light) {
             runOnUiThread(() -> {
                 int color = Color.rgb(red, green, blue);
@@ -176,12 +217,18 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void listen() {
-        if (dictee != null) dictee.cancel();
-        dictee = new Dictee(this, dicteeLang, (type, value) -> {
-            if (!isDestroyed()) web.evaluateJavascript("window.voix&&voix(" + JSONObject.quote(type) + ","
+    /** Appelle une fonction de la page. Le texte passe par JSONObject.quote : il ne peut pas devenir du code. */
+    private void tell(String function, String type, Object value) {
+        runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            web.evaluateJavascript("window." + function + "&&" + function + "(" + JSONObject.quote(type) + ","
                     + (value instanceof String ? JSONObject.quote((String) value) : String.valueOf(value)) + ")", null);
         });
+    }
+
+    private void listen() {
+        if (dictee != null) dictee.cancel();
+        dictee = new Dictee(this, dicteeLang, (type, value) -> tell("voix", type, value));
         dictee.start();
     }
 
@@ -227,8 +274,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
-        if (request != PICK_FILE || fileCallback == null) return;
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+        if (uri != null && request == NEW_COPY) copie.create(uri);
+        if (uri != null && request == OLD_COPY) copie.read(uri);
+        if (request != PICK_FILE || fileCallback == null) return;
         fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
         fileCallback = null;
     }
@@ -301,7 +350,7 @@ public class MainActivity extends Activity {
         }
         if (request == ASK_CALENDAR) web.evaluateJavascript("window.revenir&&revenir()", null);
         else if (granted) listen();
-        else web.evaluateJavascript("window.voix&&voix('erreur','permission')", null);
+        else tell("voix", "erreur", "permission");
     }
 
     private class Chrome extends WebChromeClient {
@@ -349,8 +398,10 @@ public class MainActivity extends Activity {
                     : path.endsWith(".css") ? "text/css"
                     : path.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
             try {
-                return new WebResourceResponse(type, type.startsWith("text") ? "utf-8" : null,
+                WebResourceResponse file = new WebResourceResponse(type, type.startsWith("text") ? "utf-8" : null,
                         getAssets().open(path));
+                file.setResponseHeaders(Map.of("Content-Security-Policy", CSP));
+                return file;
             } catch (IOException e) {
                 return refused();
             }
