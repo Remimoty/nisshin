@@ -41,7 +41,11 @@ def find(text, seconds=150):
     print("Émulateur :", adb("devices").decode())
     shot("echec")
     print("Visible :", [label(n) for n in nodes if label(n)])
-    print(adb("logcat", "-d", "-t", "150", "AndroidRuntime:E", "chromium:I", "*:S").decode(errors="replace"))
+    print("--- Motif d'arrêt")
+    print(adb("shell", "dumpsys", "activity", "exit-info", APP, check=False).decode(errors="replace"))
+    log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
+    print("\n".join([l for l in log if re.search(APP + "|ANR in|FATAL|lowmemorykiller", l)][-60:]))
+    print("--- Fin")
     sys.exit(f"Introuvable à l'écran : {text}")
 
 
