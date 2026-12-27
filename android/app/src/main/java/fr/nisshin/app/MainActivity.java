@@ -5,13 +5,16 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
+import android.graphics.Color;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -65,9 +68,34 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " NisshinApp");
+        web.addJavascriptInterface(new Telephone(root), "Telephone");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         load();
+    }
+
+    /** Seule notre page, livrée avec l'app, est chargée ici : elle peut colorer les barres du téléphone. */
+    private class Telephone {
+        private final FrameLayout root;
+
+        Telephone(FrameLayout root) {
+            this.root = root;
+        }
+
+        @JavascriptInterface
+        public void barres(int red, int green, int blue, boolean light) {
+            runOnUiThread(() -> {
+                int color = Color.rgb(red, green, blue);
+                root.setBackgroundColor(color);
+                web.setBackgroundColor(color);
+                getWindow().setStatusBarColor(color);
+                getWindow().setNavigationBarColor(color);
+                int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                View decor = getWindow().getDecorView();
+                int now = decor.getSystemUiVisibility();
+                decor.setSystemUiVisibility(light ? now | flags : now & ~flags);
+            });
+        }
     }
 
     private void load() {
@@ -209,6 +237,7 @@ public class MainActivity extends Activity {
             if (!HOST.equals(url.getHost()) || url.getPath() == null) return null;
             String path = url.getPath().substring(1);
             String type = path.endsWith(".html") ? "text/html"
+                    : path.endsWith(".webp") ? "image/webp"
                     : path.endsWith(".css") ? "text/css"
                     : path.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
             try {

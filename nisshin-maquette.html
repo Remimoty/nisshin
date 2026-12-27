@@ -6,7 +6,7 @@
 <style>
 :root{--bg:#04070c;--ink:#f4f9ff;--soft:#a9bfd4;--glass:rgba(130,175,220,.08);--edge:rgba(195,228,255,.26);color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw,300) calc(16px*var(--fs,1))/1.4 Jost,sans-serif}
-body:before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(circle at 25% 25%,#1f6f9e66,transparent 32%),radial-gradient(circle at 80% 45%,#4b3a9255,transparent 30%),radial-gradient(circle at 35% 80%,#12695f55,transparent 32%),linear-gradient(115deg,transparent 40%,#bfe4ff14 47%,transparent 52%);filter:blur(30px)}
+body:before{content:"";position:fixed;left:-20%;right:-20%;top:calc(var(--H,100vh)*-.2);height:calc(var(--H,100vh)*1.4);z-index:-1;background:radial-gradient(circle at 25% 25%,#1f6f9e66,transparent 32%),radial-gradient(circle at 80% 45%,#4b3a9255,transparent 30%),radial-gradient(circle at 35% 80%,#12695f55,transparent 32%),linear-gradient(115deg,transparent 40%,#bfe4ff14 47%,transparent 52%);filter:blur(30px)}
 main{max-width:460px;margin:auto;padding:18px 16px 40px}
 h1{font-weight:var(--fw,300);font-size:calc(30px*var(--fs,1));margin:0;flex:1}h3{font-weight:calc(var(--fw,300) + 100);margin:20px 0 4px}
 header{display:flex;gap:10px;align-items:center;margin-bottom:14px}
@@ -34,7 +34,7 @@ svg{width:100%;overflow:visible}svg text{fill:var(--soft);font-size:calc(10px*va
 .tile{align-items:center;justify-content:center;text-align:center;gap:6px;min-height:128px}
 .tile svg{width:42px;height:42px;padding:8px;border-radius:50%;background:color-mix(in srgb,var(--c) 20%,transparent);stroke:var(--c);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tile,.panel{background:linear-gradient(145deg,var(--edge),transparent 35%,transparent 70%,color-mix(in srgb,var(--c,#8fd3f4) 22%,transparent)),var(--glass);box-shadow:inset 0 1px 1px var(--edge),0 10px 24px -12px #000d}
-body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+body:after{content:"";position:fixed;left:0;right:0;top:0;height:var(--H,100vh);pointer-events:none;opacity:.22;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
 .book{display:flex;gap:12px;padding:10px 0;align-items:flex-start}.cover{width:64px;height:96px;flex:none;border-radius:6px;object-fit:cover;border:1px solid var(--edge);background:var(--glass);display:grid;place-items:center;font-size:calc(12px*var(--fs,1));text-align:center;cursor:pointer}
 .delta{margin-left:8px;font-size:calc(13px*var(--fs,1));color:var(--soft);white-space:nowrap}.delta.up{color:#4ee08a}.delta.bad{color:#ff7d7d}
 main{padding-bottom:110px}
@@ -92,6 +92,33 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 summary:after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border-radius:50%;border:1.5px solid var(--soft);transition:background .25s,border-color .25s}details[open]>summary:after{background:#ee5a3f;border-color:#ee5a3f}
 .told{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--edge)}.told>div{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-line}.told small,.panel>small{color:var(--soft)}.told .chip{flex:none;max-width:45%}
 select.chip{appearance:none;-webkit-appearance:none;color:var(--ink);font:inherit}select option{background:var(--bg);color:var(--ink)}
+/* Le fond d'un panneau ne dépend plus de sa hauteur : ouvrir un menu ne le modifie pas. */
+.panel{background:linear-gradient(145deg,var(--edge),transparent 150px),linear-gradient(color-mix(in srgb,var(--c,#8fd3f4) 9%,transparent) 0 0),var(--glass)}
+/* Aucune sélection ni surbrillance au toucher ; seuls les champs de saisie restent modifiables. */
+*{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}img,a{-webkit-user-drag:none}
+/* Accueil : œuvre, mot du jour, agenda */
+.home{position:relative}.tools{position:absolute;right:0;top:0;display:flex;gap:6px}.tools .btn{padding:7px 9px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:calc(14px*var(--fs,1))}.home .frame{width:100%;padding:0;background:none;color:inherit;border:0;border-radius:10px;min-height:60px}.home .frame img{object-fit:contain}
+.home .chips{gap:6px}.art .chip{padding:3px 11px;font-size:calc(14px*var(--fs,1))}.home p{line-height:1.25}
+.zoom{position:fixed;inset:0;z-index:20;background:#000;border:0;padding:0}.zoom img{width:100%;height:100%;object-fit:contain}
+.quiz img{display:block;width:100%;max-height:240px;object-fit:contain;border-radius:10px}.quiz p{margin:10px 0}.quiz .chip{text-align:left;border-radius:14px}.quiz .btn{margin-top:10px}
+[data-s=japan] .grid .tile.end{color:#fff}
+/* Mode clair */
+body[data-m=light]{--bg:#eef2f7;--ink:#17212b;--soft:#526170;--glass:rgba(255,255,255,.75);--edge:rgba(45,75,105,.2);color-scheme:light}
+body[data-m=light]:after{opacity:.1}body[data-m=light] :is(.tile,.panel){background:linear-gradient(145deg,#fff,transparent 150px),color-mix(in srgb,var(--c,#8fd3f4) 10%,#ffffffc4);box-shadow:0 8px 20px -14px #27405a80}
+body[data-m=light] .grid .tile.end{color:#fff;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 70%,#000))}
+body[data-m=light] .tile:not(.end) svg{stroke:color-mix(in srgb,var(--c) 80%,#000)}
+body[data-m=light] .delta.up{color:#157a3c}body[data-m=light] .delta.bad{color:#c22f2f}
+body[data-m=light][data-s=noir]{--bg:#fff}body[data-m=light][data-s=noir] :is(.tile,.panel){background:#fff;box-shadow:none}
+body[data-m=light][data-s$=min]{--bg:#fafafa}body[data-m=light][data-s$=min] :is(.tile:not(.end),.panel){background:none;box-shadow:none}
+body[data-m=light][data-s=max] .tile:not(.end){background:linear-gradient(150deg,color-mix(in srgb,var(--c) 60%,#fff),color-mix(in srgb,var(--c) 25%,#fff))}
+body[data-m=light][data-s=liquid] :is(.tile:not(.end),.panel,nav,.btn:not(.start)){background:rgba(255,255,255,.5);box-shadow:inset 1px 1px 1px #fff,0 12px 26px -16px #27405a99}
+body[data-m=light][data-s=material]{--bg:#f7f4fb}body[data-m=light][data-s=material] .tile:not(.end){background:color-mix(in srgb,var(--c) 24%,#fff);box-shadow:none}body[data-m=light][data-s=material] .panel{background:#fff;box-shadow:none}
+body[data-m=light][data-s=spotify]{--bg:#fff}body[data-m=light][data-s=spotify] :is(.tile:not(.end),.panel){background:#f2f2f2;box-shadow:none}
+body[data-m=light][data-s=notion]{--bg:#fff}body[data-m=light][data-s=notion] :is(.tile:not(.end),.panel){background:#fff;box-shadow:none}
+body[data-m=light][data-s=clay]{--bg:#e4e8f4}body[data-m=light][data-s=clay] :is(.tile:not(.end),.panel,.btn:not(.start)){background:#f0f2fb;box-shadow:inset 3px 3px 8px #fff,inset -5px -5px 12px #aab3d044,0 12px 22px -10px #6b769980}body[data-m=light][data-s=clay] .tile:not(.end){background:color-mix(in srgb,var(--c) 28%,#f4f6ff)}
+body[data-m=light][data-s=flat] .panel{background:#fff;box-shadow:none}body[data-m=light][data-s=flat] .tile:not(.end){background:color-mix(in srgb,var(--c) 38%,#fff);box-shadow:none}
+body[data-m=light][data-s=japan]{--bg:#f4eee3;--ink:#33292b;--soft:#7d6d68;--edge:#e3d3c3}
 </style></head><body><main id="app"></main><script>
 /* Français = clés des données enregistrées ; l'anglais n'est appliqué qu'à l'affichage. */
 const EN=new Map(`Sommeil et rêves|Sleep and dreams
@@ -439,7 +466,6 @@ Activités créatives|Creative activities
 Heures dehors|Hours outside
 Avancée (1 = oui)|Progress (1 = yes)
 Importance /10|Importance /10
-Journée (1 à 3)|Day (1 to 3)
 Rien à afficher. Remplis une journée et reviens.|Nothing to show yet. Fill in a day and come back.
 7 jours vs les 7 d'avant|7 days vs the previous 7
 Terminé|Finished
@@ -543,24 +569,7 @@ Effacer la note|Clear the rating
 Pause|Pause
 Lancer ma playlist|Play my playlist
 Changer d'ambiance|Change ambience
-La Grande Vague de Kanagawa|The Great Wave off Kanagawa
-Hokusai, vers 1831|Hokusai, c. 1831
-Le vrai sujet se cache au fond : le mont Fuji, minuscule, cadré par la vague.|The real subject hides in the background: tiny Mount Fuji, framed by the wave.
-Le Voyageur contemplant une mer de nuages|Wanderer above the Sea of Fog
-C. D. Friedrich, vers 1818|C. D. Friedrich, c. 1818
-Le personnage de dos t’invite à regarder à sa place : un truc à tester en plan.|The figure seen from behind invites you to look in his place: worth trying in a shot.
-La Jeune Fille à la perle|Girl with a Pearl Earring
-Vermeer, vers 1665|Vermeer, c. 1665
-C’est une tronie, une étude d’expression, pas le portrait d’une personne identifiée.|It is a tronie, a study of expression, not the portrait of a known person.
-La Nuit étoilée|The Starry Night
-Van Gogh, 1889|Van Gogh, 1889
-Peinte à Saint-Rémy-de-Provence, de mémoire et d’observation mêlées.|Painted in Saint-Rémy-de-Provence, mixing memory and observation.
-Impression, soleil levant|Impression, Sunrise
-Monet, 1872|Monet, 1872
-Son titre a donné son nom à l’impressionnisme, d’abord par moquerie.|Its title gave Impressionism its name, at first as mockery.
 L’œuvre du jour|Artwork of the day
-Touche pour ajouter l’image|Tap to add the image
-Trouver l’image|Find the image
 Agenda · exemple|Calendar · example
 09:00 Repérage photo|09:00 Photo scouting
 10:30 Rendez-vous client|10:30 Client meeting
@@ -594,11 +603,69 @@ Marquer comme terminée|Mark as done
 Précédent|Previous
 Suivant|Next
 Terminer|Finish
-Essentiel rempli, la suite arrive. Touche l'écran pour rester.|Essentials filled in, moving on. Tap the screen to stay.`.split("\n").map(l=>l.split("|")));
+Essentiel rempli, la suite arrive. Touche l'écran pour rester.|Essentials filled in, moving on. Tap the screen to stay.
+Neutre|Neutral
+État au réveil|How I woke up
+Énergie débordante|Bursting with energy
+Énergie au réveil|Energy on waking
+Normal|Normal
+Lourd|Heavy
+Mou|Sluggish
+Quantité mangée|Amount eaten
+Trop|Too much
+Esprit|State of mind
+Libre|Free
+Pensif|Thoughtful
+Encombré|Cluttered
+Petit bonheur du jour|Little joy of the day
+Exercice pour le cerveau|Brain exercise
+Logique|Logic
+Mémoire|Memory
+Mots croisés|Crosswords
+Échecs|Chess
+Calcul|Mental arithmetic
+Durée exercice cérébral|Brain exercise duration
+Ressenti au travail|How work felt
+Bonne journée|Good day
+Envie de changer|Want a change
+Besoin de vacances|Need a holiday
+Horrible|Awful
+Pas travaillé|Day off
+Envie d'achat|Something I want to buy
+Ressenti des relations|How relationships felt
+Amour|Love
+Quantité de lecture|Amount of reading
+Pas du tout|None
+Peu|A little
+Beaucoup|A lot
+Note de la journée|Day rating
+Note de la journée /10|Day rating /10
+Cadre de la journée|Setting of the day
+Chez moi|At home
+Routine|Routine
+Sortie|Outing
+Voyage|Trip
+Quotidien|Daily life
+L’œuvre d’hier|Yesterday’s artwork
+En savoir plus|Learn more
+♥ J’aime|♥ I like it
+Pas pour moi|Not for me
+‹ Hier|‹ Yesterday
+Aujourd’hui ›|Today ›
+Mot du jour|Word of the day
+La question du jour|Question of the day
+La question de ce jour-là|That day’s question
+Écris le mot|Write the word
+Valider|Check
+Mode|Mode
+Sombre|Dark
+Clair|Light`.split("\n").map(l=>l.split("|")));
 const L=(f,e)=>db.lang=="en"?e:f,raw=s=>({raw:s});function tr(s){return db.lang=="en"&&EN.get(s)||s}
-const EMO="Joie,Bonheur,Sérénité,Reconnaissance,Fierté,Motivation,Tristesse,Déception,Nostalgie,Solitude,Ennui,Stress,Anxiété,Colère,Frustration,Autre";
+const EMO="Neutre,Joie,Bonheur,Sérénité,Reconnaissance,Fierté,Motivation,Tristesse,Déception,Nostalgie,Solitude,Ennui,Stress,Anxiété,Colère,Frustration,Autre";
 const T=[
-["som","Sommeil","#5b7fd6",`t:Heure du coucher
+["som","Sommeil","#5b7fd6",`o:État au réveil=Fatigué,Normal,En forme,Énergie débordante
+n:Énergie au réveil
+t:Heure du coucher
 t:Heure du réveil
 n:Qualité du sommeil
 y:Réveils nocturnes
@@ -608,7 +675,7 @@ y:Souvenir d'un rêve
 >m:Type de rêve=Agréable,Étrange,Cauchemar,Récurrent,Lucide
 >m:Émotion du rêve=${EMO}
 >x:Description du rêve`],
-["san","Santé","#2a9d8f",`m:État physique=En forme,Fatigué,Douleur,Maux de tête,Problème digestif,Problème de peau
+["san","Santé","#2a9d8f",`m:État physique=En forme,Normal,Fatigué,Léger,Lourd,Mou,Douleur,Maux de tête,Problème digestif,Problème de peau
 >x:Localisation
 >n:Intensité
 >d:Durée
@@ -639,7 +706,8 @@ c:Mobilité
 >d:Durée mobilité
 c:Activité inhabituelle
 >x:Quelle activité`],
-["ali","Alimentation","#7a9e3f",`m:Repas=Restaurant,Livré,Fait maison
+["ali","Alimentation","#7a9e3f",`o:Quantité mangée=Léger,Normal,Trop
+m:Repas=Restaurant,Livré,Fait maison
 c:Respect de mon objectif
 c:Mangé par faim
 c:Mangé par ennui
@@ -649,6 +717,10 @@ c:Faim excessive
 c:Au-delà de la satiété
 x:Commentaire`],
 ["men","Mental","#8b6fc0",`m:Émotions=${EMO}
+m:Esprit=Libre,Pensif,Encombré
+x:Petit bonheur du jour
+m:Exercice pour le cerveau=Logique,Mémoire,Mots croisés,Échecs,Calcul,Autre
+>d:Durée exercice cérébral
 n:Concentration
 n:Confiance en soi
 n:Charge mentale
@@ -660,7 +732,8 @@ y:Événement émotionnel
 >x:Émotion provoquée
 >n:Intensité
 >x:Réaction`],
-["tra","Travail","#3d8fb5",`m:Activités=Travail,Prospection,Réponse client,Devis,Facture,Paiement reçu,Relance,Montage,Tournage,Photo,Projet livré,Publication,Réseau,Administratif
+["tra","Travail","#3d8fb5",`m:Ressenti au travail=Bonne journée,Normal,Envie de changer,Besoin de vacances,Horrible,Pas travaillé
+m:Activités=Travail,Prospection,Réponse client,Devis,Facture,Paiement reçu,Relance,Montage,Tournage,Photo,Projet livré,Publication,Réseau,Administratif
 >t:Début
 >t:Fin
 >d:Temps travaillé
@@ -678,11 +751,13 @@ d:Concentration profonde`],
 k:Dépense (€)
 >x:Catégorie et description
 >o:Nature=Prévue,Imprévue
+x:Envie d'achat
 k:Revenu (€)
 >x:Origine et description
 k:Épargne ajoutée (€)
 k:Solde bancaire (€)`],
-["soc","Relations","#d0607e",`m:Interactions=Rencontre,Appel,Messages,Famille,Amis,Nouvelle rencontre,Conversation importante,Moment de qualité,Aide apportée,Aide reçue
+["soc","Relations","#d0607e",`m:Ressenti des relations=Normal,Joie,Colère,Amour
+m:Interactions=Rencontre,Appel,Messages,Famille,Amis,Nouvelle rencontre,Conversation importante,Moment de qualité,Aide apportée,Aide reçue
 >d:Durée
 >n:Qualité du moment
 y:Moment marquant
@@ -693,6 +768,7 @@ y:Moment marquant
 >d:Durée visionnage
 >n:Note
 >x:Commentaire
+o:Quantité de lecture=Pas du tout,Peu,Normal,Beaucoup
 m:Lecture=Livre,BD,Article,Livre commencé,Livre terminé
 >x:Titre et impression
 >k:Pages
@@ -717,7 +793,8 @@ d:Tablette
 m:Réseaux=TikTok,Instagram,Facebook,Reddit,YouTube,Autre
 >d:Temps sur les réseaux
 m:Comportements=Scroll sans but,Réseaux pour apprendre,Création,Tri / sauvegarde,Mails,Applis supprimées,Sans téléphone,Sans ordi`],
-["sor","Sorties","#4c9bd0",`m:Météo=Soleil,Nuageux,Pluie,Orage,Vent,Brouillard,Neige,Canicule,Froid
+["sor","Sorties","#4c9bd0",`m:Cadre de la journée=Chez moi,Travail,Routine,Sortie,Voyage,Famille,Amis
+m:Météo=Soleil,Nuageux,Pluie,Orage,Vent,Brouillard,Neige,Canicule,Froid
 k:Température (°C)
 m:Type de sortie=Cinéma,Musée,Concert,Boutiques,Karting,Bowling,Restaurant,Bar,Nature,Autre
 y:Sortie dehors
@@ -747,7 +824,8 @@ y:Obstacle
 >x:Description, lieu, personnes
 >n:Importance
 >n:Note`],
-["bil","Bilan","#567c91",`o:Journée=Difficile,Moyenne,Bonne
+["bil","Bilan","#567c91",`n:Note de la journée
+o:Journée=Difficile,Moyenne,Bonne
 m:Éléments=Fierté,Regret,Apprentissage,Moment à retenir
 x:Meilleur moment
 x:Pire moment
@@ -761,9 +839,9 @@ T.forEach(t=>{const root=[],st=[root];t[3].split("\n").forEach(l=>{const d=l.mat
 const sum=(v,a)=>{const x=a.map(k=>v[k]).filter(n=>n!=null);return x.length?x.reduce((p,q)=>p+q,0):null};
 const sleep=v=>{const a=v["Heure du coucher"],b=v["Heure du réveil"];if(!a||!b)return null;const m=s=>+s.slice(0,2)*60+ +s.slice(3);return(m(b)-m(a)+1440)%1440};
 const h=(v,a)=>{const s=sum(v,a);return s==null?null:s/60},num=k=>v=>v[k]??null,cnt=k=>v=>v[k]?.length??null;
-const M={som:["Heures de sommeil",v=>sleep(v)==null?null:sleep(v)/60],san:["Poids (kg)",(v,d)=>db.w[d.slice(0,7)]??null],spo:["Heures d'activité",v=>h(v,["Durée séance","Durée marche","Durée cardio","Durée étirements","Durée mobilité"])],ali:["Objectif respecté (1 = oui)",v=>Object.keys(v).length?+!!v["Respect de mon objectif"]:null],men:["Anxiété /10",num("Anxiété")],tra:["Productivité /10",num("Productivité")],fin:["Dépenses (€)",num("Dépense (€)")],soc:["Qualité des moments /10",num("Qualité du moment")],mai:["Rangement (0 à 3)",v=>v.Rangement?["Aucun","Léger","Moyen","Important"].indexOf(v.Rangement):null],loi:["Activités créatives",cnt("Créativité")],dev:["Découvertes",cnt("Découvertes")],tec:["Écran (heures)",v=>h(v,["Temps d'écran total"])],sor:["Heures dehors",v=>h(v,["Durée sortie"])],obj:["Avancée (1 = oui)",v=>v["Avancée sur un objectif"]==null?null:+(v["Avancée sur un objectif"]=="Oui")],exp:["Importance /10",num("Importance")],bil:["Journée (1 à 3)",v=>v.Journée?["Difficile","Moyenne","Bonne"].indexOf(v.Journée)+1:null]};
-const GR=[["Sommeil et rêves","#5b7fd6",["som"]],["Santé et sport","#e0763c",["san","spo"]],["Mental","#8b6fc0",["men"]],["Relations et sorties","#d0607e",["soc","sor"]],["Découvertes","#c25b9c",["loi","dev"]],["Numérique","#6675a8",["tec"]],["Plus","#567c91",["ali","tra","fin","mai","obj","exp","bil"]]];
-const KEY={som:T[0][3].map(f=>f.l),san:["État physique","Médicament pris"],spo:["Séance de sport","Marche"],men:["Émotions","Anxiété","Événement émotionnel"],soc:["Interactions","Moment marquant"],sor:["Type de sortie","Sortie dehors","Nouvel endroit"],loi:["Écrans","Lecture","Musique","Créativité"],dev:["Découvertes"],tec:["Temps d'écran total","Comportements"]},more={};
+const M={som:["Heures de sommeil",v=>sleep(v)==null?null:sleep(v)/60],san:["Poids (kg)",(v,d)=>db.w[d.slice(0,7)]??null],spo:["Heures d'activité",v=>h(v,["Durée séance","Durée marche","Durée cardio","Durée étirements","Durée mobilité"])],ali:["Objectif respecté (1 = oui)",v=>Object.keys(v).length?+!!v["Respect de mon objectif"]:null],men:["Anxiété /10",num("Anxiété")],tra:["Productivité /10",num("Productivité")],fin:["Dépenses (€)",num("Dépense (€)")],soc:["Qualité des moments /10",num("Qualité du moment")],mai:["Rangement (0 à 3)",v=>v.Rangement?["Aucun","Léger","Moyen","Important"].indexOf(v.Rangement):null],loi:["Activités créatives",cnt("Créativité")],dev:["Découvertes",cnt("Découvertes")],tec:["Écran (heures)",v=>h(v,["Temps d'écran total"])],sor:["Heures dehors",v=>h(v,["Durée sortie"])],obj:["Avancée (1 = oui)",v=>v["Avancée sur un objectif"]==null?null:+(v["Avancée sur un objectif"]=="Oui")],exp:["Importance /10",num("Importance")],bil:["Note de la journée /10",num("Note de la journée")]};
+const GR=[["Sommeil et rêves","#5b7fd6",["som"]],["Santé et sport","#e0763c",["san","spo"]],["Mental","#8b6fc0",["men"]],["Relations et sorties","#d0607e",["soc","sor"]],["Découvertes","#c25b9c",["loi","dev"]],["Numérique","#6675a8",["tec"]],["Quotidien","#c9973f",["ali","tra","bil"]],["Plus","#567c91",["fin","mai","obj","exp"]]];
+const KEY={som:["État au réveil","Énergie au réveil","Heure du coucher","Heure du réveil","Souvenir d'un rêve"],san:["État physique","Médicament pris"],spo:["Séance de sport","Marche","Cardio"],men:["Émotions","Esprit","Petit bonheur du jour","Exercice pour le cerveau","Anxiété","Événement émotionnel"],soc:["Ressenti des relations","Interactions","Moment marquant"],sor:["Cadre de la journée","Type de sortie","Sortie dehors","Nouvel endroit"],loi:["Écrans","Quantité de lecture","Lecture","Musique","Créativité"],dev:["Découvertes"],tec:["Temps d'écran total","Comportements"],ali:["Quantité mangée","Repas"],tra:["Ressenti au travail"],bil:["Note de la journée"],fin:["Dépense (€)","Envie d'achat"],mai:["Rangement"],obj:["Avancée sur un objectif"],exp:["Moment particulier"]},more={};
 let db={d:{},w:{}};try{db=JSON.parse(localStorage.givre)||db}catch(e){}
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let day=iso(new Date()),cur=null,chart=false,last="";
@@ -780,7 +858,7 @@ if(f.t=="c"){const b=btn("chk"+(last==k?" pop":""),null,r,x,()=>tap(!x));el("spa
 else{const L=el("label","lab",k,r);if("nkdw".includes(f.t))delta(L,f,id);
 if(f.t=="n")slider(r,id,k,x,tap);else if("yom".includes(f.t)){const c=el("div","chips"+(f.t=="n"?" notes":""),null,r),opts=f.t=="y"?["Oui","Non"]:f.t=="n"?[...Array(11).keys()]:f.o;
 opts.forEach(o=>{if(BR[k]?.includes(o))el("span","br",null,c);const on=f.t=="m"?x?.includes(o):x===o;btn("chip"+(last==k+o?" pop":""),o,c,on,()=>{if(f.t=="m"){const a=(x||[]).filter(q=>q!=o);if(!on)a.push(o);tap(a)}else tap(on?null:o)})});
-open=f.t=="y"?x=="Oui":f.t=="m"&&x?.some(o=>o!="En forme"&&(o!="Fatigué"))}
+open=f.t=="y"?x=="Oui":f.t=="m"&&x?.some(o=>!["En forme","Fatigué","Normal","Léger","Lourd","Mou"].includes(o))}
 else if(f.t=="d"){const c=el("div","dur",null,r);let a,b;const up=()=>{set(k,a.value===""&&b.value===""?null:+a.value*60+ +b.value);delta(L,f,id)};a=input("number",x==null?"":Math.floor(x/60),c,up);el("span",0,"h",c);b=input("number",x==null?"":x%60,c,up);el("span",0,"min",c)}
 else if(f.t=="w"){const m=day.slice(0,7);input("number",db.w[m],r,n=>{n===""?delete db.w[m]:db.w[m]=+n;save()})}
 else{const i=input({t:"time",x:"area",k:"number"}[f.t],x,r,n=>set(k,f.t=="k"&&n!==""?+n:n));if(f.t!="x")i.onchange=draw;open=f.t=="k"&&x!=null}}
@@ -790,7 +868,7 @@ const ok=pts.filter(p=>p[1]!=null).map(p=>p[1]),max=Math.max(1,...ok);el("h3",0,
 if(!ok.length){el("p",0,"Rien à afficher. Remplis une journée et reviens.",par);return}
 par.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 280 150">${pts.map(([d,n],i)=>`<text x="${i*20+10}" y="145" text-anchor="middle">${d}</text>`+(n==null?"":`<rect x="${i*20+4}" y="${130-Math.max(2,n/max*110)}" width="12" height="${Math.max(2,n/max*110)}" rx="6" fill="${cur[2]}"/><text x="${i*20+10}" y="${124-Math.max(2,n/max*110)}" text-anchor="middle">${+n.toFixed(1)}</text>`)).join("")}</svg>`);
 el("p",0,L("Moyenne des jours remplis : ","Average of filled days: ")+(ok.reduce((a,b)=>a+b)/ok.length).toFixed(1),par);const av=l=>{const v=l.map(p=>p[1]).filter(n=>n!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null};badge(el("p",0,"7 jours vs les 7 d'avant",par),av(pts.slice(7)),av(pts.slice(0,7)),["san","mai"].includes(cur[0])?0:["men","fin","tec"].includes(cur[0])?-1:1,nb,L(" en moyenne"," on average"))}
-const ICO={Aube:"M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.5 11l2 2M19.500 11l-2 2",Recap:"M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",Son:"M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",Pause:"M8 5v14M16 5v14",Lire:"M8 5l11 7-11 7z",Changer:"M5 5l10 7-10 7zM19 5v14",Modifier:"M5 19l1-4L16 5l3 3L9 18z",Soleil:"M12 8a4 4 0 1 0 .1 0zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",Pluie:"M7 14a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7zM8 17l-1 3M13 17l-1 3M17 17l-1 3",Vent:"M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7",Remplir:"M7 5l12 7-12 7z",Cercle:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5",Retour:"M14 5l-7 7 7 7",Courbe:"M4 19h16M5 15l4-5 4 3 6-7",Saisie:"M5 19l1-4L16 5l3 3L9 18z",Terminer:"M5 12l5 5 9-10",Rouvrir:"M5 12a7 7 0 1 0 2-5M7 3v4h4",Effacer:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",Calendrier:"M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4",Accueil:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",Raconte:"M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3","Réglages":"M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",Sommeil:"M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z","Santé":"M3 12h4l2-6 4 12 2-6h6",Mental:"M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zm0 0c0-5 4-7 8-7 0 5-3 7-8 7z",Relations:"M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z","Découvertes":"M12 3a9 9 0 1 0 .1 0zM15.5 8.5l-2 5-5 2 2-5z","Numérique":"M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",Plus:"M12 5v14M5 12h14","Bibliothèque":"M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-1 3 15-3 1z"};
+const ICO={Aube:"M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.5 11l2 2M19.500 11l-2 2",Recap:"M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",Son:"M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",Pause:"M8 5v14M16 5v14",Lire:"M8 5l11 7-11 7z",Changer:"M5 5l10 7-10 7zM19 5v14",Modifier:"M5 19l1-4L16 5l3 3L9 18z",Soleil:"M12 8a4 4 0 1 0 .1 0zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",Pluie:"M7 14a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7zM8 17l-1 3M13 17l-1 3M17 17l-1 3",Vent:"M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7",Remplir:"M7 5l12 7-12 7z",Cercle:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5",Retour:"M14 5l-7 7 7 7",Courbe:"M4 19h16M5 15l4-5 4 3 6-7",Saisie:"M5 19l1-4L16 5l3 3L9 18z",Terminer:"M5 12l5 5 9-10",Rouvrir:"M5 12a7 7 0 1 0 2-5M7 3v4h4",Effacer:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",Calendrier:"M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4",Accueil:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",Raconte:"M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3","Réglages":"M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",Sommeil:"M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z","Santé":"M3 12h4l2-6 4 12 2-6h6",Mental:"M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zm0 0c0-5 4-7 8-7 0 5-3 7-8 7z",Relations:"M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z","Découvertes":"M12 3a9 9 0 1 0 .1 0zM15.5 8.5l-2 5-5 2 2-5z","Numérique":"M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",Plus:"M12 5v14M5 12h14",Quotidien:"M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 5h-2M8 3v3M12 3v3","Bibliothèque":"M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-1 3 15-3 1z"};
 const ico=n=>`<svg viewBox="0 0 24 24"><path d="${ICO[n.split(" ")[0]]}"/></svg>`;
 const LIB=["Bibliothèque","#8a6d4b",[]];let tab="Livre",del=null;
 function cover(it,par){const lab=el("label",0,null,par),f=el("input",0,null,lab);f.type="file";f.accept="image/*";f.hidden=true;const c=el(it.img?"img":"div","cover",it.img?null:"+ photo",lab);if(it.img){c.src=it.img;c.alt=L("Couverture de ","Cover of ")+it.title}
@@ -804,7 +882,7 @@ function library(){const c=el("div","chips",null,app);c.style.setProperty("--c",
 (db.lib||[]).filter(x=>x.type==tab).forEach(x=>{const d=card(x,p,["Terminé","Arrêté","Reprendre"]);btn("btn",del==x?"Confirmer la suppression":"Supprimer",d,0,()=>{if(del==x){db.lib.splice(db.lib.indexOf(x),1);save()}else del=x;draw()})})}
 let flow=null,touched=false,timer;
 const steps=()=>GR.slice(0,-1);
-const full=g=>g[2].every(id=>{const v=vals(id);return T.find(t=>t[0]==id)[3].every(f=>f.t=="c"||!KEY[id].includes(f.l)||v[f.l]!=null)});
+const full=g=>g[2].every(id=>{const v=vals(id);return T.find(t=>t[0]==id)[3].every(f=>"cx".includes(f.t)||f.l=="Exercice pour le cerveau"||!KEY[id].includes(f.l)||v[f.l]!=null)});
 function go(i){clearTimeout(timer);touched=false;const s=steps();if(i>=s.length){flow=null;cur=null}else{flow=i;cur=s[i];chart=false}draw();scrollTo(0,0)}
 for(const e of ["pointerdown","input"])app.addEventListener(e,()=>clearTimeout(timer));
 const DOWN=["Fatigue au réveil","Anxiété","Charge mentale","Solitude","Procrastination","Dépense (€)","Temps d'écran total","Smartphone","Ordinateur","Télévision","Tablette","Temps sur les réseaux"],FLAT=["Température (°C)","Kilométrage","Poids du mois (kg)","Intensité","Difficulté","Calories (facultatif)","Calories cardio","Coût (€)","Distance (km)"];
@@ -824,7 +902,7 @@ W("ali",/\brestau(rant)?\b|\bresto\b/,"Repas",["Restaurant"]),W("ali",/livraison
 W("tra",/\bmontage\b|\bediting\b/,"Activités",["Montage"],"Temps travaillé"),W("tra",/\btourn(e|age)\b|\bfilming\b/,"Activités",["Tournage"],"Temps travaillé"),W("tra",/\bdevis\b/,"Activités",["Devis"]),W("tra",/\bfactures?\b|\binvoice/,"Activités",["Facture"]),W("tra",/prospect/,"Activités",["Prospection"]),W("tra",/travaill|\bboulot\b|\btaff?\b|au travail|\bworked\b|\bat work\b/,"Activités",["Travail"],"Temps travaillé"),
 W("soc",/telephon|\bappel(e|er|s)?\b|\bcalled\b|\bphone call/,"Interactions",["Appel"]),W("soc",/\bsms\b|\bmessages?\b|\btexted\b/,"Interactions",["Messages"]),W("soc",/\bamie?s?\b|\bpotes?\b|\bcop(ain|ine)s?\b|\bfriends?\b/,"Interactions",["Amis"]),W("soc",/\bfamille\b|\b(mere|pere|parents?|maman|papa|freres?|soeurs?|cousine?s?|oncle|tante|grand (mere|pere)|neveu|niece)\b|\bfamily\b|\b(mother|father|mom|mum|dad|brother|sister|uncle|aunt)\b/,"Interactions",["Famille"]),W("soc",/rencontre\b|\bmet\b/,"Interactions",["Rencontre"]),
 W("loi",/\bfilms?\b|\bmovies?\b/,"Écrans",["Film"],"Durée visionnage"),W("loi",/\bseries?\b|\bepisodes?\b/,"Écrans",["Série"],"Durée visionnage"),W("loi",/documentaires?|documentary/,"Écrans",["Documentaire"],"Durée visionnage"),W("loi",/\blivres?\b|\broman\b|\bj ai lu\b|\blecture\b|\bbooks?\b|\bnovel\b|\bi read\b/,"Lecture",["Livre"],"Durée lecture"),W("loi",/guitar/,"Musique",["Pratique"]),W("loi",/\bconcerts?\b/,"Musique",["Concert"]),W("loi",/jeux? video|\bconsole\b|playstation|\bxbox\b|nintendo|video ?games?/,"J'ai joué",true,"Durée jeu"),W("loi",/\bdessin/,"Créativité",["Dessin"],"Durée création"),W("loi",/\bj ai ecrit\b|\bi wrote\b/,"Créativité",["Écriture"],"Durée création"),
-W("dev",/\bappris\b|decouvert|\blearn(ed|t)\b|discovered/,"Découvertes",["Connaissance"]),W("dev",/podcast/,"Découvertes",["Podcast"]),
+W("dev",/\bappris\b|decouvert|\blearn(ed|t)\b|discovered/,"Découvertes",["Connaissance"]),W("men",/sudoku|mots (croises|fleches)|\bechecs\b|crossword|\bchess\b/,"Exercice pour le cerveau",["Autre"],"Durée exercice cérébral"),W("dev",/podcast/,"Découvertes",["Podcast"]),
 W("tec",/scroll/,"Comportements",["Scroll sans but"]),...["TikTok","Instagram","Facebook","Reddit","YouTube"].map(n=>W("tec",RegExp("\\b"+n.toLowerCase()+"\\b"),"Réseaux",[n],"Temps sur les réseaux")),W("tec",/temps d ecran|screen time/,null,null,"Temps d'écran total"),
 W("sor",/\bcinema\b/,"Type de sortie",["Cinéma"]),W("sor",/\bmusees?\b|\bmuseum/,"Type de sortie",["Musée"]),W("sor",/\bkarting\b/,"Type de sortie",["Karting"]),W("sor",/\bbowling\b/,"Type de sortie",["Bowling"]),W("sor",/\bbazars?\b|shopping|boutique/,"Type de sortie",["Boutiques"]),W("sor",/\bforet\b|\bplage\b|\bmontagne\b|\bforest\b|\bbeach\b|\bmountains?\b/,"Type de sortie",["Nature"]),
 ...Object.entries({Joie:/\bjoie\b|joyeu|\bcontente?\b|heureu|\bhappy\b|\bglad\b/,"Sérénité":/serein|\bapaise|\bpeaceful\b/,Reconnaissance:/reconnaissant|gratitude|\bgrateful/,"Fierté":/\bfiere?s?\b|\bfierte\b|\bproud\b/,Motivation:/motive/,Tristesse:/\btriste|\bpleure|\bsad\b|\bcried\b/,"Déception":/\bdecue?\b|\bdeception|disappoint/,Nostalgie:/nostalg/,Solitude:/senti seule?\b|solitude|\blonely\b/,Ennui:/ennuye|\bbored\b/,Stress:/\bstress/,"Anxiété":/anxi|angoiss/,"Colère":/colere|enerve|furieu|\bangry\b/,Frustration:/frustr/}).map(([o,re])=>W("men",re,"Émotions",[o])),W("men",/medit/,"Bien-être",["Méditation"])];
@@ -866,10 +944,10 @@ const VOICE=["Raconte","#3fa9c9",[]],SET=["Réglages","#8a9bb0",[]],SKINS=[["cla
 const ended=g=>db.end?.[day]?.[g[0]]??(g[0]!="Plus"&&g[2].some(id=>Object.keys(vals(id)).length)&&full(g));
 function bar(){document.querySelector("nav")?.remove();const n=el("nav",0,null,document.body);[["Accueil",null],["Raconte",VOICE],["Cercle",CIRC],["Bibliothèque",LIB],["Réglages",SET]].forEach(([l,v])=>{const b=btn("",null,n,cur==v,()=>{clearTimeout(timer);flow=null;chart=false;cur=v;draw();scrollTo(0,0)});b.setAttribute("aria-label",tr(l));b.insertAdjacentHTML("beforeend",ico(l))})}
 const FONTS=[["","Jost"],["inter","Inter"],["space","Space Grotesk"],["nunito","Nunito"],["serif","Fraunces"],["system","Police du téléphone"]],ANGLES=[["","D'origine"],["square","Carrés"],["soft","Doux"],["round","Très ronds"]];
-const PAL={nord:["#5e81ac","#88c0d0","#b48ead","#bf616a","#a3be8c","#81a1c1","#7b8496"],braise:["#b23a48","#e4572e","#f08a24","#d1495b","#c9a227","#9c4f2f","#7d5a50"],aurore:["#3a86ff","#06d6a0","#8338ec","#ff006e","#00b4d8","#4cc9a0","#7209b7"],pastel:["#8fa8e8","#f2b28c","#c3a9e6","#eea3bb","#9fd3c0","#a9c4e0","#c9bfae"]},PALS=[["","D'origine"],["nord","Nordique"],["braise","Braise"],["aurore","Aurore boréale"],["pastel","Pastel"]];
+const PAL={nord:["#5e81ac","#88c0d0","#b48ead","#bf616a","#a3be8c","#81a1c1","#ebcb8b","#7b8496"],braise:["#b23a48","#e4572e","#f08a24","#d1495b","#c9a227","#9c4f2f","#e0a458","#7d5a50"],aurore:["#3a86ff","#06d6a0","#8338ec","#ff006e","#00b4d8","#4cc9a0","#ffbe0b","#7209b7"],pastel:["#8fa8e8","#f2b28c","#c3a9e6","#eea3bb","#9fd3c0","#a9c4e0","#e8d08a","#c9bfae"]},PALS=[["","D'origine"],["nord","Nordique"],["braise","Braise"],["aurore","Aurore boréale"],["pastel","Pastel"]];
 const ORIG=GR.map(g=>g[1]),ORIGT=T.map(t=>t[2]);
 function tint(){const p=PAL[db.pal];GR.forEach((g,i)=>{g[1]=p?p[i]:ORIG[i];g[2].forEach(id=>{const k=T.findIndex(t=>t[0]==id);T[k][2]=p?p[i]:ORIGT[k]})})}
-function settings(){const p=el("div","g panel",null,app);p.style.setProperty("--c","#8a9bb0");extras(p);[["Style",SKINS,"skin"],["Palette",PALS,"pal"],["Police",FONTS,"font"],["Angles",ANGLES,"rad"]].forEach(([title,list,key])=>{el("h3",0,title,p);const c=el("div","chips",null,p);list.forEach(([k,l])=>btn("chip",l,c,(db[key]||"")==k,()=>{db[key]=k;save();draw()}))});tidy(p)}
+function settings(){const p=el("div","g panel",null,app);p.style.setProperty("--c","#8a9bb0");extras(p);[["Mode",[["","Sombre"],["light","Clair"]],"mode"],["Style",SKINS,"skin"],["Palette",PALS,"pal"],["Police",FONTS,"font"],["Angles",ANGLES,"rad"]].forEach(([title,list,key])=>{el("h3",0,title,p);const c=el("div","chips",null,p);list.forEach(([k,l])=>btn("chip",l,c,(db[key]||"")==k,()=>{db[key]=k;save();draw()}))});tidy(p)}
 const emoBr=["Tristesse","Stress","Autre"],BR={"Émotions":emoBr,"Émotion du rêve":emoBr,"Bien-être":["Journal"],"Activités":["Prospection","Montage","Réseau"],"Interactions":["Famille","Conversation importante"],"Découvertes":["Difficulté dépassée"],"Comportements":["Tri / sauvegarde","Sans téléphone"]};
 let armed="";
 function cal(par){const l=el("label","btn cal",null,par);l.insertAdjacentHTML("beforeend",ico("Calendrier"));if(day!=iso(new Date()))el("span",0,day.slice(8)+"/"+day.slice(5,7),l);const i=input("date",day,l,v=>{if(v){day=v;draw()}});i.setAttribute("aria-label",tr("Choisir la date"));i.onclick=()=>{try{i.showPicker()}catch(e){}}}
@@ -882,7 +960,7 @@ const CIRC=["Cercle","#d0607e",[]],RELS=["Famille","Amis","Connaissances","Autre
 function logo(h,short){const t=el("h1",0,null,h);t.innerHTML='<svg viewBox="0 0 32 32" width="30" height="30" style="vertical-align:-8px;margin-right:8px"><circle cx="16" cy="16" r="8" fill="#ee5a3f"/><path d="M25 7a13 13 0 1 0 4 10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>'+(short?'<span lang="ja">日新</span>':'nisshin <span lang="ja" style="font-size:calc(12px*var(--fs,1));opacity:.6">日新</span>');if(short){t.setAttribute("aria-label","Nisshin");t.style.cssText="white-space:nowrap;font-size:calc(22px*var(--fs,1))";t.firstChild.style.width="30px"};t.style.letterSpacing=".08em"}
 const editing=new Set();
 function fold(r,text,open){const b=btn("chip","",r,0,()=>{open();draw()});b.innerHTML=ico("Modifier");b.append(" "+text);b.style.margin="4px 6px 0 0";b.setAttribute("aria-label",L("Modifier ","Edit ")+text)}
-let intro=true,ac=null,beat=null,mood=0,playing=false;
+let lastPage=null,intro=true,ac=null,beat=null,mood=0,playing=false;
 const MOODS=[["Brume",[220,261.6,329.6,392,440],3200],["Jardin",[293.7,311.1,392,440,466.2],2400],["Nuit",[130.8,164.8,196,246.9,293.7],4000]];
 function note(){const [,n]=MOODS[mood],o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=n[Math.random()*n.length|0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+1.5);g.gain.linearRampToValueAtTime(0,t+6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+6)}
 function sound(on){clearInterval(beat);playing=on;if(!on){ac?.suspend();return}ac??=new AudioContext();ac.resume();note();beat=setInterval(note,MOODS[mood][2])}
@@ -894,28 +972,234 @@ function mediaState(on){media=on;fillMedia?.()}
 function remote(h){const box=el("span",0,null,h);box.style.display="contents";const send=k=>visit("nisshin://media/"+k+"?rien="+encodeURIComponent(L("Rien à relancer. Lance ta playlist une fois dans ton appli de musique.","Nothing to resume. Start your playlist once in your music app.")));
 fillMedia=()=>{box.textContent="";pic(btn("btn","",box,0,()=>APP?send(media?"pause":"play"):visit(URLRE())),media?"Pause":"Lire",media?"Mettre en pause":"Lancer ma playlist");if(media)pic(btn("btn","",box,0,()=>send("next")),"Changer","Morceau suivant")};fillMedia()}
 function music(h){if(URLRE()&&db.mus!="amb"){if(playing)sound(false);remote(h);return}fillMedia=null;pic(btn("btn","",h,0,()=>{sound(!playing);draw()}),playing?"Pause":"Son",playing?"Pause":"Musique");if(playing)pic(btn("btn","",h,0,()=>{mood=(mood+1)%3;sound(true)}),"Changer","Changer d'ambiance")}
-const ARTS=[["La Grande Vague de Kanagawa","Hokusai, vers 1831","Le vrai sujet se cache au fond : le mont Fuji, minuscule, cadré par la vague."],["Le Voyageur contemplant une mer de nuages","C. D. Friedrich, vers 1818","Le personnage de dos t’invite à regarder à sa place : un truc à tester en plan."],["La Jeune Fille à la perle","Vermeer, vers 1665","C’est une tronie, une étude d’expression, pas le portrait d’une personne identifiée."],["La Nuit étoilée","Van Gogh, 1889","Peinte à Saint-Rémy-de-Provence, de mémoire et d’observation mêlées."],["Impression, soleil levant","Monet, 1872","Son titre a donné son nom à l’impressionnisme, d’abord par moquerie."]];
-function shrink(file,done){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=document.createElement("canvas"),q=Math.min(1,800/Math.max(i.width,i.height));k.width=i.width*q;k.height=i.height*q;k.getContext("2d").drawImage(i,0,0,k.width,k.height);done(k.toDataURL("image/jpeg",.75))};i.src=r.result};r.readAsDataURL(file)}
-function welcome(){const w=el("div","home",null,app);logo(w);const bar_=el("div","chips",null,w);music(bar_);
-const pick=a=>a[Math.random()*a.length|0],card=(c,title)=>{const p=el("div","g panel",null,w);p.style.cssText="--c:"+c;if(title)el("h3",0,title,p);return p};
+const ARTS_TXT=`vague|La Grande Vague de Kanagawa|The Great Wave off Kanagawa|Hokusai|vers 1831|Le vrai sujet se cache au fond : le mont Fuji, minuscule, cadré par la vague.|The real subject hides in the background: tiny Mount Fuji, framed by the wave.
+voyageur|Le Voyageur contemplant une mer de nuages|Wanderer above the Sea of Fog|Caspar David Friedrich|vers 1818|Le personnage de dos t’invite à regarder à sa place : un truc à tester en plan.|The figure seen from behind invites you to look in his place: worth trying in a shot.
+perle|La Jeune Fille à la perle|Girl with a Pearl Earring|Johannes Vermeer|vers 1665|C’est une tronie, une étude d’expression, pas le portrait d’une personne identifiée.|It is a tronie, a study of expression, not the portrait of a known person.
+nuit-etoilee|La Nuit étoilée|The Starry Night|Vincent van Gogh|1889|Peinte à Saint-Rémy-de-Provence, de mémoire et d’observation mêlées.|Painted in Saint-Rémy-de-Provence, mixing memory and observation.
+impression|Impression, soleil levant|Impression, Sunrise|Claude Monet|1872|Son titre a donné son nom à l’impressionnisme, d’abord par moquerie.|Its title gave Impressionism its name, at first as mockery.
+joconde|La Joconde|Mona Lisa|Léonard de Vinci|vers 1503|Volée au Louvre en 1911 et retrouvée deux ans plus tard, elle en est sortie mondialement célèbre.|Stolen from the Louvre in 1911 and found two years later, it became world famous.
+venus|La Naissance de Vénus|The Birth of Venus|Sandro Botticelli|vers 1485|La déesse arrive sur le rivage dans une coquille, poussée par le souffle des vents.|The goddess reaches the shore on a shell, pushed by the breath of the winds.
+baiser|Le Baiser|The Kiss|Gustav Klimt|1908|Klimt y a collé de vraies feuilles d’or.|Klimt applied real gold leaf to it.
+cri|Le Cri|The Scream|Edvard Munch|1893|Le personnage ne crie pas forcément : il se protège d’un cri qui traverse la nature.|The figure may not be screaming: it shields itself from a scream passing through nature.
+liberte|La Liberté guidant le peuple|Liberty Leading the People|Eugène Delacroix|1830|Elle évoque la révolution de juillet 1830, pas celle de 1789.|It depicts the July Revolution of 1830, not the one of 1789.
+meduse|Le Radeau de la Méduse|The Raft of the Medusa|Théodore Géricault|1819|Géricault a interrogé des survivants du vrai naufrage de 1816.|Géricault interviewed survivors of the real 1816 shipwreck.
+menines|Les Ménines|Las Meninas|Diego Velázquez|1656|Le peintre s’est représenté au travail, face à nous.|The painter showed himself at work, facing us.
+ronde|La Ronde de nuit|The Night Watch|Rembrandt|1642|La scène se passe de jour : c’est le vernis assombri qui lui a valu son nom.|The scene takes place by day: darkened varnish gave it its name.
+laitiere|La Laitière|The Milkmaid|Johannes Vermeer|vers 1658|Le seul geste du tableau, c’est le filet de lait qui coule.|The only movement in the picture is the thin stream of milk.
+arnolfini|Les Époux Arnolfini|The Arnolfini Portrait|Jan van Eyck|1434|Le miroir du fond reflète deux autres personnes, entrées dans la pièce.|The mirror at the back reflects two more people entering the room.
+delices|Le Jardin des délices|The Garden of Earthly Delights|Jérôme Bosch|vers 1500|Fermé, ce triptyque montre le monde en création, dans des tons de gris.|When closed, this triptych shows the world being created, in shades of grey.
+chasseurs|Chasseurs dans la neige|The Hunters in the Snow|Pieter Bruegel l’Ancien|1565|Il fait partie d’une série sur les moments de l’année, dont cinq tableaux subsistent.|It belongs to a series on the times of the year, of which five paintings survive.
+proverbes|Les Proverbes flamands|Netherlandish Proverbs|Pieter Bruegel l’Ancien|1559|Une centaine de proverbes y sont joués au pied de la lettre.|About a hundred proverbs are acted out literally in it.
+babel|La Tour de Babel|The Tower of Babel|Pieter Bruegel l’Ancien|1563|Son architecture s’inspire du Colisée de Rome.|Its architecture is inspired by the Colosseum in Rome.
+jatte|Un dimanche après-midi à l’Île de la Grande Jatte|A Sunday on La Grande Jatte|Georges Seurat|1886|Tout est fait de petites touches de couleur que l’œil mélange à distance.|It is made of small touches of colour that the eye blends from a distance.
+canotiers|Le Déjeuner des canotiers|Luncheon of the Boating Party|Auguste Renoir|1881|La femme au petit chien, Aline Charigot, deviendra l’épouse de Renoir.|The woman with the little dog, Aline Charigot, later became Renoir’s wife.
+galette|Bal du moulin de la Galette|Bal du moulin de la Galette|Auguste Renoir|1876|Les taches de lumière à travers les arbres sont le vrai sujet du tableau.|The patches of light through the trees are the real subject of the painting.
+olympia|Olympia|Olympia|Édouard Manet|1863|Son regard direct a fait scandale au Salon de 1865.|Her direct gaze caused a scandal at the 1865 Salon.
+folies|Un bar aux Folies Bergère|A Bar at the Folies-Bergère|Édouard Manet|1882|Le reflet dans le miroir semble décalé : on en débat encore.|The reflection in the mirror looks shifted: people still argue about it.
+glaneuses|Des glaneuses|The Gleaners|Jean-François Millet|1857|Elles ramassent les épis laissés après la moisson, un droit réservé aux plus pauvres.|They pick up what was left after the harvest, a right granted to the poorest.
+angelus|L’Angélus|The Angelus|Jean-François Millet|1859|Deux paysans s’arrêtent de travailler au son de la cloche, au loin.|Two farm workers stop at the sound of the distant bell.
+temeraire|Le Dernier Voyage du Téméraire|The Fighting Temeraire|J. M. W. Turner|1839|Un vieux navire de Trafalgar est remorqué vers la casse par un bateau à vapeur.|An old ship from Trafalgar is towed to the breakers by a steamboat.
+pluie-vapeur|Pluie, vapeur et vitesse|Rain, Steam and Speed|J. M. W. Turner|1844|Un lièvre, presque invisible, court devant le train.|A hare, almost invisible, runs ahead of the train.
+charrette|La Charrette de foin|The Hay Wain|John Constable|1821|Méconnu à Londres, il reçut une médaille d’or à Paris en 1824.|Little noticed in London, it won a gold medal in Paris in 1824.
+ophelie|Ophélie|Ophelia|John Everett Millais|1852|Le modèle, Elizabeth Siddal, a posé allongée dans une baignoire.|The model, Elizabeth Siddal, posed lying in a bathtub.
+mere-whistler|La Mère de Whistler|Whistler’s Mother|James McNeill Whistler|1871|Son vrai titre est « Arrangement en gris et noir n° 1 ».|Its real title is “Arrangement in Grey and Black No. 1”.
+balancoire|Les Hasards heureux de l’escarpolette|The Swing|Jean-Honoré Fragonard|vers 1767|La chaussure en plein vol attire l’œil vers la statue de Cupidon.|The shoe flying off draws the eye towards the statue of Cupid.
+horaces|Le Serment des Horaces|Oath of the Horatii|Jacques-Louis David|1784|Trois arches, trois groupes : la composition est d’une rigueur géométrique.|Three arches, three groups: the composition is strictly geometric.
+marat|La Mort de Marat|The Death of Marat|Jacques-Louis David|1793|David était un ami de Marat : il en fait un martyr plus qu’un fait divers.|David was a friend of Marat: he turned a crime scene into a martyr’s portrait.
+odalisque|La Grande Odalisque|Grande Odalisque|Jean-Auguste-Dominique Ingres|1814|Son dos est volontairement trop long : on l’a accusé d’ajouter des vertèbres.|Her back is deliberately too long: critics said he had added vertebrae.
+tres-de-mayo|Tres de mayo|The Third of May 1808|Francisco de Goya|1814|Les soldats n’ont pas de visage, toute la lumière va à l’homme en blanc.|The soldiers have no faces; all the light falls on the man in white.
+moine|Le Moine au bord de la mer|The Monk by the Sea|Caspar David Friedrich|1810|Presque tout le tableau est vide : le ciel en occupe la plus grande part.|Almost the whole picture is empty: the sky takes up most of it.
+mer-de-glace|La Mer de glace|The Sea of Ice|Caspar David Friedrich|1824|Cherche le navire : il est écrasé, à droite, presque invisible.|Look for the ship: it is crushed, on the right, almost invisible.
+terrasse|Terrasse du café le soir|Café Terrace at Night|Vincent van Gogh|1888|Une scène de nuit à Arles, que Van Gogh voulait peindre sans noir.|A night scene in Arles that Van Gogh wanted to paint without black.
+pommes-de-terre|Les Mangeurs de pommes de terre|The Potato Eaters|Vincent van Gogh|1885|Il voulait montrer que ces mains avaient elles-mêmes travaillé la terre.|He wanted to show that these hands had worked the earth themselves.
+corbeaux|Champ de blé aux corbeaux|Wheatfield with Crows|Vincent van Gogh|1890|On le dit souvent son dernier tableau, mais c’est très probablement faux.|It is often called his last painting, but that is most likely untrue.
+amandier|Amandier en fleurs|Almond Blossom|Vincent van Gogh|1890|Un cadeau pour la naissance de son neveu, prénommé Vincent comme lui.|A gift for the birth of his nephew, named Vincent after him.
+chambre|La Chambre à Arles|Bedroom in Arles|Vincent van Gogh|1888|Il en existe trois versions, peintes à un an d’intervalle environ.|There are three versions, painted within about a year.
+joueurs|Les Joueurs de cartes|The Card Players|Paul Cézanne|vers 1893|C’est une série de cinq tableaux ; des paysans d’Aix ont servi de modèles.|It is a series of five paintings; farm workers from Aix were the models.
+dou-venons|D’où venons-nous ? Que sommes-nous ? Où allons-nous ?|Where Do We Come From? What Are We? Where Are We Going?|Paul Gauguin|1898|Il se lit de droite à gauche, de la naissance à la vieillesse.|It reads from right to left, from birth to old age.
+bohemienne|La Bohémienne endormie|The Sleeping Gypsy|Henri Rousseau|1897|Le « Douanier » Rousseau était autodidacte.|Rousseau, nicknamed “Le Douanier”, was self-taught.
+moulin-rouge|Au Moulin Rouge|At the Moulin Rouge|Henri de Toulouse-Lautrec|vers 1893|Le peintre s’y est glissé au fond, à côté de son cousin, bien plus grand que lui.|The painter slipped into the background, next to his much taller cousin.
+temps-de-pluie|Rue de Paris, temps de pluie|Paris Street; Rainy Day|Gustave Caillebotte|1877|La pluie se devine sans se voir : pavés brillants et parapluies suffisent.|The rain is felt, not seen: shiny cobbles and umbrellas are enough.
+raboteurs|Les Raboteurs de parquet|The Floor Scrapers|Gustave Caillebotte|1875|Refusé au Salon : montrer des ouvriers torse nu paraissait vulgaire.|Rejected by the Salon: showing shirtless workers was thought vulgar.
+berceau|Le Berceau|The Cradle|Berthe Morisot|1872|La femme est Edma, la sœur de Berthe Morisot, qui veille sur sa fille.|The woman is Edma, Berthe Morisot’s sister, watching over her daughter.
+bain|Le Bain de l’enfant|The Child’s Bath|Mary Cassatt|1893|La vue plongeante vient des estampes japonaises, que Cassatt admirait.|The high viewpoint comes from Japanese prints, which Cassatt admired.
+artemisia|Autoportrait en allégorie de la Peinture|Self-Portrait as the Allegory of Painting|Artemisia Gentileschi|vers 1638|Elle se peint au travail : la Peinture, c’est elle.|She paints herself at work: she is Painting itself.
+matthieu|La Vocation de saint Matthieu|The Calling of Saint Matthew|Le Caravage|1600|Le rayon de lumière désigne Matthieu autant que la main du Christ.|The beam of light points to Matthew as much as Christ’s hand does.
+athenes|L’École d’Athènes|The School of Athens|Raphaël|1511|Au centre, Platon montre le ciel et Aristote tend la main vers le monde.|In the centre, Plato points to the sky and Aristotle reaches out to the world.
+adam|La Création d’Adam|The Creation of Adam|Michel-Ange|vers 1511|Toute la tension tient dans l’espace vide entre les deux doigts.|All the tension lies in the gap between the two fingers.
+ambassadeurs|Les Ambassadeurs|The Ambassadors|Hans Holbein le Jeune|1533|La forme étrange au sol est un crâne : il n’apparaît que vu de côté.|The strange shape on the floor is a skull: it only appears from the side.
+fuji-rouge|Le Fuji rouge par temps clair|Fine Wind, Clear Morning|Hokusai|vers 1831|Par certaines aubes, le mont Fuji prend vraiment cette teinte rouge.|On some mornings, Mount Fuji really does turn this shade of red.
+averse|Averse soudaine sur le pont Shin-Ōhashi|Sudden Shower over Shin-Ōhashi Bridge|Hiroshige|1857|Van Gogh en a peint une copie à l’huile en 1887.|Van Gogh painted a copy of it in oils in 1887.
+pie|La Pie|The Magpie|Claude Monet|1869|Les ombres sur la neige sont bleues, une audace refusée au Salon.|The shadows on the snow are blue, a bold choice rejected by the Salon.
+ile-morts|L’Île des morts|Isle of the Dead|Arnold Böcklin|1880|Il en a peint plusieurs versions ; Rachmaninov en a tiré un poème symphonique.|He painted several versions; Rachmaninoff wrote a symphonic poem after it.
+nuit-hiver|Nuit d’hiver à Rondane|Winter Night in the Mountains|Harald Sohlberg|1914|Ces montagnes sont celles de Rondane, en Norvège.|These mountains are the Rondane range in Norway.
+shalott|La Dame de Shalott|The Lady of Shalott|John William Waterhouse|1888|Il illustre un poème de Tennyson : elle part vers Camelot, et vers sa mort.|It illustrates a poem by Tennyson: she sets off for Camelot, and to her death.`,FR_TXT=`Sérendipité|nom f.|Le fait de trouver par hasard quelque chose qu’on ne cherchait pas.
+Résilience|nom f.|Capacité à se reconstruire après un choc ou une épreuve.
+Éphémère|adj.|Qui ne dure que très peu de temps.
+Quintessence|nom f.|Ce qu’il y a de meilleur et de plus essentiel dans une chose.
+Pléthore|nom f.|Une quantité trop grande, une surabondance.
+Procrastiner|verbe|Remettre sans cesse à plus tard ce qu’on pourrait faire maintenant.
+Laconique|adj.|Qui s’exprime en très peu de mots.
+Ubiquité|nom f.|Capacité à être présent partout en même temps.
+Candeur|nom f.|Innocence pleine de sincérité et de naïveté.
+Mélancolie|nom f.|Tristesse vague et douce, sans cause précise.
+Acuité|nom f.|Finesse et précision d’un sens ou de l’esprit.
+Atavisme|nom m.|Réapparition d’un trait hérité d’ancêtres lointains.
+Clair-obscur|nom m.|Effet qui oppose fortement les zones de lumière et d’ombre.
+Diaphane|adj.|Qui laisse passer la lumière sans être vraiment transparent.
+Euphémisme|nom m.|Expression adoucie pour parler d’une réalité déplaisante.
+Fugace|adj.|Qui disparaît très vite, qu’on a du mal à saisir.
+Gageure|nom f.|Pari difficile, projet qui semble impossible à réussir.
+Hiératique|adj.|D’une raideur solennelle, comme figé dans un rite.
+Idiosyncrasie|nom f.|Manière d’être et de réagir propre à une seule personne.
+Jubilatoire|adj.|Qui procure une joie très vive.
+Kaléidoscope|nom m.|Tube à miroirs où des fragments colorés forment des dessins changeants.
+Languissant|adj.|Qui manque d’énergie, qui traîne en longueur.
+Magnanime|adj.|Qui pardonne facilement et se montre généreux.
+Nyctalope|adj.|Qui voit bien dans l’obscurité.
+Obsolète|adj.|Dépassé, qui n’est plus en usage.
+Palimpseste|nom m.|Parchemin gratté puis réécrit, où l’ancien texte se devine encore.
+Quiétude|nom f.|Tranquillité profonde de l’esprit.
+Réminiscence|nom f.|Souvenir vague qui revient sans qu’on l’ait cherché.
+Sibyllin|adj.|Dont le sens est mystérieux, difficile à deviner.
+Truculent|adj.|Haut en couleur, plein de verve et de pittoresque.
+Vicissitudes|nom f. pl.|Les hauts et les bas de l’existence.
+Zélé|adj.|Qui met beaucoup d’ardeur dans ce qu’il fait.
+Abnégation|nom f.|Renoncement à son intérêt au profit des autres.
+Bucolique|adj.|Qui évoque la vie paisible de la campagne.
+Cacophonie|nom f.|Mélange de sons désagréables et discordants.
+Désuet|adj.|Démodé, parfois avec un certain charme.
+Empirique|adj.|Fondé sur l’expérience plutôt que sur la théorie.
+Frugal|adj.|Simple et peu abondant, en parlant d’un repas ou d’un mode de vie.
+Grandiloquent|adj.|Qui s’exprime avec une emphase exagérée.
+Hédoniste|nom|Personne qui fait du plaisir le but de sa vie.
+Inéluctable|adj.|Qu’on ne peut pas éviter.
+Jouvence|nom f.|Jeunesse ; une fontaine légendaire la rendrait à qui s’y baigne.
+Limpide|adj.|Parfaitement clair, sans aucune obscurité.
+Munificence|nom f.|Très grande générosité dans les dons.
+Nébuleux|adj.|Confus, difficile à comprendre.
+Onirique|adj.|Qui se rapporte au rêve ou lui ressemble.
+Paradoxe|nom m.|Idée qui semble contradictoire, mais peut contenir une vérité.
+Pragmatique|adj.|Qui préfère l’action concrète et efficace à la théorie.
+Rédhibitoire|adj.|Qui constitue un obstacle radical, sans appel.
+Sagacité|nom f.|Finesse d’esprit qui permet de deviner et de comprendre vite.
+Tacite|adj.|Sous-entendu, admis sans être dit.
+Utopie|nom f.|Idéal séduisant, mais irréalisable.
+Véhément|adj.|Qui s’exprime avec une force passionnée.
+Altruisme|nom m.|Souci désintéressé du bien des autres.
+Apogée|nom m.|Le point le plus haut, le plus brillant.
+Badinage|nom m.|Conversation légère et enjouée.
+Catharsis|nom f.|Libération des émotions, notamment par l’art.
+Dichotomie|nom f.|Division nette en deux parties opposées.
+Exhaustif|adj.|Qui traite un sujet complètement, sans rien oublier.
+Flegme|nom m.|Calme imperturbable, sang-froid.
+Harangue|nom f.|Discours vif adressé à une foule.
+Impavide|adj.|Qui ne montre aucune peur.
+Liminaire|adj.|Placé au début d’un texte ou d’un discours.
+Mutisme|nom m.|Refus ou incapacité de parler.
+Ostentatoire|adj.|Fait exprès pour être remarqué.
+Perspicace|adj.|Qui remarque ce que les autres ne voient pas.
+Prolixe|adj.|Trop long, trop bavard.
+Récalcitrant|adj.|Qui résiste avec entêtement.
+Soliloque|nom m.|Discours d’une personne qui se parle à elle-même.
+Taciturne|adj.|Qui parle peu par nature.
+Velléité|nom f.|Intention faible, qui n’aboutit à aucun acte.
+Alacrité|nom f.|Vivacité joyeuse, entrain.
+Circonspect|adj.|Prudent et réservé avant d’agir ou de parler.
+Dithyrambique|adj.|Très élogieux, parfois à l’excès.
+Équanimité|nom f.|Égalité d’humeur, sérénité en toute circonstance.
+Forfanterie|nom f.|Vantardise d’une personne qui exagère ses mérites.
+Immuable|adj.|Qui ne change jamais.
+Loquace|adj.|Qui parle volontiers et beaucoup.
+Opiniâtre|adj.|Qui persévère avec une volonté tenace.
+Pusillanime|adj.|Qui manque de courage et craint les responsabilités.`,EN_TXT=`Serendipity|noun|Finding something good by chance, without looking for it.
+Ephemeral|adj.|Lasting for only a very short time.
+Resilience|noun|The ability to recover after a shock or hardship.
+Ubiquitous|adj.|Seeming to be everywhere at once.
+Candid|adj.|Honest and direct, with nothing hidden.
+Eloquent|adj.|Able to express ideas clearly and movingly.
+Laconic|adj.|Using very few words.
+Meticulous|adj.|Extremely careful about every detail.
+Nostalgia|noun|A tender longing for the past.
+Paradox|noun|An idea that seems contradictory but may hold a truth.
+Quaint|adj.|Charming in an old-fashioned way.
+Reverie|noun|A state of pleasant daydreaming.
+Solace|noun|Comfort in a time of sadness.
+Tenacious|adj.|Holding on firmly and refusing to give up.
+Wanderlust|noun|A strong desire to travel.
+Zeal|noun|Great energy and enthusiasm for a cause.
+Altruism|noun|Caring for others without expecting anything back.
+Brevity|noun|The quality of being short and concise.
+Catharsis|noun|A release of strong emotions, often through art.
+Dormant|adj.|Inactive for now, but able to wake up.
+Enigma|noun|A person or thing that is hard to understand.
+Frugal|adj.|Careful not to spend more than necessary.
+Gregarious|adj.|Enjoying the company of other people.
+Harbinger|noun|A sign that something is about to happen.
+Idyllic|adj.|Peaceful and beautiful, almost perfect.
+Jovial|adj.|Cheerful and friendly.
+Luminous|adj.|Giving off light, glowing.
+Mundane|adj.|Ordinary and lacking excitement.
+Nuance|noun|A very small difference in meaning, tone or colour.
+Obsolete|adj.|No longer used because something newer exists.
+Placid|adj.|Calm and not easily upset.
+Quench|verb|To satisfy a thirst, or to put out a fire.
+Reluctant|adj.|Unwilling and hesitant to do something.
+Stoic|adj.|Enduring pain without complaint.
+Tacit|adj.|Understood without being said.
+Uncanny|adj.|Strange in an unsettling way.
+Verbose|adj.|Using more words than needed.
+Whimsical|adj.|Playful and unusual in an amusing way.
+Yearning|noun|A deep and lasting desire for something.
+Aloof|adj.|Distant and not friendly.`;
+/* Œuvre du jour, mot du jour et petite question. Tout dépend seulement de la date : chaque jour a les siens, même hors connexion. */
+const lines=s=>s.trim().split("\n").map(l=>l.split("|"));
+const today=()=>iso(new Date()),dayNum=d=>Math.round(Date.parse(d)/864e5),pgcd=(a,b)=>b?pgcd(b,a%b):a;
+// Avance par grands pas pour que deux jours de suite ne se ressemblent pas, sans répétition avant la fin de la liste.
+function daily(list,d){let k=Math.floor(list.length*.38);while(pgcd(k,list.length)>1)k++;return list[dayNum(d)*k%list.length]}
+const artOf=d=>{const [file,fr,en,by,y,ffr,fen]=daily(ARTS,d);return{file,title:L(fr,en),fr,by:nameOf(by),y:L(y,y.replace("vers","c.")),fact:L(ffr,fen)}};
+const ARTS=lines(ARTS_TXT),WORDS_FR=lines(FR_TXT),WORDS_EN=lines(EN_TXT);
+const nameOf=n=>L(n,{"Léonard de Vinci":"Leonardo da Vinci","Jérôme Bosch":"Hieronymus Bosch","Pieter Bruegel l’Ancien":"Pieter Bruegel the Elder","Le Caravage":"Caravaggio","Raphaël":"Raphael","Michel-Ange":"Michelangelo","Hans Holbein le Jeune":"Hans Holbein the Younger"}[n]||n);
+const wordOf=d=>{const [w,kind,def]=daily(db.lang=="en"?WORDS_EN:WORDS_FR,d);return{w,kind,def}};
+const picture=(a,par)=>{const i=el("img",0,null,par);i.src="oeuvres/"+a.file+".webp";i.alt=a.title;i.draggable=false;return i};
+let artBack=0;
+function zoom(a){const o=el("button","zoom",null,document.body);o.id="back";o.setAttribute("aria-label",L("Fermer l’image","Close the image"));picture(a,o);o.onclick=()=>o.remove()}
+function artCard(p){const d=new Date(today()+"T12:00");d.setDate(d.getDate()-artBack);const a=artOf(iso(d));el("h3",0,artBack?"L’œuvre d’hier":"L’œuvre du jour",p);
+const f=btn("frame","",p,0,()=>zoom(a));f.setAttribute("aria-label",L("Agrandir : ","Enlarge: ")+a.title);picture(a,f);
+const t=el("div",0,raw(a.title),p);t.style.fontWeight="500";el("small",0,raw(a.by+", "+a.y),p);const s=el("p",0,raw(a.fact+" "),p),l=el("a",0,"En savoir plus",s);l.href=`https://${db.lang=="en"?"en":"fr"}.wikipedia.org/w/index.php?search=`+encodeURIComponent(a.title+" "+a.by);l.target="_blank";l.rel="noopener";l.style.color="inherit";
+const c=el("div","chips",null,p),like=(db.like??={})[a.file];[[1,"♥ J’aime"],[-1,"Pas pour moi"]].forEach(([v,x])=>btn("chip",x,c,like==v,()=>{like==v?delete db.like[a.file]:db.like[a.file]=v;save();draw()}));btn("chip",artBack?"Aujourd’hui ›":"‹ Hier",c,0,()=>{artBack=artBack?0:1;draw()})}
+function wordCard(p){const w=wordOf(today());el("h3",0,"Mot du jour",p);const r=el("div",0,null,p);el("b",0,raw(w.w),r);el("small",0,raw(" · "+w.kind),r);el("p",0,raw(w.def),p)}
+// Question : la date choisit la tuile, le type et les mauvaises réponses.
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
+const quizTile=d=>steps()[hash("tuile"+d)%steps().length];
+function quizOf(d){const type=hash("type"+d)%4,a=artOf(d),w=wordOf(d);
+const pick=(good,pool)=>{const l=[...new Set(pool)].filter(x=>x!=good).sort((x,y)=>hash(d+x)-hash(d+y)).slice(0,2);return[good,...l].sort((x,y)=>hash(x+d)-hash(y+d))};
+if(type==0)return{q:L("Quel mot du jour veut dire : « ","Which word of the day means: “")+w.def+L(" »","”"),good:w.w,write:true};
+if(type==1)return{q:L("Que veut dire « ","What does “")+w.w+L(" » ?","” mean?"),good:w.def,opts:pick(w.def,(db.lang=="en"?WORDS_EN:WORDS_FR).map(x=>x[2]))};
+if(type==2)return{q:L("Qui a peint cette œuvre ?","Who made this artwork?"),art:a,good:a.by,opts:pick(a.by,ARTS.map(x=>nameOf(x[3])))};
+return{q:L("Comment s’appelle cette œuvre ?","What is this artwork called?"),art:a,good:a.title,opts:pick(a.title,ARTS.map(x=>L(x[1],x[2])))}}
+let tries=0,typed="",hint="";
+function quiz(){const z=quizOf(day),done=db.quiz?.[day],p=el("div","g panel quiz",null,app);p.style.cssText="margin-bottom:12px;--c:#ee5a3f";el("h3",0,day==today()?"La question du jour":"La question de ce jour-là",p);if(z.art)picture(z.art,p);el("p",0,raw(z.q),p);
+const end=ok=>{(db.quiz??={})[day]={ok};tries=0;typed=hint="";save();draw()},simple=s=>norm(s).replace(/[^a-z0-9]/g,"");
+if(done){el("p",0,raw((done.ok?L("✓ Bien vu : ","✓ Well done: "):L("Raté, c’était : ","Missed, it was: "))+z.good),p).style.fontWeight="500";const all=Object.values(db.quiz),ok=all.filter(x=>x.ok).length;el("small",0,L(`${ok} bonne${ok>1?"s":""} réponse${ok>1?"s":""} sur ${all.length}`,`${ok} right out of ${all.length}`),p);return}
+if(z.write){const i=input("text",typed,p,v=>typed=v);i.placeholder=tr("Écris le mot");i.autocomplete="off";i.spellcheck=false;i.setAttribute("autocorrect","off");const go=()=>{if(!typed.trim())return;if(simple(typed)==simple(z.good))return end(true);if(++tries>1)return end(false);hint=L("Presque ! Il commence par ","Not quite! It starts with ")+z.good[0]+L(" et compte "," and has ")+z.good.length+L(" lettres."," letters.");draw()};i.onkeydown=e=>{if(e.key=="Enter")go()};btn("btn","Valider",p,0,go);if(hint)el("p",0,raw(hint),p).setAttribute("role","status")}
+else{const c=el("div","chips",null,p);z.opts.forEach(o=>btn("chip",raw(o),c,0,()=>end(o==z.good)))}}
+function welcome(){const w=el("div","home",null,app);logo(w);music(el("div","tools",null,w));
+const pick=a=>a[Math.random()*a.length|0],card=(c,cls)=>{const p=el("div","g panel "+(cls||""),null,w);p.style.cssText="--c:"+c;return p};
 demo??={sky:pick(["Soleil","Pluie","Vent"]),ev:[pick(["09:00 Repérage photo","10:30 Rendez-vous client","Matin libre"]),pick(["15:00 Karting","18:30 Guitare","21:00 Montage"])]};
-const hi=card("#f2a541",(new Date().getHours()<18?L("Bonjour","Hello"):L("Bonsoir","Good evening"))+" Rémi"),m=el("div","sky",null,hi);m.innerHTML=ico(demo.sky);m.append(tr(demo.sky)+L(" · exemple"," · example"));
-const [t,by,fact]=ARTS[Math.floor(Date.now()/864e5)%ARTS.length],a=card("#ee5a3f","L’œuvre du jour"),_=a.classList.add("art"),src=(db.art??={})[t],lab=el("label","frame",null,a),f=el("input",0,null,lab);f.type="file";f.accept="image/*";f.hidden=true;
-if(src){const im=el("img",0,null,lab);im.src=src;im.alt=tr(t)}else el("span",0,"Touche pour ajouter l’image",lab);
-f.onchange=()=>f.files[0]&&shrink(f.files[0],d=>{db.art[t]=d;save();draw()});
-el("div",0,t,a);el("small",0,by,a);el("p",0,fact,a);
-if(!src){const l=el("a",0,"Trouver l’image",a);l.href="https://commons.wikimedia.org/w/index.php?search="+encodeURIComponent(tr(t)+" "+by.split(",")[0]);l.target="_blank";l.rel="noopener";l.style.color="inherit"}
-const c=card("#2a9d8f","Agenda · exemple");demo.ev.forEach(e=>el("div",0,e,c));
-btn("btn start",'Commencer la journée',w,0,()=>{intro=false;draw();scrollTo(0,0)})}
+const top=card("#f2a541","duo"),hi=el("div",0,null,top),ag=el("div",0,null,top);el("h3",0,(new Date().getHours()<18?L("Bonjour","Hello"):L("Bonsoir","Good evening"))+" Rémi",hi);const m=el("div","sky",null,hi);m.innerHTML=ico(demo.sky);m.append(tr(demo.sky)+L(" · exemple"," · example"));
+el("h3",0,"Agenda · exemple",ag);demo.ev.forEach(e=>el("div",0,e,ag));
+artCard(card("#ee5a3f","art"));wordCard(card("#2a9d8f"));
+btn("btn start",'Commencer la journée',w,0,()=>{intro=false;artBack=0;draw();scrollTo(0,0)})}
 let demo=null;
 const opened=new Set();
 function tidy(p){const parts={};let box;[...p.children].forEach(n=>{if(n.tagName=="H3"){const t=n._k;box=parts[t]=el("details");el("summary",0,t,box);box.open=opened.has(t);box.ontoggle=function(){this.open?opened.add(t):opened.delete(t)};n.remove()}else box?.append(n)});p.remove();
-[["Apparence",["Style","Palette","Police","Taille du texte","Épaisseur du texte"]],["Formes",["Angles","Épaisseur des bordures","Opacité des tuiles","Sélection"]],["Musique",["Ma playlist","Bouton musique"]],["Langue",["Langue de l'application"]],["Sauvegarde",["Mon style","Sauvegarde des données"]]].forEach(([g,l])=>{const q=el("div","g panel",null,app);q.style.cssText="margin-bottom:12px;--c:#8a9bb0";el("h3",0,g,q);l.forEach(k=>parts[k]&&q.append(parts[k]))})}
+[["Apparence",["Mode","Style","Palette","Police","Taille du texte","Épaisseur du texte"]],["Formes",["Angles","Épaisseur des bordures","Opacité des tuiles","Sélection"]],["Musique",["Ma playlist","Bouton musique"]],["Langue",["Langue de l'application"]],["Sauvegarde",["Mon style","Sauvegarde des données"]]].forEach(([g,l])=>{const q=el("div","g panel",null,app);q.style.cssText="margin-bottom:12px;--c:#8a9bb0";el("h3",0,g,q);l.forEach(k=>parts[k]&&q.append(parts[k]))})}
 function play(h){music(h);}
 function hello(){const n=steps().filter(ended).length,len=steps().length,hr=new Date().getHours(),b=btn("g panel",null,app,0,()=>go(Math.max(0,steps().findIndex(g=>!ended(g)))));b.style.cssText="width:100%;text-align:left;margin-bottom:12px;--c:#8b6fc0";el("h3",0,(hr<18&&hr>4?L("Bonjour","Hello"):L("Bonsoir","Good evening"))+" Rémi",b);el("div",0,n==len?"Journée bouclée. Va créer quelque chose.":n?L(`Encore ${len-n} tuiles et ta journée est gardée.`,`${len-n} more tiles and your day is saved.`):"Une journée non notée s'oublie. On commence ?",b);const m=el("progress",0,null,b);m.max=len;m.value=n;m.style.width="100%"}
 function extra(f,r,id,x){const k=f.l;
 if(k=="Réveils nocturnes"&&x=="Oui"){const i=input("number",vals(id)["Nombre de réveils"],r.querySelector(".chips"),v=>put("Nombre de réveils",v===""?null:+v,id));i.placeholder=tr("Combien ?");i.style.width="110px"}
-if(k=="Émotions"&&x){const w=((db.why??={})[day]??={})[id]??={};x.forEach(o=>{const key=day+o;if(w[o]&&!editing.has(key)){fold(r,tr(o),()=>editing.add(key));return}el("label","lab",tr(o)+L(" : pourquoi ?",": why?"),r);const i=input("text",w[o],r,t=>{w[o]=t;save()});i.onfocus=()=>editing.add(key);i.onchange=()=>{editing.delete(key);setTimeout(draw,250)}})}
+if(k=="Émotions"&&x){x=x.filter(o=>o!="Neutre");const w=((db.why??={})[day]??={})[id]??={};x.forEach(o=>{const key=day+o;if(w[o]&&!editing.has(key)){fold(r,tr(o),()=>editing.add(key));return}el("label","lab",tr(o)+L(" : pourquoi ?",": why?"),r);const i=input("text",w[o],r,t=>{w[o]=t;save()});i.onfocus=()=>editing.add(key);i.onchange=()=>{editing.delete(key);setTimeout(draw,250)}})}
 if(k=="Quelle activité"){const a=r.querySelector("textarea"),m=((db.mem??={})[k]??=[]);a.onchange=()=>{const t=a.value.trim();if(t&&!m.includes(t)){m.push(t);save()}};const c=el("div","chips",null,r);m.slice(-8).forEach(t=>btn("chip",raw(t),c,x==t,()=>{put(k,t,id);draw()}))}
 if(k=="Température (°C)"){r.querySelector("input").remove();const w=el("div","slide",null,r),i=el("input",0,null,w),o=el("span","val",null,w);i.type="range";i.min=-10;i.max=45;i.value=x??20;i.setAttribute("aria-label",tr(k));o.textContent=x==null?"–":x+"°";i.oninput=()=>o.textContent=i.value+"°";i.onchange=i.onpointerup=()=>{put(k,+i.value,id,true);draw()}}
 if(k=="Interactions")meetings(r)}
@@ -927,21 +1211,25 @@ function week(len){const n={};for(let i=0;i<len;i++){const d=new Date(day+"T12:0
 let who=null;
 function circle(){const p=el("div","g panel",null,app);p.style.setProperty("--c",CIRC[1]);[7,30].forEach(len=>{el("h3",0,L(`Sur ${len} jours`,`Over ${len} days`),p);const w=week(len);if(!w.length)el("p",0,"Aucun échange noté.",p);w.forEach(([n,c])=>el("div",0,L(`Vous avez échangé ${c} fois avec ${n}`,`You were in touch ${c} time${c>1?"s":""} with ${n}`),p))});
 el("h3",0,"Arbre",p);if(!(db.people||[]).length)el("p",0,"Ajoute des personnes dans Relations et sorties.",p);RELS.forEach(rel=>{const l=(db.people||[]).filter(x=>x.rel==rel);if(!l.length)return;el("div",0,raw(relName(rel)),p);const b=el("div","kids",null,p);l.forEach(x=>{btn("chip",raw(x.name),b,who==x,()=>{who=who==x?null:x;draw()});if(who!=x)return;const c=el("div","chips",null,b);RELS.forEach(q=>btn("chip",raw(relName(q)),c,x.rel==q,()=>{x.rel=q;save();draw()}));[["since","Depuis quand","text"],["ctx","Contexte de la rencontre","area"],["marks","Moments marquants","area"]].forEach(([k,lab,t])=>{el("label","lab",lab,b);input(t,x[k],b,v=>{x[k]=v;save()})})})})}
-const KEYS=["skin","pal","font","rad","bw","op","inv","fs","fw"];
+const KEYS=["mode","skin","pal","font","rad","bw","op","inv","fs","fw"];
 function extras(p){const px=devicePixelRatio||1;[["fs","Taille du texte",80,140,5,100,v=>v+" %"],["fw","Épaisseur du texte",200,600,50,300,v=>v],["bw","Épaisseur des bordures",0,Math.round(4*px),1,1,v=>nb(v)+" px"],["op","Opacité des tuiles",0,40,2,8,v=>v+" %"]].forEach(([k,l,a,b,st,d,fmt])=>{const u=k=="bw"?px:1;el("h3",0,l,p);const w=el("div","slide",null,p),i=el("input",0,null,w),o=el("span","val",fmt(db[k]??d),w);i.type="range";i.min=a;i.max=b;i.step=st;i.value=Math.round((db[k]??d)*u);i.setAttribute("aria-label",tr(l));i.oninput=()=>{db[k]=i.value/u;o.textContent=fmt(db[k]);save();look()}});
 el("h3",0,"Sélection",p);const c=el("div","chips",null,p);btn("chip","Inverser plein / vide",c,db.inv,()=>{db.inv=db.inv?"":"1";save();draw()});
 el("h3",0,"Mon style",p);const m=el("div","chips",null,p);btn("chip","Enregistrer",m,0,()=>{db.preset=Object.fromEntries(KEYS.map(k=>[k,db[k]]));save();draw()});if(db.preset)btn("chip","Revenir au mien",m,0,()=>{Object.assign(db,db.preset);save();draw()});btn("chip","Réinitialiser",m,0,()=>{KEYS.forEach(k=>delete db[k]);save();draw()});
 el("h3",0,"Ma playlist",p);const pl=input("url",db.playlist,p,v=>{db.playlist=v;save()});pl.placeholder=tr("Lien Spotify, Deezer ou Tidal");const go2=el("a","btn","Ouvrir la playlist",p);go2.target="_blank";go2.rel="noopener";const say=el("p",0,"",p),tell=()=>{const u=URLRE();say.textContent=u?L("✓ Enregistrée : ","✓ Saved: ")+u.replace(/^https?:\/\/(www\.|open\.)?/,"").split("/")[0]:""};tell();pl.addEventListener("input",tell);go2.onclick=e=>{const u=URLRE();if(u)go2.href=u;else{e.preventDefault();say.textContent=tr("Colle d'abord un lien de playlist.")}};go2.href="#";el("h3",0,"Bouton musique",p);const mb=el("div","chips",null,p);[["pl","Ma playlist"],["amb","Ambiance de l'app"]].forEach(([k,l])=>btn("chip",l,mb,(db.mus||"pl")==k,()=>{db.mus=k;save();draw()}));el("p",0,"Le bouton musique relance la dernière écoute de ton appli, sans l'ouvrir. Pour ta playlist au hasard : ouvre-la une fois ici, puis lance-la en aléatoire.",p);
 el("h3",0,"Langue de l'application",p);const lg=el("div","chips",null,p);[["fr","Français"],["en","English"]].forEach(([k,l])=>btn("chip",l,lg,(db.lang||"fr")==k,()=>{db.lang=k;status="";info="";save();draw()}));el("h3",0,"Sauvegarde des données",p);const t=input("area","",p,()=>{});t.placeholder=tr("Colle ici une sauvegarde pour la restaurer");const q=el("div","chips",null,p);btn("chip","Afficher la mienne",q,0,()=>{t.value=JSON.stringify(db);t.select();navigator.clipboard?.writeText(t.value).catch(()=>{})});btn("chip","Restaurer",q,0,()=>{try{const o=JSON.parse(t.value);if(o.d){db=o;save();draw()}}catch(e){t.value="";t.placeholder=tr("Sauvegarde illisible")}})}
+// Accorde les barres du téléphone au fond de la page.
+let barsAt="";function bars(){const s=getComputedStyle(document.body),c=s.backgroundColor,light=s.colorScheme=="light";document.documentElement.style.colorScheme=light?"light":"dark";if(c!=barsAt){barsAt=c;const [r,g,b]=c.match(/[\d.]+/g).map(Number);window.Telephone?.barres(r,g,b,light)}}
+// Le décor garde sa taille quand le clavier s'ouvre ou que la page s'allonge.
+let W0=0,H0=0;function decor(){if(innerWidth!=W0||innerHeight>H0){W0=innerWidth;H0=innerHeight;document.documentElement.style.setProperty("--H",H0+"px")}}decor();addEventListener("resize",decor);
 function look(){const b=document.body;for(const [k,f] of [["bw",v=>v+(v?.01:0)+"px"],["op",v=>v+"%"],["fs",v=>v/100],["fw",v=>v]]){b.toggleAttribute("data-"+k,db[k]!=null);db[k]==null?b.style.removeProperty("--"+k):b.style.setProperty("--"+k,f(+db[k]))}b.toggleAttribute("data-inv",!!db.inv)}
 let sx=null,sy=0;
 addEventListener("touchstart",e=>{sx=e.target.closest("input,textarea,nav")?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 addEventListener("touchend",e=>{if(sx==null||!GR.includes(cur))return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)<80||Math.abs(e.changedTouches[0].clientY-sy)>50)return;const i=GR.indexOf(cur)+(dx<0?1:-1);if(!GR[i])return;clearTimeout(timer);if(flow!=null&&i<steps().length)go(i);else{flow=null;cur=GR[i];chart=false;draw();scrollTo(0,0)}},{passive:true});
-function draw(){document.documentElement.lang=db.lang||"fr";look();tint();Object.assign(document.body.dataset,{s:db.skin||"",f:db.font||"",r:db.rad||""});bar();const y=scrollY;app.textContent="";if(intro)document.body.dataset.v="w";else if(!cur)document.body.dataset.v="h";else delete document.body.dataset.v;if(intro){document.querySelector("nav")?.remove();welcome();return}const head=el("header",0,null,app);
+function draw(){document.documentElement.lang=db.lang||"fr";look();tint();Object.assign(document.body.dataset,{s:db.skin||"",f:db.font||"",r:db.rad||"",m:db.mode||""});requestAnimationFrame(bars);bar();const y=scrollY;app.textContent="";if(intro)document.body.dataset.v="w";else if(!cur)document.body.dataset.v="h";else delete document.body.dataset.v;if(intro){document.querySelector("nav")?.remove();welcome();return}const head=el("header",0,null,app);
 const th=id=>T.find(t=>t[0]==id);
 if(!cur){logo(head,true);cal(head);const au=pic(btn("btn","",head,0,()=>{intro=true;draw();scrollTo(0,0)}),"Aube","Page d’accueil");au.style.cssText="border:2px solid #f2a541;color:#f2a541";play(head);hello();
 const g=el("div","grid",null,app);GR.forEach(t=>{const b=btn("g tile",null,g,0,()=>{cur=t;chart=false;draw();scrollTo(0,0)});b.style.setProperty("--c",t[1]);b.insertAdjacentHTML("beforeend",ico(t[0]));el("span",0,t[0],b);const n=t[2].reduce((s,i)=>s+Object.keys(vals(i)).length,0);const fin=ended(t);if(fin)b.classList.add("end");});return}
-pic(btn("btn","",head,0,()=>{clearTimeout(timer);flow=null;cur=null;draw()}),"Retour","Retour").id="back";const ti=el("h1",0,cur[0],head);if(db.skin=="ultramin"){ti.className="ic";ti.innerHTML=ico(cur[0]);ti.setAttribute("aria-label",tr(cur[0]))}if(cur==LIB||cur==VOICE||cur==SET||cur==CIRC){cur==LIB?library():cur==SET?settings():cur==CIRC?circle():voice();scrollTo(0,y);return}
+pic(btn("btn","",head,0,()=>{clearTimeout(timer);flow=null;cur=null;draw()}),"Retour","Retour").id="back";const ti=el("h1",0,cur[0],head);if(db.skin=="ultramin"){ti.className="ic";ti.innerHTML=ico(cur[0]);ti.setAttribute("aria-label",tr(cur[0]))}tries=cur==lastPage?tries:0;lastPage=cur;if(cur==LIB||cur==VOICE||cur==SET||cur==CIRC){cur==LIB?library():cur==SET?settings():cur==CIRC?circle():voice();scrollTo(0,y);return}
 play(head);pic(btn("btn","",head,0,()=>{chart=!chart;draw()}),chart?"Saisie":"Courbe",chart?"Saisie":"Courbe");
 if(cur[0]=="Découvertes"&&!chart)follow();
 cur[2].forEach(id=>{const t=th(id),p=el("div","g panel",null,app);p.style.setProperty("--c",t[2]);p.style.marginBottom="12px";
@@ -951,7 +1239,7 @@ told(p,id);const h=old(id).length;if(h)btn("btn",show[id]?"Masquer les remplis":
 const main=KEY[id]||[];fields(t[3].filter(f=>main.includes(f.l)),p,id);
 const rest=t[3].filter(f=>!main.includes(f.l));if(rest.length){btn("btn",more[id]?"Moins":"Détails",p,0,()=>{more[id]=!more[id];draw()});if(more[id])fields(rest,p,id)}
 const s=sleep(vals(id));if(id=="som"&&s!=null)badge(el("h3",0,L("Durée de sommeil : ","Sleep duration: ")+mins(s),p),s,sleep(db.d[before()]?.som||{}),1,mins,L(" vs veille"," vs day before"))});
-if(!chart)reset();
+if(!chart&&quizTile(day)==cur)quiz();if(!chart)reset();
 if(!chart){const fin=ended(cur),b=btn("btn",fin?"✓ Terminée · rouvrir":"Marquer comme terminée",app,0,()=>{((db.end??={})[day]??={})[cur[0]]=!fin;save();draw()});b.className="btn act";pic(b,fin?"Rouvrir":"Terminer",fin?"Rouvrir la tuile":"Marquer comme terminée")}
 if(flow!=null){clearTimeout(timer);const n=el("div","chips",null,app),len=steps().length;if(flow>0)btn("btn","Précédent",n,0,()=>go(flow-1));btn("btn",flow==len-1?"Terminer":"Suivant",n,0,()=>go(flow+1));el("span",0,flow+1+L(" sur "," of ")+len,n).style.alignSelf="center";
 if(touched&&!chart&&full(cur)){const every=cur[2].every(id=>{const v=vals(id);return T.find(t=>t[0]==id)[3].every(f=>f.t=="c"||f.t=="w"||v[f.l]!=null)});el("p",0,"Essentiel rempli, la suite arrive. Touche l'écran pour rester.",app);timer=setTimeout(()=>{if(flow!=null&&!document.activeElement.matches("input,textarea"))go(flow+1)},every?2000:8000)}}

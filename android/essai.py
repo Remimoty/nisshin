@@ -180,9 +180,9 @@ print("Musique commandée sans quitter l'app", flush=True)
 adb("shell", "am", "force-stop", APP)
 adb("logcat", "-c")
 launch()
-tap(find("Trouver l’image"))
+tap(find("En savoir plus"))
 log = adb("logcat", "-d").decode(errors="replace")
-assert re.search(r"START u0 .*android.intent.action.VIEW dat=https://commons", log), "Le lien ne s'ouvre pas"
+assert re.search(r"START u0 .*android.intent.action.VIEW dat=https://fr.wikipedia", log), "Le lien ne s'ouvre pas"
 print("Lien externe ouvert", flush=True)
 
 report = exits()
