@@ -1,0 +1,162 @@
+package fr.nisshin.app;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.time.LocalDate;
+
+public class MainActivity extends Activity {
+    // Ne jamais changer cette adresse : le journal enregistré y est rattaché.
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final String HOME = "https://" + HOST + "/index.html";
+    private static final int PICK_FILE = 1;
+
+    private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+    private LocalDate loadedOn;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        FrameLayout root = new FrameLayout(this);
+        web = new WebView(this);
+        web.setBackgroundColor(getColor(R.color.fond));
+        root.addView(web, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+
+        // Garde la page hors des barres système et au-dessus du clavier.
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+
+        web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(false);
+        web.setWebViewClient(new Client());
+        web.setWebChromeClient(new Chrome());
+        load();
+    }
+
+    private void load() {
+        loadedOn = LocalDate.now();
+        web.loadUrl(HOME);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+        // La page fixe la date du jour à son ouverture : on la recharge si la date a changé.
+        if (!LocalDate.now().equals(loadedOn)) load();
+    }
+
+    @Override
+    protected void onPause() {
+        web.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        web.destroy();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("(()=>{const b=document.querySelector('[aria-label=\"Retour\"]');"
+                + "if(b)b.click();return !!b})()", handled -> {
+            if (!"true".equals(handled)) moveTaskToBack(true);
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        if (request != PICK_FILE || fileCallback == null) return;
+        Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+        fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
+        fileCallback = null;
+    }
+
+    private class Chrome extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            if (fileCallback != null) fileCallback.onReceiveValue(null);
+            fileCallback = callback;
+            boolean image = String.join(",", params.getAcceptTypes()).contains("image");
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(image ? "image/*" : "*/*");
+            try {
+                startActivityForResult(pick, PICK_FILE);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                fileCallback = null;
+                return false;
+            }
+        }
+    }
+
+    private class Client extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri url = request.getUrl();
+            if (HOST.equals(url.getHost())) return false;
+            if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, url));
+                } catch (ActivityNotFoundException ignored) {
+                    // Aucun navigateur installé : rien à ouvrir.
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            Uri url = request.getUrl();
+            if (!HOST.equals(url.getHost()) || url.getPath() == null) return null;
+            String path = url.getPath().substring(1);
+            String type = path.endsWith(".html") ? "text/html"
+                    : path.endsWith(".css") ? "text/css"
+                    : path.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
+            try {
+                return new WebResourceResponse(type, type.startsWith("text") ? "utf-8" : null,
+                        getAssets().open(path));
+            } catch (IOException e) {
+                return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null,
+                        new ByteArrayInputStream(new byte[0]));
+            }
+        }
+
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            recreate();
+            return true;
+        }
+    }
+}

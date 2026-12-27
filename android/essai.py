@@ -1,0 +1,83 @@
+"""Essai sur émulateur : saisir une émotion, mettre à jour l'app, vérifier qu'elle est toujours là."""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+v1, v2, shots = sys.argv[1:]
+os.makedirs(shots, exist_ok=True)
+APP = "fr.nisshin.app"
+
+
+def adb(*args, check=True):
+    return subprocess.run(["adb", *args], check=check, capture_output=True, timeout=120).stdout
+
+
+def screen():
+    adb("shell", "uiautomator dump /sdcard/ui.xml", check=False)
+    try:
+        return list(ET.fromstring(adb("exec-out", "cat /sdcard/ui.xml", check=False)).iter("node"))
+    except ET.ParseError:
+        return []
+
+
+def label(node):
+    return (node.get("text") or node.get("content-desc") or "").strip()
+
+
+def shot(name):
+    with open(f"{shots}/{name}.png", "wb") as f:
+        f.write(adb("exec-out", "screencap", "-p"))
+
+
+def find(text, seconds=90):
+    end = time.time() + seconds
+    nodes = []
+    while time.time() < end:
+        nodes = screen()
+        for n in nodes:
+            if label(n) == "Wait":  # « L'application système ne répond pas », fréquent sur émulateur lent
+                tap(n)
+        for n in nodes:
+            if label(n).startswith(text):
+                return n
+        time.sleep(2)
+    shot("echec")
+    print("Visible :", [label(n) for n in nodes if label(n)])
+    print(adb("logcat", "-d", "-t", "150", "AndroidRuntime:E", "chromium:I", "*:S").decode(errors="replace"))
+    sys.exit(f"Introuvable à l'écran : {text}")
+
+
+def tap(node):
+    a, b, c, d = map(int, re.findall(r"\d+", node.get("bounds")))
+    adb("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2))
+    time.sleep(2)
+
+
+def launch():
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+
+
+def open_mental():
+    tap(find("Commencer la journée"))
+    tap(find("Mental"))
+
+
+adb("install", v1)
+launch()
+find("Commencer la journée")
+shot("1-ouverture")
+open_mental()
+tap(find("Joie"))
+find("Joie : pourquoi")
+shot("2-saisie")
+adb("shell", "input", "keyevent", "BACK")
+find("Sommeil et rêves")
+shot("3-retour")
+time.sleep(8)  # laisse le stockage s'écrire sur le disque
+
+adb("install", "-r", v2)
+assert b"versionCode=2" in adb("shell", "dumpsys", "package", APP)
+launch()
+open_mental()
+find("Joie : pourquoi")
+shot("4-apres-mise-a-jour")
+print("OK : le retour fonctionne et les données survivent à la mise à jour.")

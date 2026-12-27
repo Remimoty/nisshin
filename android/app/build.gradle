@@ -1,0 +1,60 @@
+plugins { id 'com.android.application' }
+
+def generatedAssets = layout.buildDirectory.dir('generated/nisshin-assets')
+
+// La maquette à la racine du dépôt reste la seule source : l'app en est une copie,
+// avec les polices embarquées à la place de Google Fonts.
+def prepareHtml = tasks.register('prepareHtml') {
+    def source = rootProject.file('../nisshin-maquette.html')
+    inputs.file(source)
+    outputs.dir(generatedAssets)
+    doLast {
+        def html = source.getText('UTF-8')
+                .replaceAll(/<link[^>]*fonts\.googleapis\.com[^>]*>\s*/, '')
+                .replaceFirst('<style>', '<link href="fonts.css" rel="stylesheet">\n<style>')
+        if (!html.contains('href="fonts.css"')) throw new GradleException('Balise <style> introuvable dans la maquette')
+        def out = generatedAssets.get().asFile
+        out.mkdirs()
+        new File(out, 'index.html').setText(html, 'UTF-8')
+    }
+}
+
+android {
+    namespace 'fr.nisshin.app'
+    compileSdk 35
+
+    defaultConfig {
+        // Ne jamais changer applicationId : Android y verrait une autre application, vide.
+        applicationId 'fr.nisshin.app'
+        minSdk 26
+        targetSdk 35
+        versionCode((project.findProperty('versionCode') ?: '1').toInteger())
+        versionName "1.${versionCode}"
+    }
+
+    signingConfigs {
+        stable {
+            def store = System.getenv('NISSHIN_KEYSTORE')
+            if (store) {
+                storeFile file(store)
+                storeType 'pkcs12'
+                storePassword System.getenv('NISSHIN_PASSWORD')
+                keyAlias 'nisshin'
+                keyPassword System.getenv('NISSHIN_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release { signingConfig signingConfigs.stable }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets.main.assets.srcDir generatedAssets
+}
+
+preBuild.dependsOn prepareHtml
