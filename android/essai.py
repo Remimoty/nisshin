@@ -34,7 +34,8 @@ def find(text, seconds=150, required=True, foreign=False):
     while time.time() < end:
         nodes = screen()
         for n in nodes:
-            if label(n).startswith(text):
+            # Hors de notre app, le titre « Allow Nisshin to… » ne doit pas être pris pour le bouton « Allow ».
+            if label(n) == text or not foreign and label(n).startswith(text):
                 print("Vu :", text, flush=True)
                 return n
         # « Pixel Launcher ne répond pas » : on ferme, sauf si la fenêtre parle de notre app.
@@ -53,6 +54,12 @@ def find(text, seconds=150, required=True, foreign=False):
     print("Visible :", [label(n) for n in nodes if label(n)])
     print("--- Motif d'arrêt")
     print(adb("shell", "dumpsys", "activity", "exit-info", APP, check=False).decode(errors="replace"))
+    # Ce que faisait le fil principal de l'app pendant un gel éventuel.
+    adb("root", check=False)
+    time.sleep(3)
+    trace = adb("shell", "cat $(ls -t /data/anr/anr_* | head -1)", check=False).decode(errors="replace")
+    main = re.search(r'Cmd line: ' + re.escape(APP) + r'\n.*?("main" prio.*?)\n\n', trace, re.S)
+    print("--- Gel :", re.findall(r"^Subject:.*", trace, re.M), main[1][:3500] if main else "pas de trace")
     log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
     print("\n".join([l for l in log if re.search(APP + "|ANR in|FATAL|lowmemorykiller", l)][-60:]))
     print("--- Fin")
@@ -197,6 +204,8 @@ for _ in range(20):
     time.sleep(2)
 else:
     shot("echec")
+    print([label(n) for n in screen()])
+    print(adb("shell", "content query --uri content://com.android.calendar/events --projection title:dtstart:dtend:calendar_id", check=False).decode())
     sys.exit("L'événement n'apparaît pas")
 print("Agenda lu", flush=True)
 
