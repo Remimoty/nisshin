@@ -1,0 +1,38 @@
+name: Mesure temporaire
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/gel.yml']
+permissions: { contents: read }
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [ancienne, flou, fondu, sans]
+        essai: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: |
+          cp android/gel.py "$RUNNER_TEMP/"
+          case ${{ matrix.variante }} in
+            ancienne) git checkout -q 930f59b ;;
+            flou) git checkout -q 4daf24f ;;
+            sans) sed -i 's/if (shownView && view != shownView) glassPass();//' nisshin-maquette.html; ! grep -q 'shownView) glassPass' nisshin-maquette.html ;;
+          esac
+          cd android && ./gradlew --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/v.apk"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          cores: 4
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: python3 "$RUNNER_TEMP/gel.py" "$RUNNER_TEMP/v.apk"
