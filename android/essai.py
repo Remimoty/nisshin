@@ -267,12 +267,22 @@ def in_downloads():
         tap(find("Downloads", foreign=True))
 
 
+def back_in_app(text):
+    # Laisser le sélecteur se fermer seul : relancer l'app trop tôt annulerait le choix.
+    for _ in range(40):
+        nodes = screen()
+        if any(n.get("package") == APP for n in nodes):
+            break
+        time.sleep(2)
+    return find(text)
+
+
 tap(find("Commencer la journée"))
 open_copy()
 tap(find("Connecter Google Drive"))
 in_downloads()
 tap(next(n for n in screen() if label(n).upper() == "SAVE"))
-find("✓ Copie automatique")
+back_in_app("✓ Copie automatique")
 find("Dernière copie")
 shot("10-copie")
 saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
@@ -285,7 +295,7 @@ open_copy()
 tap(find("J'ai déjà une sauvegarde"))
 in_downloads()
 tap(find("nisshin-sauvegarde.json", foreign=True))
-tap(find("Remplacer par la sauvegarde"))
+tap(back_in_app("Remplacer par la sauvegarde"))
 tap(find("Accueil"))
 tap(find("Mental"))
 find("Joie : pourquoi")

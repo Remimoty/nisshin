@@ -5377,10 +5377,11 @@ Aloof|adj.|Distant and not friendly.`;
       }
       // ===== 11. Copie Google Drive et réglages =====
       /* Copie dans Google Drive. Android ouvre Drive, la personne choisit le fichier, et l'app n'a accès qu'à lui.
-         localStorage.aCopier : des changements attendent. localStorage.copieRatee : le dernier envoi a échoué. */
+         localStorage.aCopier : des changements attendent, jusqu'à ce qu'Android confirme l'écriture. localStorage.copieRatee : le dernier envoi a échoué. */
       let copyTimer = null,
         copyMsg = "",
-        incoming = null;
+        incoming = null,
+        sent = null;
       const copyPlace = () => (phone?.copieLieu ? phone.copieLieu() : null),
         readCopy = text => {
           try {
@@ -5391,7 +5392,7 @@ Aloof|adj.|Distant and not friendly.`;
           }
         };
       function planCopy() {
-        localStorage.aCopier = 1;
+        localStorage.aCopier = Date.now();
         clearTimeout(copyTimer);
         copyTimer = setTimeout(sendCopy, 15000);
       }
@@ -5399,7 +5400,7 @@ Aloof|adj.|Distant and not friendly.`;
         clearTimeout(copyTimer);
         // Un journal vide ne remplace jamais une copie.
         if (!localStorage.aCopier || !Object.keys(db.d).length || !copyPlace()) return;
-        delete localStorage.aCopier;
+        sent = localStorage.aCopier;
         phone.copieEcrire(JSON.stringify(db));
       }
       // Réponses de l'app Android.
@@ -5411,11 +5412,13 @@ Aloof|adj.|Distant and not friendly.`;
           if (!Object.keys(db.d).length) copyMsg = "Connecté. La première copie partira dès ta première saisie.";
         }
         if (type == "ecrit") {
+          // Un changement fait pendant l'envoi attend le prochain.
+          if (localStorage.aCopier == sent) delete localStorage.aCopier;
           localStorage.copieLe = Date.now();
           delete localStorage.copieRatee;
         }
         if (type == "rate") {
-          localStorage.aCopier = localStorage.copieRatee = 1;
+          localStorage.copieRatee = 1;
           copyMsg = "La copie n'est pas passée. Elle sera retentée ; si ça dure, reconnecte Google Drive.";
         }
         if (type == "lu") {
@@ -5868,6 +5871,9 @@ Aloof|adj.|Distant and not friendly.`;
         scrollTo(0, y);
       }
       draw();
+      // Copie interrompue la dernière fois, ou jamais partie : on la reprend.
+      if (copyPlace() && !localStorage.copieLe) localStorage.aCopier = 1;
+      sendCopy();
     </script></body
   ></html
 >
