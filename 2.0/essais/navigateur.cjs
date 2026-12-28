@@ -187,6 +187,8 @@ const journal = {
     await page.screenshot({ path: `${CAPTURES}/carte-${mouv || "organique"}.png` });
     await page.locator(".node .base").nth(2).click({ force: true });
     await page.locator(".card").waitFor();
+    // La barre du bas peut recouvrir le bouton : on le remonte d'abord.
+    await page.locator('text="Fermer"').evaluate(b => b.scrollIntoView({ block: "center" }));
     await page.click('text="Fermer"');
     await page.click('[aria-label="Réglages"]');
     await page.click('summary:has-text("Mouvements")');

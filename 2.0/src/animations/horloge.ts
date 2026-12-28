@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent, useLayoutEffect } from "react";
-import { journal } from "../outils/journal";
 import { auCalme } from "./reglage";
 
 /* Mouvement continu de l'orbe et de la carte. Tout dépend d'une seule horloge, « phase » (en secondes) : on peut quitter
@@ -8,7 +7,11 @@ const abonnes = new Set<(t: number) => void>();
 let phase = 0,
   dernier = 0,
   vitesse = 1,
-  enMarche = false;
+  enMarche = false,
+  finDuVif = 0;
+
+/** Toutes les images de l'écran pendant un moment (en ms) : pour ce qui suit le doigt ou rebondit. */
+export const auPlusFluide = (duree: number) => (finDuVif = Math.max(finDuVif, performance.now() + duree));
 
 function avancer() {
   const maintenant = performance.now();
@@ -20,8 +23,8 @@ function battre() {
   enMarche = abonnes.size > 0 && !auCalme();
   if (!enMarche) return;
   requestAnimationFrame(battre);
-  // 30 images par seconde suffisent à un mouvement lent et ménagent la batterie. Ce qui suit le doigt a besoin de plus.
-  if (journal().mouv && performance.now() - dernier < 30) return;
+  // 30 images par seconde suffisent à un mouvement lent et ménagent la batterie.
+  if (performance.now() > finDuVif && performance.now() - dernier < 30) return;
   avancer();
   abonnes.forEach(placer => placer(phase));
 }

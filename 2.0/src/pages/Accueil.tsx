@@ -67,10 +67,11 @@ function Meteo() {
     <>
       <div className="sky">
         <Icone nom={icone} />
-        {r.degres}° · {tr(texte)}
+        {`${r.degres}° · ${tr(texte)}`}
       </div>
       <small>
-        {city.name} · {r.min}° / {r.max}°{ancien && frEn(" · relevé à ", " · as of ") + heureEtMinute(r.a)}
+        {`${city.name} · ${r.min}° / ${r.max}°`}
+        {ancien && frEn(" · relevé à ", " · as of ") + heureEtMinute(r.a)}
       </small>
     </>
   );

@@ -2,6 +2,7 @@ import { animate, motionValue, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { galet, surLaCourbe, tige, type Point } from "./formes";
 import type { Place } from "./Carte";
+import { auPlusFluide } from "./horloge";
 import { auCalme, type Mouvement } from "./reglage";
 
 /* Comment la carte du Cercle bouge, pour chaque choix de « Mouvements ». */
@@ -123,6 +124,7 @@ function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number
       let depart: { x: number; y: number } | null = null;
       const tirer = (e: PointerEvent) => {
         if (!depart || auCalme()) return;
+        auPlusFluide(300);
         const x = versLaCarte(e.clientX - depart.x),
           y = versLaCarte(e.clientY - depart.y);
         ressorts.forEach((ressort, voisin) => {
@@ -137,6 +139,7 @@ function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number
       const lacher = () => {
         if (!depart) return;
         depart = null;
+        auPlusFluide(1800);
         ressorts.forEach(({ dx, dy }) => {
           animate(dx, 0, RETOUR);
           animate(dy, 0, RETOUR);
@@ -212,6 +215,7 @@ export function useAllure(
       if (animes.current.has(nom) || auCalme()) return;
       animes.current.add(nom);
       const retard = Math.min(0.9, i * 0.05);
+      auPlusFluide(2200);
       animate(
         ressorts[i].arrivee,
         1,
