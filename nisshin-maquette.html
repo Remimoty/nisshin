@@ -123,7 +123,6 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        border-bottom: 2px solid var(--c);
       }
       .tile small {
         color: var(--soft);
@@ -131,6 +130,15 @@
       .panel {
         padding: 6px 14px 14px;
         border-radius: 22px;
+      }
+      /* La même bordure colorée sur toutes les tuiles et tous les panneaux, en bas ou en haut selon les réglages. */
+      .tile,
+      .panel {
+        border-bottom: 2px solid var(--c, var(--edge));
+      }
+      :where(body[data-b="top"]) :is(.tile, .panel) {
+        border-width: 2px 1px 1px;
+        border-color: var(--c, var(--edge)) var(--edge) var(--edge);
       }
       .row {
         padding: 9px 0;
@@ -519,7 +527,6 @@
       }
       [data-s="material"] .tile {
         background: color-mix(in srgb, var(--c) 28%, #1b1b22);
-        border: 0;
         box-shadow: none;
       }
       [data-s="material"] .panel {
@@ -800,7 +807,6 @@
       }
       .home .panel {
         width: 100%;
-        border-top: 3px solid var(--c);
         background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, transparent), var(--glass) 70%);
       }
       .home h3 {
@@ -1269,23 +1275,7 @@
       .ring {
         fill: none;
         stroke: var(--c);
-        transform-box: fill-box;
-        transform-origin: center;
         opacity: 0.8;
-      }
-      .spin {
-        animation: turn 60s linear infinite;
-      }
-      .spin.back {
-        animation: turn 34s linear infinite reverse;
-      }
-      .spin.fast {
-        animation-duration: 22s;
-      }
-      @keyframes turn {
-        to {
-          transform: rotate(360deg);
-        }
       }
       [data-v="t"] main {
         padding-bottom: 96px;
@@ -1347,26 +1337,12 @@
       }
       .wave {
         fill: var(--c);
-        transform: scaleY(0.35);
-        transform-origin: 0 0;
       }
       .orb.live .wave {
         fill: var(--ink);
-        animation: wave 0.9s ease-in-out calc(var(--i) * -0.17s) infinite alternate;
-      }
-      @keyframes wave {
-        to {
-          transform: scaleY(calc(0.7 + var(--lvl) * 1.1));
-        }
       }
       .orb.live .core {
         fill: color-mix(in srgb, var(--c) 55%, var(--bg));
-      }
-      .orb.live .spin {
-        animation-duration: 14s;
-      }
-      .orb.live .spin.fast {
-        animation-duration: 5s;
       }
       .wide {
         display: block;
@@ -1413,6 +1389,12 @@
         stroke-dasharray: 0.1 6;
         stroke-linecap: round;
         opacity: 0.85;
+      }
+      .fiber {
+        fill: none;
+        stroke: var(--c);
+        stroke-width: 1;
+        opacity: 0.35;
       }
       .link circle {
         fill: var(--c);
@@ -2213,7 +2195,16 @@ Copier maintenant|Copy now
 Déconnecter|Disconnect
 Garde une copie de ton journal sur ton compte Google. Dans la fenêtre qui s'ouvre, choisis Drive dans le menu ☰, puis Enregistrer.|Keep a copy of your journal in your Google account. In the window that opens, choose Drive in the ☰ menu, then Save.
 Connecter Google Drive|Connect Google Drive
-J'ai déjà une sauvegarde|I already have a backup`
+J'ai déjà une sauvegarde|I already have a backup
+Couleur des bordures|Border colour
+En bas|Bottom
+En haut|Top
+Animation entre les pages|Page animation
+Verre flouté|Frosted glass
+Fondu|Fade
+Glissement|Slide
+Soleil levant|Rising sun
+Aucune|None`
           .split("\n")
           .map(l => l.split("|")),
       );
@@ -3561,7 +3552,8 @@ x:Demain je veux`,
       /* Dictée : l'orbe lance le service vocal du téléphone, qui rappelle voix() au fil de la parole. */
       let mic = false,
         half = "",
-        orb = null;
+        orb = null,
+        voiceLevel = 0;
       const glue = (a, b) => {
         a = (a || "").trim();
         b = (b || "").trim();
@@ -3609,6 +3601,7 @@ x:Demain je veux`,
       };
       function voix(type, v) {
         if (type == "niveau") {
+          voiceLevel = +v || 0;
           orb?.style.setProperty("--lvl", v);
           return;
         }
@@ -3643,9 +3636,16 @@ x:Demain je veux`,
           rings(s, 96);
           svg("circle", { r: 50, class: "glow" }, s);
           svg("circle", { r: 42, class: "core" }, s);
-          [-20, -10, 0, 10, 20].forEach((x, i) =>
-            svg("rect", { x: x - 2.5, y: -13, width: 5, height: 26, rx: 2.5, class: "wave", style: "--i:" + i }, s),
-          );
+          // Le son : cinq barres qui respirent au repos et suivent la voix pendant l'écoute.
+          [-20, -10, 0, 10, 20].forEach((x, i) => {
+            const bar = svg("rect", { x: x - 2.5, width: 5, rx: 2.5, class: "wave" }, s);
+            keepMoving(t => {
+              const swing = (1 + Math.sin(t * 1.6 + i * 1.1)) / 2,
+                h = mic ? 9 + swing * (9 + voiceLevel * 28) : 8 + swing * 5;
+              bar.setAttribute("y", -h / 2);
+              bar.setAttribute("height", h);
+            });
+          });
           area = input("area", glue(db.draft, mic ? half : ""), p, v => {
             db.draft = v;
             save();
@@ -3815,6 +3815,15 @@ x:Demain je veux`,
           ["Palette", PALETTE_NAMES, "pal"],
           ["Police", FONTS, "font"],
           ["Angles", ANGLES, "rad"],
+          [
+            "Couleur des bordures",
+            [
+              ["", "En bas"],
+              ["top", "En haut"],
+            ],
+            "side",
+          ],
+          ["Animation entre les pages", PAGE_ANIMATIONS, "anim"],
         ].forEach(([title, list, key]) => {
           el("h3", 0, title, p);
           const c = el("div", "chips", null, p);
@@ -3823,6 +3832,7 @@ x:Demain je veux`,
               db[key] = k;
               save();
               draw();
+              if (key == "anim") changePage(1);
             }),
           );
         });
@@ -4788,8 +4798,19 @@ Aloof|adj.|Distant and not friendly.`;
         });
         p.remove();
         [
-          ["Apparence", ["Mode", "Style", "Palette", "Police", "Taille du texte", "Épaisseur du texte"]],
-          ["Formes", ["Angles", "Épaisseur des bordures", "Opacité des tuiles", "Sélection"]],
+          [
+            "Apparence",
+            [
+              "Mode",
+              "Style",
+              "Palette",
+              "Police",
+              "Taille du texte",
+              "Épaisseur du texte",
+              "Animation entre les pages",
+            ],
+          ],
+          ["Formes", ["Angles", "Couleur des bordures", "Épaisseur des bordures", "Opacité des tuiles", "Sélection"]],
           ["Musique", ["Ma playlist", "Bouton musique"]],
           ["Langue", ["Langue de l'application"]],
           ["Météo et agenda", ["Ville pour la météo", "Agenda du téléphone"]],
@@ -5003,16 +5024,44 @@ Aloof|adj.|Distant and not friendly.`;
           .join("")
           .toUpperCase();
       // ===== 10. Cercle =====
-      // Anneaux façon « interface de pilotage » autour d'un centre ; r = rayon extérieur.
+      /* Mouvement continu de l'orbe et de la carte. Tout dépend d'une seule horloge, phase (en secondes) : la page peut
+         être redessinée ou quittée, le mouvement reprend là où il en serait. Rien ne tourne hors de ces deux pages. */
+      let movers = [],
+        phase = 0,
+        lastPhase = 0,
+        ticking = false;
+      function advance() {
+        const now = performance.now();
+        phase += ((now - lastPhase) / 1000) * (mic ? 4 : 1);
+        lastPhase = now;
+      }
+      function tick() {
+        ticking = movers.length > 0 && !calm.matches;
+        if (!ticking) return;
+        requestAnimationFrame(tick);
+        // 30 images par seconde suffisent à un mouvement lent et ménagent la batterie.
+        if (performance.now() - lastPhase < 30) return;
+        advance();
+        movers.forEach(fn => fn(phase));
+      }
+      // fn(phase) place un élément pour l'instant donné.
+      function keepMoving(fn) {
+        if (!calm.matches) advance();
+        movers.push(fn);
+        fn(phase);
+        if (!ticking) tick();
+      }
+      // Anneaux façon « interface de pilotage » autour d'un centre ; r = rayon extérieur, speed = degrés par seconde.
       function rings(g, r) {
         [
-          [1, 0.012, `${r * 0.02} ${r * 0.045}`, "spin"],
-          [0.88, 0.035, `${r * 1.5} ${r * 0.34}`, "spin back"],
-          [0.76, 0.012, "", ""],
-          [0.68, 0.05, `${r * 0.5} ${r * 0.2} ${r * 0.12} ${r * 0.2}`, "spin fast"],
-        ].forEach(([k, w, d, c]) =>
-          svg("circle", { r: r * k, "stroke-width": r * w, "stroke-dasharray": d, class: "ring " + c }, g),
-        );
+          [1, 0.012, `${r * 0.02} ${r * 0.045}`, 6],
+          [0.88, 0.035, `${r * 1.5} ${r * 0.34}`, -11],
+          [0.76, 0.012, "", 0],
+          [0.68, 0.05, `${r * 0.5} ${r * 0.2} ${r * 0.12} ${r * 0.2}`, 16],
+        ].forEach(([k, w, d, speed]) => {
+          const c = svg("circle", { r: r * k, "stroke-width": r * w, "stroke-dasharray": d, class: "ring" }, g);
+          if (speed) keepMoving(t => c.setAttribute("transform", `rotate(${(t * speed) % 360})`));
+        });
       }
       // Une place par personne : les liens d'un même groupe se suivent, sur autant d'anneaux que nécessaire.
       function places(list) {
@@ -5037,8 +5086,8 @@ Aloof|adj.|Distant and not friendly.`;
           nodes = places(list),
           box = el("div", "web", null, p),
           seenNow = Object.fromEntries(week(30));
-        const half = Math.max(...nodes.map(n => Math.abs(n.x))) + 46,
-          tall = Math.max(...nodes.map(n => Math.abs(n.y))) + 58,
+        const half = Math.max(...nodes.map(n => Math.abs(n.x))) + 54,
+          tall = Math.max(...nodes.map(n => Math.abs(n.y))) + 66,
           s = svg(
             "svg",
             {
@@ -5051,20 +5100,20 @@ Aloof|adj.|Distant and not friendly.`;
           size = Math.max(12.5, Math.min(nodes.length > 18 ? 15 : 18, (half * 2) / 28)),
           g = svg("g", {}, s);
         svg("circle", { r: 78, class: "orbit" }, g);
+        // Des fibres très fines relient les voisins d'un même groupe, comme dans un réseau de neurones.
+        const fibers = nodes.flatMap((n, i) => {
+          const next = nodes[i + 1];
+          if (ghost || !next || relOf(n.p) != relOf(next.p)) return [];
+          return [[n, next, svg("path", { class: "fiber", style: "--c:" + LINK_COLORS[relOf(n.p)] }, g)]];
+        });
         nodes.forEach(n => {
-          const c = LINK_COLORS[relOf(n.p)],
-            l = svg("g", { class: "link", style: "--c:" + c }, g),
-            hx = Math.cos(n.a) * 78,
-            hy = Math.sin(n.a) * 78;
-          svg(
-            "path",
-            {
-              d: `M${Math.cos(n.a) * 46} ${Math.sin(n.a) * 46}L${hx} ${hy}Q${hx * 1.2} ${hy * 1.2} ${n.x} ${n.y}`,
-              "stroke-width": ghost ? 1.4 : 1.4 + Math.min(3, (seenNow[n.p.name] || 0) * 0.5),
-            },
-            l,
-          );
-          svg("circle", { cx: hx, cy: hy, r: 3.6 }, l);
+          const seen = seenNow[n.p.name] || 0,
+            l = svg("g", { class: "link", style: "--c:" + LINK_COLORS[relOf(n.p)] }, g);
+          n.line = svg("path", { "stroke-width": ghost ? 1.4 : 1.4 + Math.min(3, seen * 0.5) }, l);
+          n.hub = svg("circle", { r: 3.6 }, l);
+          // Une impulsion parcourt le lien, plus souvent si vous vous êtes parlé récemment.
+          n.pulse = svg("circle", { r: 3 }, l);
+          n.pace = ghost ? 0.12 : 0.12 + Math.min(5, seen) * 0.04;
         });
         const press = (e, name, fn) => {
           e.setAttribute("role", "button");
@@ -5098,11 +5147,11 @@ Aloof|adj.|Distant and not friendly.`;
               "g",
               {
                 class: "node" + (who == n.p ? " on" : "") + (ghost ? " ghost" : ""),
-                transform: `translate(${n.x} ${n.y})`,
                 style: "--c:" + LINK_COLORS[r],
               },
               g,
             );
+          n.dot = t;
           svg("circle", { r: 23, class: "base" }, t);
           svg("circle", { r: 27, class: "halo" }, t);
           svg("text", { y: 5.5, class: "ini" }, t).textContent = ghost ? "+" : initials(n.p.name);
@@ -5124,6 +5173,41 @@ Aloof|adj.|Distant and not friendly.`;
             draw();
             document.querySelector(".card")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
           });
+        });
+        // Chaque personne flotte autour de sa place. Les voisins bougent presque ensemble : ils ne se heurtent pas.
+        keepMoving(t => {
+          nodes.forEach((n, i) => {
+            const x = n.x + 7 * Math.sin(t * 0.55 + n.a * 2) + 2 * Math.sin(t * 0.9 + n.a * 3),
+              y = n.y + 7 * Math.cos(t * 0.43 + n.a * 2) + 2 * Math.sin(t * 0.8 + n.a),
+              a = n.a + 0.1 * Math.sin(t * 0.5 + n.a * 2),
+              hx = Math.cos(a) * 78,
+              hy = Math.sin(a) * 78,
+              // Point de courbure, qui fait onduler le lien.
+              bend = 14 * Math.sin(t * 0.7 + n.a * 4),
+              qx = hx * 1.2 - Math.sin(a) * bend,
+              qy = hy * 1.2 + Math.cos(a) * bend,
+              k = (t * n.pace + i * 0.37) % 1,
+              on = (p0, p1, p2) => (1 - k) ** 2 * p0 + 2 * k * (1 - k) * p1 + k * k * p2;
+            n.at = [x, y];
+            n.dot.setAttribute("transform", `translate(${x} ${y})`);
+            n.line.setAttribute("d", `M${Math.cos(a) * 46} ${Math.sin(a) * 46}L${hx} ${hy}Q${qx} ${qy} ${x} ${y}`);
+            n.hub.setAttribute("cx", hx);
+            n.hub.setAttribute("cy", hy);
+            n.pulse.setAttribute("cx", on(hx, qx, x));
+            n.pulse.setAttribute("cy", on(hy, qy, y));
+            n.pulse.setAttribute("opacity", Math.sin(k * Math.PI));
+          });
+          fibers.forEach(
+            ([
+              {
+                at: [x1, y1],
+              },
+              {
+                at: [x2, y2],
+              },
+              path,
+            ]) => path.setAttribute("d", `M${x1} ${y1}Q${(x1 + x2) * 0.4} ${(y1 + y2) * 0.4} ${x2} ${y2}`),
+          );
         });
         // Un doigt fait défiler la page tant que la carte est entière ; deux doigts, ou les boutons, zooment.
         let moved = false,
@@ -5497,7 +5581,7 @@ Aloof|adj.|Distant and not friendly.`;
         }
         if (copyMsg) el("p", 0, copyMsg, p).setAttribute("role", "status");
       }
-      const STYLE_KEYS = ["mode", "skin", "pal", "font", "rad", "bw", "op", "inv", "fs", "fw"];
+      const STYLE_KEYS = ["mode", "skin", "pal", "font", "rad", "bw", "op", "inv", "fs", "fw", "side", "anim"];
       function extras(p) {
         const px = devicePixelRatio || 1;
         [
@@ -5692,14 +5776,43 @@ Aloof|adj.|Distant and not friendly.`;
         { passive: true },
       );
       // ===== 12. Affichage de la page =====
-      // Changement de page : la nouvelle page apparaît derrière une vitre floutée qui s'efface.
-      let shownView = "";
-      const calm = matchMedia("(prefers-reduced-motion: reduce)");
-      function glassPass() {
+      // Changement de page, au choix dans les réglages. direction : 1 vers la suite, -1 en arrière.
+      const PAGE_ANIMATIONS = [
+        ["", "Verre flouté"],
+        ["fade", "Fondu"],
+        ["slide", "Glissement"],
+        ["sun", "Soleil levant"],
+        ["none", "Aucune"],
+      ];
+      const calm = matchMedia("(prefers-reduced-motion: reduce)"),
+        pageRank = () =>
+          intro ? -1 : [null, ...TILES, VOICE_PAGE, CIRCLE_PAGE, LIBRARY_PAGE, SETTINGS_PAGE].indexOf(page);
+      let shownView = "",
+        shownRank = 0,
+        finger = { x: innerWidth / 2, y: innerHeight / 2 };
+      addEventListener("pointerdown", e => (finger = { x: e.clientX, y: e.clientY }), true);
+      function changePage(direction) {
         document.querySelector(".pane")?.remove();
-        if (calm.matches) return;
-        const pane = el("div", "pane", null, document.body);
-        setTimeout(() => pane.remove(), 600);
+        app.getAnimations().forEach(a => a.cancel());
+        const kind = db.anim || "";
+        if (calm.matches || kind == "none") return;
+        if (!kind) {
+          // Une vitre floutée se pose sur la nouvelle page, puis s'efface.
+          const pane = el("div", "pane", null, document.body);
+          setTimeout(() => pane.remove(), 600);
+          return;
+        }
+        // Le soleil se lève à l'endroit touché.
+        const sun = size => `circle(${size} at ${finger.x - app.offsetLeft}px ${finger.y - app.offsetTop}px)`,
+          steps = {
+            fade: [{ opacity: 0 }, { opacity: 1 }],
+            slide: [
+              { opacity: 0, transform: `translateX(${direction * 22}%)` },
+              { opacity: 1, transform: "none" },
+            ],
+            sun: [{ clipPath: sun("0px") }, { clipPath: sun("130vmax") }],
+          }[kind];
+        app.animate(steps, { duration: kind == "sun" ? 650 : 380, easing: "cubic-bezier(0.25, 0.7, 0.3, 1)" });
       }
       // La page est redessinée à chaque choix : on anime le bouton qui se trouve maintenant sous le doigt.
       addEventListener("click", e => {
@@ -5712,14 +5825,22 @@ Aloof|adj.|Distant and not friendly.`;
         document.documentElement.lang = db.lang || "fr";
         look();
         tint();
-        Object.assign(document.body.dataset, { s: db.skin || "", f: db.font || "", r: db.rad || "", m: db.mode || "" });
+        Object.assign(document.body.dataset, {
+          s: db.skin || "",
+          f: db.font || "",
+          r: db.rad || "",
+          m: db.mode || "",
+          b: db.side || "",
+        });
         requestAnimationFrame(bars);
         const view = intro ? "accueil" : (page?.[0] || "tuiles") + chart;
-        if (shownView && view != shownView) glassPass();
+        if (shownView && view != shownView) changePage(pageRank() < shownRank ? -1 : 1);
         shownView = view;
+        shownRank = pageRank();
         bar();
         const y = scrollY;
         app.textContent = "";
+        movers = [];
         if (intro) document.body.dataset.v = "w";
         else if (!page) document.body.dataset.v = "h";
         else if (page == VOICE_PAGE && !found) document.body.dataset.v = "t";
