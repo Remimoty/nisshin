@@ -21,7 +21,8 @@ jobs:
             sips -s format jpeg -s formatOptions 50 -Z 900 "$RUNNER_TEMP/s.png" --out "$RUNNER_TEMP/s.jpg" > /dev/null
             base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n' | fold -w 4000 | sed "s/^/PART $1 /"; echo
           }
-          sleep 20; xcrun simctl openurl "$id" "http://localhost:8123/nisshin/"; sleep 45; shot guide
+          ouvre() { for i in 1 2 3 4 5; do xcrun simctl openurl "$id" "$1" && return; sleep 20; done; }
+          sleep 60; ouvre "http://localhost:8123/nisshin/"; sleep 40; shot guide
           for e in accueil tuiles cercle raconte mental clair; do
-            xcrun simctl openurl "$id" "http://localhost:8123/b/$e.html"; sleep 12; shot $e
+            ouvre "http://localhost:8123/b/$e.html"; sleep 12; shot $e
           done
