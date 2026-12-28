@@ -1623,14 +1623,22 @@
       body[data-p="mono"][data-s="mono"]:before {
         filter: none;
       }
-      .dab {
-        display: inline-block;
-        width: 13px;
-        height: 13px;
-        margin-right: 7px;
+      /* Couleurs à choisir : une pastille, son nom n'est lu que par les lecteurs d'écran. */
+      .swatch {
+        width: 44px;
+        height: 44px;
+        border: 0;
         border-radius: 50%;
-        border: 1px solid #fff8;
-        vertical-align: -1px;
+        background: var(--fill) content-box;
+        padding: 5px;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+        transition: transform 0.2s;
+      }
+      .swatch.on {
+        box-shadow: inset 0 0 0 2px var(--ink);
+      }
+      .swatch:active {
+        transform: scale(0.92);
       }
       /* Animation d'ouverture */
       .dawn {
@@ -4489,31 +4497,45 @@ x:Demain je veux`,
         ].forEach(([title, list, key]) => {
           el("h3", 0, title, p);
           const c = el("div", "chips", null, p);
-          list.forEach(([k, l]) =>
-            btn("chip", l, c, (db[key] || "") == k, () => {
-              db[key] = k;
-              save();
-              draw();
-              if (key == "anim") changePage(1);
-            }),
-          );
+          list.forEach(([k, l]) => {
+            const on = (db[key] || "") == k,
+              choose = () => {
+                db[key] = k;
+                save();
+                draw();
+                if (key == "anim") changePage(1);
+              };
+            key == "pal" ? swatch(c, l, paletteColors(k), on, choose) : btn("chip", l, c, on, choose);
+          });
           if (key == "pal" && db.pal == "mono") hueSettings(p);
         });
         tidy(p);
       }
+      // Une pastille à une ou plusieurs couleurs, en parts égales.
+      function swatch(par, name, colors, on, fn) {
+        const b = btn("swatch", null, par, on, fn),
+          part = 100 / colors.length;
+        b.setAttribute("aria-label", tr(name));
+        b.style.setProperty(
+          "--fill",
+          `conic-gradient(${colors.map((c, i) => `${c} ${i * part}% ${(i + 1) * part}%`).join(", ")})`,
+        );
+      }
+      const paletteColors = k =>
+        k == "mono"
+          ? [hueColor(db.hue || [9, 84])]
+          : PALETTES[k] || SKIN_COLORS[db.skin] || (db.skin == "deco" ? [GOLD] : TILE_COLORS);
       function hueSettings(p) {
         const now = db.hue || [9, 84],
           c = el("div", "chips", null, p);
         c.style.marginTop = "14px";
-        HUES.forEach(([l, h, v]) => {
-          const b = btn("chip", null, c, now[0] == h && now[1] == v, () => {
+        HUES.forEach(([l, h, v]) =>
+          swatch(c, l, [hueColor([h, v])], now[0] == h && now[1] == v, () => {
             db.hue = [h, v];
             save();
             draw();
-          });
-          el("span", "dab", null, b).style.background = hueColor([h, v]);
-          el("span", 0, l, b);
-        });
+          }),
+        );
         [
           ["Teinte", 360, 0],
           ["Vivacité", 100, 1],
