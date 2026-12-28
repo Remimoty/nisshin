@@ -66,12 +66,25 @@ def find(text, seconds=150, required=True, foreign=False):
     sys.exit(f"Introuvable à l'écran : {text}")
 
 
+MENU = ("Accueil", "Raconte", "Cercle", "Bibliothèque", "Réglages")
+
+
+def under_menu(node):
+    """Vrai si la barre du bas recouvre l'élément : le toucher ouvrirait une autre page."""
+    if node.get("package") != APP or label(node) in MENU:
+        return False
+    tops = [int(re.findall(r"\d+", n.get("bounds"))[1]) for n in screen() if label(n) == "Accueil"]
+    _, top, _, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+    return any(0 < t < (top + bottom) // 2 for t in tops)
+
+
 def tap(node):
     # Hors de l'écran, Android donne une position nulle : on fait défiler jusqu'à l'élément.
-    for _ in range(6):
-        if node.get("bounds") != "[0,0][0,0]":
+    for _ in range(8):
+        # Un champ vide n'a pas de texte à retrouver : tap_field le fait défiler lui-même.
+        if not label(node) or node.get("bounds") != "[0,0][0,0]" and not under_menu(node):
             break
-        adb("shell", "input", "swipe", "270", "1000", "270", "500", "400")
+        adb("shell", "input", "swipe", "520", "1000", "520", "700", "400")
         time.sleep(2)
         node = find(label(node))
     a, b, c, d = map(int, re.findall(r"\d+", node.get("bounds")))
@@ -86,7 +99,7 @@ def tap_field(rank=0):
         fields = [k for k, n in enumerate(nodes) if n.get("class") == "android.widget.EditText"]
         if len(fields) > rank:
             field = nodes[fields[rank]]
-            if field.get("bounds") == "[0,0][0,0]":
+            if field.get("bounds") == "[0,0][0,0]" or under_menu(field):
                 # Hors de l'écran, au-dessus ou au-dessous ? Petit geste, au-dessus du clavier s'il est ouvert.
                 before = [n for n in nodes[:fields[rank]] if label(n) and "WebView" not in n.get("class")]
                 below = any(n.get("bounds") != "[0,0][0,0]" for n in before)
