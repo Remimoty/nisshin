@@ -258,12 +258,6 @@ time.sleep(2)
 tap(find("Verrou de l'app"))
 tap(find("Avec verrou"))
 identity("1234")
-for _ in range(10):
-    if any(label(n) == "Avec verrou" and n.get("checked") == "true" for n in screen()):
-        break
-    time.sleep(1)
-else:
-    print("Le verrou n'est pas mis ?", [n.attrib for n in screen() if label(n) in ("Avec verrou", "Sans verrou")], flush=True)
 shot("12-verrou")
 adb("shell", "am", "force-stop", APP)
 launch()

@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.hardware.biometrics.BiometricManager.Authenticators;
 import android.hardware.biometrics.BiometricPrompt;
 import android.os.Build;
@@ -15,6 +17,8 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 /**
  * Le verrou de l'app : empreinte, visage ou code du téléphone. Android fait la vérification et répond seulement oui ou non :
@@ -48,16 +52,40 @@ class Verrou {
         curtain = new FrameLayout(activity);
         curtain.setBackgroundColor(activity.getColor(R.color.fond));
         curtain.setClickable(true);
-        Button open = new Button(activity);
-        open.setText(R.string.deverrouiller);
-        open.setOnClickListener(v -> askOpen());
-        curtain.addView(open, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+        curtain.addView(door(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         root.addView(curtain, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         curtain.setVisibility(View.GONE);
         if (on()) close();
         hide();
+    }
+
+    /** Le logo, et un bouton cerclé dans l'esprit de l'app. */
+    private View door() {
+        float dp = activity.getResources().getDisplayMetrics().density;
+        LinearLayout door = new LinearLayout(activity);
+        door.setOrientation(LinearLayout.VERTICAL);
+        door.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView logo = new ImageView(activity);
+        logo.setImageResource(R.drawable.logo);
+        door.addView(logo, new LinearLayout.LayoutParams((int) (200 * dp), (int) (200 * dp)));
+
+        GradientDrawable ring = new GradientDrawable();
+        ring.setCornerRadius(24 * dp);
+        ring.setStroke((int) dp, 0x66C3E4FF);
+        Button open = new Button(activity);
+        open.setText(R.string.deverrouiller);
+        open.setAllCaps(false);
+        open.setTextSize(17);
+        open.setTextColor(0xFFF4F9FF);
+        open.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        open.setBackground(ring);
+        open.setStateListAnimator(null);
+        open.setPadding((int) (28 * dp), 0, (int) (28 * dp), 0);
+        open.setOnClickListener(v -> askOpen());
+        door.addView(open, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (int) (48 * dp)));
+        return door;
     }
 
     boolean possible() {
