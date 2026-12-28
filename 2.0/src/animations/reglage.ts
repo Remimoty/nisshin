@@ -1,0 +1,18 @@
+import { useJournal } from "../outils/journal";
+import { creerMagasin } from "../outils/magasin";
+
+/** Les trois façons de bouger, au choix dans les réglages. */
+export type Mouvement = "organique" | "encre" | "classique";
+export const useMouvement = () => (useJournal().mouv || "organique") as Mouvement;
+
+const calme = matchMedia("(prefers-reduced-motion: reduce)");
+/** La personne a demandé à son téléphone de limiter les animations. */
+export const auCalme = () => calme.matches;
+
+/* L'ouverture se joue au lancement, et sur demande depuis les réglages. */
+const ouverture = creerMagasin({ numero: 1, visible: !auCalme() });
+export const useOuverture = () => ({
+  ...ouverture.utiliser(),
+  rejouer: () => ouverture.ecrire({ numero: ouverture.lire().numero + 1, visible: true }),
+  fermer: () => ouverture.changer({ visible: false }),
+});

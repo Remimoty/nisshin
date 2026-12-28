@@ -1,0 +1,46 @@
+/* Papier : feuille chaude, encre, ombres de papier posé. Toujours clair. */
+body[data-s="papier"] {
+  --bg: #ece2cd;
+  --ink: #2b2620;
+  --soft: #6a5f50;
+  --glass: #fdf9ef;
+  --edge: #cdbfa3;
+}
+body[data-s="papier"][data-f=""] {
+  font-family: Fraunces, serif;
+}
+body[data-s="papier"][data-f=""] :is(h1, h3, .tile span) {
+  font-family: Gambarino, Fraunces, serif;
+}
+body[data-s="papier"]:before {
+  filter: none;
+  background:
+    radial-gradient(circle at 50% 40%, #fff8, transparent 60%),
+    radial-gradient(circle at 50% 50%, transparent 55%, #8a6a3a33);
+}
+body[data-s="papier"]:after {
+  opacity: 0.5;
+  z-index: -1;
+  mix-blend-mode: multiply;
+}
+body[data-s="papier"] :is(.tile:not(.end), .panel) {
+  background: linear-gradient(#fffdf6, #faf4e6);
+  border-radius: 4px;
+  backdrop-filter: none;
+  box-shadow:
+    0 1px 1px #5b46281f,
+    0 3px 0 -1px #f6eedd,
+    0 4px 1px -1px #5b462833,
+    0 12px 16px -12px #5b462880;
+}
+body[data-s="papier"] .tile svg {
+  background: none;
+}
+body[data-s="papier"] :is(.tile, .btn, input, .box, .cover, nav, nav button) {
+  border-radius: 4px;
+}
+body[data-s="papier"] textarea {
+  border-radius: 4px;
+  background: #ffffff80 repeating-linear-gradient(transparent 0 calc(1.4em - 1px), #3f5f8a26 calc(1.4em - 1px) 1.4em)
+    local 0 8px;
+}

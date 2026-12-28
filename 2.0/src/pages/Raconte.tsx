@@ -1,0 +1,210 @@
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
+import { Orbe } from "../animations/Orbe";
+import { Bouton, Message, Panneau, teinte } from "../composants/Base";
+import { EnTete } from "../composants/EnTete";
+import { Extraits } from "../composants/Extraits";
+import { Saisie } from "../composants/Saisie";
+import { THEMES, themeDe } from "../donnees/themes";
+import { enDuree } from "../outils/dates";
+import { modifier, useJournal } from "../outils/journal";
+import { tr, frEn } from "../outils/langue";
+import { useGarde } from "../outils/magasin";
+import { RACONTE, useNavigation } from "../outils/navigation";
+import { trierLeRecit, type Recit, type Trouvaille } from "../outils/recit";
+import { telephone } from "../outils/telephone";
+import { arreterEcoute, assembler, direMessage, parler, useVoix } from "../outils/voix";
+
+const COULEUR = "#3fa9c9";
+
+/** Raconter sa journée, à la voix ou par écrit ; l'app range le récit dans les bonnes tuiles. */
+export function Raconte({ recit, setRecit }: { recit: Recit | null; setRecit: (r: Recit | null) => void }) {
+  const { told } = useJournal(),
+    { jour } = useNavigation();
+  return (
+    <>
+      <EnTete page={RACONTE} />
+      {recit ? <Verification recit={recit} setRecit={setRecit} jour={jour} /> : <Ecoute trier={setRecit} />}
+      {!!told?.[jour]?.length && (
+        <Panneau couleur={COULEUR}>
+          <h3>{tr("Raconté ce jour-là")}</h3>
+          <Extraits jour={jour} />
+        </Panneau>
+      )}
+    </>
+  );
+}
+export const useRecit = () => useGarde<Recit | null>("recit", null);
+
+function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
+  const { draft = "", people = [] } = useJournal(),
+    { ecoute, enCours, message } = useVoix(),
+    zone = useRef<HTMLTextAreaElement>(null);
+  // On quitte la page : le micro se ferme, la phrase en cours est gardée.
+  const quitter = useEffectEvent(() => arreterEcoute(true));
+  useEffect(() => () => quitter(), []);
+  // Le texte dicté défile vers le bas.
+  useLayoutEffect(() => {
+    if (ecoute && zone.current) zone.current.scrollTop = zone.current.scrollHeight;
+  }, [ecoute, enCours]);
+
+  const ranger = () => {
+    const texte = assembler(draft, enCours);
+    arreterEcoute(true);
+    direMessage(texte ? "" : "Raconte d'abord quelques mots.");
+    if (!texte) return;
+    trier(
+      trierLeRecit(
+        texte,
+        people.map(p => p.name),
+      ),
+    );
+    scrollTo(0, 0);
+  };
+  return (
+    <div className="talk" style={teinte(COULEUR)}>
+      <h3>{tr(ecoute ? "Je t’écoute…" : "Raconte-moi ta journée")}</h3>
+      <small>
+        {tr(
+          ecoute
+            ? "Touche l’orbe quand tu as fini."
+            : telephone
+              ? "Touche l’orbe et parle, ou écris."
+              : "Touche l’orbe, puis le micro du clavier. Ou écris.",
+        )}
+      </small>
+      <Orbe ecoute={ecoute} toucher={() => parler() || zone.current?.focus()} />
+      <Saisie
+        type="zone"
+        zoneRef={zone}
+        lignes={2}
+        valeur={ecoute ? assembler(draft, enCours) : draft}
+        saisir={texte =>
+          modifier(j => {
+            j.draft = texte;
+          })
+        }
+        readOnly={ecoute}
+        placeholder={tr("Ce qui t'est arrivé, ressenti, lu, vu…")}
+        aria-label={tr("Raconte-moi ta journée")}
+      />
+      <Bouton classe="btn wide" onClick={ranger}>
+        {tr("Ranger")}
+      </Bouton>
+      <Message>{tr(message)}</Message>
+      <small>
+        {tr(
+          telephone
+            ? "Ta voix est transcrite par le service vocal du téléphone (souvent Google). Nisshin ne garde que le texte."
+            : "La dictée est celle de ton clavier. Nisshin ne garde que le texte.",
+        )}
+      </small>
+    </div>
+  );
+}
+
+const dire = ({ valeur, type }: Trouvaille) =>
+  valeur === true
+    ? "✓"
+    : type == "duree"
+      ? enDuree(valeur as number)
+      : [valeur]
+          .flat()
+          .map(v => tr(String(v)))
+          .join(", ");
+
+/** Ce que l'app a compris, à corriger avant d'enregistrer. */
+function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: Recit | null) => void; jour: string }) {
+  const { phrases, trouvailles, personnes } = recit;
+  const changerPhrase = (i: number, theme: string) =>
+    setRecit({ ...recit, phrases: phrases.with(i, { ...phrases[i], theme }) });
+  const basculerTrouvaille = (i: number) =>
+    setRecit({ ...recit, trouvailles: trouvailles.with(i, { ...trouvailles[i], garde: !trouvailles[i].garde }) });
+  const basculerPersonne = (i: number) =>
+    setRecit({ ...recit, personnes: personnes.with(i, { ...personnes[i], garde: !personnes[i].garde }) });
+  const valider = () => {
+    enregistrer(recit, jour);
+    setRecit(null);
+  };
+  return (
+    <Panneau couleur={COULEUR} marge>
+      <h3>{tr("Vérifie, puis enregistre")}</h3>
+      {phrases.map(({ texte, theme }, i) => (
+        <div key={i} className="told">
+          <div>{texte}</div>
+          <select
+            className="chip"
+            aria-label={tr("Catégorie")}
+            value={theme}
+            onChange={e => changerPhrase(i, e.target.value)}
+          >
+            {THEMES.map(({ id, nom }) => (
+              <option key={id} value={id}>
+                {tr(nom)}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
+      {trouvailles.length + personnes.length > 0 && (
+        <>
+          <h3>{tr("Repéré dans ton récit")}</h3>
+          <small>{tr("Touche une information pour l'écarter.")}</small>
+          <div className="chips">
+            {trouvailles.map((t, i) => (
+              <Bouton key={t.theme + t.champ} classe="chip" actif={t.garde} onClick={() => basculerTrouvaille(i)}>
+                {tr(themeDe(t.theme).nom)} › {tr(t.champ)} : {dire(t)}
+              </Bouton>
+            ))}
+            {personnes.map((p, i) => (
+              <Bouton key={p.nom} classe="chip" actif={p.garde} onClick={() => basculerPersonne(i)}>
+                {p.nom} · {tr(p.comment)}
+              </Bouton>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="chips">
+        <Bouton onClick={valider}>{tr("Enregistrer dans ma journée")}</Bouton>
+        <Bouton onClick={() => setRecit(null)}>{tr("Annuler")}</Bouton>
+      </div>
+    </Panneau>
+  );
+}
+
+/** Range le récit validé dans le journal. */
+function enregistrer({ phrases, trouvailles, personnes }: Recit, jour: string) {
+  const gardees = trouvailles.filter(t => t.garde),
+    presentes = personnes.filter(p => p.garde);
+  modifier(j => {
+    ((j.told ??= {})[jour] ??= []).push(...phrases.map(({ texte, theme }) => ({ t: theme, x: texte })));
+    for (const { theme, champ, type, principal, valeur } of gardees) {
+      const duTheme = ((j.d[jour] ??= {})[theme] ??= {}),
+        avant = duTheme[champ];
+      if (type == "choixMultiple")
+        duTheme[champ] = [...new Set([...((avant as string[]) ?? []), ...(valeur as string[])])];
+      // Les sommes d'argent s'ajoutent à celles déjà notées ce jour-là.
+      else if (champ.endsWith("(€)") && avant != null)
+        duTheme[champ] = +((avant as number) + (valeur as number)).toFixed(2);
+      else duTheme[champ] = valeur;
+      if (!principal) continue;
+      const cle = theme + "|" + champ;
+      j.o ??= {};
+      j.o[jour] = [...(j.o[jour] ?? []).filter(c => c != cle), cle];
+    }
+    if (presentes.length) {
+      const vues = ((j.meet ??= {})[jour] ??= []);
+      for (const { nom, comment } of presentes) {
+        const vue = vues.find(v => v.name == nom);
+        if (vue) vue.how ??= comment;
+        else vues.push({ name: nom, how: comment, ok: true });
+      }
+    }
+    j.draft = "";
+  });
+  const themes = new Set([
+    ...phrases.map(p => p.theme),
+    ...gardees.map(t => t.theme),
+    ...(presentes.length ? ["soc"] : []),
+  ]);
+  direMessage(frEn("Enregistré dans : ", "Saved in: ") + [...themes].map(id => tr(themeDe(id).nom)).join(", ") + ".");
+}

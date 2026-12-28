@@ -1,0 +1,104 @@
+/* Page « Cercle » : la carte et la fiche d’une personne. */
+.web {
+  position: relative;
+  margin: 4px -8px 8px;
+}
+.web svg {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  overflow: hidden;
+}
+.web text {
+  fill: var(--ink);
+  text-anchor: middle;
+  font-size: 14px;
+}
+.web .ini {
+  font-weight: 500;
+}
+.web [role="button"] {
+  cursor: pointer;
+  outline: none;
+}
+.web [role="button"]:focus-visible .base {
+  stroke-width: 4;
+}
+.orbit {
+  fill: none;
+  stroke: var(--edge);
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.link path {
+  fill: none;
+  stroke: var(--c);
+  stroke-dasharray: 0.1 6;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.fiber {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+.link circle {
+  fill: var(--c);
+}
+.node .base,
+.me .base {
+  fill: color-mix(in srgb, var(--c) 20%, var(--bg));
+  stroke: var(--c);
+  stroke-width: 1.6;
+}
+.me .base {
+  stroke: none;
+  fill: var(--bg);
+}
+.halo {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1;
+  stroke-dasharray: 14 7;
+  opacity: 0.55;
+}
+.node.on .base {
+  fill: color-mix(in srgb, var(--c) 55%, var(--bg));
+  stroke-width: 3;
+}
+.node.on .halo {
+  opacity: 1;
+  stroke-width: 2;
+}
+.ghost .base {
+  stroke-dasharray: 3 4;
+  fill: var(--bg);
+}
+.zoomer {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  display: flex;
+  gap: 6px;
+}
+/* Carte organique ou à l'encre : des liens pleins, et des contours à main levée. */
+.link .plein {
+  fill: var(--c);
+  stroke: none;
+  opacity: 0.6;
+}
+.node:has(path) {
+  touch-action: none;
+}
+.node:has(path) .halo {
+  stroke-dasharray: none;
+  opacity: 0.35;
+}
+.node.on:has(path) .halo {
+  opacity: 1;
+}
+.me .poil {
+  stroke: var(--c);
+}

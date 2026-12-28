@@ -1,0 +1,51 @@
+/* Réglages propres à la version web. */
+@supports (-webkit-touch-callout: none) {
+  /* Sous 16 px, l'iPhone zoome sur la page dès qu'on touche un champ. */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+/* L'heure de l'iPhone s'affiche toujours en blanc : un bandeau la garde lisible sur fond clair. */
+@media (display-mode: standalone) {
+  html:has(body[data-light])::after {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0);
+    background: #04070c99;
+    z-index: 6;
+  }
+}
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: auto;
+  background: #04070c;
+  color: #f4f9ff;
+}
+.guide-card {
+  max-width: 360px;
+  text-align: center;
+}
+.guide img {
+  border-radius: 20px;
+}
+.guide h1 {
+  margin: 14px 0;
+}
+.guide ol {
+  text-align: left;
+  padding-left: 22px;
+}
+.guide li {
+  margin: 10px 0;
+}
+.guide p {
+  color: #a9bfd4;
+}

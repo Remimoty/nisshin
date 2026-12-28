@@ -4,3 +4,5 @@ local.properties
 *.p12
 *.jks
 *.apk
+node_modules/
+2.0/dist/

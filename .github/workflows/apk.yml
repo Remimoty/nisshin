@@ -4,7 +4,7 @@ name: APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['.claude/**', .mwgrc, 'web/**', .github/workflows/web.yml]
+    paths-ignore: ['.claude/**', .mwgrc, 'web/**', .github/workflows/web.yml, '2.0/**', .github/workflows/v2.yml]
   workflow_dispatch:
     inputs:
       complet: { type: boolean, description: Essai complet }

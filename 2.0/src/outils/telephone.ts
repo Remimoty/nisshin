@@ -1,0 +1,62 @@
+import { creerMagasin } from "./magasin";
+
+/** Ce que l'app Android met à disposition de la page (classe Telephone de MainActivity.java). */
+export interface Telephone {
+  barres(rouge: number, vert: number, bleu: number, clair: boolean): void;
+  agenda(): string;
+  autoriserAgenda(): void;
+  ecouter(langue: string): void;
+  arreter(annuler: boolean): void;
+  copieLieu(): string | null;
+  copieEcrire(journal: string): void;
+  copieChoisir(existante: boolean): void;
+  copieAdopter(): void;
+  copieOublier(): void;
+  copieChiffree(): string;
+  copieChiffrer(motDePasse: string): void;
+  copieOuvrir(motDePasse: string): void;
+  protection(): string;
+  verrouiller(oui: boolean): void;
+  identite(): void;
+  discretion(oui: boolean): void;
+}
+
+/** Les fonctions que l'app Android appelle dans la page. */
+interface AppelsDuTelephone {
+  voix: (type: string, valeur: string | number | null) => void;
+  copie: (type: string, texte: string | null) => void;
+  verrou: (type: string) => void;
+  mediaState: (joue: boolean) => void;
+  revenir: () => void;
+}
+
+declare global {
+  interface Window extends Partial<AppelsDuTelephone> {
+    Telephone?: Telephone;
+  }
+}
+
+/** Absent dans la version web (iPhone, ordinateur). */
+export const telephone = window.Telephone;
+export const DANS_L_APP = /NisshinApp/.test(navigator.userAgent);
+
+export function brancher<N extends keyof AppelsDuTelephone>(nom: N, fn: AppelsDuTelephone[N]) {
+  Object.assign(window, { [nom]: fn });
+}
+
+// Verrou et copie sont gardés par Android : quand ils changent, on demande aux pages de les relire.
+const reglages = creerMagasin({ version: 0 });
+export const relireLeTelephone = () => reglages.ecrire({ version: reglages.lire().version + 1 });
+export const useTelephone = () => {
+  reglages.utiliser();
+  return telephone;
+};
+
+export interface Protection {
+  possible?: boolean;
+  verrou?: boolean;
+  discret?: boolean;
+  /** Vrai si cacher les applis récentes laisse les captures d'écran possibles. */
+  captures?: boolean;
+}
+export const protection = (): Protection => (telephone ? JSON.parse(telephone.protection()) : {});

@@ -1,0 +1,123 @@
+import { TOUS_LES_CHAMPS, type TypeDeChamp } from "../donnees/themes";
+import { avecPrenom, CLES_DE_STYLE, type Journal } from "./journal";
+
+/* Une sauvegarde vient d'un fichier : elle peut être abîmée ou trafiquée. On ne reprend que ce que l'app sait lire,
+   sinon un seul champ de travers empêcherait l'app de s'ouvrir. Chaque convertisseur rend la valeur, ou undefined pour l'écarter. */
+type Convertisseur = (valeur: unknown, cle: string) => unknown;
+
+const estObjet = (x: unknown): x is Record<string, unknown> => !!x && typeof x == "object" && !Array.isArray(x),
+  estTexte = (x: unknown) => typeof x == "string",
+  estNombre = (x: unknown) => Number.isFinite(x),
+  estSimple = (x: unknown) => estTexte(x) || estNombre(x) || typeof x == "boolean",
+  estJour = (cle: string) => /^\d{4}-\d\d-\d\d$/.test(cle),
+  estMois = (cle: string) => /^\d{4}-\d\d$/.test(cle);
+
+const siBon =
+    (test: (x: unknown) => boolean): Convertisseur =>
+    x =>
+      test(x) ? x : undefined,
+  texte = siBon(estTexte),
+  nombre = siBon(estNombre),
+  textes: Convertisseur = x => (Array.isArray(x) ? x.filter(estTexte) : undefined);
+
+/** Garde les entrées d'un objet que le convertisseur accepte. */
+function trier(objet: unknown, convertir: Convertisseur, cleAcceptee: (cle: string) => boolean = () => true) {
+  const garde: Record<string, unknown> = {};
+  if (!estObjet(objet)) return garde;
+  for (const [cle, valeur] of Object.entries(objet)) {
+    if (["__proto__", "constructor", "prototype"].includes(cle) || !cleAcceptee(cle)) continue;
+    const bonne = convertir(valeur, cle);
+    if (bonne !== undefined) garde[cle] = bonne;
+  }
+  return garde;
+}
+
+const aPlat = (x: unknown) => trier(x, siBon(estSimple)),
+  objet =
+    (convertir: Convertisseur, cleAcceptee?: (cle: string) => boolean): Convertisseur =>
+    x =>
+      estObjet(x) ? trier(x, convertir, cleAcceptee) : undefined,
+  objetSimple = objet(siBon(estSimple)),
+  parJour = (convertir: Convertisseur) => objet(convertir, estJour),
+  /** Une liste d'objets simples, où ces textes sont obligatoires. */
+  liste =
+    (...obligatoires: string[]): Convertisseur =>
+    x =>
+      Array.isArray(x)
+        ? x.filter(e => estObjet(e) && obligatoires.every(cle => estTexte(e[cle]) && e[cle])).map(aPlat)
+        : undefined;
+
+const typesDuChamp = (nom: string) =>
+  new Set<TypeDeChamp>(TOUS_LES_CHAMPS.filter(c => c.champ.nom == nom).map(c => c.champ.type));
+
+/** Réponse d'un champ : une liste seulement là où l'app attend une liste. */
+const reponse: Convertisseur = (valeur, nom) => {
+  const types = typesDuChamp(nom);
+  if (Array.isArray(valeur))
+    return (["note", "nombre", "duree", "poids"] as const).some(t => types.has(t)) ? undefined : textes(valeur, nom);
+  if (!estSimple(valeur)) return undefined;
+  if (types.size == 1 && types.has("choixMultiple")) return estTexte(valeur) ? [valeur] : undefined;
+  return valeur;
+};
+
+const reglageDeStyle: Convertisseur = (valeur, cle) => {
+  if (cle == "hue") return Array.isArray(valeur) && valeur.length == 2 && valeur.every(estNombre) ? valeur : undefined;
+  if (["bw", "op", "fs", "fw"].includes(cle)) return nombre(valeur, cle);
+  return estTexte(valeur) && /^[a-z]*$|^1$/.test(valeur as string) ? valeur : undefined;
+};
+
+const bibliotheque: Convertisseur = x =>
+  Array.isArray(x)
+    ? x
+        .filter(e => estObjet(e) && estTexte(e.title) && estTexte(e.type) && estTexte(e.status))
+        .map(e => {
+          const { img, ...reste } = aPlat(e);
+          return {
+            ...reste,
+            // Une couverture est une image contenue dans la sauvegarde, jamais une adresse.
+            ...(/^data:image\/(jpeg|png|webp);base64,/.test(String(img)) && { img }),
+            log: aPlat(e.log),
+          };
+        })
+    : undefined;
+
+const ville: Convertisseur = x =>
+  estObjet(x) && estTexte(x.name) && estNombre(x.lat) && estNombre(x.lon)
+    ? { name: x.name, lat: x.lat, lon: x.lon }
+    : undefined;
+
+const FORME: Record<string, Convertisseur> = {
+  d: parJour(objet(objet(reponse))),
+  w: x => trier(x, nombre, estMois),
+  o: parJour(textes),
+  told: parJour(liste("t", "x")),
+  meet: parJour(liste("name")),
+  why: parJour(objet(objetSimple)),
+  end: parJour(objetSimple),
+  quiz: parJour(objetSimple),
+  like: objetSimple,
+  mem: objet(textes),
+  people: liste("name"),
+  lib: bibliotheque,
+  city: ville,
+  lang: siBon(x => x == "fr" || x == "en"),
+  preset: objet(reglageDeStyle, cle => (CLES_DE_STYLE as string[]).includes(cle)),
+  ...Object.fromEntries(["name", "draft", "playlist", "mus"].map(cle => [cle, texte])),
+  ...Object.fromEntries(CLES_DE_STYLE.map(cle => [cle, reglageDeStyle])),
+};
+
+/** Lit une sauvegarde de la version 1 ou 2. null si ce n'en est pas une. */
+export function lireSauvegarde(contenu: string): Journal | null {
+  try {
+    const lu: unknown = JSON.parse(contenu);
+    if (!estObjet(lu) || !estObjet(lu.d)) return null;
+    const propre = trier(
+      lu,
+      (valeur, cle) => FORME[cle](valeur, cle),
+      cle => Object.hasOwn(FORME, cle),
+    );
+    return avecPrenom({ w: {}, ...propre } as unknown as Journal);
+  } catch {
+    return null;
+  }
+}

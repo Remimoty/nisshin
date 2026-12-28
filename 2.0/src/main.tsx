@@ -1,0 +1,52 @@
+import { createRoot } from "react-dom/client";
+import { App } from "./App";
+import { relireAgenda } from "./outils/agenda";
+import { suivreLaTaille } from "./outils/apparence";
+import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
+import { aujourdhui } from "./outils/dates";
+import { quandMemoirePleine } from "./outils/journal";
+import { tr } from "./outils/langue";
+import { rafraichirMeteo } from "./outils/meteo";
+import { brancher, telephone } from "./outils/telephone";
+import "./style/base.css";
+import "./style/elements.css";
+import "./style/styles.css";
+import "./style/polices-et-formes.css";
+import "./style/accueil.css";
+import "./style/ultra-minimaliste.css";
+import "./style/mode-clair.css";
+import "./style/papier.css";
+import "./style/cyberpunk.css";
+import "./style/art-deco.css";
+import "./style/une-seule-couleur.css";
+import "./style/ouverture.css";
+import "./style/raconte.css";
+import "./style/cercle.css";
+import "./style/statistiques.css";
+import "./style/web.css";
+
+const ouvertLe = aujourdhui();
+
+quandMemoirePleine(() =>
+  alert(tr("Mémoire pleine : ta dernière saisie n'est pas enregistrée. Enlève des photos de la bibliothèque.")),
+);
+
+/** Au retour dans l'app : l'agenda et la météo ont pu changer. */
+function revenir() {
+  relireAgenda();
+  void rafraichirMeteo();
+}
+brancher("revenir", revenir);
+addEventListener("visibilitychange", () => {
+  if (document.hidden) envoyerCopie();
+  else if (!telephone) {
+    // Rouverte le lendemain sans avoir été fermée : repartir sur le bon jour. L'app Android le fait d'elle-même.
+    if (aujourdhui() != ouvertLe) location.reload();
+    else revenir();
+  }
+});
+
+suivreLaTaille();
+createRoot(document.getElementById("racine")!).render(<App />);
+reprendreLaCopie();
+if (!telephone) void import("./horsLigne");

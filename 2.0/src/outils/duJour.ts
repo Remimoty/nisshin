@@ -1,0 +1,126 @@
+import motsAnglais from "../donnees/mots-anglais.txt?raw";
+import motsFrancais from "../donnees/mots-francais.txt?raw";
+import oeuvres from "../donnees/oeuvres.txt?raw";
+import { ETAPES } from "../donnees/themes";
+import { anglais, frEn } from "./langue";
+
+/* Œuvre du jour, mot du jour et petite question. Tout dépend seulement de la date : chaque jour a les siens, même hors connexion. */
+const lignes = (texte: string) =>
+  texte
+    .trim()
+    .split("\n")
+    .map(ligne => ligne.split("|"));
+const OEUVRES = lignes(oeuvres),
+  MOTS_FRANCAIS = lignes(motsFrancais),
+  MOTS_ANGLAIS = lignes(motsAnglais);
+const mots = () => (anglais() ? MOTS_ANGLAIS : MOTS_FRANCAIS);
+
+const JOUR = 86_400_000;
+const pgcd = (a: number, b: number): number => (b ? pgcd(b, a % b) : a);
+
+/** Avance par grands pas pour que deux jours de suite ne se ressemblent pas, sans répétition avant la fin de la liste. */
+function duJour<T>(liste: T[], jour: string): T {
+  let pas = Math.floor(liste.length * 0.38);
+  while (pgcd(pas, liste.length) > 1) pas++;
+  return liste[(Math.round(Date.parse(jour) / JOUR) * pas) % liste.length];
+}
+
+const NOMS_ANGLAIS: Record<string, string> = {
+  "Léonard de Vinci": "Leonardo da Vinci",
+  "Jérôme Bosch": "Hieronymus Bosch",
+  "Pieter Bruegel l’Ancien": "Pieter Bruegel the Elder",
+  "Le Caravage": "Caravaggio",
+  Raphaël: "Raphael",
+  "Michel-Ange": "Michelangelo",
+  "Hans Holbein le Jeune": "Hans Holbein the Younger",
+};
+const nomDuPeintre = (nom: string) => frEn(nom, NOMS_ANGLAIS[nom] ?? nom);
+
+export interface OeuvreDuJour {
+  fichier: string;
+  titre: string;
+  peintre: string;
+  annee: string;
+  anecdote: string;
+}
+export function oeuvreDuJour(jour: string): OeuvreDuJour {
+  const [fichier, titre, titreAnglais, peintre, annee, anecdote, anecdoteAnglaise] = duJour(OEUVRES, jour);
+  return {
+    fichier,
+    titre: frEn(titre, titreAnglais),
+    peintre: nomDuPeintre(peintre),
+    annee: frEn(annee, annee.replace("vers", "c.")),
+    anecdote: frEn(anecdote, anecdoteAnglaise),
+  };
+}
+
+export function motDuJour(jour: string) {
+  const [mot, nature, sens] = duJour(mots(), jour);
+  return { mot, nature, sens };
+}
+
+/** Nombre tiré d'un texte, toujours le même pour le même texte (FNV-1a). */
+function hasard(texte: string) {
+  let h = 2166136261;
+  for (const lettre of texte) h = Math.imul(h ^ lettre.charCodeAt(0), 16777619);
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822507);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+
+/** Le nom de la tuile où se cache la question de ce jour-là. */
+export const tuileDeLaQuestion = (jour: string) => ETAPES[hasard("tuile" + jour) % ETAPES.length].nom;
+
+export interface Question {
+  texte: string;
+  bonne: string;
+  oeuvre?: OeuvreDuJour;
+  /** Réponses proposées ; sans elles, il faut écrire le mot. */
+  choix?: string[];
+}
+/** La date choisit le type de question et les mauvaises réponses. */
+export function questionDuJour(jour: string): Question {
+  const oeuvre = oeuvreDuJour(jour),
+    { mot, sens } = motDuJour(jour);
+  const melanger = (bonne: string, autres: string[]) => {
+    const mauvaises = [...new Set(autres)]
+      .filter(x => x != bonne)
+      .sort((x, y) => hasard(jour + x) - hasard(jour + y))
+      .slice(0, 2);
+    return [bonne, ...mauvaises].sort((x, y) => hasard(x + jour) - hasard(y + jour));
+  };
+  const type = hasard("type" + jour) % 4;
+  if (type == 0)
+    return {
+      texte: frEn(`Quel mot du jour veut dire : « ${sens} »`, `Which word of the day means: “${sens}”`),
+      bonne: mot,
+    };
+  if (type == 1)
+    return {
+      texte: frEn(`Que veut dire « ${mot} » ?`, `What does “${mot}” mean?`),
+      bonne: sens,
+      choix: melanger(
+        sens,
+        mots().map(m => m[2]),
+      ),
+    };
+  if (type == 2)
+    return {
+      texte: frEn("Qui a peint cette œuvre ?", "Who made this artwork?"),
+      oeuvre,
+      bonne: oeuvre.peintre,
+      choix: melanger(
+        oeuvre.peintre,
+        OEUVRES.map(o => nomDuPeintre(o[3])),
+      ),
+    };
+  return {
+    texte: frEn("Comment s’appelle cette œuvre ?", "What is this artwork called?"),
+    oeuvre,
+    bonne: oeuvre.titre,
+    choix: melanger(
+      oeuvre.titre,
+      OEUVRES.map(o => frEn(o[1], o[2])),
+    ),
+  };
+}

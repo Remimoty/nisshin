@@ -36,6 +36,8 @@ addEventListener("message", e => {
 addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method != "GET" || url.origin != location.origin) return;
+  // La version 2.0 vit dans un sous-dossier et s'occupe d'elle-même.
+  if (url.href.startsWith(registration.scope + "2/")) return;
   e.respondWith(
     (async () => (await caches.match(e.request.mode == "navigate" ? "./" : e.request)) || fetch(e.request))(),
   );
