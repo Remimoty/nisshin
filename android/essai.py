@@ -57,7 +57,7 @@ def find(text, seconds=150, required=True, foreign=False):
     # Ce que faisait le fil principal de l'app pendant un gel éventuel.
     adb("root", check=False)
     time.sleep(3)
-    trace = adb("shell", "cat $(ls -t /data/anr/anr_* | head -1)", check=False).decode(errors="replace")
+    trace = adb("shell", "cat $(ls -t /data/anr/anr_* | head -1) < /dev/null", check=False).decode(errors="replace")
     main = re.search(r'Cmd line: ' + re.escape(APP) + r'\n.*?("main" prio.*?)\n\n', trace, re.S)
     print("--- Gel :", re.findall(r"^Subject:.*", trace, re.M), main[1][:3500] if main else "pas de trace")
     log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
@@ -80,11 +80,14 @@ def tap(node):
 
 
 def tap_field(rank=0):
+    # La page peut bouger entre la lecture et le toucher : on ne rend la main que si le bon champ est actif.
     for _ in range(20):
         fields = [n for n in screen() if n.get("class") == "android.widget.EditText"]
         if len(fields) > rank:
-            return tap(fields[rank])
-        time.sleep(1)
+            if fields[rank].get("focused") == "true":
+                return
+            tap(fields[rank])
+        time.sleep(2)
     shot("echec")
     print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in screen() if label(n)])
     sys.exit("Champ de texte introuvable")
