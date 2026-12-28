@@ -18,6 +18,16 @@ jobs:
           mkdir "$RUNNER_TEMP/outil" && cd "$RUNNER_TEMP/outil"
           npm init -y > /dev/null && npm i playwright@1.56.1 > /dev/null && npx playwright install --with-deps webkit > /dev/null
           NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/web/essai.js" "$RUNNER_TEMP/site" webkit "$RUNNER_TEMP/captures"
+      - name: TEMPORAIRE captures
+        if: always() && github.ref != 'refs/heads/main'
+        run: |
+          pip install -q pillow 2>/dev/null
+          python3 -c "
+          import glob,io,base64,os
+          from PIL import Image
+          for f in sorted(glob.glob(os.environ['RUNNER_TEMP']+'/captures/*.png')):
+              i=Image.open(f).convert('RGB');i=i.resize((390,i.height*390//i.width));b=io.BytesIO();i.save(b,'JPEG',quality=80)
+              print('IMAGE',os.path.basename(f)[:-4],base64.b64encode(b.getvalue()).decode())"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.ref == 'refs/heads/main'
         with: { path: '${{ runner.temp }}/site' }

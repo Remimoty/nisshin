@@ -9,7 +9,7 @@
 }
 /* L'heure de l'iPhone s'affiche toujours en blanc : un bandeau la garde lisible sur fond clair. */
 @media (display-mode: standalone) {
-  html:has(body:is([data-m="light"], [data-s="japan"]))::after {
+  html:has(body[data-light])::after {
     content: "";
     position: fixed;
     inset: 0 0 auto;

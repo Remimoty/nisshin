@@ -70,6 +70,46 @@ setTimeout(() => {
   A(j.d);
   await p.locator("text=Dernière copie").waitFor();
   await p.screenshot({ path: K + "/k5.png" });
+  // Chaque style, sur chaque page : rien ne plante, rien ne dépasse, les polices sont là.
+  const defauts = await p.evaluate(async () => {
+    const o = [],
+      garde = JSON.stringify(db),
+      pages = ["accueil", null, ...TILES, VOICE_PAGE, CIRCLE_PAGE, LIBRARY_PAGE, SETTINGS_PAGE];
+    for (const [skin] of SKINS)
+      for (const pal of ["", "mono"]) {
+        Object.assign(db, { skin, pal, anim: "none" });
+        pages.forEach((x, i) => {
+          intro = x == "accueil";
+          page = intro ? null : x;
+          draw();
+          const large = document.documentElement.scrollWidth - innerWidth;
+          if (large > 0) o.push([skin, pal, i, large].join(" "));
+        });
+      }
+    for (const f of document.fonts) await f.load().catch(() => o.push("police " + f.family));
+    db = JSON.parse(garde);
+    intro = false;
+    page = SETTINGS_PAGE;
+    draw();
+    return o;
+  });
+  A.deepEqual(defauts, []);
+  for (const [i, skin, vue] of [
+    [1, "papier", "null"],
+    [2, "cyber", "null"],
+    [3, "deco", "null"],
+    [4, "", "CIRCLE_PAGE"],
+    [5, "", "SETTINGS_PAGE"],
+  ]) {
+    await p.evaluate(`Object.assign(db, { skin: "${skin}", pal: "" }); page = ${vue}; draw(); scrollTo(0, 0)`);
+    await p.waitForTimeout(700);
+    await p.screenshot({ path: `${K}/s${i}.png` });
+  }
+  await p.evaluate(() => {
+    Object.assign(db, { skin: "", pal: "" });
+    page = SETTINGS_PAGE;
+    draw();
+  });
   // restauration d'une ancienne copie sans prénom
   fs.writeFileSync(K + "/vieux.json", JSON.stringify({ d: { "2026-01-01": { men: {} } } }));
   let [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click('text="J\'ai déjà une sauvegarde"')]);
