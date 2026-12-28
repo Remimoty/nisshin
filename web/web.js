@@ -20,7 +20,7 @@ if (onIphone && !installed) {
     <h1>Installer Nisshin</h1>
     <ol>
       <li>Ouvre cette page dans <b>Safari</b>.</li>
-      <li>Touche <b>Partager</b> (le carré avec une flèche vers le haut).</li>
+      <li>Touche <b>Partager</b> (le carré avec une flèche vers le haut). Si tu ne le vois pas, il est dans le menu <b>•••</b>.</li>
       <li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
       <li>Ouvre Nisshin depuis sa nouvelle icône.</li>
     </ol>

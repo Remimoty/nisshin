@@ -2116,7 +2116,7 @@ Voyage|Trip
 Quotidien|Daily life
 L’œuvre d’hier|Yesterday’s artwork
 En savoir plus|Learn more
-♥ J’aime|♥ I like it
+♥︎ J’aime|♥︎ I like it
 Pas pour moi|Not for me
 ‹ Hier|‹ Yesterday
 Aujourd’hui ›|Today ›
@@ -2188,7 +2188,7 @@ Mémoire pleine : ta dernière saisie n'est pas enregistrée. Enlève des photos
 jours réussis, parmi les jours remplis|successful days, among the filled days
 en moyenne, sur les jours remplis|on average, over the filled days
 Voir les chiffres|See the numbers
-⚠ La copie sur Google Drive ne passe plus. Voir Réglages.|⚠ The copy to Google Drive no longer works. See Settings.
+⚠︎ La copie sur Google Drive ne passe plus. Voir Réglages.|⚠︎ The copy to Google Drive no longer works. See Settings.
 Connecté. La première copie partira dès ta première saisie.|Connected. The first copy will be sent with your first entry.
 La copie n'est pas passée. Elle sera retentée ; si ça dure, reconnecte Google Drive.|The copy failed. It will be retried; if it keeps failing, reconnect Google Drive.
 Ce fichier n'est pas une sauvegarde Nisshin.|This file is not a Nisshin backup.
@@ -4402,7 +4402,7 @@ Aloof|adj.|Distant and not friendly.`;
         const c = el("div", "chips", null, p),
           like = (db.like ??= {})[a.file];
         [
-          [1, "♥ J’aime"],
+          [1, "♥︎ J’aime"],
           [-1, "Pas pour moi"],
         ].forEach(([v, x]) =>
           btn("chip", x, c, like == v, () => {
@@ -4892,7 +4892,7 @@ Aloof|adj.|Distant and not friendly.`;
         m.style.width = "100%";
         if (!phone && Object.keys(db.d).length > 6 && Date.now() - (+localStorage.copieLe || 0) > 12096e5)
           el("small", 0, "Pense à enregistrer une copie : Réglages, Sauvegarde.", b);
-        if (localStorage.copieRatee) el("small", 0, "⚠ La copie sur Google Drive ne passe plus. Voir Réglages.", b);
+        if (localStorage.copieRatee) el("small", 0, "⚠︎ La copie sur Google Drive ne passe plus. Voir Réglages.", b);
       }
       // Compléments de certains champs : pourquoi une émotion, avec qui, température…
       function extra(f, r, id, x) {
