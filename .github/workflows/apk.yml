@@ -16,6 +16,8 @@ jobs:
       matrix:
         api: [34, 35]
         gpu: [lavapipe]
+        # Deux moitiés en parallèle : plus court, et un émulateur figé ne fait pas tout recommencer.
+        partie: [telephone, protection]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -41,10 +43,10 @@ jobs:
           ram-size: 4096M
           cores: 4
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
-          script: python3 android/essai.py "$RUNNER_TEMP/v1.apk" "$RUNNER_TEMP/v2.apk" "$RUNNER_TEMP/captures"
+          script: python3 android/essai.py "$RUNNER_TEMP/v1.apk" "$RUNNER_TEMP/v2.apk" "$RUNNER_TEMP/captures" ${{ matrix.partie }}
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
-        with: { name: 'captures-${{ matrix.api }}-${{ matrix.gpu }}', path: '${{ runner.temp }}/captures', if-no-files-found: ignore }
+        with: { name: 'captures-${{ matrix.api }}-${{ matrix.partie }}', path: '${{ runner.temp }}/captures', if-no-files-found: ignore }
 
   publier:
     if: github.ref == 'refs/heads/main'

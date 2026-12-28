@@ -2,7 +2,7 @@
 import json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-v1, v2, shots = sys.argv[1:]
+v1, v2, shots, part = sys.argv[1:]
 os.makedirs(shots, exist_ok=True)
 APP = "fr.nisshin.app"
 
@@ -81,15 +81,24 @@ def tap(node):
 
 def tap_field(rank=0):
     # La page peut bouger entre la lecture et le toucher : on ne rend la main que si le bon champ est actif.
-    for _ in range(20):
-        fields = [n for n in screen() if n.get("class") == "android.widget.EditText"]
+    for _ in range(25):
+        nodes = screen()
+        fields = [k for k, n in enumerate(nodes) if n.get("class") == "android.widget.EditText"]
         if len(fields) > rank:
-            if fields[rank].get("focused") == "true":
+            field = nodes[fields[rank]]
+            if field.get("bounds") == "[0,0][0,0]":
+                # Hors de l'écran, au-dessus ou au-dessous ? Petit geste, au-dessus du clavier s'il est ouvert.
+                before = [n for n in nodes[:fields[rank]] if label(n) and "WebView" not in n.get("class")]
+                below = any(n.get("bounds") != "[0,0][0,0]" for n in before)
+                a, b = ("600", "450") if below else ("450", "600")
+                adb("shell", "input", "swipe", "520", a, "520", b, "400")
+            elif field.get("focused") == "true":
                 return
-            tap(fields[rank])
+            else:
+                tap(field)
         time.sleep(2)
     shot("echec")
-    print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in screen() if label(n)])
+    print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in nodes if label(n)])
     sys.exit("Champ de texte introuvable")
 
 
@@ -156,266 +165,280 @@ tap(find("Enregistrer dans ma journée"))
 find("Enregistré dans")
 shot("5-raconte")
 
-# Lexu doit s'ouvrir dans son appli quand elle est installée.
-tap(find("Bibliothèque"))
-adb("logcat", "-c")
-tap(find("Ouvrir Lexu"))
-log = adb("logcat", "-d").decode(errors="replace")
-assert re.search(r"START u0 .*cmp=fr\.nisshin\.app/\.FausseLexu", log), "Lexu ne s'ouvre pas dans son appli"
-print("Lexu ouverte dans son appli", flush=True)
+def telephone():
+    """Autres applis, musique, dictée, agenda et météo."""
+    # Lexu doit s'ouvrir dans son appli quand elle est installée.
+    tap(find("Bibliothèque"))
+    adb("logcat", "-c")
+    tap(find("Ouvrir Lexu"))
+    log = adb("logcat", "-d").decode(errors="replace")
+    assert re.search(r"START u0 .*cmp=fr\.nisshin\.app/\.FausseLexu", log), "Lexu ne s'ouvre pas dans son appli"
+    print("Lexu ouverte dans son appli", flush=True)
 
-# Musique : pause, lecture et suivant doivent commander un autre lecteur sans quitter l'app.
-def player_got(word):
-    for _ in range(10):
-        if word in adb("logcat", "-d", "-s", "FausseMusique:I").decode(errors="replace"):
-            return adb("logcat", "-c")
-        time.sleep(1)
-    sys.exit(f"Le lecteur n'a pas reçu : {word}")
+    # Musique : pause, lecture et suivant doivent commander un autre lecteur sans quitter l'app.
+    def player_got(word):
+        for _ in range(10):
+            if word in adb("logcat", "-d", "-s", "FausseMusique:I").decode(errors="replace"):
+                return adb("logcat", "-c")
+            time.sleep(1)
+        sys.exit(f"Le lecteur n'a pas reçu : {word}")
 
 
-adb("shell", "am", "force-stop", APP)
-launch()
-tap(find("Commencer la journée"))
-tap(find("Réglages"))
-adb("shell", "input", "swipe", "270", "900", "270", "270", "600")
-time.sleep(2)
-tap(find("Ma playlist"))
-tap_field()
-adb("shell", "input", "text", "tidal.com/playlist/ab")
-find("✓ Enregistrée")
-shot("6-reglages")
-adb("shell", "am", "startservice", "-n", f"{APP}/.FausseMusique")
-player_got("LECTURE")
-tap(find("Accueil"))
-adb("shell", "input", "keyevent", "HOME")
-time.sleep(2)
-launch()
-tap(find("Mettre en pause"))
-player_got("PAUSE")
-tap(find("Lancer ma playlist"))
-player_got("LECTURE")
-tap(find("Morceau suivant"))
-player_got("SUIVANT")
-find("Sommeil et rêves")
-shot("7-musique")
-print("Musique commandée sans quitter l'app", flush=True)
-
-# Dictée : l'orbe demande le micro, écrit deux phrases à la suite, puis le micro se ferme.
-adb("shell", "settings", "put", "secure", "voice_recognition_service", f"{APP}/.FausseVoix")
-tap(find("Raconte"))
-tap(find("Parler"))
-tap(find("While using the app", foreign=True))
-for _ in range(20):
-    said = [label(n) for n in screen()]
-    if any("J'ai couru 20 minutes. J'ai lu un livre" in t for t in said):
-        break
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    tap(find("Commencer la journée"))
+    tap(find("Réglages"))
+    adb("shell", "input", "swipe", "270", "900", "270", "270", "600")
     time.sleep(2)
-else:
-    shot("echec")
-    print(adb("logcat", "-d", "-s", "FausseVoix", "SpeechRecognizer").decode(errors="replace")[-3000:])
-    sys.exit(f"Dictée non reçue : {said}")
-shot("8-dictee")
-tap(find("Arrêter"))
-find("Parler")
-adb("shell", "input", "keyevent", "BACK")
-print("Dictée écrite, micro fermé", flush=True)
-
-# Agenda : un événement du téléphone doit apparaître sur l'accueil une fois l'accès accordé.
-adb("shell", "am", "force-stop", APP)
-sync = "?caller_is_syncadapter=true&account_name=essai&account_type=LOCAL"
-adb("shell", f"content insert --uri 'content://com.android.calendar/calendars{sync}' --bind account_name:s:essai "
-    "--bind account_type:s:LOCAL --bind name:s:essai --bind calendar_displayName:s:essai --bind calendar_color:i:255 "
-    "--bind calendar_access_level:i:700 --bind ownerAccount:s:essai --bind visible:i:1 --bind sync_events:i:1")
-found = re.search(rb"_id=(\d+)", adb("shell", "content query --uri content://com.android.calendar/calendars --projection _id --where \"name='essai'\""))
-assert found, "Calendrier d'essai non créé"
-now = int(adb("shell", "date", "+%s"))
-adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1].decode()} "
-    f"--bind title:s:Karting --bind dtstart:l:{(now - 60) * 1000} --bind dtend:l:{(now + 1200) * 1000} --bind eventTimezone:s:UTC")
-launch()
-tap(find("Connecter mon agenda"))
-shot("8-autorisation")
-tap(find("Allow", foreign=True))
-for _ in range(20):
-    if any("Karting" in label(n) for n in screen()):
-        break
+    tap(find("Ma playlist"))
+    tap_field()
+    adb("shell", "input", "text", "tidal.com/playlist/ab")
+    find("✓ Enregistrée")
+    shot("6-reglages")
+    adb("shell", "am", "startservice", "-n", f"{APP}/.FausseMusique")
+    player_got("LECTURE")
+    tap(find("Accueil"))
+    adb("shell", "input", "keyevent", "HOME")
     time.sleep(2)
-else:
-    shot("echec")
-    print([label(n) for n in screen()])
-    print(adb("shell", "content query --uri content://com.android.calendar/events --projection title:dtstart:dtend:calendar_id", check=False).decode())
-    sys.exit("L'événement n'apparaît pas")
-print("Agenda lu", flush=True)
+    launch()
+    tap(find("Mettre en pause"))
+    player_got("PAUSE")
+    tap(find("Lancer ma playlist"))
+    player_got("LECTURE")
+    tap(find("Morceau suivant"))
+    player_got("SUIVANT")
+    find("Sommeil et rêves")
+    shot("7-musique")
+    print("Musique commandée sans quitter l'app", flush=True)
 
-# Météo : vraie recherche de ville et vrai relevé.
-tap(find("Choisir ma ville"))
-tap_field()
-adb("shell", "input", "text", "Toulouse")
-adb("shell", "input", "keyevent", "ENTER")
-tap(find("Toulouse,"))
-find("Ville actuelle : Toulouse")
-tap(find("Accueil"))
-tap(find("Page d’accueil"))
-for _ in range(30):
-    if any(re.match(r"-?\d+° · ", label(n)) for n in screen()):
-        break
+    # Dictée : l'orbe demande le micro, écrit deux phrases à la suite, puis le micro se ferme.
+    adb("shell", "settings", "put", "secure", "voice_recognition_service", f"{APP}/.FausseVoix")
+    tap(find("Raconte"))
+    tap(find("Parler"))
+    tap(find("While using the app", foreign=True))
+    for _ in range(20):
+        said = [label(n) for n in screen()]
+        if any("J'ai couru 20 minutes. J'ai lu un livre" in t for t in said):
+            break
+        time.sleep(2)
+    else:
+        shot("echec")
+        print(adb("logcat", "-d", "-s", "FausseVoix", "SpeechRecognizer").decode(errors="replace")[-3000:])
+        sys.exit(f"Dictée non reçue : {said}")
+    shot("8-dictee")
+    tap(find("Arrêter"))
+    find("Parler")
+    adb("shell", "input", "keyevent", "BACK")
+    print("Dictée écrite, micro fermé", flush=True)
+
+    # Agenda : un événement du téléphone doit apparaître sur l'accueil une fois l'accès accordé.
+    adb("shell", "am", "force-stop", APP)
+    sync = "?caller_is_syncadapter=true&account_name=essai&account_type=LOCAL"
+    adb("shell", f"content insert --uri 'content://com.android.calendar/calendars{sync}' --bind account_name:s:essai "
+        "--bind account_type:s:LOCAL --bind name:s:essai --bind calendar_displayName:s:essai --bind calendar_color:i:255 "
+        "--bind calendar_access_level:i:700 --bind ownerAccount:s:essai --bind visible:i:1 --bind sync_events:i:1")
+    found = re.search(rb"_id=(\d+)", adb("shell", "content query --uri content://com.android.calendar/calendars --projection _id --where \"name='essai'\""))
+    assert found, "Calendrier d'essai non créé"
+    now = int(adb("shell", "date", "+%s"))
+    adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1].decode()} "
+        f"--bind title:s:Karting --bind dtstart:l:{(now - 60) * 1000} --bind dtend:l:{(now + 1200) * 1000} --bind eventTimezone:s:UTC")
+    launch()
+    tap(find("Connecter mon agenda"))
+    shot("8-autorisation")
+    tap(find("Allow", foreign=True))
+    for _ in range(20):
+        if any("Karting" in label(n) for n in screen()):
+            break
+        time.sleep(2)
+    else:
+        shot("echec")
+        print([label(n) for n in screen()])
+        print(adb("shell", "content query --uri content://com.android.calendar/events --projection title:dtstart:dtend:calendar_id", check=False).decode())
+        sys.exit("L'événement n'apparaît pas")
+    print("Agenda lu", flush=True)
+
+    # Météo : vraie recherche de ville et vrai relevé.
+    tap(find("Choisir ma ville"))
+    tap_field()
+    adb("shell", "input", "text", "Toulouse")
+    adb("shell", "input", "keyevent", "ENTER")
+    tap(find("Toulouse,"))
+    find("Ville actuelle : Toulouse")
+    tap(find("Accueil"))
+    tap(find("Page d’accueil"))
+    for _ in range(30):
+        if any(re.match(r"-?\d+° · ", label(n)) for n in screen()):
+            break
+        time.sleep(2)
+    else:
+        shot("echec")
+        print([label(n) for n in screen()])
+        sys.exit("Pas de relevé météo")
+    shot("9-accueil")
+    print("Météo reçue", flush=True)
+
+
+def protection():
+    """Copie, chiffrement, verrou et liens."""
+    # Copie : créer le fichier par le sélecteur d'Android, vérifier son contenu, puis le relire après une réinstallation.
+    def open_copy():
+        tap(find("Réglages"))
+        for _ in range(4):
+            adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
+        time.sleep(2)
+        tap(find("Google Drive"))
+        adb("shell", "input", "swipe", "270", "900", "270", "500", "400")
+        time.sleep(2)
+
+
+    def in_downloads():
+        # Le sélecteur s'ouvre parfois ailleurs : on passe par son menu.
+        if not any(label(n) in ("Downloads", "Files in Downloads") for n in screen()):
+            tap(find("Show roots", foreign=True))
+            tap(find("Downloads", foreign=True))
+
+
+    def back_in_app(text):
+        # Laisser le sélecteur se fermer seul : relancer l'app trop tôt annulerait le choix.
+        for _ in range(40):
+            nodes = screen()
+            if any(n.get("package") == APP for n in nodes):
+                break
+            time.sleep(2)
+        return find(text)
+
+
+    tap(find("Commencer la journée"))
+    open_copy()
+    tap(find("Connecter Google Drive"))
+    in_downloads()
+    tap(next(n for n in screen() if label(n).upper() == "SAVE"))
+    back_in_app("✓ Copie automatique")
+    find("Dernière copie")
+    shot("10-copie")
+    saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
+    assert '"Joie"' in saved and '"Cardio"' in saved and json.loads(saved)["d"], saved[:300]
+
+    # Mot de passe : le fichier doit devenir illisible, puis se rouvrir après réinstallation avec ce mot de passe seulement.
+    SECRET = "karting-1234-nuit"
+    adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
     time.sleep(2)
-else:
-    shot("echec")
-    print([label(n) for n in screen()])
-    sys.exit("Pas de relevé météo")
-shot("9-accueil")
-print("Météo reçue", flush=True)
+    tap(find("Mot de passe de la copie"))
+    adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
+    time.sleep(2)
+    for rank in (0, 1):
+        tap_field(rank)
+        adb("shell", "input", "text", SECRET)
+        close_keyboard("Note-le ailleurs")
+    tap(find("Chiffrer la copie"))
+    find("✓ La copie est chiffrée")
+    for _ in range(20):
+        saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
+        if '"chiffre"' in saved:
+            break
+        time.sleep(2)
+    shot("11-chiffree")
+    assert set(json.loads(saved)) == {"nisshin", "version", "sel", "iv", "donnees"} and "Joie" not in saved, saved[:300]
+    print("Copie chiffrée", flush=True)
+    adb("uninstall", APP)
+    adb("install", v2)
+    launch()
+    tap(find("Commencer la journée"))
+    open_copy()
+    tap(find("J'ai déjà une sauvegarde"))
+    in_downloads()
+    tap(find("nisshin-sauvegarde.json", foreign=True))
+    back_in_app("Cette sauvegarde est chiffrée")
+    for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
+        tap_field()
+        adb("shell", "input", "text", attempt)
+        close_keyboard("Cette sauvegarde est chiffrée")
+        tap(find("Ouvrir"))
+        result = find(answer)
+    tap(result)
+    tap(find("Accueil"))
+    tap(find("Mental"))
+    find("Joie : pourquoi")
+    print("Copie écrite, puis journal retrouvé après réinstallation", flush=True)
+    tap(find("Accueil"))
+    tap(find("Page d’accueil"))
 
-# Copie : créer le fichier par le sélecteur d'Android, vérifier son contenu, puis le relire après une réinstallation.
-def open_copy():
+    # Verrou : code du téléphone à l'ouverture et à l'entrée du Cercle.
+    def asked():
+        return any(label(n) == "Open Nisshin" and n.get("package") != APP for n in screen())
+
+
+    def identity(code):
+        """Répond à l'écran d'Android, qui n'appartient pas à l'app. Sans code, on annule."""
+        for _ in range(40):
+            if asked():
+                break
+            time.sleep(1)
+        else:
+            shot("echec")
+            sys.exit(f"Android ne demande pas le code : {[label(n) for n in screen()]}")
+        if code:
+            adb("shell", "input", "text", code)
+            adb("shell", "input", "keyevent", "ENTER")
+        for _ in range(6):
+            time.sleep(3)
+            if not asked():
+                return
+            # Un premier Retour ferme le clavier, le suivant l'écran de code.
+            if not code:
+                adb("shell", "input", "keyevent", "BACK")
+        sys.exit("L'écran de code ne se ferme pas")
+
+
+    adb("shell", "locksettings", "set-pin", "1234")
+    tap(find("Commencer la journée"))
     tap(find("Réglages"))
     for _ in range(4):
         adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
     time.sleep(2)
-    tap(find("Google Drive"))
-    adb("shell", "input", "swipe", "270", "900", "270", "500", "400")
-    time.sleep(2)
+    tap(find("Verrou de l'app"))
+    tap(find("Avec verrou"))
+    identity("1234")
+    shot("12-verrou")
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    identity(None)
+    curtain = find("Unlock")
+    assert not any(label(n).startswith("Commencer") for n in screen()), "Le journal est visible sous le verrou"
+    shot("13-rideau")
+    tap(curtain)
+    identity("1234")
+    tap(find("Commencer la journée"))
+    tap(find("Cercle"))
+    identity(None)
+    find("Sommeil et rêves")
+    tap(find("Cercle"))
+    identity("1234")
+    find("+ Ajouter quelqu")
+    print("Verrou demandé à l'ouverture et au Cercle", flush=True)
+    # Code retiré du téléphone : l'app doit se rouvrir, sans enfermer la personne dehors.
+    adb("shell", "locksettings", "clear", "--old", "1234")
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    find("Commencer la journée")
+
+    # Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
+    adb("shell", "am", "force-stop", APP)
+    adb("logcat", "-c")
+    launch()
+    tap(find("En savoir plus"))
+    log = adb("logcat", "-d").decode(errors="replace")
+    assert re.search(r"START u0 .*android.intent.action.VIEW dat=https://fr.wikipedia", log), "Le lien ne s'ouvre pas"
+    print("Lien externe ouvert", flush=True)
 
 
-def in_downloads():
-    # Le sélecteur s'ouvre parfois ailleurs : on passe par son menu.
-    if not any(label(n) in ("Downloads", "Files in Downloads") for n in screen()):
-        tap(find("Show roots", foreign=True))
-        tap(find("Downloads", foreign=True))
-
-
-def back_in_app(text):
-    # Laisser le sélecteur se fermer seul : relancer l'app trop tôt annulerait le choix.
-    for _ in range(40):
-        nodes = screen()
-        if any(n.get("package") == APP for n in nodes):
-            break
-        time.sleep(2)
-    return find(text)
-
-
-tap(find("Commencer la journée"))
-open_copy()
-tap(find("Connecter Google Drive"))
-in_downloads()
-tap(next(n for n in screen() if label(n).upper() == "SAVE"))
-back_in_app("✓ Copie automatique")
-find("Dernière copie")
-shot("10-copie")
-saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
-assert '"Joie"' in saved and '"Cardio"' in saved and json.loads(saved)["d"], saved[:300]
-
-# Mot de passe : le fichier doit devenir illisible, puis se rouvrir après réinstallation avec ce mot de passe seulement.
-SECRET = "karting-1234-nuit"
-adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
-time.sleep(2)
-tap(find("Mot de passe de la copie"))
-adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
-time.sleep(2)
-for rank in (0, 1):
-    tap_field(rank)
-    adb("shell", "input", "text", SECRET)
-    close_keyboard("Note-le ailleurs")
-tap(find("Chiffrer la copie"))
-find("✓ La copie est chiffrée")
-for _ in range(20):
-    saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
-    if '"chiffre"' in saved:
-        break
-    time.sleep(2)
-shot("11-chiffree")
-assert set(json.loads(saved)) == {"nisshin", "version", "sel", "iv", "donnees"} and "Joie" not in saved, saved[:300]
-print("Copie chiffrée", flush=True)
-adb("uninstall", APP)
-adb("install", v2)
-launch()
-tap(find("Commencer la journée"))
-open_copy()
-tap(find("J'ai déjà une sauvegarde"))
-in_downloads()
-tap(find("nisshin-sauvegarde.json", foreign=True))
-back_in_app("Cette sauvegarde est chiffrée")
-for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
-    tap_field()
-    adb("shell", "input", "text", attempt)
-    close_keyboard("Cette sauvegarde est chiffrée")
-    tap(find("Ouvrir"))
-    result = find(answer)
-tap(result)
-tap(find("Accueil"))
-tap(find("Mental"))
-find("Joie : pourquoi")
-print("Copie écrite, puis journal retrouvé après réinstallation", flush=True)
-tap(find("Accueil"))
-tap(find("Page d’accueil"))
-
-# Verrou : code du téléphone à l'ouverture et à l'entrée du Cercle.
-def asked():
-    return any(label(n) == "Open Nisshin" and n.get("package") != APP for n in screen())
-
-
-def identity(code):
-    """Répond à l'écran d'Android, qui n'appartient pas à l'app. Sans code, on annule."""
-    for _ in range(40):
-        if asked():
-            break
-        time.sleep(1)
-    else:
-        shot("echec")
-        sys.exit(f"Android ne demande pas le code : {[label(n) for n in screen()]}")
-    if code:
-        adb("shell", "input", "text", code)
-        adb("shell", "input", "keyevent", "ENTER")
-    for _ in range(6):
-        time.sleep(3)
-        if not asked():
-            return
-        # Un premier Retour ferme le clavier, le suivant l'écran de code.
-        if not code:
-            adb("shell", "input", "keyevent", "BACK")
-    sys.exit("L'écran de code ne se ferme pas")
-
-
-adb("shell", "locksettings", "set-pin", "1234")
-tap(find("Commencer la journée"))
-tap(find("Réglages"))
-for _ in range(4):
-    adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
-time.sleep(2)
-tap(find("Verrou de l'app"))
-tap(find("Avec verrou"))
-identity("1234")
-shot("12-verrou")
-adb("shell", "am", "force-stop", APP)
-launch()
-identity(None)
-curtain = find("Unlock")
-assert not any(label(n).startswith("Commencer") for n in screen()), "Le journal est visible sous le verrou"
-shot("13-rideau")
-tap(curtain)
-identity("1234")
-tap(find("Commencer la journée"))
-tap(find("Cercle"))
-identity(None)
-find("Sommeil et rêves")
-tap(find("Cercle"))
-identity("1234")
-find("+ Ajouter quelqu")
-print("Verrou demandé à l'ouverture et au Cercle", flush=True)
-# Code retiré du téléphone : l'app doit se rouvrir, sans enfermer la personne dehors.
-adb("shell", "locksettings", "clear", "--old", "1234")
-adb("shell", "am", "force-stop", APP)
-launch()
-find("Commencer la journée")
-
-# Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
-adb("shell", "am", "force-stop", APP)
-adb("logcat", "-c")
-launch()
-tap(find("En savoir plus"))
-log = adb("logcat", "-d").decode(errors="replace")
-assert re.search(r"START u0 .*android.intent.action.VIEW dat=https://fr.wikipedia", log), "Le lien ne s'ouvre pas"
-print("Lien externe ouvert", flush=True)
+time.sleep(8)
+if part == "telephone":
+    telephone()
+else:
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    protection()
 
 report = exits()
 assert "CRASH" not in report and report.count("(ANR)") <= freezes, report
