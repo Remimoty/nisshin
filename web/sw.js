@@ -1,0 +1,42 @@
+// Garde l'app sur le téléphone pour qu'elle marche sans réseau. Le journal, lui, n'est jamais envoyé ni mis ici.
+const PAGES = "nisshin-pages-__VERSION__",
+  MEDIAS = "nisshin-medias";
+
+addEventListener("install", e => {
+  skipWaiting();
+  e.waitUntil(
+    (async () => {
+      const pages = await caches.open(PAGES);
+      await pages.addAll(__PAGES__.map(u => new Request(u, { cache: "reload" })));
+    })(),
+  );
+});
+
+addEventListener("activate", e =>
+  e.waitUntil(
+    (async () => {
+      // D'autres pages peuvent partager cette adresse : ne toucher qu'aux nôtres.
+      for (const k of await caches.keys()) if (k.startsWith("nisshin-pages-") && k != PAGES) await caches.delete(k);
+      await clients.claim();
+    })(),
+  ),
+);
+
+// La page demande les tableaux et les polices une fois affichée.
+addEventListener("message", e => {
+  if (e.data != "medias") return;
+  e.waitUntil(
+    (async () => {
+      const medias = await caches.open(MEDIAS);
+      for (const u of __MEDIAS__) if (!(await medias.match(u))) await medias.add(u).catch(() => {});
+    })(),
+  );
+});
+
+addEventListener("fetch", e => {
+  const url = new URL(e.request.url);
+  if (e.request.method != "GET" || url.origin != location.origin) return;
+  e.respondWith(
+    (async () => (await caches.match(e.request.mode == "navigate" ? "./" : e.request)) || fetch(e.request))(),
+  );
+});

@@ -88,6 +88,7 @@
         border-radius: 14px;
       }
       .g {
+        -webkit-backdrop-filter: blur(16px);
         backdrop-filter: blur(16px);
       }
       .btn {
@@ -256,6 +257,7 @@
         overflow: hidden;
         pointer-events: none;
         /* Flou fixe qui s'estompe : bien plus léger qu'un flou recalculé à chaque image. */
+        -webkit-backdrop-filter: blur(14px) saturate(1.5);
         backdrop-filter: blur(14px) saturate(1.5);
         animation: clear 0.5s cubic-bezier(0.3, 0, 0.2, 1) both;
       }
@@ -467,6 +469,7 @@
         background: none;
         box-shadow: none;
         border-radius: 6px;
+        -webkit-backdrop-filter: none;
         backdrop-filter: none;
       }
       [data-s$="min"] .tile svg {
@@ -650,6 +653,7 @@
         padding: 0;
         border: 0;
         background: none;
+        -webkit-backdrop-filter: none;
         backdrop-filter: none;
         touch-action: pan-y;
       }
@@ -2132,7 +2136,6 @@ Choisir ma ville|Choose my city
 Météo indisponible|Weather unavailable
 Météo en cours…|Loading weather…
 Agenda|Calendar
-Visible dans l'app du téléphone|Visible in the phone app
 Connecter mon agenda|Connect my calendar
 Agenda illisible|Can't read the calendar
 Plus rien aujourd'hui|Nothing left today
@@ -2176,7 +2179,6 @@ Touche l’orbe quand tu as fini.|Tap the orb when you're done.
 Touche l’orbe et parle, ou écris.|Tap the orb and speak, or write.
 Raconte d'abord quelques mots.|Say a few words first.
 Ta voix est transcrite par le service vocal du téléphone (souvent Google). Nisshin ne garde que le texte.|Your voice is transcribed by the phone's speech service (often Google). Nisshin only keeps the text.
-La dictée marche dans l'app du téléphone. Ici, écris ton récit.|Dictation works in the phone app. Here, write your story.
 Le micro est refusé. Touche l'orbe pour l'autoriser.|The microphone is blocked. Tap the orb to allow it.
 Aucun service vocal sur ce téléphone. Utilise le micro du clavier.|No speech service on this phone. Use your keyboard's microphone.
 Pas de connexion pour la dictée. Écris, ou réessaie plus tard.|No connection for dictation. Write, or try again later.
@@ -2196,6 +2198,18 @@ Déconnecter|Disconnect
 Garde une copie de ton journal sur ton compte Google. Dans la fenêtre qui s'ouvre, choisis Drive dans le menu ☰, puis Enregistrer.|Keep a copy of your journal in your Google account. In the window that opens, choose Drive in the ☰ menu, then Save.
 Connecter Google Drive|Connect Google Drive
 J'ai déjà une sauvegarde|I already have a backup
+Prénom|First name
+Mon prénom|My first name
+Moi|Me
+Touche le micro de ton clavier pour dicter.|Tap your keyboard's microphone to dictate.
+Touche l’orbe, puis le micro du clavier. Ou écris.|Tap the orb, then the keyboard's microphone. Or write.
+La dictée est celle de ton clavier. Nisshin ne garde que le texte.|Dictation comes from your keyboard. Nisshin only keeps the text.
+Le bouton musique ouvre ta playlist dans ton appli de musique.|The music button opens your playlist in your music app.
+Copie dans un fichier|Copy to a file
+Supprimer l'app efface ton journal. Garde une copie dans Fichiers, iCloud ou Google Drive.|Deleting the app erases your journal. Keep a copy in Files, iCloud or Google Drive.
+Enregistrer une copie|Save a copy
+La copie n'a pas pu être enregistrée.|The copy could not be saved.
+Pense à enregistrer une copie : Réglages, Sauvegarde.|Remember to save a copy: Settings, Backup.
 Couleur des bordures|Border colour
 En bas|Bottom
 En haut|Top
@@ -2571,6 +2585,10 @@ x:Demain je veux`,
         // Illisible : on met l'original de côté au lieu de l'écraser.
         localStorage.givreAbime = localStorage.givre;
       }
+      // Les journaux d'avant le choix du prénom sont ceux de Rémi.
+      const named = o => ({ ...o, name: o.name ?? (Object.keys(o.d).length ? "Rémi" : "") });
+      db = named(db);
+      const greeting = hello => hello + (db.name ? " " + db.name : "");
       const iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
       let day = iso(new Date()),
         page = null,
@@ -3584,8 +3602,9 @@ x:Demain je veux`,
           return;
         }
         if (!phone?.ecouter) {
-          status = "La dictée marche dans l'app du téléphone. Ici, écris ton récit.";
+          status = "Touche le micro de ton clavier pour dicter.";
           draw();
+          area.focus();
           return;
         }
         mic = true;
@@ -3629,7 +3648,16 @@ x:Demain je veux`,
           const p = el("div", "talk", null, app);
           p.style.setProperty("--c", VOICE_PAGE[1]);
           el("h3", 0, mic ? "Je t’écoute…" : "Raconte-moi ta journée", p);
-          el("small", 0, mic ? "Touche l’orbe quand tu as fini." : "Touche l’orbe et parle, ou écris.", p);
+          el(
+            "small",
+            0,
+            mic
+              ? "Touche l’orbe quand tu as fini."
+              : phone
+                ? "Touche l’orbe et parle, ou écris."
+                : "Touche l’orbe, puis le micro du clavier. Ou écris.",
+            p,
+          );
           orb = btn("orb" + (mic ? " live" : ""), "", p, 0, speak);
           orb.setAttribute("aria-label", tr(mic ? "Arrêter" : "Parler"));
           const s = svg("svg", { viewBox: "-100 -100 200 200", "aria-hidden": "true" }, orb);
@@ -3665,7 +3693,9 @@ x:Demain je veux`,
           el(
             "small",
             0,
-            "Ta voix est transcrite par le service vocal du téléphone (souvent Google). Nisshin ne garde que le texte.",
+            phone
+              ? "Ta voix est transcrite par le service vocal du téléphone (souvent Google). Nisshin ne garde que le texte."
+              : "La dictée est celle de ton clavier. Nisshin ne garde que le texte.",
             p,
           );
         } else {
@@ -4635,7 +4665,7 @@ Aloof|adj.|Distant and not friendly.`;
         const a = readAgenda();
         seen = agendaNow();
         if (!a) {
-          el("small", 0, "Visible dans l'app du téléphone", p);
+          el("small", 0, "Agenda illisible", p);
           return;
         }
         if (a.etat == "permission") {
@@ -4732,6 +4762,7 @@ Aloof|adj.|Distant and not friendly.`;
         a.target = "_blank";
         a.rel = "noopener";
         a.style.color = "inherit";
+        if (!phone) return;
         el("h3", 0, "Agenda du téléphone", p);
         const g = readAgenda();
         seen = agendaNow();
@@ -4740,7 +4771,7 @@ Aloof|adj.|Distant and not friendly.`;
           "p",
           0,
           !g
-            ? "Visible dans l'app du téléphone"
+            ? "Agenda illisible"
             : g.etat == "ok"
               ? "✓ Connecté. Les agendas masqués dans ton appli d'agenda n'apparaissent pas ici."
               : g.etat == "permission"
@@ -4758,18 +4789,23 @@ Aloof|adj.|Distant and not friendly.`;
           p.style.cssText = "--c:" + c;
           return p;
         };
-        const top = card("#f2a541", "duo"),
-          hi = el("div", 0, null, top),
-          ag = el("div", 0, null, top);
+        // L'agenda n'est lisible que dans l'app Android ; ailleurs, sa place revient à la météo.
+        const top = card("#f2a541", phone ? "duo" : ""),
+          hi = el("div", 0, null, top);
         el(
           "h3",
           0,
-          (new Date().getHours() < 18 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening")) + " Rémi",
+          raw(greeting(new Date().getHours() < 18 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening"))),
           hi,
         );
+        if (!db.name && !Object.keys(db.d).length)
+          btn("chip", "Mon prénom", hi, 0, () => openSetting("Prénom")).style.margin = "0 6px 6px";
         skyCard(hi);
-        el("h3", 0, "Agenda", ag);
-        agendaCard(ag);
+        if (phone) {
+          const ag = el("div", 0, null, top);
+          el("h3", 0, "Agenda", ag);
+          agendaCard(ag);
+        }
         artCard(card("#ee5a3f", "art"));
         wordCard(card("#2a9d8f"));
         btn("btn start", "Commencer la journée", w, 0, () => {
@@ -4798,6 +4834,7 @@ Aloof|adj.|Distant and not friendly.`;
         });
         p.remove();
         [
+          ["Moi", ["Prénom"]],
           [
             "Apparence",
             [
@@ -4813,8 +4850,8 @@ Aloof|adj.|Distant and not friendly.`;
           ["Formes", ["Angles", "Couleur des bordures", "Épaisseur des bordures", "Opacité des tuiles", "Sélection"]],
           ["Musique", ["Ma playlist", "Bouton musique"]],
           ["Langue", ["Langue de l'application"]],
-          ["Météo et agenda", ["Ville pour la météo", "Agenda du téléphone"]],
-          ["Sauvegarde", ["Google Drive", "Mon style", "Sauvegarde des données"]],
+          [phone ? "Météo et agenda" : "Météo", ["Ville pour la météo", "Agenda du téléphone"]],
+          ["Sauvegarde", ["Google Drive", "Copie dans un fichier", "Mon style", "Sauvegarde des données"]],
         ].forEach(([g, l]) => {
           const q = el("div", "g panel", null, app);
           q.style.cssText = "margin-bottom:12px;--c:#8a9bb0";
@@ -4835,7 +4872,7 @@ Aloof|adj.|Distant and not friendly.`;
             ),
           );
         b.style.cssText = "width:100%;text-align:left;margin-bottom:12px;--c:#8b6fc0";
-        el("h3", 0, (hr < 18 && hr > 4 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening")) + " Rémi", b);
+        el("h3", 0, raw(greeting(hr < 18 && hr > 4 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening"))), b);
         el(
           "div",
           0,
@@ -4853,6 +4890,8 @@ Aloof|adj.|Distant and not friendly.`;
         m.max = len;
         m.value = n;
         m.style.width = "100%";
+        if (!phone && Object.keys(db.d).length > 6 && Date.now() - (+localStorage.copieLe || 0) > 12096e5)
+          el("small", 0, "Pense à enregistrer une copie : Réglages, Sauvegarde.", b);
         if (localStorage.copieRatee) el("small", 0, "⚠ La copie sur Google Drive ne passe plus. Voir Réglages.", b);
       }
       // Compléments de certains champs : pourquoi une émotion, avec qui, température…
@@ -5470,7 +5509,7 @@ Aloof|adj.|Distant and not friendly.`;
         readCopy = text => {
           try {
             const o = JSON.parse(text);
-            return o?.d && typeof o.d == "object" && !Array.isArray(o.d) ? { w: {}, ...o } : null;
+            return o?.d && typeof o.d == "object" && !Array.isArray(o.d) ? named({ w: {}, ...o }) : null;
           } catch (e) {
             return null;
           }
@@ -5511,12 +5550,38 @@ Aloof|adj.|Distant and not friendly.`;
         }
         if (page == SETTINGS_PAGE && !intro && !document.activeElement?.matches("input,textarea")) draw();
       }
-      addEventListener("visibilitychange", () => document.hidden && sendCopy());
+      addEventListener("visibilitychange", () => (document.hidden ? sendCopy() : phone || revenir()));
+      // Sans l'app Android, la copie est un fichier à garder soi-même : feuille de partage, sinon téléchargement.
+      async function saveFile() {
+        const file = new File([JSON.stringify(db)], "nisshin-sauvegarde.json", { type: "application/json" });
+        copyMsg = "";
+        try {
+          if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+          else {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(file);
+            a.download = file.name;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+          }
+          copie("ecrit");
+        } catch (e) {
+          if (e.name == "AbortError") return;
+          copyMsg = "La copie n'a pas pu être enregistrée.";
+          draw();
+        }
+      }
+      function openFile() {
+        const i = document.createElement("input");
+        i.type = "file";
+        i.accept = ".json,application/json";
+        i.onchange = async () => i.files[0] && copie("lu", await i.files[0].text());
+        i.click();
+      }
       function copySettings(p) {
-        el("h3", 0, "Google Drive", p);
+        el("h3", 0, phone ? "Google Drive" : "Copie dans un fichier", p);
         const place = copyPlace(),
           c = () => el("div", "chips", null, p);
-        if (!phone?.copieLieu) return el("p", 0, "Visible dans l'app du téléphone", p);
         if (incoming) {
           const n = Object.keys(incoming.d).length,
             mine = Object.keys(db.d).length;
@@ -5533,7 +5598,7 @@ Aloof|adj.|Distant and not friendly.`;
           btn("btn", "Remplacer par la sauvegarde", q, 0, () => {
             db = incoming;
             incoming = null;
-            phone.copieAdopter();
+            phone?.copieAdopter();
             save();
             draw();
           });
@@ -5543,8 +5608,7 @@ Aloof|adj.|Distant and not friendly.`;
           });
           return;
         }
-        if (place) {
-          el("p", 0, raw(frEn("✓ Copie automatique : ", "✓ Automatic copy: ") + place), p);
+        const lastCopy = () => {
           const at = +localStorage.copieLe;
           if (at)
             el(
@@ -5556,6 +5620,16 @@ Aloof|adj.|Distant and not friendly.`;
               ),
               p,
             );
+        };
+        if (!phone) {
+          el("p", 0, "Supprimer l'app efface ton journal. Garde une copie dans Fichiers, iCloud ou Google Drive.", p);
+          lastCopy();
+          const q = c();
+          btn("btn", "Enregistrer une copie", q, 0, saveFile);
+          btn("btn", "J'ai déjà une sauvegarde", q, 0, openFile);
+        } else if (place) {
+          el("p", 0, raw(frEn("✓ Copie automatique : ", "✓ Automatic copy: ") + place), p);
+          lastCopy();
           const q = c();
           btn("btn", "Copier maintenant", q, 0, () => {
             localStorage.aCopier = 1;
@@ -5584,6 +5658,11 @@ Aloof|adj.|Distant and not friendly.`;
       const STYLE_KEYS = ["mode", "skin", "pal", "font", "rad", "bw", "op", "inv", "fs", "fw", "side", "anim"];
       function extras(p) {
         const px = devicePixelRatio || 1;
+        el("h3", 0, "Prénom", p);
+        input("text", db.name, p, v => {
+          db.name = v.trim();
+          save();
+        }).setAttribute("aria-label", tr("Prénom"));
         [
           ["fs", "Taille du texte", 80, 140, 5, 100, v => v + " %"],
           ["fw", "Épaisseur du texte", 200, 600, 50, 300, v => v],
@@ -5673,7 +5752,9 @@ Aloof|adj.|Distant and not friendly.`;
         el(
           "p",
           0,
-          "Le bouton musique relance la dernière écoute de ton appli, sans l'ouvrir. Pour ta playlist au hasard : ouvre-la une fois ici, puis lance-la en aléatoire.",
+          !IN_APP
+            ? "Le bouton musique ouvre ta playlist dans ton appli de musique."
+            : "Le bouton musique relance la dernière écoute de ton appli, sans l'ouvrir. Pour ta playlist au hasard : ouvre-la une fois ici, puis lance-la en aléatoire.",
           p,
         );
         copySettings(p);
