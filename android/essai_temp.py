@@ -75,6 +75,13 @@ def etat(quoi):
 
 def tap(node):
     print("TOUCHE", label(node)[:30], node.get("bounds"), flush=True)
+    # Hors de l'écran, Android donne une position nulle : on fait défiler jusqu'à l'élément.
+    for _ in range(6):
+        if node.get("bounds") != "[0,0][0,0]":
+            break
+        adb("shell", "input", "swipe", "270", "1000", "270", "500", "400")
+        time.sleep(2)
+        node = find(label(node))
     a, b, c, d = map(int, re.findall(r"\d+", node.get("bounds")))
     adb("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2))
     time.sleep(2)
@@ -89,6 +96,12 @@ def tap_field(rank=0):
     shot("echec")
     print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in screen() if label(n)])
     sys.exit("Champ de texte introuvable")
+
+
+def close_keyboard(beside):
+    # Toucher à côté du champ range le clavier sans quitter la page. Celle-ci se décale ensuite : on attend qu'elle se pose.
+    tap(find(beside))
+    time.sleep(8)
 
 
 def launch():
@@ -175,8 +188,7 @@ for rank in (0, 1):
     adb("shell", "input", "text", SECRET)
     etat(f"champ {rank} rempli")
     shot(f"t-champ{rank}")
-    # Toucher à côté du champ range le clavier sans quitter la page.
-    tap(find("Note-le ailleurs"))
+    close_keyboard("Note-le ailleurs")
 tap(find("Chiffrer la copie"))
 find("✓ La copie est chiffrée")
 for _ in range(20):
@@ -199,7 +211,7 @@ back_in_app("Cette sauvegarde est chiffrée")
 for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
     tap_field()
     adb("shell", "input", "text", attempt)
-    tap(find("Cette sauvegarde est chiffrée"))
+    close_keyboard("Cette sauvegarde est chiffrée")
     tap(find("Ouvrir"))
     result = find(answer)
 tap(result)
