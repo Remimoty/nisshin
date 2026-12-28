@@ -14,6 +14,8 @@ export function VilleDeLaMeteo() {
     [message, setMessage] = useState("");
   const chercher = async () => {
     if (!nom.trim()) return;
+    // Range le clavier, qui cacherait les villes trouvées.
+    (document.activeElement as HTMLElement | null)?.blur();
     setVilles([]);
     setMessage("Recherche…");
     try {

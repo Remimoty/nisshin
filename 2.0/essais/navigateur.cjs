@@ -28,7 +28,7 @@ const serveur = http
 setTimeout(() => {
   console.error("trop long");
   process.exit(1);
-}, 240_000).unref();
+}, 600_000).unref();
 
 const STYLES = ["", "clay", "flat", "japan", "liquid", "material", "spotify", "notion", "noir", "mono", "min"].concat([
   "ultramin",
@@ -55,7 +55,7 @@ const journal = {
   async function ouvrir(options, depart) {
     const contexte = await navigateur.newContext({ ...iphone, acceptDownloads: true, ...options }),
       page = await contexte.newPage();
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(20_000);
     page.on("pageerror", e => erreurs.push(e.message));
     page.on("console", m => m.type() == "error" && erreurs.push(m.text()));
     if (depart) await page.addInitScript(j => (localStorage["nisshin2.journal"] ??= j), JSON.stringify(depart));
@@ -201,11 +201,9 @@ const journal = {
     await page.context().close();
   }
 
-  await Promise.all([
-    styles(STYLES.slice(0, 8)),
-    styles(STYLES.slice(8)),
-    ...["", "encre", "classique"].map(mouvements),
-  ]);
+  await Promise.all([styles(STYLES.slice(0, 8)), styles(STYLES.slice(8))]);
+  // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
+  for (const mouv of ["", "encre", "classique"]) await mouvements(mouv);
   await usage();
   assert.deepEqual(
     erreurs.filter(e => !/open-meteo|Failed to load resource/.test(e)),
