@@ -72,11 +72,11 @@ def tap(node):
     time.sleep(2)
 
 
-def tap_field():
+def tap_field(rank=0):
     for _ in range(20):
-        for n in screen():
-            if n.get("class") == "android.widget.EditText":
-                return tap(n)
+        fields = [n for n in screen() if n.get("class") == "android.widget.EditText"]
+        if len(fields) > rank:
+            return tap(fields[rank])
         time.sleep(1)
     shot("echec")
     sys.exit("Champ de texte introuvable")
@@ -295,12 +295,11 @@ time.sleep(2)
 tap(find("Mot de passe de la copie"))
 adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
 time.sleep(2)
-tap_field()
-adb("shell", "input", "text", SECRET)
-adb("shell", "input", "keyevent", "TAB")
-adb("shell", "input", "text", SECRET)
-adb("shell", "input", "keyevent", "BACK")
-time.sleep(2)
+for rank in (0, 1):
+    tap_field(rank)
+    adb("shell", "input", "text", SECRET)
+    adb("shell", "input", "keyevent", "BACK")
+    time.sleep(2)
 tap(find("Chiffrer la copie"))
 find("✓ La copie est chiffrée")
 for _ in range(20):
