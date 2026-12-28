@@ -347,10 +347,14 @@ tap(find("Accueil"))
 tap(find("Page d’accueil"))
 
 # Verrou : code du téléphone à l'ouverture et à l'entrée du Cercle.
+def asked():
+    return any(label(n) == "Open Nisshin" and n.get("package") != APP for n in screen())
+
+
 def identity(code):
     """Répond à l'écran d'Android, qui n'appartient pas à l'app. Sans code, on annule."""
     for _ in range(40):
-        if any(label(n) == "Open Nisshin" and n.get("package") != APP for n in screen()):
+        if asked():
             break
         time.sleep(1)
     else:
@@ -359,9 +363,14 @@ def identity(code):
     if code:
         adb("shell", "input", "text", code)
         adb("shell", "input", "keyevent", "ENTER")
-    else:
-        adb("shell", "input", "keyevent", "BACK")
-    time.sleep(3)
+    for _ in range(6):
+        time.sleep(3)
+        if not asked():
+            return
+        # Un premier Retour ferme le clavier, le suivant l'écran de code.
+        if not code:
+            adb("shell", "input", "keyevent", "BACK")
+    sys.exit("L'écran de code ne se ferme pas")
 
 
 adb("shell", "locksettings", "set-pin", "1234")
@@ -373,6 +382,12 @@ time.sleep(2)
 tap(find("Verrou de l'app"))
 tap(find("Avec verrou"))
 identity("1234")
+for _ in range(10):
+    if any(label(n) == "Avec verrou" and n.get("checked") == "true" for n in screen()):
+        break
+    time.sleep(1)
+else:
+    sys.exit("Le verrou n'est pas mis")
 shot("12-verrou")
 adb("shell", "am", "force-stop", APP)
 launch()
