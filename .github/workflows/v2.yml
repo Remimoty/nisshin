@@ -3,7 +3,7 @@ name: Nisshin 2 (Android)
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['2.0/**', '!2.0/LISEZMOI.md', .github/workflows/v2.yml]
+    paths: ['2.0/**', '!2.0/LISEZMOI.md', android/essai.py, .github/workflows/v2.yml]
   workflow_dispatch:
     inputs:
       complet: { type: boolean, description: Essai complet }

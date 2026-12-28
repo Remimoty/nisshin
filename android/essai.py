@@ -125,6 +125,8 @@ def close_keyboard(beside):
 
 def launch():
     adb("shell", "am", "start", "-W", "-n", f"{APP}/{CODE}.MainActivity")
+    # Pendant l'ouverture animée, un toucher ne fait que la passer.
+    time.sleep(5)
 
 
 def open_mental():
