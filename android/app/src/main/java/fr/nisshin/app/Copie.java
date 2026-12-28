@@ -6,14 +6,20 @@ import android.content.SharedPreferences;
 import android.content.UriPermission;
 import android.net.Uri;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import javax.crypto.SecretKey;
 
 /**
  * La copie du journal dans un fichier choisi par la personne, en principe sur son Google Drive.
@@ -33,6 +39,9 @@ class Copie {
     // Un seul fil : deux écritures ne peuvent pas se mélanger.
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile Uri waiting;
+    // Sauvegarde chiffrée en attente de son mot de passe, puis la clé qui l'a ouverte.
+    private volatile JSONObject closed;
+    private volatile byte[] openedWith;
 
     Copie(Context context, Suite suite) {
         this.context = context.getApplicationContext();
@@ -91,6 +100,8 @@ class Copie {
     /** Lit une sauvegarde existante. Elle ne sera réécrite qu'après adopt(), quand la personne aura confirmé. */
     void read(Uri uri) {
         waiting = uri;
+        closed = null;
+        openedWith = null;
         worker.execute(() -> {
             try (InputStream in = context.getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new FileNotFoundException();
@@ -100,7 +111,10 @@ class Copie {
                     all.write(part, 0, n);
                     if (all.size() > MAX_BYTES) throw new IOException("trop gros");
                 }
-                suite.dire("lu", new String(all.toByteArray(), StandardCharsets.UTF_8));
+                String file = new String(all.toByteArray(), StandardCharsets.UTF_8);
+                closed = Coffre.closed(file);
+                if (closed == null) suite.dire("lu", file);
+                else suite.dire("cle", null);
             } catch (IOException | RuntimeException e) {
                 suite.dire("lu", "");
             }
@@ -110,16 +124,92 @@ class Copie {
     void adopt() {
         Uri uri = waiting;
         waiting = null;
-        if (uri != null && !keep(uri)) suite.dire("rate", null);
+        if (uri == null) return;
+        byte[] key = openedWith;
+        JSONObject file = closed;
+        openedWith = null;
+        closed = null;
+        // La copie reprise reste chiffrée avec le même mot de passe. Passé par le même fil : fait avant la prochaine écriture.
+        if (key != null && file != null) {
+            worker.execute(() -> {
+                try {
+                    Coffre.keep(key);
+                    memory.edit().putString("sel", file.optString("sel")).commit();
+                } catch (GeneralSecurityException | IOException | RuntimeException e) {
+                    suite.dire("rate", null);
+                }
+            });
+        }
+        if (!keep(uri)) suite.dire("rate", null);
+    }
+
+    void open(String password) {
+        worker.execute(() -> {
+            JSONObject file = closed;
+            if (file == null) return;
+            try {
+                byte[] key = Coffre.derive(password, Coffre.bytes(file.getString("sel")));
+                String journal = Coffre.open(file, key);
+                openedWith = key;
+                suite.dire("lu", journal);
+            } catch (GeneralSecurityException | JSONException | RuntimeException e) {
+                suite.dire("cle", "faux");
+            }
+        });
+    }
+
+    /** oui : la copie est chiffrée ; perdue : elle doit l'être mais ce téléphone n'a pas la clé ; non : en clair. */
+    String secrecy() {
+        if (memory.getString("sel", null) == null) return "non";
+        try {
+            return Coffre.key() == null ? "perdue" : "oui";
+        } catch (GeneralSecurityException | IOException | RuntimeException e) {
+            return "perdue";
+        }
+    }
+
+    /** Un mot de passe vide revient à une copie en clair. */
+    void protect(String password) {
+        worker.execute(() -> {
+            try {
+                if (password.isEmpty()) {
+                    memory.edit().remove("sel").commit();
+                    Coffre.forget();
+                } else {
+                    byte[] salt = Coffre.newSalt();
+                    Coffre.keep(Coffre.derive(password, salt));
+                    memory.edit().putString("sel", Coffre.text(salt)).commit();
+                }
+                suite.dire("chiffre", null);
+            } catch (GeneralSecurityException | IOException | RuntimeException e) {
+                suite.dire("rate", null);
+            }
+        });
     }
 
     void write(String journal) {
         Uri uri = target();
         if (uri == null) return;
         worker.execute(() -> {
+            String text = journal;
+            String salt = memory.getString("sel", null);
+            if (salt != null) {
+                try {
+                    SecretKey key = Coffre.key();
+                    // Clé perdue : on n'écrit rien plutôt que d'écrire en clair.
+                    if (key == null) {
+                        suite.dire("perdue", null);
+                        return;
+                    }
+                    text = Coffre.close(journal, key, salt);
+                } catch (GeneralSecurityException | IOException | JSONException | RuntimeException e) {
+                    suite.dire("rate", null);
+                    return;
+                }
+            }
             try (OutputStream out = context.getContentResolver().openOutputStream(uri, "wt")) {
                 if (out == null) throw new FileNotFoundException();
-                out.write(journal.getBytes(StandardCharsets.UTF_8));
+                out.write(text.getBytes(StandardCharsets.UTF_8));
                 out.flush();
             } catch (IOException | RuntimeException e) {
                 suite.dire("rate", null);
@@ -131,7 +221,7 @@ class Copie {
 
     void forget() {
         Uri uri = target();
-        memory.edit().clear().apply();
+        memory.edit().remove("fichier").apply();
         if (uri != null) release(uri);
     }
 }

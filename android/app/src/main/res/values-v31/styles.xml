@@ -1,0 +1,11 @@
+<!-- Depuis Android 12, le système montre l'icône au démarrage : on la cache, notre animation prend la suite. -->
+<resources>
+    <style name="Nisshin" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/fond</item>
+        <item name="android:navigationBarColor">@color/fond</item>
+        <item name="android:colorAccent">#EE5A3F</item>
+        <item name="android:windowSplashScreenBackground">@color/fond</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

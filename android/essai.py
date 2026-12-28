@@ -287,6 +287,30 @@ find("Dernière copie")
 shot("10-copie")
 saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
 assert '"Joie"' in saved and '"Cardio"' in saved and json.loads(saved)["d"], saved[:300]
+
+# Mot de passe : le fichier doit devenir illisible, puis se rouvrir après réinstallation avec ce mot de passe seulement.
+SECRET = "karting-1234-nuit"
+adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
+time.sleep(2)
+tap(find("Mot de passe de la copie"))
+adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
+time.sleep(2)
+tap_field()
+adb("shell", "input", "text", SECRET)
+adb("shell", "input", "keyevent", "TAB")
+adb("shell", "input", "text", SECRET)
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(2)
+tap(find("Chiffrer la copie"))
+find("✓ La copie est chiffrée")
+for _ in range(20):
+    saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
+    if '"chiffre"' in saved:
+        break
+    time.sleep(2)
+shot("11-chiffree")
+assert set(json.loads(saved)) == {"nisshin", "version", "sel", "iv", "donnees"} and "Joie" not in saved, saved[:300]
+print("Copie chiffrée", flush=True)
 adb("uninstall", APP)
 adb("install", v2)
 launch()
@@ -295,13 +319,71 @@ open_copy()
 tap(find("J'ai déjà une sauvegarde"))
 in_downloads()
 tap(find("nisshin-sauvegarde.json", foreign=True))
-tap(back_in_app("Remplacer par la sauvegarde"))
+back_in_app("Cette sauvegarde est chiffrée")
+for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
+    tap_field()
+    adb("shell", "input", "text", attempt)
+    adb("shell", "input", "keyevent", "BACK")
+    time.sleep(2)
+    tap(find("Ouvrir"))
+    result = find(answer)
+tap(result)
 tap(find("Accueil"))
 tap(find("Mental"))
 find("Joie : pourquoi")
 print("Copie écrite, puis journal retrouvé après réinstallation", flush=True)
 tap(find("Accueil"))
 tap(find("Page d’accueil"))
+
+# Verrou : code du téléphone à l'ouverture et à l'entrée du Cercle.
+def identity(code):
+    """Répond à l'écran d'Android, qui n'appartient pas à l'app. Sans code, on annule."""
+    for _ in range(40):
+        if any(label(n) == "Open Nisshin" and n.get("package") != APP for n in screen()):
+            break
+        time.sleep(1)
+    else:
+        shot("echec")
+        sys.exit(f"Android ne demande pas le code : {[label(n) for n in screen()]}")
+    if code:
+        adb("shell", "input", "text", code)
+        adb("shell", "input", "keyevent", "ENTER")
+    else:
+        adb("shell", "input", "keyevent", "BACK")
+    time.sleep(3)
+
+
+adb("shell", "locksettings", "set-pin", "1234")
+tap(find("Commencer la journée"))
+tap(find("Réglages"))
+for _ in range(4):
+    adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
+time.sleep(2)
+tap(find("Verrou de l'app"))
+tap(find("Avec verrou"))
+identity("1234")
+shot("12-verrou")
+adb("shell", "am", "force-stop", APP)
+launch()
+identity(None)
+curtain = find("Unlock")
+assert not any(label(n).startswith("Commencer") for n in screen()), "Le journal est visible sous le verrou"
+shot("13-rideau")
+tap(curtain)
+identity("1234")
+tap(find("Commencer la journée"))
+tap(find("Cercle"))
+identity(None)
+find("Sommeil et rêves")
+tap(find("Cercle"))
+identity("1234")
+find("+ Ajouter quelqu")
+print("Verrou demandé à l'ouverture et au Cercle", flush=True)
+# Code retiré du téléphone : l'app doit se rouvrir, sans enfermer la personne dehors.
+adb("shell", "locksettings", "clear", "--old", "1234")
+adb("shell", "am", "force-stop", APP)
+launch()
+find("Commencer la journée")
 
 # Les liens (playlist, œuvre, Letterboxd…) doivent partir vers le navigateur.
 adb("shell", "am", "force-stop", APP)

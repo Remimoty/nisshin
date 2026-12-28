@@ -19,6 +19,8 @@
         --soft: #a9bfd4;
         --glass: rgba(130, 175, 220, 0.08);
         --edge: rgba(195, 228, 255, 0.26);
+        --sun: #ee5a3f;
+        --dawn: #f2a541;
         color-scheme: dark;
         box-sizing: border-box;
         padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
@@ -858,7 +860,7 @@
         border: 0;
         color: #fff;
         font-weight: 500;
-        background: linear-gradient(110deg, #ee5a3f, #f2a541);
+        background: linear-gradient(110deg, var(--sun), var(--dawn));
       }
       details {
         border-top: 1px solid var(--edge);
@@ -1020,8 +1022,8 @@
           border-color 0.25s;
       }
       details[open] > summary:after {
-        background: #ee5a3f;
-        border-color: #ee5a3f;
+        background: var(--sun);
+        border-color: var(--sun);
       }
       .told {
         display: flex;
@@ -1274,6 +1276,419 @@
         --ink: #33292b;
         --soft: #7d6d68;
         --edge: #e3d3c3;
+      }
+      /* Papier : feuille chaude, encre, ombres de papier posé. Toujours clair. */
+      body[data-s="papier"] {
+        --bg: #ece2cd;
+        --ink: #2b2620;
+        --soft: #6a5f50;
+        --glass: #fdf9ef;
+        --edge: #cdbfa3;
+      }
+      body[data-s="papier"][data-f=""] {
+        font-family: Fraunces, serif;
+      }
+      body[data-s="papier"]:before {
+        filter: none;
+        background:
+          radial-gradient(circle at 50% 40%, #fff8, transparent 60%),
+          radial-gradient(circle at 50% 50%, transparent 55%, #8a6a3a33);
+      }
+      body[data-s="papier"]:after {
+        opacity: 0.5;
+        z-index: -1;
+        mix-blend-mode: multiply;
+      }
+      body[data-s="papier"] :is(.tile:not(.end), .panel) {
+        background: linear-gradient(#fffdf6, #faf4e6);
+        border-radius: 4px;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow:
+          0 1px 1px #5b46281f,
+          0 3px 0 -1px #f6eedd,
+          0 4px 1px -1px #5b462833,
+          0 12px 16px -12px #5b462880;
+      }
+      body[data-s="papier"] .tile svg {
+        background: none;
+      }
+      body[data-s="papier"] :is(.tile, .btn, input, .box, .cover, nav, nav button) {
+        border-radius: 4px;
+      }
+      body[data-s="papier"] textarea {
+        border-radius: 4px;
+        background: #ffffff80
+          repeating-linear-gradient(transparent 0 calc(1.4em - 1px), #3f5f8a26 calc(1.4em - 1px) 1.4em) local 0 8px;
+      }
+      /* Cyberpunk : grille néon et tuiles à coin coupé. */
+      [data-s="cyber"] {
+        --bg: #07060f;
+        --ink: #eafcff;
+        --soft: #9fb3d1;
+        --glass: #0d0c1c;
+        --edge: #2b3560;
+        --sun: #ff2a6d;
+        --dawn: #fcee0a;
+      }
+      [data-s="cyber"][data-f=""] {
+        font-family: "Space Grotesk", sans-serif;
+      }
+      [data-s="cyber"]:before {
+        left: 0;
+        right: 0;
+        filter: none;
+        background:
+          radial-gradient(circle at 15% 20%, #ff2a6d33, transparent 38%),
+          radial-gradient(circle at 90% 70%, #00e5ff2e, transparent 42%),
+          repeating-linear-gradient(#00e5ff14 0 1px, transparent 1px 34px),
+          repeating-linear-gradient(90deg, #00e5ff14 0 1px, transparent 1px 34px);
+      }
+      [data-s="cyber"]:after {
+        opacity: 0.16;
+        background: repeating-linear-gradient(#000 0 1px, transparent 1px 3px);
+        mix-blend-mode: normal;
+      }
+      [data-s="cyber"] :is(.tile, .panel) {
+        --cut: 16px;
+        border-radius: 0;
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+        background:
+          linear-gradient(
+            -45deg,
+            var(--c) calc(var(--cut) * 0.707 + 2px),
+            transparent calc(var(--cut) * 0.707 + 2.5px)
+          ),
+          linear-gradient(160deg, color-mix(in srgb, var(--c) 20%, transparent), transparent 90px), var(--glass);
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      [data-s="cyber"] .tile svg {
+        background: none;
+        filter: drop-shadow(0 0 5px var(--c));
+      }
+      [data-s="cyber"] :is(.btn, .chip, input, textarea, .box, .cover, nav, nav button) {
+        border-radius: 2px;
+      }
+      [data-s="cyber"] :is(h1, h3, .tile span) {
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      [data-s="cyber"] nav button.on {
+        color: #00e5ff;
+        box-shadow: inset 0 -2px #00e5ff;
+      }
+      [data-s="cyber"] :is(.chip.on, .on .box, .btn.start, .grid .tile.end) {
+        color: #07060f;
+        font-weight: 500;
+      }
+      [data-s="cyber"] .grid .tile.end {
+        background: var(--c);
+        filter: none;
+      }
+      [data-s="cyber"] .grid .tile.end :is(svg, span) {
+        stroke: #07060f;
+        filter: none;
+      }
+      [data-s="cyber"] .tile.end span:after {
+        color: inherit;
+      }
+      body[data-m="light"][data-s="cyber"] {
+        --bg: #f3efc4;
+        --ink: #14121f;
+        --soft: #4f4a63;
+        --glass: #fffef0;
+        --edge: #bdb88a;
+      }
+      body[data-m="light"][data-s="cyber"] .tile:not(.end) svg {
+        stroke: color-mix(in srgb, var(--c) 55%, #000);
+        filter: none;
+      }
+      body[data-m="light"][data-s="cyber"] .grid .tile.end {
+        color: #07060f;
+        background: var(--c);
+      }
+      body[data-m="light"][data-s="cyber"] :is(.tile:not(.end), .panel) {
+        background:
+          linear-gradient(
+            -45deg,
+            var(--c) calc(var(--cut) * 0.707 + 2px),
+            transparent calc(var(--cut) * 0.707 + 2.5px)
+          ),
+          var(--glass);
+        box-shadow: none;
+      }
+      body[data-m="light"][data-s="cyber"] nav button.on {
+        color: var(--ink);
+      }
+      /* Art déco : laque noire, filets d'or, éventail de rayons. */
+      [data-s="deco"] {
+        --bg: #0a0d0e;
+        --ink: #f6efdd;
+        --soft: #b9ad92;
+        --glass: #11171a;
+        --edge: #d4af6140;
+        --lacquer: #11171a;
+      }
+      [data-s="deco"]:before {
+        left: 0;
+        right: 0;
+        top: 0;
+        height: var(--H, 100vh);
+        filter: none;
+        background:
+          radial-gradient(ellipse at 50% 100%, transparent 30%, var(--bg) 88%),
+          repeating-conic-gradient(from -90deg at 50% 100%, var(--c, #d4af61) 0 0.35deg, transparent 0.5deg 7.5deg);
+        opacity: 0.4;
+      }
+      [data-s="deco"]:after {
+        display: none;
+      }
+      [data-s="deco"] :is(.tile, .panel) {
+        border: 1px solid var(--c);
+        border-radius: 0;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: linear-gradient(160deg, color-mix(in srgb, var(--c) 11%, var(--lacquer)), var(--lacquer) 130px);
+        box-shadow:
+          inset 0 0 0 3px var(--lacquer),
+          inset 0 0 0 4px color-mix(in srgb, var(--c) 45%, transparent),
+          0 14px 26px -18px #000;
+      }
+      [data-s="deco"] .tile svg {
+        border-radius: 0;
+        background: none;
+        stroke-width: 1.3;
+      }
+      [data-s="deco"] :is(.btn, .chip, input, textarea, .box, .cover, nav, nav button) {
+        border-radius: 0;
+      }
+      [data-s="deco"] :is(h1, h3, .tile span) {
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      [data-s="deco"][data-v="h"] .tile span {
+        font-size: 0.88em;
+      }
+      [data-s="deco"] :is(h3, .btn, nav button) {
+        color: color-mix(in srgb, var(--c, #d4af61) 75%, var(--ink));
+      }
+      body[data-m="light"][data-s="deco"] {
+        --bg: #f3ecdc;
+        --ink: #22201a;
+        --soft: #675c45;
+        --glass: #fffaf0;
+        --edge: #8a651655;
+        --lacquer: #fffaf0;
+      }
+      body[data-m="light"][data-s="deco"] :is(.tile:not(.end), .panel) {
+        background: linear-gradient(160deg, color-mix(in srgb, var(--c) 9%, var(--lacquer)), var(--lacquer) 130px);
+        box-shadow:
+          inset 0 0 0 3px var(--lacquer),
+          inset 0 0 0 4px color-mix(in srgb, var(--c) 45%, transparent),
+          0 14px 26px -20px #5b462899;
+      }
+      /* Une seule couleur : --one remplace toutes les autres, l'encre et les gris restent neutres. */
+      body[data-one] {
+        --sun: var(--one);
+        --dawn: var(--one);
+      }
+      body[data-one] * {
+        --c: var(--one) !important;
+      }
+      body[data-one]:before,
+      body[data-one]:after {
+        --c: var(--one);
+      }
+      body[data-one] .slide:not(.unset) {
+        --k: var(--one) !important;
+      }
+      body[data-one] :is(.chip.on, .on .box, .btn.start, .grid .tile.end, .grid .tile.end small) {
+        color: var(--on);
+        font-weight: 500;
+      }
+      body[data-one] .btn.start,
+      body[data-one] .grid .tile.end {
+        background: var(--one);
+        filter: none;
+      }
+      body[data-one] .grid .tile.end svg {
+        stroke: var(--on);
+        background: none;
+      }
+      body[data-one] .grid .tile.end span:after {
+        color: inherit;
+      }
+      body[data-one] .delta.up {
+        color: var(--ink);
+      }
+      body[data-one] .delta.bad {
+        color: var(--soft);
+      }
+      body[data-one] progress {
+        accent-color: var(--one);
+      }
+      body[data-one][data-inv] .chip:not(.on) {
+        color: var(--on);
+      }
+      body[data-one][data-inv] :is(.chip.on, .on .box) {
+        color: var(--ink);
+      }
+      /* Et elle domine le fond, quel que soit le style. */
+      body[data-p="mono"][data-p][data-p] {
+        --bg: color-mix(in srgb, var(--one) 13%, #050608);
+        --edge: color-mix(in srgb, var(--one) 30%, transparent);
+        --glass: color-mix(in srgb, var(--one) 9%, transparent);
+        --lacquer: color-mix(in srgb, var(--one) 10%, #0b0d10);
+      }
+      body[data-p="mono"][data-p][data-p][data-light] {
+        --bg: color-mix(in srgb, var(--one) 16%, #fff);
+        --glass: color-mix(in srgb, var(--one) 5%, #ffffffd9);
+        --lacquer: color-mix(in srgb, var(--one) 5%, #fff);
+      }
+      body[data-p="mono"]:not([data-s="papier"], [data-s="cyber"], [data-s="deco"]):before {
+        background:
+          radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--one) 48%, transparent), transparent 38%),
+          radial-gradient(circle at 85% 50%, color-mix(in srgb, var(--one) 30%, transparent), transparent 34%),
+          radial-gradient(circle at 30% 85%, color-mix(in srgb, var(--one) 38%, transparent), transparent 36%);
+      }
+      body[data-p="mono"][data-s="cyber"]:before {
+        background:
+          radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--one) 28%, transparent), transparent 40%),
+          repeating-linear-gradient(color-mix(in srgb, var(--one) 13%, transparent) 0 1px, transparent 1px 34px),
+          repeating-linear-gradient(90deg, color-mix(in srgb, var(--one) 13%, transparent) 0 1px, transparent 1px 34px);
+      }
+      body[data-p="mono"][data-s="cyber"] nav button.on {
+        color: var(--one);
+        box-shadow: inset 0 -2px var(--one);
+      }
+      body[data-p="mono"]:is(
+          [data-s="clay"],
+          [data-s="flat"],
+          [data-s="material"],
+          [data-s="spotify"],
+          [data-s="notion"]
+        )
+        :is(.tile:not(.end), .panel) {
+        background: color-mix(in srgb, var(--one) 20%, #0d0f12);
+      }
+      body[data-p="mono"][data-light]:is(
+          [data-s="clay"],
+          [data-s="flat"],
+          [data-s="material"],
+          [data-s="spotify"],
+          [data-s="notion"],
+          [data-s="papier"],
+          [data-s="japan"]
+        )
+        :is(.tile:not(.end), .panel) {
+        background: color-mix(in srgb, var(--one) 7%, #fff);
+      }
+      body[data-p="mono"][data-s="clay"] .btn:not(.start) {
+        background: var(--lacquer);
+      }
+      body[data-p="mono"][data-s="flat"] .tile:not(.end) svg {
+        stroke: var(--one);
+      }
+      body[data-p="mono"][data-s="mono"] :is(main, nav),
+      body[data-p="mono"][data-s="mono"]:before {
+        filter: none;
+      }
+      .dab {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        margin-right: 7px;
+        border-radius: 50%;
+        border: 1px solid #fff8;
+        vertical-align: -1px;
+      }
+      /* Animation d'ouverture */
+      .dawn {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+        background: var(--bg);
+        color: var(--ink);
+        transition: opacity 0.55s ease;
+      }
+      .dawn.gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .dawn svg {
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ringing {
+        width: 132px;
+        animation: spin 2.7s cubic-bezier(0.25, 0.6, 0.2, 1) both;
+      }
+      .ringing circle {
+        fill: var(--sun);
+        stroke: none;
+        transform-origin: 16px 16px;
+        animation: rise 1s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+      }
+      .ringing path {
+        stroke-width: 2.8;
+      }
+      .kanji {
+        width: 128px;
+        stroke-width: 4;
+      }
+      .dawn path {
+        stroke-dasharray: 1;
+        animation: write 1s 0.1s ease-out both;
+      }
+      .dawn .kanji path {
+        animation: write 0.2s calc(0.5s + var(--i) * 0.085s) ease-out both;
+      }
+      .dawn b {
+        font-weight: 300;
+        font-size: 24px;
+        letter-spacing: 0.32em;
+        margin-right: -0.32em;
+        animation: name 0.7s 1.7s ease-out both;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(-400deg);
+        }
+      }
+      @keyframes rise {
+        from {
+          transform: scale(0);
+        }
+      }
+      /* visibility : un trait à venir laisserait sinon un point rond. */
+      @keyframes write {
+        from {
+          stroke-dashoffset: 1;
+          visibility: hidden;
+        }
+        1% {
+          visibility: visible;
+        }
+        to {
+          stroke-dashoffset: 0;
+          visibility: visible;
+        }
+      }
+      @keyframes name {
+        from {
+          opacity: 0;
+          letter-spacing: 0.6em;
+        }
       }
       /* Orbe et carte du cercle */
       .ring {
@@ -2035,7 +2450,35 @@ Français|Français
 English|English
 Sauvegarde des données|Data backup
 Colle ici une sauvegarde pour la restaurer|Paste a backup here to restore it
-Afficher la mienne|Show mine
+Afficher et copier la mienne|Show and copy mine
+Verrou de l'app|App lock
+Protection|Protection
+Applis récentes|Recent apps
+Sans verrou|No lock
+Avec verrou|Locked
+Visible|Visible
+Caché|Hidden
+Empreinte, visage ou code du téléphone, demandés à l'ouverture, après une minute hors de l'app et à chaque entrée dans le Cercle.|Fingerprint, face or phone PIN, asked when the app opens, after a minute away and every time you enter the Circle.
+Mets d'abord un code ou une empreinte sur ton téléphone, dans les réglages d'Android.|First set a PIN or fingerprint on your phone, in Android settings.
+Non confirmé : rien n'a changé.|Not confirmed: nothing changed.
+Cache ton journal dans la liste des applis récentes. Les captures d'écran restent possibles.|Hides your journal in the recent apps list. Screenshots still work.
+Cache ton journal dans la liste des applis récentes. Les captures d'écran sont alors bloquées.|Hides your journal in the recent apps list. Screenshots are then blocked.
+Mot de passe de la copie|Backup password
+Mot de passe (12 caractères au moins)|Password (at least 12 characters)
+Le même, une seconde fois|Same one again
+Chiffrer la copie|Encrypt the copy
+Enlever le mot de passe|Remove the password
+Trop court : 12 caractères au moins.|Too short: at least 12 characters.
+Les deux ne sont pas identiques.|The two don't match.
+Un instant…|One moment…
+Ouvrir|Open
+Cette sauvegarde est chiffrée.|This backup is encrypted.
+Cette sauvegarde est chiffrée : ouvre-la avec l'app Android.|This backup is encrypted: open it with the Android app.
+Ce n'est pas le bon mot de passe.|Wrong password.
+Ce téléphone ne connaît plus le mot de passe de la copie. Remets-le ci-dessous.|This phone no longer knows the backup password. Enter it again below.
+✓ La copie est chiffrée : illisible sans ton mot de passe, même depuis ton compte Google.|✓ The copy is encrypted: unreadable without your password, even from your Google account.
+Sans mot de passe, quiconque entre dans ton compte Google peut lire la copie.|Without a password, anyone who gets into your Google account can read the copy.
+Note-le ailleurs : si tu l'oublies, la copie est perdue, personne ne pourra l'ouvrir.|Write it down elsewhere: if you forget it, the copy is lost and nobody can open it.
 Restaurer|Restore
 Sauvegarde illisible|Unreadable backup
 Choisir la date|Choose the date
@@ -2211,6 +2654,20 @@ Enregistrer une copie|Save a copy
 La copie n'a pas pu être enregistrée.|The copy could not be saved.
 Pense à enregistrer une copie : Réglages, Sauvegarde.|Remember to save a copy: Settings, Backup.
 Couleur des bordures|Border colour
+Papier|Paper
+Cyberpunk|Cyberpunk
+Art déco|Art Deco
+Une seule couleur|One single colour
+Teinte|Hue
+Vivacité|Vividness
+Ambre|Amber
+Or|Gold
+Forêt|Forest
+Lagon|Lagoon
+Ciel|Sky
+Nuit|Night
+Rose|Pink
+Gris|Grey
 En bas|Bottom
 En haut|Top
 Animation entre les pages|Page animation
@@ -2875,44 +3332,68 @@ x:Demain je veux`,
         });
       }
       // Icônes : tracés dans un carré de 24.
+      /* Icônes Lucide (lucide.dev), Copyright (c) 2026 Lucide Icons and Contributors, licence ISC.
+         Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted,
+         provided that the above copyright notice and this permission notice appear in all copies.
+         Une partie vient de Feather, Copyright (c) 2013-present Cole Bemis, licence MIT. */
       const ICONS = {
-        Aube: "M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.5 11l2 2M19.500 11l-2 2",
-        Recap: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
-        Son: "M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
-        Pause: "M8 5v14M16 5v14",
-        Lire: "M8 5l11 7-11 7z",
-        Changer: "M5 5l10 7-10 7zM19 5v14",
-        Modifier: "M5 19l1-4L16 5l3 3L9 18z",
-        Soleil: "M12 8a4 4 0 1 0 .1 0zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
-        Nuage: "M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7z",
-        Neige: "M7 13a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7zM8 17v.1M12 17v.1M16 17v.1M10 21v.1M14 21v.1",
-        Orage: "M7 13a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7M13 11l-3 5h4l-3 5",
-        Brouillard: "M5 7h11M3 11h18M6 15h13M4 19h10",
-        Pluie: "M7 14a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7zM8 17l-1 3M13 17l-1 3M17 17l-1 3",
-        Vent: "M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7",
-        Remplir: "M7 5l12 7-12 7z",
-        Cercle: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5",
-        Retour: "M14 5l-7 7 7 7",
-        Courbe: "M4 19h16M5 15l4-5 4 3 6-7",
-        Saisie: "M5 19l1-4L16 5l3 3L9 18z",
-        Terminer: "M5 12l5 5 9-10",
-        Rouvrir: "M5 12a7 7 0 1 0 2-5M7 3v4h4",
-        Effacer: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",
-        Calendrier: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4",
-        Accueil: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
-        Raconte: "M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3",
-        Réglages: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
-        Sommeil: "M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z",
-        Santé: "M3 12h4l2-6 4 12 2-6h6",
-        Mental: "M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zm0 0c0-5 4-7 8-7 0 5-3 7-8 7z",
-        Relations: "M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z",
-        Découvertes: "M12 3a9 9 0 1 0 .1 0zM15.5 8.5l-2 5-5 2 2-5z",
-        Numérique: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",
-        Plus: "M12 5v14M5 12h14",
-        Quotidien: "M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 5h-2M8 3v3M12 3v3",
-        Bibliothèque: "M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-1 3 15-3 1z",
+        Aube: '<path d="M12 3v6"/><path d="M16 17a4 4 0 0 0-8 0"/><path d="m19.07 9.93-1.41 1.41"/><path d="M2 17h2"/><path d="M20 17h2"/><path d="M22 21H2"/><path d="m4.93 9.93 1.41 1.41"/><path d="m9 6 3-3 3 3"/>',
+        Recap:
+          '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/>',
+        Son: '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>',
+        Pause: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+        Lire: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+        Changer:
+          '<path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>',
+        Modifier:
+          '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+        Soleil:
+          '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+        Nuage: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"/>',
+        Neige:
+          '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 15h.01"/><path d="M8 19h.01"/><path d="M12 17h.01"/><path d="M12 21h.01"/><path d="M16 15h.01"/><path d="M16 19h.01"/>',
+        Orage: '<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/>',
+        Brouillard:
+          '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 17H7"/><path d="M17 21H9"/>',
+        Pluie:
+          '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+        Vent: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+        Cercle:
+          '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+        Retour: '<path d="m15 18-6-6 6-6"/>',
+        Courbe: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+        Saisie:
+          '<path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+        Terminer: '<path d="M20 6 9 17l-5-5"/>',
+        Rouvrir: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+        Effacer:
+          '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+        Calendrier:
+          '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+        Accueil:
+          '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        Raconte:
+          '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+        Réglages:
+          '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
+        Sommeil:
+          '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+        Santé:
+          '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+        Mental:
+          '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/>',
+        Relations:
+          '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+        Découvertes:
+          '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+        Numérique: '<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>',
+        Plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        Quotidien:
+          '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+        Bibliothèque: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
       };
-      const ico = n => `<svg viewBox="0 0 24 24"><path d="${ICONS[n.split(" ")[0]]}"/></svg>`;
+      const ico = n =>
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n.split(" ")[0]]}</svg>`;
       // ===== 4. Bibliothèque =====
       const LIBRARY_PAGE = ["Bibliothèque", "#8a6d4b", []];
       let tab = "Livre",
@@ -3762,6 +4243,9 @@ x:Demain je veux`,
           ["min", "Minimaliste"],
           ["ultramin", "Ultra minimaliste (sans titres)"],
           ["max", "Maximaliste"],
+          ["papier", "Papier"],
+          ["cyber", "Cyberpunk"],
+          ["deco", "Art déco"],
         ];
       const ended = g =>
         db.end?.[day]?.[g[0]] ?? (g[0] != "Plus" && g[2].some(id => Object.keys(vals(id)).length) && full(g));
@@ -3769,9 +4253,65 @@ x:Demain je veux`,
         clearTimeout(timer);
         flow = null;
         chart = false;
+        // Le Cercle parle des autres : verrou mis, on redemande qui est là à chaque entrée.
+        if (target == CIRCLE_PAGE && page != CIRCLE_PAGE && guard().verrou && !allowed) {
+          phone.identite();
+          return;
+        }
+        allowed = false;
         page = target;
         draw();
         scrollTo(0, 0);
+      }
+      // ----- Protection (app Android seulement) -----
+      let allowed = false,
+        lockMsg = "";
+      const guard = () => (phone?.protection ? JSON.parse(phone.protection()) : {});
+      // Réponses de l'app Android : ok ou non (identité), regle (verrou mis ou ôté).
+      function verrou(type) {
+        lockMsg = type == "non" ? "Non confirmé : rien n'a changé." : "";
+        if (type == "ok") {
+          allowed = true;
+          openPage(CIRCLE_PAGE);
+        } else if (page == SETTINGS_PAGE && !intro) draw();
+      }
+      function lockSettings(p) {
+        const g = guard();
+        if (!phone?.protection) return;
+        el("h3", 0, "Verrou de l'app", p);
+        if (g.possible) {
+          el(
+            "p",
+            0,
+            "Empreinte, visage ou code du téléphone, demandés à l'ouverture, après une minute hors de l'app et à chaque entrée dans le Cercle.",
+            p,
+          );
+          const c = el("div", "chips", null, p);
+          [
+            [false, "Sans verrou"],
+            [true, "Avec verrou"],
+          ].forEach(([on, l]) => btn("chip", l, c, g.verrou == on, () => g.verrou != on && phone.verrouiller(on)));
+        } else el("p", 0, "Mets d'abord un code ou une empreinte sur ton téléphone, dans les réglages d'Android.", p);
+        if (lockMsg) el("p", 0, lockMsg, p).setAttribute("role", "status");
+        el("h3", 0, "Applis récentes", p);
+        el(
+          "p",
+          0,
+          g.captures
+            ? "Cache ton journal dans la liste des applis récentes. Les captures d'écran restent possibles."
+            : "Cache ton journal dans la liste des applis récentes. Les captures d'écran sont alors bloquées.",
+          p,
+        );
+        const c = el("div", "chips", null, p);
+        [
+          [false, "Visible"],
+          [true, "Caché"],
+        ].forEach(([on, l]) =>
+          btn("chip", l, c, g.discret == on, () => {
+            phone.discretion(on);
+            draw();
+          }),
+        );
       }
       function bar() {
         document.querySelector("nav")?.remove();
@@ -3814,12 +4354,66 @@ x:Demain je veux`,
           ["braise", "Braise"],
           ["aurore", "Aurore boréale"],
           ["pastel", "Pastel"],
+          ["mono", "Une seule couleur"],
+        ],
+        // Couleurs propres à un style, tant qu'aucune palette n'est choisie.
+        SKIN_COLORS = {
+          papier: ["#3f5f8a", "#b4512e", "#6b4f86", "#a63d52", "#2f7564", "#4d6675", "#94701d", "#6d6455"],
+          cyber: ["#00e5ff", "#ff2a6d", "#b967ff", "#ff5fd2", "#05ffa1", "#3d9bff", "#fcee0a", "#ff8a1f"],
+        },
+        GOLD = "#d4af61",
+        // Teinte (0 à 360) et vivacité (0 à 100) proposées pour « Une seule couleur ».
+        HUES = [
+          ["Soleil", 9, 84],
+          ["Ambre", 34, 87],
+          ["Or", 43, 57],
+          ["Forêt", 145, 45],
+          ["Lagon", 178, 60],
+          ["Ciel", 205, 80],
+          ["Nuit", 235, 75],
+          ["Violet", 268, 65],
+          ["Rose", 335, 75],
+          ["Gris", 210, 6],
         ];
+      const isLight = () => db.mode == "light" || db.skin == "japan" || db.skin == "papier",
+        hueColor = ([h, v]) => {
+          if (!isLight()) return hex(h, v, 62);
+          // Un jaune se perd sur fond clair : on le fonce jusqu'à ce qu'il se voie.
+          let l = 38;
+          while (glare(hex(h, v, l)) > 0.19) l--;
+          return hex(h, v, l);
+        };
+      function hex(h, s, l) {
+        const a = (s / 100) * Math.min(l / 100, 1 - l / 100),
+          part = n => {
+            const k = (n + h / 30) % 12;
+            return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+          };
+        return "#" + [part(0), part(8), part(4)].map(x => x.toString(16).padStart(2, "0")).join("");
+      }
+      // Clarté perçue d'une couleur, de 0 à 1.
+      function glare(color) {
+        const [r, g, b] = color
+          .match(/\w\w/g)
+          .map(x => parseInt(x, 16) / 255)
+          .map(x => (x > 0.04045 ? ((x + 0.055) / 1.055) ** 2.4 : x / 12.92));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+      const inkOn = color => (glare(color) > 0.179 ? "#0b0d10" : "#fff");
+      // La couleur unique de l'app, s'il y en a une.
+      const oneColor = () =>
+        db.pal == "mono"
+          ? hueColor(db.hue || [9, 84])
+          : db.skin == "deco" && !db.pal
+            ? isLight()
+              ? "#8a6516"
+              : GOLD
+            : null;
       const TILE_COLORS = TILES.map(g => g[1]),
         THEME_COLORS = THEMES.map(t => t[2]);
       // Applique la palette choisie aux tuiles et aux thèmes.
       function tint() {
-        const p = PALETTES[db.pal];
+        const p = PALETTES[db.pal] || (!db.pal && SKIN_COLORS[db.skin]);
         TILES.forEach((g, i) => {
           g[1] = p ? p[i] : TILE_COLORS[i];
           g[2].forEach(id => {
@@ -3865,8 +4459,43 @@ x:Demain je veux`,
               if (key == "anim") changePage(1);
             }),
           );
+          if (key == "pal" && db.pal == "mono") hueSettings(p);
         });
         tidy(p);
+      }
+      function hueSettings(p) {
+        const now = db.hue || [9, 84],
+          c = el("div", "chips", null, p);
+        c.style.marginTop = "14px";
+        HUES.forEach(([l, h, v]) => {
+          const b = btn("chip", null, c, now[0] == h && now[1] == v, () => {
+            db.hue = [h, v];
+            save();
+            draw();
+          });
+          el("span", "dab", null, b).style.background = hueColor([h, v]);
+          el("span", 0, l, b);
+        });
+        [
+          ["Teinte", 360, 0],
+          ["Vivacité", 100, 1],
+        ].forEach(([l, max, i]) => {
+          el("span", "lab", l, p);
+          range(p, {
+            min: 0,
+            max,
+            value: now[i],
+            label: tr(l),
+            show: v => v + (i ? " %" : "°"),
+            move: v => {
+              db.hue = [...(db.hue || now)];
+              db.hue[i] = v;
+              save();
+              look();
+              bars();
+            },
+          });
+        });
       }
       const emoBr = ["Tristesse", "Stress", "Autre"],
         LINE_BREAKS = {
@@ -3996,12 +4625,12 @@ x:Demain je veux`,
           Autre: "#93a4b8",
         },
         LINKS = Object.keys(LINK_COLORS),
-        relOf = p => (p.rel == "Famille" ? "Famille proche" : LINK_COLORS[p.rel] ? p.rel : "Autre"),
+        relOf = p => (p.rel == "Famille" ? "Famille proche" : LINKS.includes(p.rel) ? p.rel : "Autre"),
         relName = q => (q == "Connaissances" ? frEn(q, "Acquaintances") : tr(q));
       function logo(h, short) {
         const t = el("h1", 0, null, h);
         t.innerHTML =
-          '<svg viewBox="0 0 32 32" width="30" height="30" style="vertical-align:-8px;margin-right:8px"><circle cx="16" cy="16" r="8" fill="#ee5a3f"/><path d="M25 7a13 13 0 1 0 4 10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>' +
+          '<svg viewBox="0 0 32 32" width="30" height="30" style="vertical-align:-8px;margin-right:8px"><circle cx="16" cy="16" r="8" style="fill:var(--sun)"/><path d="M25 7a13 13 0 1 0 4 10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>' +
           (short
             ? '<span lang="ja">日新</span>'
             : 'nisshin <span lang="ja" style="font-size:calc(12px*var(--fs,1));opacity:.6">日新</span>');
@@ -4851,8 +5480,19 @@ Aloof|adj.|Distant and not friendly.`;
           ["Musique", ["Ma playlist", "Bouton musique"]],
           ["Langue", ["Langue de l'application"]],
           [phone ? "Météo et agenda" : "Météo", ["Ville pour la météo", "Agenda du téléphone"]],
-          ["Sauvegarde", ["Google Drive", "Copie dans un fichier", "Mon style", "Sauvegarde des données"]],
+          ["Protection", ["Verrou de l'app", "Applis récentes"]],
+          [
+            "Sauvegarde",
+            [
+              "Google Drive",
+              "Mot de passe de la copie",
+              "Copie dans un fichier",
+              "Mon style",
+              "Sauvegarde des données",
+            ],
+          ],
         ].forEach(([g, l]) => {
+          if (!l.some(k => parts[k])) return;
           const q = el("div", "g panel", null, app);
           q.style.cssText = "margin-bottom:12px;--c:#8a9bb0";
           el("h3", 0, g, q);
@@ -5504,12 +6144,109 @@ Aloof|adj.|Distant and not friendly.`;
       let copyTimer = null,
         copyMsg = "",
         incoming = null,
+        asking = false,
+        codeMsg = "",
         sent = null;
+      /* Une sauvegarde vient d'un fichier : elle peut être abîmée ou trafiquée. On ne reprend que ce que l'app sait lire,
+         sinon un seul champ de travers empêcherait l'app de s'ouvrir. */
+      const isMap = x => !!x && typeof x == "object" && !Array.isArray(x),
+        isText = x => typeof x == "string",
+        isDay = k => /^\d{4}-\d\d-\d\d$/.test(k),
+        simple = x => isText(x) || Number.isFinite(x) || typeof x == "boolean",
+        // Garde les entrées d'un objet dont la valeur convertie n'est pas undefined.
+        sift = (o, fn, keyOk = () => true) => {
+          const out = {};
+          if (isMap(o))
+            for (const [k, v] of Object.entries(o)) {
+              if (["__proto__", "constructor", "prototype"].includes(k) || !keyOk(k)) continue;
+              const x = fn(v, k);
+              if (x !== undefined) out[k] = x;
+            }
+          return out;
+        },
+        keepIf = test => x => (test(x) ? x : undefined),
+        texts = x => (Array.isArray(x) ? x.filter(isText) : undefined);
+      function cleanCopy(o) {
+        const kinds = {};
+        const learn = l => l.forEach(f => ((kinds[f.l] ??= new Set()).add(f.t), learn(f.k)));
+        THEMES.forEach(t => learn(t[3]));
+        const plain = x => sift(x, keepIf(simple)),
+          number = keepIf(Number.isFinite),
+          text = keepIf(isText),
+          days = fn => x => (isMap(x) ? sift(x, fn, isDay) : undefined),
+          flat = x => (isMap(x) ? plain(x) : undefined),
+          list =
+            (...must) =>
+            x =>
+              Array.isArray(x)
+                ? x.filter(e => isMap(e) && must.every(k => isText(e[k]) && e[k])).map(plain)
+                : undefined,
+          // Réponse d'un champ : une liste seulement là où l'app attend une liste.
+          answer = (v, k) => {
+            const t = [...(kinds[k] || [])].join("");
+            if (Array.isArray(v)) return /[nkdw]/.test(t) ? undefined : texts(v);
+            if (!simple(v)) return undefined;
+            return t == "m" ? (isText(v) ? [v] : undefined) : v;
+          },
+          shape = {
+            d: days(x => (isMap(x) ? sift(x, y => (isMap(y) ? sift(y, answer) : undefined)) : undefined)),
+            w: x => sift(x, number, k => /^\d{4}-\d\d$/.test(k)),
+            o: days(texts),
+            told: days(list("t", "x")),
+            meet: days(list("name")),
+            why: days(x => (isMap(x) ? sift(x, flat) : undefined)),
+            end: days(flat),
+            quiz: days(flat),
+            like: flat,
+            mem: x => (isMap(x) ? sift(x, texts) : undefined),
+            people: list("name"),
+            lib: x =>
+              Array.isArray(x)
+                ? x
+                    .filter(e => isMap(e) && isText(e.title) && isText(e.type) && isText(e.status))
+                    .map(e => {
+                      const { img, ...rest } = plain(e);
+                      // Une couverture est une image contenue dans la sauvegarde, jamais une adresse.
+                      return {
+                        ...rest,
+                        ...(/^data:image\/(jpeg|png|webp);base64,/.test(img) && { img }),
+                        log: isMap(e.log) ? plain(e.log) : {},
+                      };
+                    })
+                : undefined,
+            city: x =>
+              isMap(x) && isText(x.name) && Number.isFinite(x.lat) && Number.isFinite(x.lon)
+                ? { name: x.name, lat: x.lat, lon: x.lon }
+                : undefined,
+            lang: keepIf(x => x == "fr" || x == "en"),
+            preset: x => (isMap(x) ? sift(x, styleValue, k => STYLE_KEYS.includes(k)) : undefined),
+          },
+          styleValue = (v, k) =>
+            k == "hue"
+              ? Array.isArray(v) && v.length == 2 && v.every(Number.isFinite)
+                ? v
+                : undefined
+              : ["bw", "op", "fs", "fw"].includes(k)
+                ? number(v)
+                : isText(v) && /^[a-z]*$|^1$/.test(v)
+                  ? v
+                  : undefined;
+        for (const k of ["name", "draft", "playlist", "mus"]) shape[k] = text;
+        for (const k of STYLE_KEYS) shape[k] = v => styleValue(v, k);
+        return {
+          w: {},
+          ...sift(
+            o,
+            (v, k) => shape[k](v),
+            k => Object.hasOwn(shape, k),
+          ),
+        };
+      }
       const copyPlace = () => (phone?.copieLieu ? phone.copieLieu() : null),
         readCopy = text => {
           try {
             const o = JSON.parse(text);
-            return o?.d && typeof o.d == "object" && !Array.isArray(o.d) ? named({ w: {}, ...o }) : null;
+            return isMap(o) && isMap(o.d) ? named(cleanCopy(o)) : null;
           } catch (e) {
             return null;
           }
@@ -5544,9 +6281,27 @@ Aloof|adj.|Distant and not friendly.`;
           localStorage.copieRatee = 1;
           copyMsg = "La copie n'est pas passée. Elle sera retentée ; si ça dure, reconnecte Google Drive.";
         }
+        if (type == "cle") {
+          // La sauvegarde choisie est chiffrée ; text dit si le mot de passe essayé était faux.
+          asking = true;
+          if (text) copyMsg = "Ce n'est pas le bon mot de passe.";
+        }
+        if (type == "chiffre") {
+          codeMsg = "";
+          localStorage.aCopier = 1;
+          sendCopy();
+        }
+        if (type == "perdue") {
+          localStorage.copieRatee = 1;
+          copyMsg = "Ce téléphone ne connaît plus le mot de passe de la copie. Remets-le ci-dessous.";
+        }
         if (type == "lu") {
+          asking = false;
           incoming = readCopy(text);
-          if (!incoming) copyMsg = "Ce fichier n'est pas une sauvegarde Nisshin.";
+          if (!incoming)
+            copyMsg = /"nisshin":"chiffre"/.test(text)
+              ? "Cette sauvegarde est chiffrée : ouvre-la avec l'app Android."
+              : "Ce fichier n'est pas une sauvegarde Nisshin.";
         }
         if (page == SETTINGS_PAGE && !intro && !document.activeElement?.matches("input,textarea")) draw();
       }
@@ -5608,6 +6363,24 @@ Aloof|adj.|Distant and not friendly.`;
           });
           return;
         }
+        if (asking) {
+          el("p", 0, "Cette sauvegarde est chiffrée.", p);
+          const i = secret(p, "Mot de passe de la copie"),
+            q = c();
+          btn("btn", "Ouvrir", q, 0, () => {
+            if (!i.value) return;
+            copyMsg = "Un instant…";
+            phone.copieOuvrir(i.value);
+            draw();
+          });
+          btn("btn", "Annuler", q, 0, () => {
+            asking = false;
+            copyMsg = "";
+            draw();
+          });
+          if (copyMsg) el("p", 0, copyMsg, p).setAttribute("role", "status");
+          return;
+        }
         const lastCopy = () => {
           const at = +localStorage.copieLe;
           if (at)
@@ -5655,7 +6428,47 @@ Aloof|adj.|Distant and not friendly.`;
         }
         if (copyMsg) el("p", 0, copyMsg, p).setAttribute("role", "status");
       }
-      const STYLE_KEYS = ["mode", "skin", "pal", "font", "rad", "bw", "op", "inv", "fs", "fw", "side", "anim"];
+      function secret(p, label) {
+        el("label", "lab", label, p);
+        const i = input("password", "", p, () => {});
+        i.setAttribute("aria-label", tr(label));
+        i.autocomplete = "off";
+        return i;
+      }
+      // Le mot de passe ne reste jamais dans la page ni dans le journal : l'app Android en tire une clé, gardée par le téléphone.
+      function codeSettings(p) {
+        if (!phone?.copieChiffrer) return;
+        el("h3", 0, "Mot de passe de la copie", p);
+        const state = phone.copieChiffree();
+        el(
+          "p",
+          0,
+          state == "oui"
+            ? "✓ La copie est chiffrée : illisible sans ton mot de passe, même depuis ton compte Google."
+            : "Sans mot de passe, quiconque entre dans ton compte Google peut lire la copie.",
+          p,
+        );
+        if (state == "oui") {
+          btn("btn", "Enlever le mot de passe", el("div", "chips", null, p), 0, () => phone.copieChiffrer(""));
+        } else {
+          el("p", 0, "Note-le ailleurs : si tu l'oublies, la copie est perdue, personne ne pourra l'ouvrir.", p);
+          const a = secret(p, "Mot de passe (12 caractères au moins)"),
+            b = secret(p, "Le même, une seconde fois"),
+            q = el("div", "chips", null, p);
+          btn("btn", "Chiffrer la copie", q, 0, () => {
+            if (a.value.length < 12) say.textContent = tr("Trop court : 12 caractères au moins.");
+            else if (a.value != b.value) say.textContent = tr("Les deux ne sont pas identiques.");
+            else {
+              codeMsg = "Un instant…";
+              phone.copieChiffrer(a.value);
+              draw();
+            }
+          });
+          const say = el("p", 0, codeMsg, p);
+          say.setAttribute("role", "status");
+        }
+      }
+      const STYLE_KEYS = ["mode", "skin", "pal", "font", "rad", "bw", "op", "inv", "fs", "fw", "side", "anim", "hue"];
       function extras(p) {
         const px = devicePixelRatio || 1;
         el("h3", 0, "Prénom", p);
@@ -5758,6 +6571,8 @@ Aloof|adj.|Distant and not friendly.`;
           p,
         );
         copySettings(p);
+        codeSettings(p);
+        lockSettings(p);
         skySettings(p);
         el("h3", 0, "Langue de l'application", p);
         const lg = el("div", "chips", null, p);
@@ -5777,7 +6592,7 @@ Aloof|adj.|Distant and not friendly.`;
         const t = input("area", "", p, () => {});
         t.placeholder = tr("Colle ici une sauvegarde pour la restaurer");
         const q = el("div", "chips", null, p);
-        btn("chip", "Afficher la mienne", q, 0, () => {
+        btn("chip", "Afficher et copier la mienne", q, 0, () => {
           t.value = JSON.stringify(db);
           t.select();
           navigator.clipboard?.writeText(t.value).catch(() => {});
@@ -5831,6 +6646,13 @@ Aloof|adj.|Distant and not friendly.`;
           db[k] == null ? b.style.removeProperty("--" + k) : b.style.setProperty("--" + k, f(+db[k]));
         }
         b.toggleAttribute("data-inv", !!db.inv);
+        const one = oneColor();
+        b.toggleAttribute("data-one", !!one);
+        b.toggleAttribute("data-light", isLight());
+        if (one) {
+          b.style.setProperty("--one", one);
+          b.style.setProperty("--on", inkOn(one));
+        }
       }
       // Glisser le doigt passe à la tuile voisine.
       let touchX = null,
@@ -5910,7 +6732,8 @@ Aloof|adj.|Distant and not friendly.`;
           s: db.skin || "",
           f: db.font || "",
           r: db.rad || "",
-          m: db.mode || "",
+          m: db.skin == "papier" ? "light" : db.mode || "",
+          p: db.pal || "",
           b: db.side || "",
         });
         requestAnimationFrame(bars);
@@ -5945,7 +6768,7 @@ Aloof|adj.|Distant and not friendly.`;
             "Aube",
             "Page d’accueil",
           );
-          au.style.cssText = "border:2px solid #f2a541;color:#f2a541";
+          au.style.cssText = "border:2px solid var(--dawn);color:var(--dawn)";
           music(head);
           hello();
           const g = el("div", "grid", null, app);
@@ -6072,7 +6895,49 @@ Aloof|adj.|Distant and not friendly.`;
         }
         scrollTo(0, y);
       }
+      /* Ouverture : l'anneau tourne, le soleil se lève, les kanji 日新 s'écrivent trait par trait, puis tout s'efface.
+         Les traits sont dessinés dans l'ordre d'écriture, sur deux cases de 100. */
+      const STROKES = [
+        "M22 14V88",
+        "M22 15H78V88",
+        "M22 50H78",
+        "M22 85H78",
+        "M130 7V19",
+        "M113 20H148",
+        "M120 26L124 37",
+        "M141 25L137 37",
+        "M108 39H152",
+        "M111 57H150",
+        "M130 40V93",
+        "M129 58C125 68 118 77 109 83",
+        "M132 61C137 65 142 69 147 75",
+        "M187 11C178 16 169 19 160 20",
+        "M160 20V50C160 68 156 82 147 92",
+        "M160 46H193",
+        "M178 46V94",
+      ];
+      function opening() {
+        if (calm.matches) return;
+        const o = el("div", "dawn", null, document.body);
+        o.setAttribute("role", "img");
+        o.setAttribute("aria-label", "Nisshin");
+        o.innerHTML =
+          '<svg class="ringing" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path pathLength="1" d="M25 7a13 13 0 1 0 4 10"/></svg>' +
+          `<svg class="kanji" viewBox="0 0 200 100">${STROKES.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join("")}</svg>` +
+          "<b>nisshin</b>";
+        // Rien n'est touchable ni lu derrière l'animation ; un toucher la passe.
+        app.inert = true;
+        const leave = () => {
+          if (o.classList.contains("gone")) return;
+          o.classList.add("gone");
+          app.inert = false;
+          setTimeout(() => o.remove(), 600);
+        };
+        o.onclick = leave;
+        setTimeout(leave, 2900);
+      }
       draw();
+      opening();
       // Copie interrompue la dernière fois, ou jamais partie : on la reprend.
       if (copyPlace() && !localStorage.copieLe) localStorage.aCopier = 1;
       sendCopy();

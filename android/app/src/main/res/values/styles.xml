@@ -1,5 +1,7 @@
 <resources>
     <color name="fond">#04070C</color>
+    <string name="deverrouiller">Déverrouiller</string>
+    <string name="identite">Ouvrir Nisshin</string>
     <style name="Nisshin" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>
         <item name="android:statusBarColor">@color/fond</item>

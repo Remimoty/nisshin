@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
     private long askedAt;
     private Dictee dictee;
     private Copie copie;
+    private Verrou verrou;
     private String dicteeLang;
 
     @Override
@@ -78,6 +79,9 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(getColor(R.color.fond));
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        verrou = new Verrou(this, root, () -> {
+            if (loadedOn == null) load();
+        });
         setContentView(root);
 
         // Garde la page hors des barres système et au-dessus du clavier.
@@ -99,7 +103,20 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Telephone(root), "Telephone");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
-        load();
+        // Verrou mis : la page n'est même pas chargée avant que la personne soit reconnue.
+        if (!verrou.closed()) load();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        verrou.back();
+    }
+
+    @Override
+    protected void onStop() {
+        verrou.away();
+        super.onStop();
     }
 
     /** Seule notre page, livrée avec l'app, est chargée ici : elle peut colorer les barres du téléphone. */
@@ -108,6 +125,46 @@ public class MainActivity extends Activity {
 
         Telephone(FrameLayout root) {
             this.root = root;
+        }
+
+        @JavascriptInterface
+        public String copieChiffree() {
+            return copie.secrecy();
+        }
+
+        @JavascriptInterface
+        public void copieChiffrer(String password) {
+            copie.protect(password);
+        }
+
+        @JavascriptInterface
+        public void copieOuvrir(String password) {
+            copie.open(password);
+        }
+
+        @JavascriptInterface
+        public String protection() {
+            return "{\"possible\":" + verrou.possible() + ",\"verrou\":" + verrou.on() + ",\"discret\":" + verrou.discreet()
+                    + ",\"captures\":" + (Build.VERSION.SDK_INT >= 33) + "}";
+        }
+
+        /** Mettre ou ôter le verrou demande de prouver qui on est. */
+        @JavascriptInterface
+        public void verrouiller(boolean on) {
+            runOnUiThread(() -> verrou.ask(ok -> {
+                if (ok) verrou.set(on);
+                tell("verrou", ok ? "regle" : "non", null);
+            }));
+        }
+
+        @JavascriptInterface
+        public void identite() {
+            runOnUiThread(() -> verrou.ask(ok -> tell("verrou", ok ? "ok" : "non", null)));
+        }
+
+        @JavascriptInterface
+        public void discretion(boolean on) {
+            verrou.setDiscreet(on);
         }
 
         /** Événements du jour, tous agendas visibles confondus, sans ceux que l'on a refusés. */
@@ -241,6 +298,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        verrou.askIfClosed();
+        if (loadedOn == null) return;
         // La page fixe la date du jour à son ouverture : on la recharge si la date a changé.
         if (!LocalDate.now().equals(loadedOn)) load();
         else {
@@ -266,6 +325,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (verrou.closed()) {
+            moveTaskToBack(true);
+            return;
+        }
         web.evaluateJavascript("(()=>{const b=document.getElementById('back');"
                 + "if(b)b.click();return !!b})()", handled -> {
             if (!"true".equals(handled)) moveTaskToBack(true);
@@ -274,7 +337,13 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
+        if (request == Verrou.REQUEST) {
+            verrou.answer(result == RESULT_OK);
+            return;
+        }
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+        // Un sélecteur piégé pourrait désigner un fichier interne de l'app : seuls les documents partagés sont acceptés.
+        if (uri != null && !"content".equals(uri.getScheme())) uri = null;
         if (uri != null && request == NEW_COPY) copie.create(uri);
         if (uri != null && request == OLD_COPY) copie.read(uri);
         if (request != PICK_FILE || fileCallback == null) return;
@@ -290,8 +359,8 @@ public class MainActivity extends Activity {
         }
         if (!"https".equals(scheme) && !"http".equals(scheme)) return;
         String host = String.valueOf(url.getHost());
-        Intent app = host.endsWith("lexu.fr") ? installedApp("lexu")
-                : host.endsWith("letterboxd.com") ? installedApp("letterboxd") : null;
+        Intent app = ("." + host).endsWith(".lexu.fr") ? installedApp("lexu")
+                : ("." + host).endsWith(".letterboxd.com") ? installedApp("letterboxd") : null;
         if (app == null || !start(app)) start(new Intent(Intent.ACTION_VIEW, url));
     }
 
