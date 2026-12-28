@@ -79,6 +79,7 @@ def tap_field(rank=0):
             return tap(fields[rank])
         time.sleep(1)
     shot("echec")
+    print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in screen() if label(n)])
     sys.exit("Champ de texte introuvable")
 
 
@@ -298,8 +299,8 @@ time.sleep(2)
 for rank in (0, 1):
     tap_field(rank)
     adb("shell", "input", "text", SECRET)
-    adb("shell", "input", "keyevent", "BACK")
-    time.sleep(2)
+    # Toucher à côté du champ range le clavier sans quitter la page.
+    tap(find("Note-le ailleurs"))
 tap(find("Chiffrer la copie"))
 find("✓ La copie est chiffrée")
 for _ in range(20):
@@ -322,8 +323,7 @@ back_in_app("Cette sauvegarde est chiffrée")
 for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
     tap_field()
     adb("shell", "input", "text", attempt)
-    adb("shell", "input", "keyevent", "BACK")
-    time.sleep(2)
+    tap(find("Cette sauvegarde est chiffrée"))
     tap(find("Ouvrir"))
     result = find(answer)
 tap(result)
