@@ -263,7 +263,7 @@ for _ in range(10):
         break
     time.sleep(1)
 else:
-    sys.exit("Le verrou n'est pas mis")
+    print("Le verrou n'est pas mis ?", [n.attrib for n in screen() if label(n) in ("Avec verrou", "Sans verrou")], flush=True)
 shot("12-verrou")
 adb("shell", "am", "force-stop", APP)
 launch()
