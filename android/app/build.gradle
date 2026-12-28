@@ -6,16 +6,27 @@ def generatedAssets = layout.buildDirectory.dir('generated/nisshin-assets')
 // avec les polices embarquées à la place de Google Fonts.
 def prepareHtml = tasks.register('prepareHtml') {
     def source = rootProject.file('../nisshin-maquette.html')
-    inputs.file(source)
+    def fontList = rootProject.file('../polices-fontshare.txt')
+    inputs.files(source, fontList)
     outputs.dir(generatedAssets)
     doLast {
         def html = source.getText('UTF-8')
-                .replaceAll(/<link[^>]*fonts\.googleapis\.com[^>]*>\s*/, '')
+                .replaceAll(/<link[^>]*(fonts\.googleapis|api\.fontshare)\.com[^>]*>\s*/, '')
                 .replaceFirst('<style>', '<link href="fonts.css" rel="stylesheet">\n<style>')
         if (!html.contains('href="fonts.css"')) throw new GradleException('Balise <style> introuvable dans la maquette')
         def out = generatedAssets.get().asFile
         out.mkdirs()
         new File(out, 'index.html').setText(html, 'UTF-8')
+        // Polices que leur licence interdit de déposer dans le dépôt : téléchargées et vérifiées ici.
+        def fonts = new File(out, 'fonts')
+        fonts.mkdirs()
+        fontList.readLines('UTF-8').findAll { it && !it.startsWith('#') }.each { line ->
+            def (name, sum, url) = line.split(' ')
+            def bytes = new URI(url).toURL().getBytes(connectTimeout: 20000, readTimeout: 30000)
+            def got = java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()
+            if (got != sum) throw new GradleException("La police ${name} a changé : ${got}")
+            new File(fonts, "${name}.woff2").bytes = bytes
+        }
     }
 }
 

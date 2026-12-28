@@ -1,5 +1,5 @@
 """Fabrique la version web (iPhone, ou tout navigateur) à partir de la maquette. Usage : construire.py dossier"""
-import hashlib, json, pathlib, re, shutil, sys
+import hashlib, json, pathlib, re, shutil, sys, urllib.request
 
 ici = pathlib.Path(__file__).parent
 racine = ici.parent
@@ -10,6 +10,14 @@ sortie.mkdir(parents=True, exist_ok=True)
 for nom in ("oeuvres", "fonts"):
     shutil.copytree(assets / nom, sortie / nom, dirs_exist_ok=True)
 shutil.copy(assets / "fonts.css", sortie)
+# Polices que leur licence interdit de déposer dans le dépôt : téléchargées et vérifiées ici.
+for ligne in (racine / "polices-fontshare.txt").read_text("utf-8").splitlines():
+    if ligne and not ligne.startswith("#"):
+        nom, somme, url = ligne.split()
+        with urllib.request.urlopen(url, timeout=30) as reponse:
+            police = reponse.read()
+        assert hashlib.sha256(police).hexdigest() == somme, f"La police {nom} a changé"
+        (sortie / "fonts" / f"{nom}.woff2").write_bytes(police)
 for nom in ("web.css", "web.js", "manifest.webmanifest", "icone-180.png", "icone-512.png"):
     shutil.copy(ici / nom, sortie)
 
@@ -18,7 +26,7 @@ csp = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 
        "img-src 'self' data:; manifest-src 'self'; worker-src 'self'; "
        "connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'none'")
 html = (racine / "nisshin-maquette.html").read_text("utf-8")
-html = re.sub(r"<link[^>]*fonts\.googleapis\.com[^>]*>\s*", "", html)
+html = re.sub(r"<link[^>]*(?:fonts\.googleapis|api\.fontshare)\.com[^>]*>\s*", "", html)
 html, n = re.subn("<style>", f"""<meta http-equiv="Content-Security-Policy" content="{csp}" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Nisshin" />

@@ -448,7 +448,7 @@ def protection():
 time.sleep(8)
 if part == "telephone":
     telephone()
-else:
+elif part == "protection":
     adb("shell", "am", "force-stop", APP)
     launch()
     protection()

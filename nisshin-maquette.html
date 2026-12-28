@@ -12,6 +12,10 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@300;400;500&family=Nunito:wght@300;400;600&family=Fraunces:wght@300;400;500&display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@1&f[]=clash-display@1&f[]=gambarino@400&f[]=boska@1&display=block"
+      rel="stylesheet"
+    />
     <style>
       :root {
         --bg: #04070c;
@@ -579,6 +583,20 @@
       }
       body[data-f="serif"] {
         font-family: Fraunces, serif;
+      }
+      body[data-f="satoshi"] {
+        font-family: Satoshi, sans-serif;
+      }
+      body[data-f="clash"] {
+        font-family: "Clash Display", sans-serif;
+      }
+      body[data-f="gambarino"] {
+        font-family: Gambarino, serif;
+      }
+      body[data-f="boska"] {
+        font-family: Boska, serif;
+        /* Déliés très fins : illisible en petit à l'épaisseur des autres. */
+        font-weight: calc(var(--fw, 300) + 150);
       }
       body[data-f="system"] {
         font-family: system-ui, sans-serif;
@@ -1288,6 +1306,9 @@
       body[data-s="papier"][data-f=""] {
         font-family: Fraunces, serif;
       }
+      body[data-s="papier"][data-f=""] :is(h1, h3, .tile span) {
+        font-family: Gambarino, Fraunces, serif;
+      }
       body[data-s="papier"]:before {
         filter: none;
         background:
@@ -1333,6 +1354,9 @@
       }
       [data-s="cyber"][data-f=""] {
         font-family: "Space Grotesk", sans-serif;
+      }
+      [data-s="cyber"][data-f=""] :is(h1, h3, .tile span) {
+        font-family: "Clash Display", "Space Grotesk", sans-serif;
       }
       [data-s="cyber"]:before {
         left: 0;
@@ -1467,6 +1491,10 @@
       [data-s="deco"] :is(h1, h3, .tile span) {
         text-transform: uppercase;
         letter-spacing: 0.1em;
+      }
+      [data-s="deco"][data-f=""] :is(h1, h3, .tile span) {
+        font-family: Boska, serif;
+        font-weight: calc(var(--fw, 300) + 200);
       }
       [data-s="deco"][data-v="h"] .tile span {
         font-size: 0.88em;
@@ -2410,6 +2438,11 @@ Inter|Inter
 Space Grotesk|Space Grotesk
 Nunito|Nunito
 Fraunces|Fraunces
+Celle du style|From the style
+Satoshi|Satoshi
+Clash Display|Clash Display
+Gambarino|Gambarino
+Boska|Boska
 Police du téléphone|Phone font
 D'origine|Original
 Carrés|Square
@@ -4329,11 +4362,16 @@ x:Demain je veux`,
         });
       }
       const FONTS = [
-          ["", "Jost"],
+          ["", "Celle du style"],
+          ["jost", "Jost"],
           ["inter", "Inter"],
           ["space", "Space Grotesk"],
           ["nunito", "Nunito"],
           ["serif", "Fraunces"],
+          ["satoshi", "Satoshi"],
+          ["clash", "Clash Display"],
+          ["gambarino", "Gambarino"],
+          ["boska", "Boska"],
           ["system", "Police du téléphone"],
         ],
         ANGLES = [

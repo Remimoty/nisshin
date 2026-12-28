@@ -2,7 +2,7 @@ name: Version web (iPhone)
 on:
   push:
     branches: [main, 'claude/**']
-    paths: [nisshin-maquette.html, 'web/**', 'android/app/src/main/assets/**', .github/workflows/web.yml]
+    paths: [nisshin-maquette.html, 'web/**', polices-fontshare.txt, 'android/app/src/main/assets/**', .github/workflows/web.yml]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: 'web-${{ github.ref }}', cancel-in-progress: false }
