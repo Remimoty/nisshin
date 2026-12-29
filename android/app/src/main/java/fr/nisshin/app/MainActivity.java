@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final Set<String> METEO = Set.of("api.open-meteo.com", "geocoding-api.open-meteo.com");
     // Même si un texte piégé arrivait dans la page, elle ne pourrait parler qu'à la météo.
-    private static final String CSP = "default-src 'none'; script-src " + BuildConfig.SCRIPTS + "; "
+    private static final String CSP = "default-src 'none'; script-src 'self'; "
             + "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; "
             + "connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; "
             + "base-uri 'none'; form-action 'none'";
@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
             copie.forget();
         }
 
-        /** De quoi dessiner le widget de l'écran d'accueil (version 2 seulement) : une image et le mot du jour, rien du journal. */
+        /** De quoi dessiner le widget de l'écran d'accueil : une image et le mot du jour, rien du journal. */
         @JavascriptInterface
         public void widget(String content) {
             try (OutputStream out = openFileOutput("widget.json", MODE_PRIVATE)) {

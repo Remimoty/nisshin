@@ -1,7 +1,0 @@
-# Polices Fontshare (licence ITF Free Font License, https://www.fontshare.com).
-# Elle permet de les intégrer à une app ou à un site, mais pas de les redistribuer : ne jamais déposer les fichiers dans ce dépôt public.
-# Elles sont téléchargées telles quelles à la fabrication, et refusées si leur empreinte SHA-256 change.
-satoshi e739aff9b4d02c264341d6d4872edcda28e79373aeda936f659566a1cd3eb47f https://cdn.fontshare.com/wf/NWBQYJIM7GCZ5XWD7D26ARB3VDY55ZRT/K63EV2KZIGKLE7RANQ2U42S6SVHU5RJ7/X6XYTKIVDUW7GZTZPZNN4EUM5KH54KHF.woff2
-clash-display e0ec5644c93b04de82f06a076beabfd0e3688ff89655affecf17c92e2747a45d https://cdn.fontshare.com/wf/DK2FOA46SRWJ5HXWWU5TK4N4CMHYD236/FPEAXZZSH5L2K5MTJFRIWD2MC32IJMN3/THOOS4VOCKT7H2XEB27NQDYM2NYS4AAR.woff2
-gambarino 73b51a4e355f266dd9b17b78fe36a5ac66606d2093b03ead2f58b75207c4be70 https://cdn.fontshare.com/wf/ZINX7PW4XMYISLZAZKYY4QHYYHYNPKAV/Z54IGKTR4PBLA5KTYL3IDQZHFQPJJVNZ/6KBHT5NXCZVM6GHTPKGIR6DXZLQAYIFK.woff2
-boska a196ec634df15b51b3e27a918c3fb8436533a93a53f4b505b5ec78d679a3937d https://cdn.fontshare.com/wf/F6DH4EYJFNRTNWGLTO2BPSKARPMHLGXH/SM2YVNODZS7TYVQMIAVSBXOAJTTMGFKH/4PUMKPO7UMWCY6AUSYUVMCIQCUHPZGR6.woff2

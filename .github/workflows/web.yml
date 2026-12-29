@@ -2,7 +2,7 @@ name: Version web (iPhone)
 on:
   push:
     branches: [main, 'claude/**']
-    paths: [nisshin-maquette.html, 'web/**', polices-fontshare.txt, 'android/app/src/main/assets/**', .github/workflows/web.yml, '2.0/**', '!2.0/android/**', '!2.0/LISEZMOI.md']
+    paths-ignore: [LISEZMOI.md, '.claude/**', .mwgrc, 'android/**', essais/android.py, .github/workflows/v2.yml]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: 'web-${{ github.ref }}', cancel-in-progress: false }
@@ -12,16 +12,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - run: python3 web/construire.py "$RUNNER_TEMP/site"
-      # Nisshin 2 vit à côté, à l'adresse …/nisshin/2/
-      - run: npm ci && npm run build && cp -r dist "$RUNNER_TEMP/site/2"
-        working-directory: '2.0'
+      # …/nisshin/2/ était l'adresse d'essai : la même app y reste, pour qui l'a installée de là.
+      - run: npm ci && npm run build && cp -r dist "$RUNNER_TEMP/site" && cp -r dist "$RUNNER_TEMP/site/2"
       # Le moteur de Safari, à la taille d'un iPhone.
       - run: |
           mkdir "$RUNNER_TEMP/outil" && cd "$RUNNER_TEMP/outil"
           npm init -y > /dev/null && npm i playwright@1.56.1 > /dev/null && npx playwright install --with-deps webkit > /dev/null
-          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/web/essai.js" "$RUNNER_TEMP/site" webkit "$RUNNER_TEMP/captures"
-          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/2.0/essais/navigateur.cjs" "$RUNNER_TEMP/site/2" webkit "$RUNNER_TEMP/captures2"
+          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/essais/navigateur.cjs" "$RUNNER_TEMP/site" webkit "$RUNNER_TEMP/captures"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.ref == 'refs/heads/main'
         with: { path: '${{ runner.temp }}/site' }

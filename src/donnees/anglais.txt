@@ -1,0 +1,685 @@
+Sommeil et rêves|Sleep and dreams
+Santé et sport|Health and sport
+Relations et sorties|People and outings
+Plus|More
+Sommeil|Sleep
+Santé|Health
+Sport|Sport
+Alimentation|Food
+Mental|Mind
+Travail|Work
+Finances|Money
+Relations|People
+Maison|Home
+Loisirs|Leisure
+Connaissances|Knowledge
+Numérique|Digital
+Sorties|Outings
+Objectifs|Goals
+Souvenirs|Memories
+Bilan|Review
+Heure du coucher|Bedtime
+Heure du réveil|Wake-up time
+Qualité du sommeil|Sleep quality
+Réveils nocturnes|Night awakenings
+Nombre de réveils|Number of awakenings
+Fatigue au réveil|Tiredness on waking
+Souvenir d'un rêve|Remembered a dream
+Type de rêve|Type of dream
+Agréable|Pleasant
+Étrange|Strange
+Cauchemar|Nightmare
+Récurrent|Recurring
+Lucide|Lucid
+Émotion du rêve|Dream emotion
+Joie|Joy
+Bonheur|Happiness
+Sérénité|Serenity
+Reconnaissance|Gratitude
+Fierté|Pride
+Motivation|Motivation
+Tristesse|Sadness
+Déception|Disappointment
+Nostalgie|Nostalgia
+Solitude|Loneliness
+Ennui|Boredom
+Stress|Stress
+Anxiété|Anxiety
+Colère|Anger
+Frustration|Frustration
+Autre|Other
+Description du rêve|Dream description
+État physique|Physical state
+En forme|Feeling good
+Fatigué|Tired
+Douleur|Pain
+Maux de tête|Headache
+Problème digestif|Digestive issue
+Problème de peau|Skin issue
+Localisation|Location
+Intensité|Intensity
+Durée|Duration
+Description|Description
+Poids du mois (kg)|Weight this month (kg)
+Médicament pris|Medication taken
+Nom, dosage, quantité|Name, dosage, quantity
+Heure de prise|Time taken
+Séance de sport|Workout
+Type de séance|Workout type
+Groupes musculaires|Muscle groups
+Durée séance|Workout duration
+Calories (facultatif)|Calories (optional)
+Exercices, progression, sensations|Exercises, progress, how it felt
+Marche|Walking
+Pas|Steps
+Distance marche (km)|Walking distance (km)
+Durée marche|Walking duration
+Cardio|Cardio
+Activité|Activity
+Durée cardio|Cardio duration
+Distance cardio (km)|Cardio distance (km)
+Calories cardio|Cardio calories
+Étirements|Stretching
+Durée étirements|Stretching duration
+Mobilité|Mobility
+Durée mobilité|Mobility duration
+Activité inhabituelle|Unusual activity
+Quelle activité|Which activity
+Repas|Meals
+Restaurant|Restaurant
+Livré|Delivered
+Fait maison|Homemade
+Respect de mon objectif|Stuck to my goal
+Mangé par faim|Ate from hunger
+Mangé par ennui|Ate from boredom
+Mangé sous stress|Ate from stress
+Fringales|Cravings
+Faim excessive|Excessive hunger
+Au-delà de la satiété|Past fullness
+Commentaire|Comment
+Émotions|Emotions
+Concentration|Focus
+Confiance en soi|Self-confidence
+Charge mentale|Mental load
+Bien-être|Well-being
+Méditation|Meditation
+Respiration|Breathing
+Détente|Relaxation
+Journal|Journaling
+Temps pour moi|Time for myself
+Seul volontairement|Alone by choice
+Sans écran|Screen-free
+Ça m'a fait du bien|It did me good
+Événement émotionnel|Emotional event
+Émotion provoquée|Emotion it caused
+Réaction|Reaction
+Activités|Activities
+Prospection|Prospecting
+Réponse client|Client reply
+Devis|Quote
+Facture|Invoice
+Paiement reçu|Payment received
+Relance|Follow-up
+Montage|Editing
+Tournage|Filming
+Photo|Photo
+Projet livré|Project delivered
+Publication|Publishing
+Réseau|Networking
+Administratif|Paperwork
+Début|Start
+Fin|End
+Temps travaillé|Time worked
+Projet, tâches, difficultés|Project, tasks, difficulties
+Apprentissage|Learning
+Cours|Class
+Exercice|Exercise
+Programmation|Programming
+IA|AI
+Cybersécurité|Cybersecurity
+Anglais|English
+Vidéo pédago|Tutorial video
+Documentation|Documentation
+Projet perso|Personal project
+CV / portfolio|CV / portfolio
+Domaine et sujet|Field and topic
+Durée apprentissage|Learning duration
+Appris / à revoir|Learned / to review
+Difficulté|Difficulty
+Productivité|Productivity
+Procrastination|Procrastination
+Concentration profonde|Deep focus
+Opérations|Transactions
+Dépense|Expense
+Revenu|Income
+Virement|Transfer
+Facture payée|Bill paid
+Remboursement|Refund
+Épargne|Savings
+Achat impulsif|Impulse buy
+Dépense évitée|Expense avoided
+Dépense (€)|Spent (€)
+Catégorie et description|Category and description
+Nature|Nature
+Prévue|Planned
+Imprévue|Unplanned
+Revenu (€)|Income (€)
+Origine et description|Source and description
+Épargne ajoutée (€)|Savings added (€)
+Solde bancaire (€)|Bank balance (€)
+Interactions|Interactions
+Rencontre|Met up
+Appel|Call
+Messages|Messages
+Famille|Family
+Amis|Friends
+Nouvelle rencontre|Met someone new
+Conversation importante|Important conversation
+Moment de qualité|Quality time
+Aide apportée|Helped someone
+Aide reçue|Got help
+Qualité du moment|Quality of the moment
+Moment marquant|Memorable moment
+Qui, quoi, émotion|Who, what, emotion
+Rangement|Tidying
+Aucun|None
+Léger|Light
+Moyen|Medium
+Important|Major
+Écrans|Screens
+Film|Film
+Série|Series
+Documentaire|Documentary
+Éducatif|Educational
+Titre|Title
+Durée visionnage|Viewing time
+Note|Rating
+Lecture|Reading
+Livre|Book
+BD|Comic
+Article|Article
+Livre commencé|Book started
+Livre terminé|Book finished
+Titre et impression|Title and impression
+Pages|Pages
+Durée lecture|Reading time
+Musique|Music
+Nouvel artiste|New artist
+Nouvel album|New album
+Nouveau morceau|New track
+Album intégral|Full album
+Pratique|Practice
+Concert|Concert
+Artiste, album, commentaire|Artist, album, comment
+J'ai joué|I played games
+Jeu, progression, succès|Game, progress, achievements
+Durée jeu|Gaming time
+Créativité|Creativity
+Vidéo|Video
+Écriture|Writing
+Dessin|Drawing
+Création|Creating
+Nouvelle idée|New idea
+Ce que j'ai fait|What I did
+Durée création|Creative time
+Découvertes|Discoveries
+Connaissance|Knowledge
+Sujet|Topic
+Podcast|Podcast
+Langue|Language
+Nouveau mot|New word
+Difficulté dépassée|Overcame a difficulty
+Première expérience|First experience
+Idée|Idea
+Action pour mon avenir|Step for my future
+Sujet et source|Topic and source
+Ce que j'ai retenu|What I took away
+Approfondir|Explore further
+Temps d'écran total|Total screen time
+Smartphone|Smartphone
+Ordinateur|Computer
+Télévision|Television
+Tablette|Tablet
+Réseaux|Social media
+TikTok|TikTok
+Instagram|Instagram
+Facebook|Facebook
+Reddit|Reddit
+YouTube|YouTube
+Temps sur les réseaux|Time on social media
+Comportements|Habits
+Scroll sans but|Aimless scrolling
+Réseaux pour apprendre|Social media to learn
+Tri / sauvegarde|Sorting / backup
+Mails|Emails
+Applis supprimées|Apps deleted
+Sans téléphone|Phone-free
+Sans ordi|Computer-free
+Météo|Weather
+Soleil|Sun
+Nuageux|Cloudy
+Pluie|Rain
+Orage|Storm
+Vent|Wind
+Brouillard|Fog
+Neige|Snow
+Canicule|Heatwave
+Froid|Cold
+Température (°C)|Temperature (°C)
+Type de sortie|Type of outing
+Cinéma|Cinema
+Musée|Museum
+Boutiques|Shops
+Karting|Karting
+Bowling|Bowling
+Bar|Bar
+Sortie dehors|Went outside
+Activité, lieu, ville, personnes|Activity, place, city, people
+Durée sortie|Outing duration
+Appréciation|Enjoyment
+Nouvel endroit|New place
+Nom, ville, type, description|Name, city, type, description
+Note du lieu|Place rating
+À revisiter|Worth going back
+Déplacements|Travel
+Voiture|Car
+Transports|Public transport
+Vélo|Bike
+Avion|Plane
+Train|Train
+Destination|Destination
+Distance (km)|Distance (km)
+Durée trajet|Travel time
+Avancée sur un objectif|Progress on a goal
+Projet, domaine, action|Project, field, action
+Progression et prochaine étape|Progress and next step
+Nouveau projet|New project
+Lequel|Which one
+Projet terminé|Project finished
+Date de début et résultat|Start date and result
+Obstacle|Obstacle
+Nature et solution|Nature and solution
+Moment particulier|Special moment
+Type|Type
+Première fois|First time
+Inhabituel|Unusual
+Défi|Challenge
+Heureux|Happy
+Émouvant|Moving
+Drôle|Funny
+Inattendu|Unexpected
+Difficile|Difficult
+À conserver|Worth keeping
+Rêve réalisé|Dream come true
+Description, lieu, personnes|Description, place, people
+Importance|Importance
+Journée|Day
+Moyenne|Average
+Bonne|Good
+Éléments|Elements
+Regret|Regret
+Moment à retenir|Moment to remember
+Meilleur moment|Best moment
+Pire moment|Worst moment
+Ce qui m'a rendu heureux|What made me happy
+Ce qui m'a contrarié|What upset me
+Ce dont je suis fier|What I'm proud of
+Ce que j'aurais aimé faire|What I would have liked to do
+Ce que j'ai appris et retiens|What I learned and will keep
+Demain je veux|Tomorrow I want to
+Oui|Yes
+Non|No
+Heures de sommeil|Hours of sleep
+Poids (kg)|Weight (kg)
+Heures d'activité|Hours of activity
+Objectif respecté|Goal met
+Anxiété /10|Anxiety /10
+Productivité /10|Productivity /10
+Dépenses (€)|Spending (€)
+Qualité des moments /10|Quality of moments /10
+Rangement (0 à 3)|Tidying (0 to 3)
+Activités créatives|Creative activities
+Écran (heures)|Screen (hours)
+Heures dehors|Hours outside
+Importance /10|Importance /10
+Rien à afficher. Remplis une journée et reviens.|Nothing to show yet. Fill in a day and come back.
+Terminé|Finished
+Arrêté|Stopped
+En cours|In progress
+Reprendre|Resume
+Continué|Continued
+Pas aujourd'hui|Not today
+Rien en cours. Ajoute un livre ou une série dans la bibliothèque.|Nothing in progress. Add a book or a series in the library.
+Ouvrir la bibliothèque|Open the library
+Bibliothèque|Library
+Importer un fichier CSV|Import a CSV file
+Aucune colonne de titre trouvée dans ce fichier.|No title column found in this file.
+Ajouter|Add
+Confirmer la suppression|Confirm deletion
+Supprimer|Delete
+Raconte|Tell me
+Cercle|Circle
+Réglages|Settings
+Accueil|Home
+Ce qui t'est arrivé, ressenti, lu, vu…|What happened, what you felt, read, watched…
+Ranger|Sort
+Vérifie, puis enregistre|Check, then save
+Repéré dans ton récit|Spotted in your story
+Touche une information pour l'écarter.|Tap an item to leave it out.
+Enregistrer dans ma journée|Save to my day
+Annuler|Cancel
+Raconté ce jour-là|Told that day
+Catégorie|Category
+Claymorphism|Claymorphism
+Flat design|Flat design
+Japon doux|Soft Japan
+Liquid Glass (Apple)|Liquid Glass (Apple)
+Material (Google)|Material (Google)
+Façon Spotify|Spotify style
+Façon Notion|Notion style
+Givre|Frost
+Noir profond|Deep black
+Monochrome|Monochrome
+Minimaliste|Minimalist
+Ultra minimaliste (sans titres)|Ultra minimalist (no titles)
+Maximaliste|Maximalist
+Jost|Jost
+Inter|Inter
+Space Grotesk|Space Grotesk
+Nunito|Nunito
+Fraunces|Fraunces
+Celle du style|From the style
+Satoshi|Satoshi
+Clash Display|Clash Display
+Gambarino|Gambarino
+Boska|Boska
+Police du téléphone|Phone font
+D'origine|Original
+Carrés|Square
+Doux|Soft
+Très ronds|Very round
+Nordique|Nordic
+Braise|Ember
+Aurore boréale|Northern lights
+Pastel|Pastel
+Apparence|Appearance
+Style|Style
+Palette|Palette
+Police|Font
+Taille du texte|Text size
+Épaisseur du texte|Text weight
+Formes|Shapes
+Angles|Corners
+Épaisseur des bordures|Border thickness
+Opacité des tuiles|Tile opacity
+Sélection|Selection
+Inverser plein / vide|Swap filled / outlined
+Sauvegarde|Backup
+Mon style|My style
+Enregistrer|Save
+Revenir au mien|Back to mine
+Réinitialiser|Reset
+Ma playlist|My playlist
+Lien Spotify, Deezer ou Tidal|Spotify, Deezer or Tidal link
+Ouvrir la playlist|Open the playlist
+Colle d'abord un lien de playlist.|Paste a playlist link first.
+Bouton musique|Music button
+Ambiance de l'app|App ambience
+Le bouton musique relance la dernière écoute de ton appli, sans l'ouvrir. Pour ta playlist au hasard : ouvre-la une fois ici, puis lance-la en aléatoire.|The music button resumes what your music app last played, without opening it. For your playlist on shuffle: open it here once, then start it shuffled.
+Mettre en pause|Pause
+Morceau suivant|Next track
+Français|Français
+English|English
+Sauvegarde des données|Data backup
+Colle ici une sauvegarde pour la restaurer|Paste a backup here to restore it
+Afficher et copier la mienne|Show and copy mine
+Verrou de l'app|App lock
+Protection|Protection
+Applis récentes|Recent apps
+Sans verrou|No lock
+Avec verrou|Locked
+Visible|Visible
+Caché|Hidden
+Empreinte, visage ou code du téléphone, demandés à l'ouverture, après une minute hors de l'app et à chaque entrée dans le Cercle.|Fingerprint, face or phone PIN, asked when the app opens, after a minute away and every time you enter the Circle.
+Mets d'abord un code ou une empreinte sur ton téléphone, dans les réglages d'Android.|First set a PIN or fingerprint on your phone, in Android settings.
+Non confirmé : rien n'a changé.|Not confirmed: nothing changed.
+Cache ton journal dans la liste des applis récentes. Les captures d'écran restent possibles.|Hides your journal in the recent apps list. Screenshots still work.
+Cache ton journal dans la liste des applis récentes. Les captures d'écran sont alors bloquées.|Hides your journal in the recent apps list. Screenshots are then blocked.
+Mot de passe de la copie|Backup password
+Mot de passe (12 caractères au moins)|Password (at least 12 characters)
+Le même, une seconde fois|Same one again
+Chiffrer la copie|Encrypt the copy
+Enlever le mot de passe|Remove the password
+Trop court : 12 caractères au moins.|Too short: at least 12 characters.
+Les deux ne sont pas identiques.|The two don't match.
+Un instant…|One moment…
+Ouvrir|Open
+Cette sauvegarde est chiffrée.|This backup is encrypted.
+Cette sauvegarde est chiffrée : ouvre-la avec l'app Android.|This backup is encrypted: open it with the Android app.
+Ce n'est pas le bon mot de passe.|Wrong password.
+Ce téléphone ne connaît plus le mot de passe de la copie. Remets-le ci-dessous.|This phone no longer knows the backup password. Enter it again below.
+✓ La copie est chiffrée : illisible sans ton mot de passe, même depuis ton compte Google.|✓ The copy is encrypted: unreadable without your password, even from your Google account.
+Sans mot de passe, quiconque entre dans ton compte Google peut lire la copie.|Without a password, anyone who gets into your Google account can read the copy.
+Note-le ailleurs : si tu l'oublies, la copie est perdue, personne ne pourra l'ouvrir.|Write it down elsewhere: if you forget it, the copy is lost and nobody can open it.
+Restaurer|Restore
+Sauvegarde illisible|Unreadable backup
+Choisir la date|Choose the date
+Confirmer l'effacement|Confirm clearing
+Réinitialiser la tuile|Reset this tile
+Confirmer : tout effacer sur cette tuile|Confirm: clear everything on this tile
+Effacer la note|Clear the rating
+Pause|Pause
+Lancer ma playlist|Play my playlist
+Changer d'ambiance|Change ambience
+L’œuvre du jour|Artwork of the day
+Commencer la journée|Start the day
+Journée bouclée. Va créer quelque chose.|Day complete. Go create something.
+Une journée non notée s'oublie. On commence ?|A day not written down is forgotten. Shall we start?
+Combien ?|How many?
+Avec qui ?|With whom?
+Nouvelle personne|New person
+En vrai|In person
+Message|Message
+Replier|Collapse
+Aucun échange noté.|No contact noted.
+Depuis quand|Since when
+Contexte de la rencontre|How you met
+Moments marquants|Memorable moments
+Page d’accueil|Welcome page
+Retour|Back
+Saisie|Entry
+Courbe|Chart
+Moins|Less
+Détails|Details
+Rouvrir la tuile|Reopen this tile
+Marquer comme terminée|Mark as done
+Précédent|Previous
+Suivant|Next
+Terminer|Finish
+Essentiel rempli, la suite arrive. Touche l'écran pour rester.|Essentials filled in, moving on. Tap the screen to stay.
+Neutre|Neutral
+État au réveil|How I woke up
+Énergie débordante|Bursting with energy
+Énergie au réveil|Energy on waking
+Normal|Normal
+Lourd|Heavy
+Mou|Sluggish
+Quantité mangée|Amount eaten
+Trop|Too much
+Esprit|State of mind
+Libre|Free
+Pensif|Thoughtful
+Encombré|Cluttered
+Petit bonheur du jour|Little joy of the day
+Exercice pour le cerveau|Brain exercise
+Logique|Logic
+Mémoire|Memory
+Mots croisés|Crosswords
+Échecs|Chess
+Calcul|Mental arithmetic
+Durée exercice cérébral|Brain exercise duration
+Ressenti au travail|How work felt
+Bonne journée|Good day
+Envie de changer|Want a change
+Besoin de vacances|Need a holiday
+Horrible|Awful
+Pas travaillé|Day off
+Envie d'achat|Something I want to buy
+Ressenti des relations|How relationships felt
+Amour|Love
+Quantité de lecture|Amount of reading
+Pas du tout|None
+Peu|A little
+Beaucoup|A lot
+Note de la journée|Day rating
+Note de la journée /10|Day rating /10
+Cadre de la journée|Setting of the day
+Chez moi|At home
+Routine|Routine
+Sortie|Outing
+Voyage|Trip
+Quotidien|Daily life
+L’œuvre d’hier|Yesterday’s artwork
+En savoir plus|Learn more
+♥︎ J’aime|♥︎ I like it
+Pas pour moi|Not for me
+‹ Hier|‹ Yesterday
+Aujourd’hui ›|Today ›
+Mot du jour|Word of the day
+La question du jour|Question of the day
+La question de ce jour-là|That day’s question
+Écris le mot|Write the word
+Valider|Check
+Mode|Mode
+Sombre|Dark
+Clair|Light
+Ciel dégagé|Clear
+Éclaircies|Partly cloudy
+Couvert|Overcast
+Bruine|Drizzle
+Choisir ma ville|Choose my city
+Météo indisponible|Weather unavailable
+Météo en cours…|Loading weather…
+Agenda|Calendar
+Connecter Google Agenda|Connect Google Calendar
+Agenda illisible|Can't read the calendar
+Plus rien aujourd'hui|Nothing left today
+Rien de prévu aujourd'hui|Nothing planned today
+Météo et agenda|Weather and calendar
+Ville pour la météo|City for the weather
+Nom de la ville|City name
+Chercher|Search
+Recherche…|Searching…
+Aucune ville trouvée.|No city found.
+Pas de connexion. Réessaie plus tard.|No connection. Try again later.
+Google Agenda|Google Calendar
+Aucun agenda Google ici|No Google calendar here
+Aucun agenda Google affiché sur ce téléphone. Ajoute ton compte Google dans les réglages d'Android, puis ouvre l'appli Google Agenda une fois.|No Google calendar shown on this phone. Add your Google account in Android settings, then open the Google Calendar app once.
+✓ Connecté à Google Agenda. Les agendas que tu y masques n'apparaissent pas ici.|✓ Connected to Google Calendar. Calendars you hide there don't show here.
+Lu sur ton téléphone seulement, jamais modifié ni envoyé.|Read on your phone only, never changed or sent.
+Famille proche|Close family
+Famille éloignée|Extended family
+Meilleurs amis|Best friends
+Amis proches|Close friends
+Relations spéciales|Special relationships
+Carte de mon cercle|Map of my circle
+Tout mon cercle|My whole circle
+Zoomer|Zoom in
+Dézoomer|Zoom out
+Lien avec moi|Link with me
+Ajouter quelqu’un|Add someone
++ Ajouter quelqu’un|+ Add someone
+Prénom ou surnom|First name or nickname
+Son rôle : mère, collègue, coach…|Their role: mother, colleague, coach…
+Son rôle|Their role
+Prénom|First name
+Écris un prénom.|Write a first name.
+Choisis un lien.|Choose a link.
+Ce prénom est déjà dans ton cercle.|This name is already in your circle.
+Plus d’infos|More info
+Touche un cercle pour ajouter la première personne.|Tap a circle to add the first person.
+Parler|Speak
+Arrêter|Stop
+Je t’écoute…|I'm listening…
+Raconte-moi ta journée|Tell me about your day
+Touche l’orbe quand tu as fini.|Tap the orb when you're done.
+Touche l’orbe et parle, ou écris.|Tap the orb and speak, or write.
+Raconte d'abord quelques mots.|Say a few words first.
+Ta voix est transcrite par le service vocal du téléphone (souvent Google). Nisshin ne garde que le texte.|Your voice is transcribed by the phone's speech service (often Google). Nisshin only keeps the text.
+Le micro est refusé. Touche l'orbe pour l'autoriser.|The microphone is blocked. Tap the orb to allow it.
+Aucun service vocal sur ce téléphone. Utilise le micro du clavier.|No speech service on this phone. Use your keyboard's microphone.
+Pas de connexion pour la dictée. Écris, ou réessaie plus tard.|No connection for dictation. Write, or try again later.
+La dictée s'est arrêtée. Touche l'orbe pour réessayer.|Dictation stopped. Tap the orb to try again.
+Fermer|Close
+Mémoire pleine : ta dernière saisie n'est pas enregistrée. Enlève des photos de la bibliothèque.|Storage full: your last entry is not saved. Remove some photos from the library.
+jours réussis, parmi les jours remplis|successful days, among the filled days
+en moyenne, sur les jours remplis|on average, over the filled days
+Voir les chiffres|See the numbers
+⚠︎ La copie sur Google Drive ne passe plus. Voir Réglages.|⚠︎ The copy to Google Drive no longer works. See Settings.
+Connecté. La première copie partira dès ta première saisie.|Connected. The first copy will be sent with your first entry.
+La copie n'est pas passée. Elle sera retentée ; si ça dure, reconnecte Google Drive.|The copy failed. It will be retried; if it keeps failing, reconnect Google Drive.
+Ce fichier n'est pas une sauvegarde Nisshin.|This file is not a Nisshin backup.
+Journal repris. Le fichier de l'ancienne app n'est pas touché : connecte Google Drive pour que celle-ci ait le sien.|Journal restored. The old app's file is untouched: connect Google Drive so this one gets its own.
+Remplacer par la sauvegarde|Replace with the backup
+Copier maintenant|Copy now
+Déconnecter|Disconnect
+Garde une copie de ton journal sur ton compte Google. Dans la fenêtre qui s'ouvre, choisis Drive dans le menu ☰, puis Enregistrer.|Keep a copy of your journal in your Google account. In the window that opens, choose Drive in the ☰ menu, then Save.
+Connecter Google Drive|Connect Google Drive
+J'ai déjà une sauvegarde|I already have a backup
+Mon prénom|My first name
+Moi|Me
+Touche le micro de ton clavier pour dicter.|Tap your keyboard's microphone to dictate.
+Touche l’orbe, puis le micro du clavier. Ou écris.|Tap the orb, then the keyboard's microphone. Or write.
+La dictée est celle de ton clavier. Nisshin ne garde que le texte.|Dictation comes from your keyboard. Nisshin only keeps the text.
+Le bouton musique ouvre ta playlist dans ton appli de musique.|The music button opens your playlist in your music app.
+Copie dans un fichier|Copy to a file
+Supprimer l'app efface ton journal. Garde une copie dans Fichiers, iCloud ou Google Drive.|Deleting the app erases your journal. Keep a copy in Files, iCloud or Google Drive.
+Enregistrer une copie|Save a copy
+La copie n'a pas pu être enregistrée.|The copy could not be saved.
+Pense à enregistrer une copie : Réglages, Sauvegarde.|Remember to save a copy: Settings, Backup.
+Couleur des bordures|Border colour
+Papier|Paper
+Cyberpunk|Cyberpunk
+Art déco|Art Deco
+Une seule couleur|One single colour
+Teinte|Hue
+Vivacité|Vividness
+Ambre|Amber
+Or|Gold
+Forêt|Forest
+Lagon|Lagoon
+Ciel|Sky
+Nuit|Night
+Rose|Pink
+Gris|Grey
+En bas|Bottom
+En haut|Top
+Animation entre les pages|Page animation
+Verre flouté|Frosted glass
+Fondu|Fade
+Glissement|Slide
+Soleil levant|Rising sun
+Aucune|None
+Mouvements|Motion
+Organique|Organic
+Encre|Ink
+Classique|Classic
+Coup de pinceau|Brush stroke
+Nombre de particules|Number of particles
+Taille des particules|Particle size
+Quantité de gouttes|Amount of drops
+Épaisseur du pinceau|Brush thickness
+Épaisseur des liens et des gouttes|Link and drop thickness
+Vitesse (Cercle et Raconte)|Speed (Circle and Tell)
+Revenir aux réglages de départ|Back to the default settings
+Passer l'app en anglais|Switch the app to French
+Revoir l'ouverture|Replay the opening
+Pour l'ouverture, le Cercle et l'orbe de Raconte.|For the opening, the Circle and the Tell orb.
+heures|hours
+minutes|minutes
+Écran d'accueil|Home screen
+Widget|Widget
+Un cercle qui se complète avec tes tuiles, à ton style, et un micro pour raconter. Rien de ton journal n'y apparaît.|A circle that fills up with your tiles, in your style, and a microphone to tell your day. Nothing from your journal shows there.
+Grand, avec le mot du jour|Large, with the word of the day
+Petit|Small
+Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.|Your home screen wants you to do it: long-press an empty space, then Widgets.

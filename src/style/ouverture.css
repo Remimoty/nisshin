@@ -1,0 +1,181 @@
+/* Animation d'ouverture */
+.dawn {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.dawn .classique {
+  display: contents;
+}
+.dawn svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ringing {
+  width: 132px;
+  overflow: visible;
+}
+.dawn circle {
+  fill: var(--sun);
+  stroke: none;
+}
+.ringing path {
+  stroke-width: 2.8;
+}
+.kanji {
+  width: 128px;
+  stroke-width: 4;
+}
+.dawn b {
+  font-weight: 300;
+  font-size: 24px;
+  letter-spacing: 0.32em;
+  margin-right: -0.32em;
+}
+/* Ouverture classique, celle de la première version. */
+.classique .ringing {
+  animation: spin 2.7s cubic-bezier(0.25, 0.6, 0.2, 1) both;
+}
+.classique .ringing circle {
+  transform-origin: 16px 16px;
+  animation: rise 1s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.classique path {
+  stroke-dasharray: 1;
+  animation: write 1s 0.1s ease-out both;
+}
+.classique .kanji path {
+  animation: write 0.2s calc(0.5s + var(--i) * 0.085s) ease-out both;
+}
+.classique b {
+  animation: name 0.7s 1.7s ease-out both;
+}
+@keyframes spin {
+  from {
+    transform: rotate(-400deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: scale(0);
+  }
+}
+/* visibility : un trait à venir laisserait sinon un point rond. */
+@keyframes write {
+  from {
+    stroke-dashoffset: 1;
+    visibility: hidden;
+  }
+  1% {
+    visibility: visible;
+  }
+  to {
+    stroke-dashoffset: 0;
+    visibility: visible;
+  }
+}
+@keyframes name {
+  from {
+    opacity: 0;
+    letter-spacing: 0.6em;
+  }
+}
+
+/* Ouverture à l'encre, sur une feuille de washi : teinte à l'encre de Chine le soir, naturelle en mode clair. */
+.dawn:has(.washi) {
+  --feuille: radial-gradient(circle at 50% 42%, #24211f, #100e0d);
+  --fibres: #a08c6c;
+  --papier: #1a1816;
+  background: #100e0d;
+  color: #eae0cc;
+  --sun: #cf3a24;
+}
+.clair .dawn:has(.washi) {
+  --feuille: radial-gradient(circle at 50% 42%, #eadfca, #d3c3a5);
+  --fibres: #8f7a55;
+  --papier: #dccdb2;
+  background: #d3c3a5;
+  color: #1b1713;
+  --sun: #c8321f;
+}
+.dawn .washi {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--feuille);
+  stroke: var(--fibres);
+  stroke-width: 0.7;
+}
+/* Chacun sur son calque : écrire un trait ne fait pas repeindre la feuille. */
+.dawn .washi,
+.dawn .enso,
+.dawn .peint {
+  will-change: transform;
+}
+.washi path {
+  opacity: 0.4;
+}
+.encre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  --c: currentColor;
+}
+.enso {
+  width: 230px;
+  margin: -18px 0;
+  overflow: visible;
+}
+.dawn .couche circle {
+  fill: inherit;
+}
+.dawn .peint {
+  width: 168px;
+  overflow: visible;
+  fill: currentColor;
+  stroke: none;
+}
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: 60px;
+}
+.dawn .sceau {
+  width: 38px;
+  stroke: #f3e8d3;
+  stroke-width: 8;
+}
+.sceau .cire {
+  fill: var(--sun);
+  stroke: none;
+}
+.dawn .sceau circle {
+  fill: var(--papier);
+}
+
+/* Ouverture Jarvis. */
+.dawn .jarvis {
+  width: min(78vw, 46vh);
+  overflow: visible;
+}
+.dawn .soleil {
+  stroke: var(--sun);
+}
+.dawn .code {
+  font-family: ui-monospace, monospace;
+  font-size: 20px;
+}

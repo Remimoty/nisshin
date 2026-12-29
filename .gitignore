@@ -5,4 +5,4 @@ local.properties
 *.jks
 *.apk
 node_modules/
-2.0/dist/
+dist/
