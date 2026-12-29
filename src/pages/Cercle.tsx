@@ -4,6 +4,7 @@ import { prioriteDe } from "../animations/plan";
 import { Bouton, Choix, Message, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
 import { Saisie } from "../composants/Saisie";
+import { Volet } from "../composants/Volet";
 import { modifier, useJournal, type Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
@@ -58,13 +59,13 @@ export function Cercle() {
         )}
       </div>
       {ouverte && (
-        <div className="fond-de-fiche" onClick={e => e.target == e.currentTarget && fermer()}>
+        <Volet fermer={fermer}>
           {selection.ajout ? (
             <Ajout ajout={selection.ajout} changer={changer} />
           ) : (
             <FicheDePersonne key={personne!.name} personne={personne!} lien={lien} changer={changer} />
           )}
-        </div>
+        </Volet>
       )}
     </>
   );

@@ -51,7 +51,8 @@ Pour changer…
 
 ## Sécurité
 
-- La page ne peut joindre que la météo (Open-Meteo), qui reçoit seulement la position arrondie de la ville choisie.
+- La page ne peut joindre que la météo (Open-Meteo), qui reçoit la position arrondie de la ville choisie, et Wikipédia,
+  qui reçoit les titres de la bibliothèque seulement si on a demandé les affiches.
   Android et la règle de sécurité de la page (CSP) le vérifient chacun de leur côté.
 - La dictée passe par le service vocal du téléphone, souvent celui de Google.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.

@@ -345,7 +345,35 @@ function faireUnZip(fichiers) {
       await page.setInputFiles('[aria-label="Importer mon fichier"]', zip);
       await page.locator(`text=${attendu}`).waitFor();
     }
-    await page.locator("text=2021 · ★ 4.5").waitFor();
+    await page.locator("text=2021 · ★ 4,5").waitFor();
+    // Les affiches : rien ne part vers Wikipédia sans accord ; ensuite, une seule question pour tous les films.
+    let questions = 0;
+    await page.route("https://en.wikipedia.org/**", route => {
+      questions++;
+      route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json: {
+          query: {
+            pages: [
+              {
+                title: "Dune (2021 film)",
+                description: "Film by Denis Villeneuve",
+                thumbnail: { source: "https://upload.wikimedia.org/dune.png" },
+              },
+            ],
+          },
+        },
+      });
+    });
+    await page.route("https://upload.wikimedia.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
+    await page.click('text="Grille"');
+    await page.click('text="Filtrer"');
+    await page.click('text="★ 4 et plus"');
+    assert.equal(await page.locator(".grille button").count(), 1);
+    assert.equal(questions, 0);
+    await page.click("text=Afficher les affiches");
+    await page.locator(".grille img").waitFor();
+    assert.equal(questions, 1);
     await page.click('text="Séries"');
     await page.click("text=Ouvrir la liste");
     await page.click('text="Dark"');
