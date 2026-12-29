@@ -115,6 +115,9 @@ def tap_field(rank=0):
         time.sleep(2)
     shot("echec")
     print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in nodes if label(n)])
+    print("--- Arrêts :", adb("shell", "dumpsys", "activity", "exit-info", APP, check=False).decode(errors="replace")[:3000])
+    log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
+    print("\n".join([l for l in log if re.search("AndroidRuntime|FATAL|DEBUG  |chromium|audio|Audio|moveTask|" + APP, l)][-90:]))
     sys.exit("Champ de texte introuvable")
 
 
@@ -140,6 +143,15 @@ def open_mental():
     sys.exit("La page des tuiles ne s'ouvre pas")
 
 
+def leave_welcome():
+    # Tout en bas : un bouton à moitié visible se toucherait sur la barre de gestes du téléphone.
+    find("C'est parti")
+    for _ in range(4):
+        adb("shell", "input", "swipe", "270", "1000", "270", "250", "300")
+    time.sleep(3)
+    tap(find("C'est parti"))
+
+
 def exits():
     return adb("shell", "dumpsys", "activity", "exit-info", APP).decode(errors="replace")
 
@@ -155,7 +167,7 @@ launch()
 # La page de bienvenue, vue une seule fois.
 find("Comment tu t'appelles")
 shot("0-bienvenue")
-tap(find("C'est parti"))
+leave_welcome()
 find("Commencer la journée")
 # Un gel pendant que l'émulateur finit de démarrer n'est pas compté ; ensuite, aucun n'est accepté.
 freezes = exits().count("(ANR)")
@@ -384,7 +396,7 @@ def protection():
         tap(find("Ouvrir"))
         result = find(answer)
     tap(result)
-    tap(find("C'est parti"))
+    leave_welcome()
     tap(find("Commencer la journée"))
     tap(find("Mental"))
     find("Joie : pourquoi")

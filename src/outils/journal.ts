@@ -113,6 +113,8 @@ export interface Journal extends Style {
   draft?: string;
   playlist?: string;
   mus?: string;
+  /** Morceau de la musique Nisshin. */
+  air?: string;
   /** Sons au toucher : « non » les coupe. */
   clic?: string;
   city?: Ville;

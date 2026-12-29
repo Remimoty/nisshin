@@ -693,7 +693,6 @@ Formes et bordures|Shapes and borders
 Au toucher|On touch
 Sons au toucher|Touch sounds
 Ils se taisent aussi quand ton téléphone est en silencieux.|They also stay quiet when your phone is silent.
-Koto, flûte de bambou et cloche. La mélodie s'invente au fur et à mesure : jamais deux fois la même.|Koto, bamboo flute and bell. The melody makes itself up as it goes: never the same twice.
 Écouter|Listen
 Sauvegarde en texte|Backup as text
 Bienvenue sur Nisshin|Welcome to Nisshin
@@ -705,3 +704,11 @@ Ton journal sur Google Drive|Your journal on Google Drive
 Tu as déjà un journal ?|Already have a journal?
 C'est parti|Let's go
 Tout est facultatif, et se change dans les réglages.|Everything is optional, and can be changed in the settings.
+Ambiance|Mood
+Mélancolie|Melancholy
+Combat|Battle
+Nocturne|Night
+Aube|Dawn
+Jardin|Garden
+Brume|Mist
+Jouée en direct par ton téléphone : les notes changent à chaque fois, elle ne tourne jamais en boucle.|Played live by your phone: the notes change every time, it never loops.

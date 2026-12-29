@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Bouton, LienExterne } from "../../composants/Base";
+import { Bouton, Choix, LienExterne } from "../../composants/Base";
 import { Saisie } from "../../composants/Saisie";
 import { modifier, useJournal } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
 import { DANS_L_APP } from "../../outils/telephone";
-import { adresseDePlaylist, ambianceSuivante, jouerAmbiance, useMusique } from "../../sons/musique";
+import { MORCEAUX } from "../../sons/morceaux";
+import { adresseDePlaylist, choisirAmbiance, jouerAmbiance, morceauChoisi, useMusique } from "../../sons/musique";
 import { sonner } from "../../sons/toucher";
 import { Bascule, Famille, Rangee, Segment } from "./Menu";
 
@@ -49,17 +50,22 @@ export function Sons() {
 }
 
 function MusiqueNisshin() {
-  const { ambiance } = useMusique();
+  const { ambiance } = useMusique(),
+    { air } = useJournal();
   return (
-    <>
+    <div className="musique">
+      <Rangee nom="Ambiance">
+        <Choix
+          options={MORCEAUX.map(({ nom }) => [nom, tr(nom)] as const)}
+          valeur={morceauChoisi(air).nom}
+          choisir={choisirAmbiance}
+        />
+      </Rangee>
       <p>
-        {tr("Koto, flûte de bambou et cloche. La mélodie s'invente au fur et à mesure : jamais deux fois la même.")}
+        {tr("Jouée en direct par ton téléphone : les notes changent à chaque fois, elle ne tourne jamais en boucle.")}
       </p>
-      <div className="chips musique">
-        <Bouton onClick={() => jouerAmbiance(!ambiance)}>{tr(ambiance ? "Arrêter" : "Écouter")}</Bouton>
-        {ambiance && <Bouton onClick={ambianceSuivante}>{tr("Changer d'ambiance")}</Bouton>}
-      </div>
-    </>
+      <Bouton onClick={() => jouerAmbiance(!ambiance)}>{tr(ambiance ? "Arrêter" : "Écouter")}</Bouton>
+    </div>
   );
 }
 

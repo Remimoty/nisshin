@@ -1,8 +1,9 @@
-import { journal } from "../outils/journal";
+import { journal, modifier } from "../outils/journal";
 import { frEn } from "../outils/langue";
 import { creerMagasin } from "../outils/magasin";
 import { brancher, DANS_L_APP } from "../outils/telephone";
-import { AMBIANCES, creerOrchestre } from "./orchestre";
+import { creerInstruments } from "./instruments";
+import { MORCEAUX } from "./morceaux";
 import { allumer, eteindreDans } from "./sortie";
 
 const musique = creerMagasin({
@@ -17,22 +18,25 @@ brancher("mediaState", lecteur => musique.changer({ lecteur }));
 /** Durée des fondus, en secondes. */
 const ENTREE = 3.5,
   SORTIE = 1.4;
-let choisie = 0,
-  enJeu: { arreter: () => void } | null = null;
+let enJeu: { arreter: () => void } | null = null;
+/** Le morceau choisi, ou le premier. */
+export const morceauChoisi = (air?: string) => MORCEAUX.find(m => m.nom == air) ?? MORCEAUX[0];
 export const ambianceEnCours = () => musique.lire().ambiance;
 
 /** Fait entrer les musiciens en fondu ; rend de quoi les faire sortir de même. */
 function faireEntrer() {
-  const son = allumer(),
+  const morceau = morceauChoisi(journal().air),
+    son = allumer(),
     volume = son.createGain(),
     // Évite toute saturation quand plusieurs notes se superposent.
     limite = son.createDynamicsCompressor();
   volume.gain.setValueAtTime(0, son.currentTime);
-  volume.gain.linearRampToValueAtTime(1, son.currentTime + ENTREE);
+  volume.gain.linearRampToValueAtTime(morceau.volume ?? 1, son.currentTime + ENTREE);
   volume.connect(limite).connect(son.destination);
-  const orchestre = creerOrchestre(son, volume, AMBIANCES[choisie]),
+  const instruments = creerInstruments(son, volume),
+    jouerJusqua = morceau.jouer(instruments, son.currentTime),
     // Quelques secondes d'avance : un téléphone occupé ne crée pas de trou.
-    avancer = () => orchestre.jouerJusqua(son.currentTime + 4),
+    avancer = () => jouerJusqua(son.currentTime + 4),
     rythme = setInterval(avancer, 1000);
   avancer();
   return {
@@ -44,7 +48,7 @@ function faireEntrer() {
       volume.gain.linearRampToValueAtTime(0, t + SORTIE);
       setTimeout(
         () => {
-          orchestre.arreter();
+          instruments.ranger();
           limite.disconnect();
         },
         SORTIE * 1000 + 100,
@@ -60,10 +64,14 @@ export function jouerAmbiance(oui: boolean) {
   if (!oui) eteindreDans(SORTIE + 0.3);
 }
 
-export function ambianceSuivante() {
-  choisie = (choisie + 1) % AMBIANCES.length;
+export function choisirAmbiance(nom: string) {
+  modifier(j => {
+    j.air = nom;
+  });
   jouerAmbiance(true);
 }
+export const ambianceSuivante = () =>
+  choisirAmbiance(MORCEAUX[(MORCEAUX.indexOf(morceauChoisi(journal().air)) + 1) % MORCEAUX.length].nom);
 
 // L'app n'est plus à l'écran : la musique s'efface avec elle.
 document.addEventListener("visibilitychange", () => document.hidden && ambianceEnCours() && jouerAmbiance(false));

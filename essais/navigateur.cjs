@@ -58,6 +58,8 @@ const journal = {
     page.setDefaultTimeout(20_000);
     page.on("pageerror", e => erreurs.push(e.message));
     page.on("console", m => m.type() == "error" && erreurs.push(m.text()));
+    // La machine d'essai n'a pas de sortie audio, et le moteur de Safari s'y fige au premier son.
+    if (MOTEUR == "webkit") await page.addInitScript(() => delete window.AudioContext);
     if (depart) await page.addInitScript(j => (localStorage["nisshin2.journal"] ??= j), JSON.stringify(depart));
     if (avant) await page.addInitScript(avant);
     await page.goto(ADRESSE);
@@ -309,7 +311,7 @@ const journal = {
   await reprendreLaVersion1();
   await copieDeLaVersion1();
   await cadres();
-  await sons();
+  if (MOTEUR != "webkit") await sons();
   await usage();
   assert.deepEqual(
     erreurs.filter(e => !/open-meteo|Failed to load resource/.test(e)),
