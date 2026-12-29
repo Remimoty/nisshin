@@ -1,80 +1,80 @@
-Sérendipité|nom f.|Le fait de trouver par hasard quelque chose qu’on ne cherchait pas.
-Résilience|nom f.|Capacité à se reconstruire après un choc ou une épreuve.
-Éphémère|adj.|Qui ne dure que très peu de temps.
-Quintessence|nom f.|Ce qu’il y a de meilleur et de plus essentiel dans une chose.
-Pléthore|nom f.|Une quantité trop grande, une surabondance.
-Procrastiner|verbe|Remettre sans cesse à plus tard ce qu’on pourrait faire maintenant.
-Laconique|adj.|Qui s’exprime en très peu de mots.
-Ubiquité|nom f.|Capacité à être présent partout en même temps.
-Candeur|nom f.|Innocence pleine de sincérité et de naïveté.
-Mélancolie|nom f.|Tristesse vague et douce, sans cause précise.
-Acuité|nom f.|Finesse et précision d’un sens ou de l’esprit.
-Atavisme|nom m.|Réapparition d’un trait hérité d’ancêtres lointains.
-Clair-obscur|nom m.|Effet qui oppose fortement les zones de lumière et d’ombre.
-Diaphane|adj.|Qui laisse passer la lumière sans être vraiment transparent.
-Euphémisme|nom m.|Expression adoucie pour parler d’une réalité déplaisante.
-Fugace|adj.|Qui disparaît très vite, qu’on a du mal à saisir.
-Gageure|nom f.|Pari difficile, projet qui semble impossible à réussir.
-Hiératique|adj.|D’une raideur solennelle, comme figé dans un rite.
-Idiosyncrasie|nom f.|Manière d’être et de réagir propre à une seule personne.
-Jubilatoire|adj.|Qui procure une joie très vive.
-Kaléidoscope|nom m.|Tube à miroirs où des fragments colorés forment des dessins changeants.
-Languissant|adj.|Qui manque d’énergie, qui traîne en longueur.
-Magnanime|adj.|Qui pardonne facilement et se montre généreux.
-Nyctalope|adj.|Qui voit bien dans l’obscurité.
-Obsolète|adj.|Dépassé, qui n’est plus en usage.
-Palimpseste|nom m.|Parchemin gratté puis réécrit, où l’ancien texte se devine encore.
-Quiétude|nom f.|Tranquillité profonde de l’esprit.
-Réminiscence|nom f.|Souvenir vague qui revient sans qu’on l’ait cherché.
-Sibyllin|adj.|Dont le sens est mystérieux, difficile à deviner.
-Truculent|adj.|Haut en couleur, plein de verve et de pittoresque.
-Vicissitudes|nom f. pl.|Les hauts et les bas de l’existence.
-Zélé|adj.|Qui met beaucoup d’ardeur dans ce qu’il fait.
-Abnégation|nom f.|Renoncement à son intérêt au profit des autres.
-Bucolique|adj.|Qui évoque la vie paisible de la campagne.
-Cacophonie|nom f.|Mélange de sons désagréables et discordants.
-Désuet|adj.|Démodé, parfois avec un certain charme.
-Empirique|adj.|Fondé sur l’expérience plutôt que sur la théorie.
-Frugal|adj.|Simple et peu abondant, en parlant d’un repas ou d’un mode de vie.
-Grandiloquent|adj.|Qui s’exprime avec une emphase exagérée.
-Hédoniste|nom|Personne qui fait du plaisir le but de sa vie.
-Inéluctable|adj.|Qu’on ne peut pas éviter.
-Jouvence|nom f.|Jeunesse ; une fontaine légendaire la rendrait à qui s’y baigne.
-Limpide|adj.|Parfaitement clair, sans aucune obscurité.
-Munificence|nom f.|Très grande générosité dans les dons.
-Nébuleux|adj.|Confus, difficile à comprendre.
-Onirique|adj.|Qui se rapporte au rêve ou lui ressemble.
-Paradoxe|nom m.|Idée qui semble contradictoire, mais peut contenir une vérité.
-Pragmatique|adj.|Qui préfère l’action concrète et efficace à la théorie.
-Rédhibitoire|adj.|Qui constitue un obstacle radical, sans appel.
-Sagacité|nom f.|Finesse d’esprit qui permet de deviner et de comprendre vite.
-Tacite|adj.|Sous-entendu, admis sans être dit.
-Utopie|nom f.|Idéal séduisant, mais irréalisable.
-Véhément|adj.|Qui s’exprime avec une force passionnée.
-Altruisme|nom m.|Souci désintéressé du bien des autres.
-Apogée|nom m.|Le point le plus haut, le plus brillant.
-Badinage|nom m.|Conversation légère et enjouée.
-Catharsis|nom f.|Libération des émotions, notamment par l’art.
-Dichotomie|nom f.|Division nette en deux parties opposées.
-Exhaustif|adj.|Qui traite un sujet complètement, sans rien oublier.
-Flegme|nom m.|Calme imperturbable, sang-froid.
-Harangue|nom f.|Discours vif adressé à une foule.
-Impavide|adj.|Qui ne montre aucune peur.
-Liminaire|adj.|Placé au début d’un texte ou d’un discours.
-Mutisme|nom m.|Refus ou incapacité de parler.
-Ostentatoire|adj.|Fait exprès pour être remarqué.
-Perspicace|adj.|Qui remarque ce que les autres ne voient pas.
-Prolixe|adj.|Trop long, trop bavard.
-Récalcitrant|adj.|Qui résiste avec entêtement.
-Soliloque|nom m.|Discours d’une personne qui se parle à elle-même.
-Taciturne|adj.|Qui parle peu par nature.
-Velléité|nom f.|Intention faible, qui n’aboutit à aucun acte.
-Alacrité|nom f.|Vivacité joyeuse, entrain.
-Circonspect|adj.|Prudent et réservé avant d’agir ou de parler.
-Dithyrambique|adj.|Très élogieux, parfois à l’excès.
-Équanimité|nom f.|Égalité d’humeur, sérénité en toute circonstance.
-Forfanterie|nom f.|Vantardise d’une personne qui exagère ses mérites.
-Immuable|adj.|Qui ne change jamais.
-Loquace|adj.|Qui parle volontiers et beaucoup.
-Opiniâtre|adj.|Qui persévère avec une volonté tenace.
-Pusillanime|adj.|Qui manque de courage et craint les responsabilités.
+Sérendipité|nom f.|Le fait de trouver par hasard quelque chose qu’on ne cherchait pas.|Par pure sérendipité, il a trouvé ce café en se trompant de rue.
+Résilience|nom f.|Capacité à se reconstruire après un choc ou une épreuve.|Sa résilience après l’accident a forcé l’admiration de tous.
+Éphémère|adj.|Qui ne dure que très peu de temps.|La floraison des cerisiers est éphémère, et c’est ce qui la rend belle.
+Quintessence|nom f.|Ce qu’il y a de meilleur et de plus essentiel dans une chose.|Ce solo de guitare est la quintessence du métal.
+Pléthore|nom f.|Une quantité trop grande, une surabondance.|Il y a pléthore de restaurants dans cette rue.
+Procrastiner|verbe|Remettre sans cesse à plus tard ce qu’on pourrait faire maintenant.|J’ai procrastiné tout le week-end au lieu de monter ma vidéo.
+Laconique|adj.|Qui s’exprime en très peu de mots.|« On verra », a-t-il répondu, laconique.
+Ubiquité|nom f.|Capacité à être présent partout en même temps.|Je n’ai pas le don d’ubiquité : je ne peux pas être ici et là-bas.
+Candeur|nom f.|Innocence pleine de sincérité et de naïveté.|Elle a répondu avec une candeur désarmante.
+Mélancolie|nom f.|Tristesse vague et douce, sans cause précise.|Les dimanches de pluie me remplissent de mélancolie.
+Acuité|nom f.|Finesse et précision d’un sens ou de l’esprit.|Son acuité visuelle lui permet de lire le panneau de très loin.
+Atavisme|nom m.|Réapparition d’un trait hérité d’ancêtres lointains.|Chez eux, l’amour de la mer relève de l’atavisme.
+Clair-obscur|nom m.|Effet qui oppose fortement les zones de lumière et d’ombre.|Le chef opérateur a éclairé la scène en clair-obscur.
+Diaphane|adj.|Qui laisse passer la lumière sans être vraiment transparent.|La lumière traversait les ailes diaphanes de la libellule.
+Euphémisme|nom m.|Expression adoucie pour parler d’une réalité déplaisante.|Dire « pas terrible » pour un film raté, c’est un euphémisme.
+Fugace|adj.|Qui disparaît très vite, qu’on a du mal à saisir.|Un sourire fugace a traversé son visage.
+Gageure|nom f.|Pari difficile, projet qui semble impossible à réussir.|Tourner un long-métrage tout seul tient de la gageure.
+Hiératique|adj.|D’une raideur solennelle, comme figé dans un rite.|La statue garde une pose hiératique.
+Idiosyncrasie|nom f.|Manière d’être et de réagir propre à une seule personne.|Compter les marches fait partie de ses idiosyncrasies.
+Jubilatoire|adj.|Qui procure une joie très vive.|Voir le tricheur se faire prendre a été jubilatoire.
+Kaléidoscope|nom m.|Tube à miroirs où des fragments colorés forment des dessins changeants.|Vue du ciel, la ville est un kaléidoscope de couleurs.
+Languissant|adj.|Qui manque d’énergie, qui traîne en longueur.|La conversation, languissante, a fini par s’éteindre.
+Magnanime|adj.|Qui pardonne facilement et se montre généreux.|Magnanime, elle a pardonné son retard sans un reproche.
+Nyctalope|adj.|Qui voit bien dans l’obscurité.|Le chat, nyctalope, chasse sans peine en pleine nuit.
+Obsolète|adj.|Dépassé, qui n’est plus en usage.|Ce logiciel est obsolète depuis dix ans.
+Palimpseste|nom m.|Parchemin gratté puis réécrit, où l’ancien texte se devine encore.|Cette vieille ville est un palimpseste : chaque époque y affleure.
+Quiétude|nom f.|Tranquillité profonde de l’esprit.|Après l’orage, le jardin a retrouvé sa quiétude.
+Réminiscence|nom f.|Souvenir vague qui revient sans qu’on l’ait cherché.|Cette odeur de pain grillé éveille en moi une réminiscence d’enfance.
+Sibyllin|adj.|Dont le sens est mystérieux, difficile à deviner.|Son message sibyllin m’a laissé perplexe.
+Truculent|adj.|Haut en couleur, plein de verve et de pittoresque.|Le patron du bar, truculent, a toujours une histoire à raconter.
+Vicissitudes|nom f. pl.|Les hauts et les bas de l’existence.|Leur amitié a survécu aux vicissitudes de la vie.
+Zélé|adj.|Qui met beaucoup d’ardeur dans ce qu’il fait.|Un employé zélé avait déjà tout rangé avant l’ouverture.
+Abnégation|nom f.|Renoncement à son intérêt au profit des autres.|Elle a soigné son père avec une totale abnégation.
+Bucolique|adj.|Qui évoque la vie paisible de la campagne.|Nous avons pique-niqué dans un décor bucolique, entre vaches et ruisseau.
+Cacophonie|nom f.|Mélange de sons désagréables et discordants.|Tous les klaxons ensemble : quelle cacophonie !
+Désuet|adj.|Démodé, parfois avec un certain charme.|J’aime le charme désuet des vieux cinémas de quartier.
+Empirique|adj.|Fondé sur l’expérience plutôt que sur la théorie.|Sa méthode est empirique : il essaie, puis il corrige.
+Frugal|adj.|Simple et peu abondant, en parlant d’un repas ou d’un mode de vie.|Un repas frugal : du pain, du fromage et une pomme.
+Grandiloquent|adj.|Qui s’exprime avec une emphase exagérée.|Son discours grandiloquent a fait sourire la salle.
+Hédoniste|nom|Personne qui fait du plaisir le but de sa vie.|En vrai hédoniste, il ne se presse jamais à table.
+Inéluctable|adj.|Qu’on ne peut pas éviter.|Avec si peu d’essence, la panne était inéluctable.
+Jouvence|nom f.|Jeunesse ; une fontaine légendaire la rendrait à qui s’y baigne.|Ce voyage a été pour lui un vrai bain de jouvence.
+Limpide|adj.|Parfaitement clair, sans aucune obscurité.|L’eau du lac est si limpide qu’on en voit le fond.
+Munificence|nom f.|Très grande générosité dans les dons.|Grâce à la munificence du mécène, le musée a rouvert.
+Nébuleux|adj.|Confus, difficile à comprendre.|Ses explications nébuleuses n’ont convaincu personne.
+Onirique|adj.|Qui se rapporte au rêve ou lui ressemble.|Le film baigne dans une ambiance onirique.
+Paradoxe|nom m.|Idée qui semble contradictoire, mais peut contenir une vérité.|C’est un paradoxe : plus on a de choix, moins on se décide.
+Pragmatique|adj.|Qui préfère l’action concrète et efficace à la théorie.|Soyons pragmatiques : on tourne avec le matériel qu’on a.
+Rédhibitoire|adj.|Qui constitue un obstacle radical, sans appel.|Le prix de cet objectif est rédhibitoire.
+Sagacité|nom f.|Finesse d’esprit qui permet de deviner et de comprendre vite.|Avec sagacité, elle a deviné la fin dès la première scène.
+Tacite|adj.|Sous-entendu, admis sans être dit.|Un accord tacite : le premier levé prépare le café.
+Utopie|nom f.|Idéal séduisant, mais irréalisable.|Un monde sans aucun conflit relève de l’utopie.
+Véhément|adj.|Qui s’exprime avec une force passionnée.|Il a protesté en termes véhéments contre cette injustice.
+Altruisme|nom m.|Souci désintéressé du bien des autres.|Il donne son sang par pur altruisme.
+Apogée|nom m.|Le point le plus haut, le plus brillant.|À l’apogée de sa carrière, le groupe remplissait des stades.
+Badinage|nom m.|Conversation légère et enjouée.|Leur badinage a duré tout le dîner.
+Catharsis|nom f.|Libération des émotions, notamment par l’art.|Hurler ce refrain en concert a été une catharsis.
+Dichotomie|nom f.|Division nette en deux parties opposées.|Il refuse la dichotomie entre art et divertissement.
+Exhaustif|adj.|Qui traite un sujet complètement, sans rien oublier.|Voici la liste exhaustive du matériel à emporter.
+Flegme|nom m.|Calme imperturbable, sang-froid.|Malgré les cris, l’agent a gardé son flegme.
+Harangue|nom f.|Discours vif adressé à une foule.|La harangue du capitaine a remotivé l’équipe.
+Impavide|adj.|Qui ne montre aucune peur.|Impavide, elle a traversé le pont suspendu.
+Liminaire|adj.|Placé au début d’un texte ou d’un discours.|Dans ses remarques liminaires, l’auteur remercie sa famille.
+Mutisme|nom m.|Refus ou incapacité de parler.|Depuis la dispute, il s’est enfermé dans le mutisme.
+Ostentatoire|adj.|Fait exprès pour être remarqué.|Il portait une montre d’un luxe ostentatoire.
+Perspicace|adj.|Qui remarque ce que les autres ne voient pas.|Perspicace, elle a vu tout de suite que je mentais.
+Prolixe|adj.|Trop long, trop bavard.|L’orateur, prolixe, a dépassé son temps d’une heure.
+Récalcitrant|adj.|Qui résiste avec entêtement.|Le moteur, récalcitrant, a fini par démarrer.
+Soliloque|nom m.|Discours d’une personne qui se parle à elle-même.|Seul en scène, l’acteur se lance dans un long soliloque.
+Taciturne|adj.|Qui parle peu par nature.|Mon voisin est taciturne : un signe de tête, et c’est tout.
+Velléité|nom f.|Intention faible, qui n’aboutit à aucun acte.|Il a eu une velléité de sport en janvier, vite oubliée.
+Alacrité|nom f.|Vivacité joyeuse, entrain.|Elle s’est mise au travail avec alacrité.
+Circonspect|adj.|Prudent et réservé avant d’agir ou de parler.|Reste circonspect face à une offre trop belle.
+Dithyrambique|adj.|Très élogieux, parfois à l’excès.|La critique est dithyrambique : « le film de l’année ».
+Équanimité|nom f.|Égalité d’humeur, sérénité en toute circonstance.|Il accueille les bonnes et les mauvaises nouvelles avec équanimité.
+Forfanterie|nom f.|Vantardise d’une personne qui exagère ses mérites.|Par forfanterie, il jurait pouvoir battre n’importe qui au karting.
+Immuable|adj.|Qui ne change jamais.|Chaque matin, le même rituel immuable : café, douche, journal.
+Loquace|adj.|Qui parle volontiers et beaucoup.|D’habitude loquace, il n’a pas dit un mot ce soir.
+Opiniâtre|adj.|Qui persévère avec une volonté tenace.|Opiniâtre, elle a refait la prise jusqu’à la bonne.
+Pusillanime|adj.|Qui manque de courage et craint les responsabilités.|Trop pusillanime pour trancher, il a laissé les autres décider.

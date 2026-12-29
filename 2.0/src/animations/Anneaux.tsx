@@ -43,10 +43,10 @@ export const Anneaux = ({ rayon }: { rayon: number }) => (
   />
 );
 
-export const AnneauxDeGrains = ({ rayon, grain }: { rayon: number; grain: number }) => (
+export const AnneauxDeGrains = ({ rayon, grain, leger }: { rayon: number; grain: number; leger?: boolean }) => (
   <g transform={`scale(${rayon / 100})`}>
     <Tournants
-      elements={GRAINS.map(({ d, vitesse }) => ({
+      elements={GRAINS.filter((_, i) => !leger || i % 2).map(({ d, vitesse }) => ({
         vitesse,
         d,
         strokeWidth: (grain * 100) / rayon,

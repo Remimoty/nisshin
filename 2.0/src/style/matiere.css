@@ -1,0 +1,132 @@
+/* La matière de l'app, selon « Mouvements » : data-a = organique, encre, jarvis ou classique (rien ne change).
+   Les cadres sont des pochoirs préparés par animations/matiere.ts ; la couleur vient de la tuile. */
+[data-a="encre"],
+[data-a="jarvis"] {
+  --cadre: var(--cadre-encre);
+  --etirer: stretch;
+}
+[data-a="jarvis"] {
+  --cadre: var(--cadre-grains);
+  --etirer: round;
+}
+:is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, nav, .card) {
+  border-color: transparent;
+}
+:is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, .card) {
+  position: relative;
+}
+:is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, nav, .card):after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background: var(--c, var(--soft));
+  -webkit-mask-box-image-source: var(--cadre);
+  -webkit-mask-box-image-slice: 40;
+  -webkit-mask-box-image-width: 24px;
+  -webkit-mask-box-image-repeat: var(--etirer);
+}
+/* La barre du bas reste discrète. */
+:is([data-a="encre"], [data-a="jarvis"]) nav:after {
+  opacity: 0.55;
+}
+/* Le pinceau est chargé du côté choisi pour la couleur des bordures. */
+[data-a="encre"][data-b="top"] :is(.tile, .panel, .card):after {
+  transform: scaleY(-1);
+}
+/* « Épaisseur des bordures » à zéro : pas de cadre. */
+body[data-sans-trait] :is(.tile, .panel, nav, .card):after {
+  display: none;
+}
+
+/* Encre : des bords tracés à main levée, et un trait sous les titres. */
+body[data-a="encre"][data-r=""] :is(.btn, .chip, input:not([type="range"]), textarea) {
+  border-radius: 14px 20px 12px 22px / 20px 12px 22px 14px;
+}
+body[data-a="encre"][data-r=""] :is(.box, .tile > svg) {
+  border-radius: 46% 54% 52% 48% / 54% 46% 56% 44%;
+}
+[data-a="encre"] header h1 {
+  position: relative;
+}
+[data-a="encre"] header h1:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  width: 92px;
+  height: 8px;
+  background: var(--sun);
+  -webkit-mask: var(--trait-encre) 0 0 / 100% 100% no-repeat;
+  mask: var(--trait-encre) 0 0 / 100% 100% no-repeat;
+}
+
+/* Jarvis : des bords pointillés. */
+[data-a="jarvis"] :is(.chip:not(.on), .btn:not(.start), .box, input:not([type="range"]), textarea) {
+  border-style: dotted;
+}
+[data-a="jarvis"] details {
+  border-top-style: dotted;
+}
+
+/* Organique : des angles inégaux, comme des galets. */
+body[data-a="organique"][data-r=""]:where([data-s=""]) :is(.tile, .panel) {
+  border-radius: 28px 20px 30px 18px / 20px 30px 18px 28px;
+}
+
+/* Décor de fond et éclats sous le doigt. */
+.decor {
+  position: fixed;
+  pointer-events: none;
+}
+.encre-pale {
+  z-index: -1;
+  width: 130vw;
+  max-width: 620px;
+  right: -45vw;
+  bottom: -14vh;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  opacity: 0.07;
+}
+.grains {
+  inset: 0;
+  z-index: 4;
+  height: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: square;
+  opacity: 0.4;
+  animation: poser 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+.grains + .grains {
+  opacity: 0.25;
+  animation: poser-autrement 2.8s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+@keyframes poser {
+  from {
+    transform: translate(-26px, 70px);
+  }
+}
+@keyframes poser-autrement {
+  from {
+    transform: translate(34px, 120px);
+  }
+}
+.eclat {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+.eclat path {
+  fill: var(--c);
+}
+.eclat.jarvis path {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.4;
+  stroke-linecap: square;
+}

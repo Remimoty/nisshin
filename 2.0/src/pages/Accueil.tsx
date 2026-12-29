@@ -181,7 +181,7 @@ function PleinEcran({ oeuvre, fermer }: { oeuvre: OeuvreDuJour; fermer: () => vo
 }
 
 function MotDuJour() {
-  const { mot, nature, sens } = motDuJour(aujourdhui());
+  const { mot, nature, sens, exemple } = motDuJour(aujourdhui());
   return (
     <div className="g panel " style={teinte("#2a9d8f")}>
       <h3>{tr("Mot du jour")}</h3>
@@ -190,6 +190,7 @@ function MotDuJour() {
         <small> · {nature}</small>
       </div>
       <p>{sens}</p>
+      <p className="exemple">{exemple}</p>
     </div>
   );
 }

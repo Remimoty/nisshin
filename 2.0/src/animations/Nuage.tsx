@@ -40,7 +40,7 @@ export function Poussiere({ largeur, hauteur }: { largeur: number; hauteur: numb
   const trace = useRef<SVGPathElement>(null);
   useHorloge(t => {
     let d = "";
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 30; i++) {
       const x = ((hasard(i) + t * 0.012 * (0.3 + hasard(i + 80))) % 1) * 2 - 1,
         y = hasard(i + 160) * 2 - 1;
       d += point(x * largeur, y * hauteur + 6 * Math.sin(t * 0.6 + i));
