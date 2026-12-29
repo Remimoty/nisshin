@@ -89,6 +89,7 @@ export const CHOIX_DE_STYLE: { titre: string; cle: keyof Style; options: Options
       ["fade", "Fondu"],
       ["slide", "Glissement"],
       ["sun", "Soleil levant"],
+      ["pinceau", "Coup de pinceau"],
       ["none", "Aucune"],
     ],
   },
@@ -118,6 +119,36 @@ export const MESURES_DE_STYLE: {
   { titre: "Épaisseur du texte", cle: "fw", min: 200, max: 600, pas: 50, depart: 300, unite: "" },
   { titre: "Épaisseur des bordures", cle: "bw", min: 0, max: 4, pas: 1, depart: 1, unite: " px" },
   { titre: "Opacité des tuiles", cle: "op", min: 0, max: 40, pas: 2, depart: 8, unite: " %" },
+];
+
+/** Réglages fins de « Mouvements » : le nom dépend du mouvement choisi. */
+export const FINESSES: { cle: "pn" | "pe" | "pv"; min: number; max: number; noms: Record<string, string> }[] = [
+  {
+    cle: "pn",
+    min: 20,
+    max: 250,
+    noms: { jarvis: "Nombre de particules", encre: "Quantité de gouttes", organique: "Quantité de gouttes" },
+  },
+  {
+    cle: "pe",
+    min: 40,
+    max: 250,
+    noms: {
+      jarvis: "Taille des particules",
+      encre: "Épaisseur du pinceau",
+      organique: "Épaisseur des liens et des gouttes",
+    },
+  },
+  {
+    cle: "pv",
+    min: 30,
+    max: 250,
+    noms: {
+      jarvis: "Vitesse (Cercle et Raconte)",
+      encre: "Vitesse (Cercle et Raconte)",
+      organique: "Vitesse (Cercle et Raconte)",
+    },
+  },
 ];
 
 /** Teinte (0 à 360) et vivacité (0 à 100) proposées pour « Une seule couleur ». */

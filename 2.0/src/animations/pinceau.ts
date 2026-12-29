@@ -70,7 +70,7 @@ export const DEPART = 118,
   TOUR = 322;
 
 /** Un ensō de rayon 100, poil par poil, réparti en trois couches d'encre. */
-function brosser(poils: number, pas: number): string[] {
+function brosser(poils: number, pas: number, epaisseur: number): string[] {
   const couches = ["", "", ""];
   for (let poil = 0; poil < poils; poil++) {
     const ecart = (poil / (poils - 1)) * 2 - 1,
@@ -87,13 +87,20 @@ function brosser(poils: number, pas: number): string[] {
         continue;
       }
       const a = ((DEPART + s * TOUR - Math.abs(ecart) * 3) * Math.PI) / 180,
-        r = 100 + 1.6 * Math.sin(s * 5.5) + ecart * (14 - 6 * s);
+        r = 100 + 1.6 * Math.sin(s * 5.5) + ecart * (14 - 6 * s) * epaisseur;
       couches[poil % 3] += (pose ? "L" : "M") + ecrire(Math.cos(a) * r, Math.sin(a) * r);
       pose = true;
     }
   }
   return couches;
 }
-export const ENSO = brosser(24, 40);
+const gardes = new Map<string, string[]>();
+function garder(poils: number, pas: number, epaisseur: number) {
+  const cle = `${poils} ${epaisseur}`;
+  if (!gardes.has(cle)) gardes.set(cle, brosser(poils, pas, epaisseur));
+  return gardes.get(cle)!;
+}
+/** epaisseur : 1 au départ, réglable. */
+export const enso = (epaisseur: number) => garder(24, 40, epaisseur);
 /** Le même en quelques poils, pour entourer chaque personne du Cercle. */
-export const PETIT_ENSO = brosser(6, 26).join("");
+export const petitEnso = (epaisseur: number) => garder(6, 26, epaisseur).join("");

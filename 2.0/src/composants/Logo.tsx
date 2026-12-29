@@ -2,6 +2,7 @@
 export function Logo({ court }: { court?: boolean }) {
   return (
     <h1
+      className="logo"
       aria-label={court ? "Nisshin" : undefined}
       style={{
         letterSpacing: ".08em",

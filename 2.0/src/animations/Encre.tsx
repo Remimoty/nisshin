@@ -1,8 +1,8 @@
 import { animate, motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { arc, galet } from "./formes";
-import { DEPART, ENSO, hasard, TOUR } from "./pinceau";
-import { auCalme } from "./reglage";
+import { DEPART, enso, hasard, TOUR } from "./pinceau";
+import { auCalme, useFinesse } from "./reglage";
 
 /** Une tache d'encre qui éclabousse, s'étale, puis s'efface dans le papier. */
 export function Goutte({ x, y, taille }: { x: number; y: number; taille: number }) {
@@ -44,6 +44,7 @@ export function Goutte({ x, y, taille }: { x: number; y: number; taille: number 
 /** Le cercle zen, brossé d'un seul geste : un cache s'ouvre le long du trait, puis disparaît. */
 export function Enso({ rayon, retard = 0, duree = 1.1 }: { rayon: number; retard?: number; duree?: number }) {
   const cache = useId(),
+    { taille } = useFinesse(),
     [fini, setFini] = useState(auCalme());
   return (
     <g transform={`scale(${rayon / 100})`} className="enso-trait">
@@ -53,7 +54,7 @@ export function Enso({ rayon, retard = 0, duree = 1.1 }: { rayon: number; retard
             d={arc(100, DEPART - 4, TOUR + 6)}
             fill="none"
             stroke="#fff"
-            strokeWidth="44"
+            strokeWidth={44 * Math.max(1, taille)}
             strokeLinecap="butt"
             initial={{ pathLength: 0, pathSpacing: 2 }}
             animate={{ pathLength: 1, pathSpacing: 2 }}
@@ -63,8 +64,8 @@ export function Enso({ rayon, retard = 0, duree = 1.1 }: { rayon: number; retard
         </mask>
       )}
       <g mask={fini ? undefined : `url(#${cache})`}>
-        {ENSO.map((d, i) => (
-          <path key={i} d={d} className="poil" strokeWidth="1.5" opacity={[0.95, 0.85, 0.7][i]} />
+        {enso(taille).map((d, i) => (
+          <path key={i} d={d} className="poil" strokeWidth={1.5 * taille} opacity={[0.95, 0.85, 0.7][i]} />
         ))}
       </g>
     </g>

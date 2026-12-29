@@ -9,7 +9,7 @@ import { useHorloge } from "./horloge";
 import { ORBITE, useAllure, type Elements } from "./allures";
 import { Enso } from "./Encre";
 import { Nuage, Poussiere } from "./Nuage";
-import { useMouvement, type Mouvement } from "./reglage";
+import { useFinesse, useMouvement, type Mouvement } from "./reglage";
 import { useZoom, vueEntiere } from "./zoom";
 
 export interface Selection {
@@ -52,6 +52,7 @@ interface Proprietes {
 export function Carte({ personnes, selection, changer }: Proprietes) {
   const { jour } = useNavigation(),
     mouvement = useMouvement(),
+    { taille } = useFinesse(),
     toutes = LIENS.flatMap(lien => personnes.filter(p => lienDe(p) == lien)),
     vide = !toutes.length,
     montrees = vide ? A_REMPLIR : selection.lien ? toutes.filter(p => lienDe(p) == selection.lien) : toutes,
@@ -137,7 +138,7 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
                   className={
                     { classique: undefined, organique: "plein", encre: "plein plume", jarvis: "pixels" }[mouvement]
                   }
-                  strokeWidth={mouvement == "jarvis" ? 2.2 : vide ? 1.4 : 1.4 + Math.min(3, recents[i] * 0.5)}
+                  strokeWidth={mouvement == "jarvis" ? 2.2 * taille : vide ? 1.4 : 1.4 + Math.min(3, recents[i] * 0.5)}
                 />
                 <circle ref={element(i, "attache")} r="3.6" />
                 {/* Une impulsion parcourt le lien, plus souvent si vous vous êtes parlé récemment. */}

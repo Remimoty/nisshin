@@ -1,12 +1,12 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { animerLaPage } from "../animations/pages";
-import { useOuverture } from "../animations/reglage";
-import { Bouton, Choix, LienExterne, teinte } from "../composants/Base";
+import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { animationChoisie, animerLaPage } from "../animations/pages";
+import { useMouvement, useOuverture } from "../animations/reglage";
+import { Bouton, BoutonIcone, Choix, Icone, LienExterne, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { EnTete } from "../composants/EnTete";
 import { Saisie } from "../composants/Saisie";
-import { CHOIX_DE_STYLE, MESURES_DE_STYLE, TEINTES } from "../donnees/reglages";
-import { apercuDePalette, couleurDeTeinte, estClair, TEINTE_DE_DEPART } from "../outils/couleurs";
+import { CHOIX_DE_STYLE, FINESSES, MESURES_DE_STYLE, TEINTES } from "../donnees/reglages";
+import { apercuDePalette, couleurDeTeinte, encreSur, estClair, TEINTE_DE_DEPART } from "../outils/couleurs";
 import { arrondi } from "../outils/dates";
 import { CLES_DE_STYLE, journal, modifier, remplacer, useJournal, type Style } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
@@ -25,7 +25,9 @@ export function Reglages() {
   useJournal();
   return (
     <>
-      <EnTete page={REGLAGES} />
+      <EnTete page={REGLAGES}>
+        <Langue />
+      </EnTete>
       <Famille nom="Moi">
         <Menu nom="Prénom">
           <Prenom />
@@ -58,11 +60,6 @@ export function Reglages() {
         </Menu>
         <Menu nom="Bouton musique">
           <BoutonMusique />
-        </Menu>
-      </Famille>
-      <Famille nom="Langue">
-        <Menu nom="Langue de l'application">
-          <Langue />
         </Menu>
       </Famille>
       <Famille nom={telephone ? "Météo et agenda" : "Météo"}>
@@ -127,7 +124,8 @@ const changerStyle = (partie: Style) => modifier(j => void Object.assign(j, part
 
 function MenuDeChoix({ titre, apres, children }: { titre: string; apres?: () => void; children?: ReactNode }) {
   const { cle, options } = CHOIX_DE_STYLE.find(r => r.titre == titre)!,
-    valeur = (useJournal()[cle] as string) ?? "";
+    j = useJournal(),
+    valeur = cle == "anim" ? animationChoisie(j) : ((j[cle] as string) ?? "");
   return (
     <Menu nom={titre}>
       <Choix
@@ -168,10 +166,13 @@ function Pastille({
   nom,
   couleurs,
   actif,
+  plus,
   choisir,
 }: {
   nom: string;
   couleurs: string[];
+  /** Un signe plus : la pastille ouvre d'autres couleurs. */
+  plus?: boolean;
   actif: boolean;
   choisir: () => void;
 }) {
@@ -182,9 +183,11 @@ function Pastille({
       classe="swatch"
       actif={actif}
       aria-label={tr(nom)}
-      style={{ "--fill": `conic-gradient(${parts})` } as CSSProperties}
+      style={{ "--fill": `conic-gradient(${parts})`, ...(plus && { color: encreSur(couleurs[0]) }) } as CSSProperties}
       onClick={choisir}
-    />
+    >
+      {plus && <Icone nom="Plus" />}
+    </Bouton>
   );
 }
 
@@ -200,6 +203,7 @@ function Palette() {
             nom={nom}
             couleurs={apercuDePalette(j, cle)}
             actif={(j.pal ?? "") == cle}
+            plus={cle == "mono"}
             choisir={() => changerStyle({ pal: cle })}
           />
         ))}
@@ -248,9 +252,32 @@ function CouleurUnique() {
 }
 
 function Mouvements() {
-  const { rejouer } = useOuverture();
+  const { rejouer } = useOuverture(),
+    mouvement = useMouvement(),
+    j = useJournal(),
+    regles = FINESSES.filter(({ cle }) => (j[cle] ?? 100) != 100);
   return (
     <>
+      {mouvement != "classique" &&
+        FINESSES.map(({ cle, min, max, noms }) => (
+          <Fragment key={cle}>
+            <span className="lab">{tr(noms[mouvement])}</span>
+            <Curseur
+              min={min}
+              max={max}
+              pas={10}
+              valeur={j[cle] ?? 100}
+              nom={tr(noms[mouvement])}
+              afficher={v => v + " %"}
+              bouger={v => changerStyle({ [cle]: v })}
+            />
+          </Fragment>
+        ))}
+      {mouvement != "classique" && regles.length > 0 && (
+        <Bouton classe="chip" style={{ marginTop: 12 }} onClick={() => changerStyle({ pn: 100, pe: 100, pv: 100 })}>
+          {tr("Revenir aux réglages de départ")}
+        </Bouton>
+      )}
       <p>{tr("Pour l'ouverture, le Cercle et l'orbe de Raconte.")}</p>
       <Bouton onClick={rejouer}>{tr("Revoir l'ouverture")}</Bouton>
     </>
@@ -344,22 +371,23 @@ function BoutonMusique() {
   );
 }
 
+/** Passe d'une langue à l'autre. */
 function Langue() {
-  const { lang } = useJournal();
+  const anglais = useJournal().lang == "en";
   return (
-    <Choix
-      options={[
-        ["fr", "Français"],
-        ["en", "English"],
-      ]}
-      valeur={lang || "fr"}
-      choisir={langue => {
+    <BoutonIcone
+      icone="Langues"
+      classe="btn langue"
+      nom={tr("Passer l'app en anglais")}
+      onClick={() => {
         direMessage("");
         modifier(j => {
-          j.lang = langue;
+          j.lang = anglais ? "fr" : "en";
         });
       }}
-    />
+    >
+      {anglais ? "EN" : "FR"}
+    </BoutonIcone>
   );
 }
 

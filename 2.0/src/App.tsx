@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Decor } from "./animations/Decor";
 import { eclater } from "./animations/eclats";
+import { preparerLaMatiere } from "./animations/matiere";
 import { Ouverture } from "./animations/Ouverture";
 import { animerLaPage } from "./animations/pages";
 import { useOuverture } from "./animations/reglage";
@@ -38,7 +39,10 @@ export function App() {
 
   // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte.
   const vue = accueil ? "w" : page == null ? "h" : page == RACONTE && !recit ? "t" : undefined;
-  useLayoutEffect(() => appliquerApparence(j, vue), [j, vue]);
+  useLayoutEffect(() => {
+    appliquerApparence(j, vue);
+    preparerLaMatiere();
+  }, [j, vue]);
   useAnimationDePage(accueil ? "accueil" : page + (courbe ? " courbe" : ""), rang({ accueil, page }));
   useEffect(() => {
     addEventListener("touchstart", debutDuGlissement, { passive: true });

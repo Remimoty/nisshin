@@ -3,7 +3,7 @@ import { journal } from "../outils/journal";
 import { galet } from "./formes";
 import { point } from "./particules";
 import { hasard } from "./pinceau";
-import { auCalme } from "./reglage";
+import { auCalme, lireFinesse } from "./reglage";
 
 /* Ce qui jaillit sous le doigt quand on touche une tuile ou un bouton, selon « Mouvements ». */
 
@@ -23,16 +23,19 @@ interface Eclat {
   dessiner: (touche: Touche, k: number) => string;
 }
 
-const ronds = (touche: Touche, nombre: number, distance: number, taille: number, k: number) =>
-  Array.from({ length: nombre }, (_, i) => {
+const ronds = (touche: Touche, depart: number, distance: number, rayon: number, k: number) => {
+  const { quantite, taille } = lireFinesse(),
+    nombre = Math.round(depart * quantite);
+  return Array.from({ length: nombre }, (_, i) => {
     const alea = hasard(touche.graine + i),
       a = ((i + alea) / nombre) * 2 * Math.PI,
       loin = distance * (0.5 + alea * 0.8) * k,
-      r = taille * (0.4 + hasard(touche.graine + i + 40)) * (1 - k * 0.7),
+      r = rayon * taille * (0.4 + hasard(touche.graine + i + 40)) * (1 - k * 0.7),
       x = touche.x + Math.cos(a) * loin,
       y = touche.y + Math.sin(a) * loin;
     return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
   }).join("");
+};
 const tacheEn = ({ x, y, graine }: Touche, rayon: number, t: number, ampleur: number) =>
   galet(rayon, t, graine, ampleur).replace(
     /(-?[\d.]+) (-?[\d.]+)/g,
@@ -45,7 +48,7 @@ const ECLATS: Record<string, Eclat> = {
     duree: 0.8,
     opacite: 1,
     dessiner({ x, y, cadre, force, graine }, k) {
-      const n = Math.round(18 + 52 * force),
+      const n = Math.round((18 + 52 * force) * lireFinesse().quantite),
         { left, top, width, height } = cadre;
       let d = "";
       for (let i = 0; i < n; i++) {

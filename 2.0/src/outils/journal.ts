@@ -58,11 +58,33 @@ export interface Style {
   op?: number;
   fs?: number;
   fw?: number;
+  /** Quantité, taille et vitesse des particules, de l'encre ou des gouttes, en pour cent. */
+  pn?: number;
+  pe?: number;
+  pv?: number;
   /** Teinte et vivacité de « Une seule couleur ». */
   hue?: number[];
 }
 export const CLES_DE_STYLE: (keyof Style)[] = [
-  ...(["mode", "skin", "pal", "font", "rad", "bw", "op", "inv", "fs", "fw", "side", "anim", "mouv", "hue"] as const),
+  ...([
+    "mode",
+    "skin",
+    "pal",
+    "font",
+    "rad",
+    "bw",
+    "op",
+    "inv",
+    "fs",
+    "fw",
+    "side",
+    "anim",
+    "mouv",
+    "pn",
+    "pe",
+    "pv",
+    "hue",
+  ] as const),
 ];
 
 /** Tout le journal. Les noms courts viennent de la version 1 : ils permettent d'en relire les sauvegardes. */

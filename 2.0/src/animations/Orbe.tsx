@@ -7,7 +7,7 @@ import { Enso, Goutte } from "./Encre";
 import { galet } from "./formes";
 import { accelerer, auPlusFluide, useHorloge } from "./horloge";
 import { Nuage } from "./Nuage";
-import { auCalme, useMouvement } from "./reglage";
+import { auCalme, lireFinesse, useMouvement } from "./reglage";
 
 /** Le bouton rond de Raconte : il vit au repos et suit la voix pendant l'écoute. */
 export function Orbe({ ecoute, toucher }: { ecoute: boolean; toucher: () => void }) {
@@ -148,10 +148,10 @@ function OrbeEncre({ ecoute }: { ecoute: boolean }) {
           numero: goutte.current++,
           x: Math.cos(angle) * distance,
           y: Math.sin(angle) * distance,
-          taille: 9 + force * 22,
+          taille: (9 + force * 22) * lireFinesse().taille,
         },
       ]);
-    }, 330);
+    }, 330 / lireFinesse().quantite);
     return () => clearInterval(minuterie);
   }, [ecoute]);
   return (
