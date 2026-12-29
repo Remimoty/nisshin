@@ -183,20 +183,71 @@ summary > small {
   color: var(--soft);
 }
 
-/* Une œuvre terminée, sur une ligne. */
+/* Bibliothèque : une œuvre terminée, sur une ligne ou dans la grille. */
 .vu {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 11px 0;
+  padding: 9px 0;
   border: 0;
   border-bottom: 1px solid var(--edge);
   background: none;
   text-align: left;
 }
+.vu > span:not(.affiche) {
+  flex: 1;
+}
 .vu small {
   flex: none;
   color: var(--soft);
+}
+.vu .affiche {
+  flex: none;
+  width: 36px;
+}
+.affiche {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 2/3;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c) 28%, var(--bg));
+  object-fit: cover;
+  text-align: center;
+  font-size: calc(12px * var(--fs, 1));
+  overflow-wrap: anywhere;
+}
+.vu span.affiche {
+  font-size: 0;
+}
+.grille {
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+  gap: 14px 10px;
+  margin-top: 14px;
+}
+.grille button {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.grille b {
+  display: -webkit-box;
+  margin-top: 6px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: calc(var(--fw, 300) + 100);
+  font-size: calc(14px * var(--fs, 1));
+  line-height: 1.2;
+}
+.grille small {
+  color: var(--soft);
+  font-size: calc(12px * var(--fs, 1));
 }

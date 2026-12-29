@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Internet ne sert qu'à la météo : MainActivity refuse toute autre adresse. -->
+    <!-- Internet ne sert qu'à la météo et aux affiches : MainActivity refuse toute autre adresse. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 

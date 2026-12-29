@@ -50,11 +50,13 @@ public class MainActivity extends Activity {
     // Ne jamais changer cette adresse : le journal enregistré y est rattaché.
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
-    private static final Set<String> METEO = Set.of("api.open-meteo.com", "geocoding-api.open-meteo.com");
-    // Même si un texte piégé arrivait dans la page, elle ne pourrait parler qu'à la météo.
+    /** La météo, et les affiches de films si la personne les a demandées. */
+    private static final Set<String> REACHABLE = Set.of("api.open-meteo.com", "geocoding-api.open-meteo.com",
+            "en.wikipedia.org", "upload.wikimedia.org");
+    // Même si un texte piégé arrivait dans la page, elle ne pourrait parler qu'à ces adresses.
     private static final String CSP = "default-src 'none'; script-src 'self'; "
-            + "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; "
-            + "connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; "
+            + "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org; "
+            + "connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://en.wikipedia.org; "
             + "base-uri 'none'; form-action 'none'";
     private static final int PICK_FILE = 1;
     private static final int ASK_CALENDAR = 2;
@@ -518,8 +520,8 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri url = request.getUrl();
-            // Seules les adresses de la météo sont joignables ; null laisse passer la requête.
-            if (METEO.contains(String.valueOf(url.getHost())) && "https".equals(url.getScheme())) return null;
+            // Seules ces adresses sont joignables ; null laisse passer la requête.
+            if (REACHABLE.contains(String.valueOf(url.getHost())) && "https".equals(url.getScheme())) return null;
             if (!HOST.equals(url.getHost()) || url.getPath() == null) return refused();
             String path = url.getPath().substring(1);
             String type = path.endsWith(".html") ? "text/html"

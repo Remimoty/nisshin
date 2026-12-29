@@ -212,11 +212,23 @@ shot("4-apres-mise-a-jour")
 # Récit : trié puis enregistré. Le clavier de l'émulateur ne tape pas les accents.
 adb("shell", "input", "keyevent", "BACK")
 tap(find("Raconte"))
-tap_field()
-adb("shell", "input", "text", "couru%s30%smin")
-# Le clavier glisse encore : le bouton visé aurait bougé le temps de le toucher.
-close_keyboard("Raconte-moi ta journée")
-tap(find("Ranger"))
+# Sur une petite machine, chaque lettre peut prendre plusieurs secondes, ou se perdre : attendre, et retaper au besoin.
+for _ in range(3):
+    tap_field()
+    adb("shell", "input", "text", "couru%s30%smin")
+    for _ in range(25):
+        written = any("couru 30 min" in label(n) for n in screen())
+        if written:
+            break
+        time.sleep(2)
+    if written:
+        break
+for _ in range(3):
+    # Le clavier glisse encore : le bouton visé aurait bougé le temps de le toucher.
+    close_keyboard("Raconte-moi ta journée")
+    tap(find("Ranger"))
+    if find("Enregistrer dans ma journée", 40, required=False) is not None:
+        break
 tap(find("Enregistrer dans ma journée"))
 find("Enregistré dans")
 shot("5-raconte")

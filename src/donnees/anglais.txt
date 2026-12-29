@@ -725,3 +725,19 @@ Dans Lexu, exporte ta bibliothèque en CSV, puis reviens ici avec le fichier.|In
 Je ne trouve pas de liste de titres dans ce fichier.|I can't find a list of titles in this file.
 Page d'export|Export page
 Importer mon fichier|Import my file
+Ma note|My rating
+Toutes|All
+★ 4 et plus|★ 4 and up
+★ 3 et plus|★ 3 and up
+Moins de 3|Under 3
+Sans note|Unrated
+Ajout|Added
+Année|Year
+Liste|List
+Grille|Grid
+Filtrer|Filter
+Trier par|Sort by
+Affiches par ligne|Posters per row
+Afficher les affiches|Show posters
+Les titres sont envoyés à Wikipédia pour trouver leur image. Rien d'autre.|Titles are sent to Wikipedia to find their picture. Nothing else.
+Rien avec ces filtres.|Nothing with these filters.

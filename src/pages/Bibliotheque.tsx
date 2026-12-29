@@ -1,14 +1,17 @@
 import { useState, type ChangeEvent, type ReactNode } from "react";
 import { Bouton, Choix, LienExterne, Message, teinte } from "../composants/Base";
+import { Curseur } from "../composants/Curseur";
 import { EnTete } from "../composants/EnTete";
 import { Saisie } from "../composants/Saisie";
-import seriesConnues from "../donnees/series.txt?raw";
+import { Volet } from "../composants/Volet";
+import { Finies } from "./Finies";
+import { SERIES } from "../donnees/series";
+import { afficheDe, useAffiches } from "../outils/affiches";
 import { lireCsv } from "../outils/csv";
 import { modifier, useJournal, type Oeuvre } from "../outils/journal";
-import { frEn, tr } from "../outils/langue";
+import { frEn, langue, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { BIBLIOTHEQUE, ouvrir, useNavigation } from "../outils/navigation";
-import { simplifier } from "../outils/recit";
 import { enVignette } from "../outils/vignette";
 import { sortirDuZip } from "../outils/zip";
 
@@ -20,7 +23,9 @@ export function Bibliotheque() {
   const { lib = [] } = useJournal(),
     [type, setType] = useGarde("onglet", "Livre"),
     [titre, setTitre] = useState(""),
-    [aConfirmer, setAConfirmer] = useState<number | null>(null);
+    [aConfirmer, setAConfirmer] = useState<number | null>(null),
+    /** Place de l'œuvre dont la fiche est ouverte. */
+    [ouverte, setOuverte] = useState<number | null>(null);
   const ajouter = () => {
     if (!titre.trim()) return;
     modifier(
@@ -42,17 +47,15 @@ export function Bibliotheque() {
   };
   const duType = lib.map((oeuvre, place) => ({ oeuvre, place })).filter(({ oeuvre }) => oeuvre.type == type),
     enCours = duType.filter(({ oeuvre }) => oeuvre.status == "En cours"),
-    finies = duType.filter(({ oeuvre }) => oeuvre.status != "En cours");
-  const fiche = ({ oeuvre, place }: (typeof duType)[number]) => (
-    <Fiche key={place} oeuvre={oeuvre} place={place} options={["Terminé", "Arrêté", "Reprendre"]}>
-      <Bouton onClick={() => supprimer(place)}>
-        {tr(aConfirmer == place ? "Confirmer la suppression" : "Supprimer")}
-      </Bouton>
-    </Fiche>
-  );
+    finies = duType.filter(({ oeuvre }) => oeuvre.status != "En cours"),
+    choisie = ouverte == null ? undefined : lib[ouverte],
+    fermer = () => {
+      setOuverte(null);
+      setAConfirmer(null);
+    };
   return (
     <>
-      <EnTete page={BIBLIOTHEQUE} />
+      <EnTete page={BIBLIOTHEQUE} retour={choisie && fermer} />
       <Choix options={TYPES.map(t => [t, tr(t + "s")] as const)} valeur={type} choisir={setType} couleur={COULEUR} />
       <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
         <div className="recherche" style={{ marginTop: 8 }}>
@@ -65,75 +68,71 @@ export function Bibliotheque() {
           />
           <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
         </div>
-        {enCours.map(fiche)}
+        {enCours.map(({ oeuvre, place }) => (
+          <Fiche key={place} oeuvre={oeuvre} place={place} options={["Terminé", "Arrêté", "Reprendre"]}>
+            <Bouton onClick={() => supprimer(place)}>
+              {tr(aConfirmer == place ? "Confirmer la suppression" : "Supprimer")}
+            </Bouton>
+          </Fiche>
+        ))}
       </div>
       <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
         {type == "Série" ? <SeriesVues /> : <Importer key={type} type={type} />}
       </div>
-      {finies.length > 0 && <Finies key={type} liste={finies} fiche={fiche} />}
+      {finies.length > 0 && <Finies key={type} liste={finies} ouvrir={setOuverte} />}
+      {choisie && (
+        <Volet fermer={fermer}>
+          <div className="card" style={teinte(COULEUR)}>
+            <Fiche oeuvre={choisie} place={ouverte!} options={["Terminé", "Arrêté", "Reprendre"]} />
+            <Note oeuvre={choisie} place={ouverte!} />
+            <div className="chips">
+              <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
+              <Bouton
+                onClick={() => {
+                  supprimer(ouverte!);
+                  if (aConfirmer == ouverte) setOuverte(null);
+                }}
+              >
+                {tr(aConfirmer == ouverte ? "Confirmer la suppression" : "Supprimer")}
+              </Bouton>
+            </div>
+          </div>
+        </Volet>
+      )}
     </>
   );
 }
 
-const PAR_PAGE = 40;
-
-/** Ce qui est lu ou vu : une ligne chacun, et la fiche en touchant. La liste peut être très longue, on la montre par morceaux. */
-function Finies({
-  liste,
-  fiche,
-}: {
-  liste: { oeuvre: Oeuvre; place: number }[];
-  fiche: (une: { oeuvre: Oeuvre; place: number }) => ReactNode;
-}) {
-  const [cherche, setCherche] = useState(""),
-    [combien, setCombien] = useState(PAR_PAGE),
-    [ouverte, setOuverte] = useState<number | null>(null),
-    voulu = simplifier(cherche).trim(),
-    trouvees = voulu ? liste.filter(({ oeuvre }) => simplifier(oeuvre.title).includes(voulu)) : liste;
+/** Ma note, de une demie à cinq étoiles. */
+function Note({ oeuvre, place }: { oeuvre: Oeuvre; place: number }) {
   return (
-    <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
-      <h3>
-        {tr("Terminés")} · {liste.length}
-      </h3>
-      {liste.length > 8 && (
-        <Saisie
-          valeur={cherche}
-          saisir={setCherche}
-          placeholder={tr("Chercher un titre")}
-          aria-label={tr("Chercher un titre")}
-        />
-      )}
-      {trouvees.slice(0, combien).map(une =>
-        ouverte == une.place ? (
-          fiche(une)
-        ) : (
-          <button key={une.place} type="button" className="vu" onClick={() => setOuverte(une.place)}>
-            <span>{une.oeuvre.title}</span>
-            <small>
-              {[une.oeuvre.an, une.oeuvre.note && "★ " + une.oeuvre.note, une.oeuvre.status == "Arrêté" && tr("Arrêté")]
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
-          </button>
-        ),
-      )}
-      {trouvees.length > combien && (
-        <Bouton classe="btn wide" onClick={() => setCombien(combien + PAR_PAGE * 2)}>
-          {frEn(`Voir la suite (${trouvees.length - combien})`, `Show more (${trouvees.length - combien})`)}
-        </Bouton>
-      )}
-    </div>
+    <>
+      <label className="lab">{tr("Ma note")}</label>
+      <Curseur
+        min={0.5}
+        max={5}
+        pas={0.5}
+        depart={2.5}
+        valeur={oeuvre.note}
+        nom={tr("Ma note")}
+        afficher={v => "★ " + v.toLocaleString(langue())}
+        valider={note =>
+          modifier(j => {
+            j.lib![place].note = note;
+          })
+        }
+      />
+    </>
   );
 }
-
-const SERIES = seriesConnues.trim().split("\n");
 
 /** Les séries les plus connues, à cocher d'un toucher. */
 function SeriesVues() {
   const { lib = [] } = useJournal(),
     [ouvert, setOuvert] = useGarde("séries à cocher", false),
     vues = new Set(lib.filter(o => o.type == "Série").map(o => o.title)),
-    n = SERIES.filter(s => vues.has(s)).length;
+    titres = [...SERIES.keys()],
+    n = titres.filter(s => vues.has(s)).length;
   const basculer = (title: string) =>
     modifier(j => {
       const liste = (j.lib ??= []),
@@ -147,11 +146,11 @@ function SeriesVues() {
       <h3>{tr("Tu as vu lesquelles ?")}</h3>
       <p>{tr("100 séries parmi les plus connues. Touche celles que tu as vues, laisse les autres.")}</p>
       <Bouton onClick={() => setOuvert(!ouvert)}>
-        {tr(ouvert ? "Fermer la liste" : "Ouvrir la liste")} · {n}/{SERIES.length}
+        {tr(ouvert ? "Fermer la liste" : "Ouvrir la liste")} · {n}/{SERIES.size}
       </Bouton>
       {ouvert && (
         <div className="chips" style={{ marginTop: 12 }}>
-          {SERIES.map(serie => (
+          {titres.map(serie => (
             <Bouton key={serie} classe="chip" actif={vues.has(serie)} onClick={() => basculer(serie)}>
               {serie}
             </Bouton>
@@ -218,6 +217,7 @@ function Fiche({
 }
 
 function Couverture({ oeuvre, place }: { oeuvre: Oeuvre; place: number }) {
+  const image = oeuvre.img ?? afficheDe(useAffiches().trouvees, oeuvre);
   const choisir = async (e: ChangeEvent<HTMLInputElement>) => {
     const fichier = e.target.files?.[0];
     if (!fichier) return;
@@ -229,8 +229,8 @@ function Couverture({ oeuvre, place }: { oeuvre: Oeuvre; place: number }) {
   return (
     <label>
       <input type="file" accept="image/*" hidden onChange={choisir} />
-      {oeuvre.img ? (
-        <img className="cover" src={oeuvre.img} alt={frEn("Couverture de ", "Cover of ") + oeuvre.title} />
+      {image ? (
+        <img className="cover" src={image} alt={frEn("Couverture de ", "Cover of ") + oeuvre.title} />
       ) : (
         <div className="cover">{tr("+ photo")}</div>
       )}
