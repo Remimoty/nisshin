@@ -2,6 +2,7 @@ package fr.nisshin.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -37,6 +38,8 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.temporal.JulianFields;
 import java.util.Locale;
@@ -68,10 +71,13 @@ public class MainActivity extends Activity {
     private Copie copie;
     private Verrou verrou;
     private String dicteeLang;
+    /** Page demandée par le widget, à ouvrir dès que l'app est prête. */
+    private String askedPage;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state == null) askedPage = getIntent().getStringExtra("page");
         FrameLayout root = new FrameLayout(this);
         audio = getSystemService(AudioManager.class);
         copie = new Copie(this, (type, value) -> tell("copie", type, value));
@@ -105,6 +111,20 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new Chrome());
         // Verrou mis : la page n'est même pas chargée avant que la personne soit reconnue.
         if (!verrou.closed()) load();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        askedPage = intent.getStringExtra("page");
+        // Sinon, onPageFinished s'en charge : la page n'est pas encore là, ou va être rechargée.
+        if (loadedOn != null && web.getProgress() == 100 && LocalDate.now().equals(loadedOn)) openAskedPage();
+    }
+
+    /** La page n'accepte que les noms qu'elle connaît. */
+    private void openAskedPage() {
+        if (askedPage != null) tell("ouvrirPage", askedPage, null);
+        askedPage = null;
     }
 
     @Override
@@ -270,6 +290,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void copieOublier() {
             copie.forget();
+        }
+
+        /** De quoi dessiner le widget de l'écran d'accueil (version 2 seulement) : une image et le mot du jour, rien du journal. */
+        @JavascriptInterface
+        public void widget(String content) {
+            try (OutputStream out = openFileOutput("widget.json", MODE_PRIVATE)) {
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                return;
+            }
+            sendBroadcast(new Intent("fr.nisshin.WIDGET").setPackage(getPackageName()));
+        }
+
+        /** Android propose lui-même de poser le widget ; faux si l'écran d'accueil ne sait pas le faire. */
+        @JavascriptInterface
+        public boolean widgetPoser(boolean large) {
+            AppWidgetManager widgets = getSystemService(AppWidgetManager.class);
+            return widgets != null && widgets.isRequestPinAppWidgetSupported() && widgets.requestPinAppWidget(
+                    new ComponentName(MainActivity.this, large ? "fr.nisshin.widget.Grand" : "fr.nisshin.widget.Petit"), null, null);
         }
 
         @JavascriptInterface
@@ -459,6 +498,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             showMediaState();
+            openAskedPage();
         }
 
         @Override

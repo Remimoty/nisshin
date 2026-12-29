@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
 import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille } from "./outils/apparence";
@@ -7,6 +8,7 @@ import { aujourdhui } from "./outils/dates";
 import { quandMemoirePleine } from "./outils/journal";
 import { tr } from "./outils/langue";
 import { rafraichirMeteo } from "./outils/meteo";
+import { ouvrirDepuisLeWidget } from "./outils/navigation";
 import { brancher, telephone } from "./outils/telephone";
 import "./style/base.css";
 import "./style/elements.css";
@@ -38,6 +40,11 @@ function revenir() {
   void rafraichirMeteo();
 }
 brancher("revenir", revenir);
+brancher("ouvrirPage", page => {
+  // On sait où l'on va : pas d'animation d'ouverture.
+  passerLOuverture();
+  ouvrirDepuisLeWidget(page);
+});
 addEventListener("visibilitychange", () => {
   if (document.hidden) envoyerCopie();
   else if (!telephone) {

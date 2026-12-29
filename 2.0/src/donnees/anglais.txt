@@ -677,3 +677,9 @@ Revoir l'ouverture|Replay the opening
 Pour l'ouverture, le Cercle et l'orbe de Raconte.|For the opening, the Circle and the Tell orb.
 heures|hours
 minutes|minutes
+Écran d'accueil|Home screen
+Widget|Widget
+Un cercle qui se complète avec tes tuiles, à ton style, et un micro pour raconter. Rien de ton journal n'y apparaît.|A circle that fills up with your tiles, in your style, and a microphone to tell your day. Nothing from your journal shows there.
+Grand, avec le mot du jour|Large, with the word of the day
+Petit|Small
+Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.|Your home screen wants you to do it: long-press an empty space, then Widgets.

@@ -24,7 +24,7 @@ export function animerLaPage(sens: number) {
     setTimeout(() => vitre.remove(), 600);
     return;
   }
-  if (anim == "pinceau") return peindreLaPage();
+  if (anim == "pinceau") return peindreLaPage(sens);
   // Le soleil se lève à l'endroit touché.
   const soleil = (taille: string) =>
       `circle(${taille} at ${doigt.x - page.offsetLeft}px ${doigt.y - page.offsetTop}px)`,
@@ -39,54 +39,61 @@ export function animerLaPage(sens: number) {
   page.animate(etapes[anim], { duration: anim == "sun" ? 650 : 380, easing: "cubic-bezier(0.25, 0.7, 0.3, 1)" });
 }
 
-/** Un large pinceau traverse l'écran d'une ligne à l'autre, comme on écrit, et la page apparaît sous son passage. */
-function peindreLaPage() {
+/** Les poils du pinceau, d'un bord à l'autre de l'écran. */
+const POILS = Array.from({ length: 96 }, (_, i) => {
+  const place = i / 95;
+  return {
+    place,
+    // Le pinceau est bombé : son milieu passe d'abord. Ses mèches se séparent à peine.
+    retard: 0.16 * (2 * place - 1) ** 2 + 0.012 * Math.sin(place * 23 + 1) + 0.018 * hasard(i),
+    // Certains poils n'ont presque plus d'encre : le papier se voit entre les autres.
+    encre: hasard(i + 300) > 0.8 ? 0.08 : 0.3 + 0.4 * hasard(i + 600),
+    groupe: Math.floor(hasard(i + 900) * 3),
+  };
+});
+const EPAISSEURS = [0.55, 0.95, 1.5];
+
+/**
+ * Un seul coup de pinceau, large comme l'écran, découvre la page : vers le bas pour avancer, vers le haut pour revenir.
+ * Derrière la pointe, l'encre encore humide s'efface en séchant.
+ */
+function peindreLaPage(sens: number) {
   const l = innerWidth,
     h = innerHeight,
-    lignes = 4,
-    haut = h / lignes;
-  // Chaque ligne part du bord où finit la précédente ; de légers creux évitent la règle.
-  let ligne = `M${-haut * 0.6} ${haut * 0.55}`;
-  for (let i = 0; i < lignes; i++) {
-    const y = (i + 0.5) * haut,
-      [de, a] = i % 2 ? [l, 0] : [0, l],
-      dehors = i % 2 ? -haut * 0.5 : l + haut * 0.5;
-    ligne += `C${de + (a - de) * 0.3} ${y - haut * 0.16} ${de + (a - de) * 0.7} ${y + haut * 0.16} ${dehors} ${y}`;
-    if (i < lignes - 1) ligne += `L${dehors} ${y + haut}`;
-  }
-  // Des poils fins et décalés donnent au trait un bout effiloché. Chacun garde son retard.
-  const POILS = 26,
-    poil = (i: number, epais: number) =>
-      `<path pathLength="1" d="${ligne}" transform="translate(${(hasard(i) - 0.5) * 60} ${((i + 0.5) / POILS - 0.5) * haut * 1.06})" stroke-width="${haut * epais}"/>`,
-    poils = Array.from({ length: POILS }, (_, i) => poil(i, 0.03 + 0.03 * hasard(i + 30))).join(""),
-    encre = Array.from({ length: POILS }, (_, i) => poil(i, 0.006 + 0.012 * hasard(i + 90))).join("");
-  const voile = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    pas = l / (POILS.length - 1),
+    voile = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   voile.setAttribute("class", "voile");
   voile.setAttribute("aria-hidden", "true");
+  if (sens < 0) voile.style.transform = "scaleY(-1)";
   voile.innerHTML =
-    `<mask id="pinceau" maskUnits="userSpaceOnUse" x="0" y="0" width="${l}" height="${h}">` +
-    `<rect width="${l}" height="${h}" fill="#fff"/>` +
-    `<g stroke="#000">${poils}<path pathLength="1" d="${ligne}" stroke-width="${haut * 1.3}"/></g></mask>` +
-    `<rect width="${l}" height="${h}" fill="var(--bg)" mask="url(#pinceau)"/>` +
-    `<g class="bec">${encre}</g>`;
+    `<linearGradient id="encre" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--ink)" stop-opacity="0"/>` +
+    `<stop offset=".55" stop-color="var(--ink)" stop-opacity=".28"/><stop offset="1" stop-color="var(--ink)" stop-opacity=".82"/></linearGradient>` +
+    `<path fill="var(--bg)"/><g stroke="url(#encre)" stroke-linecap="round">${EPAISSEURS.map(e => `<path stroke-width="${pas * e}"/>`).join("")}</g>`;
   document.body.append(voile);
-  const traits = [...voile.querySelectorAll("mask path")],
-    bec = [...voile.querySelectorAll(".bec path")],
-    retard = (i: number) => 0.05 * hasard(i + 200);
-  animate(0, 1.08, {
-    duration: 0.8,
-    ease: [0.3, 0.1, 0.6, 1],
+  const degrade = voile.querySelector("linearGradient")!,
+    [reste, ...traits] = voile.querySelectorAll("path");
+  // La main n'est pas une règle : le trait ondule un peu.
+  const onduler = (x: number, y: number) => x + 12 * Math.sin((y / h) * 3.6 + 0.6);
+  animate(0.04, 1.75, {
+    duration: 0.95,
+    // Elle se pose, file, puis ralentit à peine en levant le pinceau.
+    ease: [0.35, 0.1, 0.55, 0.95],
     onUpdate(k) {
-      // Le dernier trait, plein, ferme les vides que les poils ont laissés.
-      traits.forEach((trait, i) =>
-        trait.setAttribute("stroke-dasharray", `${Math.max(0, k - (i == POILS ? 0.09 : retard(i)))} 3`),
-      );
-      // L'encre encore humide, au bout de chaque poil.
-      bec.forEach((trait, i) => {
-        const bout = Math.max(0, k - retard(i)),
-          long = Math.min(bout, 0.04 + 0.07 * hasard(i + 60));
-        trait.setAttribute("stroke-dasharray", `0 ${bout - long} ${long} 3`);
-      });
+      let bord = "";
+      const encre = ["", "", ""];
+      for (const poil of POILS) {
+        const y = (k - poil.retard) * h,
+          x = onduler(poil.place * l, y);
+        bord += `L${x.toFixed(1)} ${y.toFixed(1)}`;
+        const haut = y - poil.encre * h,
+          milieu = (y + haut) / 2;
+        encre[poil.groupe] +=
+          `M${x.toFixed(1)} ${(y + 2).toFixed(1)}Q${onduler(poil.place * l, milieu).toFixed(1)} ${milieu.toFixed(1)} ${onduler(poil.place * l, haut).toFixed(1)} ${haut.toFixed(1)}`;
+      }
+      reste.setAttribute("d", `M-30 ${h + 20}V${((k - POILS[0].retard) * h).toFixed(1)}${bord}H${l + 30}V${h + 20}Z`);
+      degrade.setAttribute("y1", String((k - 0.62) * h));
+      degrade.setAttribute("y2", String(k * h));
+      traits.forEach((trait, i) => trait.setAttribute("d", encre[i]));
     },
     onComplete: () => voile.remove(),
   });

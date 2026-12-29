@@ -19,8 +19,9 @@ export const auCalme = () => calme.matches;
 
 /* L'ouverture se joue au lancement, et sur demande depuis les réglages. */
 const ouverture = creerMagasin({ numero: 1, visible: !auCalme() });
+export const passerLOuverture = () => ouverture.changer({ visible: false });
 export const useOuverture = () => ({
   ...ouverture.utiliser(),
   rejouer: () => ouverture.ecrire({ numero: ouverture.lire().numero + 1, visible: true }),
-  fermer: () => ouverture.changer({ visible: false }),
+  fermer: passerLOuverture,
 });

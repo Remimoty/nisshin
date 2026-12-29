@@ -19,6 +19,9 @@ export interface Telephone {
   verrouiller(oui: boolean): void;
   identite(): void;
   discretion(oui: boolean): void;
+  widget?(contenu: string): void;
+  /** Faux si l'écran d'accueil ne sait pas poser un widget sur demande. */
+  widgetPoser?(grand: boolean): boolean;
 }
 
 /** Les fonctions que l'app Android appelle dans la page. */
@@ -28,6 +31,7 @@ interface AppelsDuTelephone {
   verrou: (type: string) => void;
   mediaState: (joue: boolean) => void;
   revenir: () => void;
+  ouvrirPage: (page: string) => void;
 }
 
 declare global {

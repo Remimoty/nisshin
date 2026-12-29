@@ -1,7 +1,7 @@
 import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { animationChoisie, animerLaPage } from "../animations/pages";
 import { useMouvement, useOuverture } from "../animations/reglage";
-import { Bouton, BoutonIcone, Choix, Icone, LienExterne, teinte } from "../composants/Base";
+import { Bouton, BoutonIcone, Choix, Icone, LienExterne, Message, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { EnTete } from "../composants/EnTete";
 import { Saisie } from "../composants/Saisie";
@@ -54,6 +54,13 @@ export function Reglages() {
           <Inverser />
         </Menu>
       </Famille>
+      {telephone?.widgetPoser && (
+        <Famille nom="Écran d'accueil">
+          <Menu nom="Widget">
+            <PoserLeWidget />
+          </Menu>
+        </Famille>
+      )}
       <Famille nom="Musique">
         <Menu nom="Ma playlist">
           <Playlist />
@@ -388,6 +395,31 @@ function Langue() {
     >
       {anglais ? "EN" : "FR"}
     </BoutonIcone>
+  );
+}
+
+function PoserLeWidget() {
+  const [refuse, setRefuse] = useState(false),
+    poser = (grand: boolean) => setRefuse(!telephone!.widgetPoser!(grand));
+  return (
+    <>
+      <p>
+        {tr(
+          "Un cercle qui se complète avec tes tuiles, à ton style, et un micro pour raconter. Rien de ton journal n'y apparaît.",
+        )}
+      </p>
+      <div className="chips">
+        <Bouton classe="chip" onClick={() => poser(true)}>
+          {tr("Grand, avec le mot du jour")}
+        </Bouton>
+        <Bouton classe="chip" onClick={() => poser(false)}>
+          {tr("Petit")}
+        </Bouton>
+      </div>
+      <Message>
+        {refuse && tr("Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.")}
+      </Message>
+    </>
   );
 }
 

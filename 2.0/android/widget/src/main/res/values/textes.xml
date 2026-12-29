@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_grand">Cercle du jour et mot du jour</string>
+    <string name="widget_petit">Cercle du jour</string>
+    <string name="ouvrir">Ouvre Nisshin une fois</string>
+</resources>
