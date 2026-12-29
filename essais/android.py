@@ -462,12 +462,18 @@ def protection():
     tap(find(BACKUP, foreign=True))
     back_in_app("Cette sauvegarde est chiffrée")
     for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
-        # Les deux premiers champs sont le prénom et la ville.
-        tap_field(2)
+        # Le premier champ est le prénom.
+        tap_field(1)
         adb("shell", "input", "text", attempt)
         close_keyboard("Cette sauvegarde est chiffrée")
-        tap(find("Ouvrir"))
-        result = find(answer)
+        # La page se remet en place quand le clavier se range : un appui peut tomber à côté.
+        for _ in range(3):
+            tap(find("Ouvrir"))
+            result = find(answer, 30, required=False)
+            if result is not None:
+                break
+        else:
+            sys.exit(f"Pas de réponse au mot de passe : {answer}")
     tap(result)
     leave_welcome()
     tap(find("Commencer la journée"))
