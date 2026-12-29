@@ -214,6 +214,8 @@ adb("shell", "input", "keyevent", "BACK")
 tap(find("Raconte"))
 tap_field()
 adb("shell", "input", "text", "couru%s30%smin")
+# Le clavier glisse encore : le bouton visé aurait bougé le temps de le toucher.
+close_keyboard("Raconte-moi ta journée")
 tap(find("Ranger"))
 tap(find("Enregistrer dans ma journée"))
 find("Enregistré dans")
