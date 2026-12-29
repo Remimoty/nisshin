@@ -501,7 +501,8 @@ def protection():
             adb("shell", "input", "text", code)
             adb("shell", "input", "keyevent", "ENTER")
         for _ in range(6):
-            time.sleep(3)
+            # Assez long pour que l'écran de code ait fini de se fermer : un Retour de trop quitterait l'app.
+            time.sleep(6)
             if not asked():
                 return
             # Un premier Retour ferme le clavier, le suivant l'écran de code.
@@ -529,6 +530,12 @@ def protection():
     tap(find("Commencer la journée"))
     tap(find("Cercle"))
     identity(None)
+    # Un Retour de trop a pu mettre l'app en arrière-plan : elle redemande alors le code en revenant, et c'est voulu.
+    if not any(n.get("package") == APP for n in screen()):
+        launch()
+        if asked():
+            identity("1234")
+    assert not any(label(n).startswith("+ Ajouter quelqu") for n in screen()), "Le Cercle s'ouvre sans le code"
     find("Sommeil et rêves")
     tap(find("Cercle"))
     identity("1234")
