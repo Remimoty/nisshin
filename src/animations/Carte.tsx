@@ -11,7 +11,7 @@ import { Nuage, Poussiere } from "./Nuage";
 import { prioriteDe, tracerLePlan, type Place } from "./plan";
 import { usePrise } from "./prise";
 import { auCalme, useFinesse, useMouvement, type Mouvement } from "./reglage";
-import { useZoom, vueEntiere } from "./zoom";
+import { PLUS_PRES, useZoom, vueEntiere } from "./zoom";
 
 export interface Selection {
   /** Prénom de la personne dont la fiche est ouverte. */
@@ -19,7 +19,7 @@ export interface Selection {
   /** Seul lien montré sur la carte. */
   lien: string | null;
   /** Fiche d'ajout en cours. */
-  ajout: { nom: string; role: string; lien: string | null } | null;
+  ajout: Partial<Personne> | null;
 }
 
 /** Le cadre ne change jamais de taille : c'est la carte qui se réduit pour y tenir. */
@@ -94,9 +94,7 @@ export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
   };
 
   const choisir = ({ personne, lien }: Place) =>
-    changer(
-      personne ? { personne: personne.name, ajout: null } : { ajout: { nom: "", role: "", lien }, personne: null },
-    );
+    changer(personne ? { personne: personne.name, ajout: null } : { ajout: { rel: lien }, personne: null });
   const toutMontrer = () => {
     vueEntiere();
     changer({ personne: null, lien: null, ajout: null });
@@ -206,10 +204,13 @@ export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
           {(vue.echelle > 1 || selection.lien) && (
             <BoutonIcone icone="Recentrer" nom={tr("Tout revoir")} onClick={toutMontrer} />
           )}
-          <Bouton aria-label={tr("Dézoomer")} onClick={() => zoomer(0.6)}>
-            −
-          </Bouton>
-          <Bouton aria-label={tr("Zoomer")} onClick={() => zoomer(1.7)}>
+          {/* Déjà au plus large, il n'y a rien à dézoomer ; au plus près, rien à zoomer. */}
+          {vue.echelle > 1 && (
+            <Bouton aria-label={tr("Dézoomer")} onClick={() => zoomer(0.6)}>
+              −
+            </Bouton>
+          )}
+          <Bouton disabled={vue.echelle >= PLUS_PRES} aria-label={tr("Zoomer")} onClick={() => zoomer(1.7)}>
             +
           </Bouton>
         </div>
@@ -312,10 +313,7 @@ function Noeud({ place, tenue, choisi, tailleDuNom, detaille, mouvement, element
 function Legende({ personnes, selection, changer }: Omit<Proprietes, "jeter">) {
   return (
     <div className="legend">
-      <Bouton
-        classe="chip"
-        onClick={() => changer({ ajout: { nom: "", role: "", lien: selection.lien }, personne: null })}
-      >
+      <Bouton classe="chip" onClick={() => changer({ ajout: { rel: selection.lien ?? undefined }, personne: null })}>
         {tr("+ Ajouter quelqu’un")}
       </Bouton>
       {LIENS.map(lien => {

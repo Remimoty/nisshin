@@ -110,3 +110,353 @@ td {
 td + td {
   text-align: right;
 }
+
+/* Habitudes : des ronds dont le contour se remplit. */
+.titre-lien {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.titre-lien svg {
+  width: 16px;
+  height: 16px;
+  color: var(--soft);
+}
+.rond-habitude {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  font-size: 21px;
+  line-height: 1;
+  transition:
+    background 0.3s,
+    transform 0.15s;
+}
+.rond-habitude:active {
+  transform: scale(0.92);
+}
+.rond-habitude svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+}
+.rond-habitude circle:first-child {
+  opacity: 0.35;
+}
+.rond-habitude .plein {
+  stroke-width: 5;
+  stroke-dasharray: var(--part) 2;
+  opacity: min(1, var(--part) * 9);
+  transition: stroke-dasharray 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.rond-habitude.on {
+  background: color-mix(in srgb, var(--c) 60%, transparent);
+}
+.rond-habitude.btn,
+button.rond-habitude:not([aria-pressed]) {
+  border: 1px dashed var(--edge);
+  color: var(--soft);
+}
+.bande > div {
+  display: flex;
+  gap: 6px;
+  margin: 4px -14px 0;
+  padding: 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bande > div > div {
+  flex: 0 0 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.bande small {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: calc(11px * var(--fs, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.habitude {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+}
+.habitude > button:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.habitude small {
+  display: block;
+  color: var(--soft);
+}
+/* Du papier et de l'encre, quel que soit le style de l'app. */
+.tableau {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  background: #e9dfca;
+  box-shadow: 0 10px 26px -14px #000c;
+}
+.galerie {
+  display: flex;
+  gap: 10px;
+  margin: 12px -14px 0;
+  padding: 0 14px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.galerie button {
+  flex: 0 0 86px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.galerie .tableau {
+  border-radius: 8px;
+}
+.galerie small {
+  color: var(--soft);
+  font-size: calc(11px * var(--fs, 1));
+}
+.decouverte p {
+  margin: 4px 0 0;
+  font-size: calc(18px * var(--fs, 1));
+  line-height: 1.35;
+}
+.decouverte small,
+.indice {
+  color: var(--soft);
+}
+.indice {
+  margin: 0 4px 14px;
+  text-align: center;
+}
+.semaines {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 5px;
+  margin: 10px 0 4px;
+}
+.semaines i {
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 50%;
+}
+.semaines .on {
+  background: var(--c);
+}
+.quantite {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 8px;
+  align-items: end;
+  margin-top: 12px;
+}
+
+/* Calendrier. */
+.couleurs .chips {
+  flex-wrap: nowrap;
+  margin: 8px -14px 0;
+  padding: 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.couleurs .chip {
+  flex: none;
+}
+.entre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 10px;
+  text-align: center;
+}
+.entre h3 {
+  margin: 0;
+}
+.entre small,
+.echelle small {
+  color: var(--soft);
+}
+.mois {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  text-align: center;
+}
+.mois small {
+  color: var(--soft);
+}
+.mois button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 28%;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.mois .ce-jour {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mois .choisi {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.annee {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 12px;
+}
+.annee button {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.annee small {
+  color: var(--soft);
+}
+.annee span {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-top: 3px;
+}
+.annee i {
+  aspect-ratio: 1;
+  border-radius: 30%;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.annee .vide {
+  background: none;
+}
+.echelle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 12px;
+}
+.echelle i {
+  width: 14px;
+  height: 14px;
+  border-radius: 30%;
+}
+.avec-icone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.avec-icone svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--c);
+}
+.recit {
+  font-style: italic;
+}
+dl {
+  margin: 0;
+}
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--edge);
+}
+dt {
+  flex: none;
+  max-width: 50%;
+  color: var(--soft);
+}
+dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* Tendances. */
+.cartes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.cartes .panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 14px;
+  text-align: left;
+}
+.cartes b {
+  margin-top: 6px;
+  font-size: calc(28px * var(--fs, 1));
+  font-weight: 500;
+  line-height: 1.1;
+}
+.cartes small {
+  color: var(--soft);
+}
+.cartes .delta {
+  margin: 0;
+}
+.petite-courbe {
+  width: 100%;
+  height: 38px;
+  margin: 8px 0 4px;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lien-trouve {
+  margin: 8px 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--c);
+}
+.regularite {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  align-items: baseline;
+  padding: 7px 0;
+}
+.regularite small {
+  color: var(--soft);
+}
+.regularite progress {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: var(--c);
+}

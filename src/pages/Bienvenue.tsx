@@ -2,9 +2,12 @@ import { motion } from "motion/react";
 import { auCalme, quitterLaBienvenue } from "../animations/reglage";
 import { Bouton, teinte } from "../composants/Base";
 import { tr } from "../outils/langue";
+import { rappelsPossibles } from "../outils/rappels";
 import { telephone } from "../outils/telephone";
+import { ChoixDeLaFormule } from "./reglages/Contenu";
 import { AgendaGoogle, VilleDeLaMeteo } from "./reglages/Meteo";
 import { Prenom } from "./reglages/Moi";
+import { Rappels } from "./reglages/Rappels";
 import { CopieDuJournal } from "./reglages/Sauvegarde";
 
 /** Ce qui apparaît à son tour, en montant un peu. */
@@ -44,6 +47,10 @@ export function Bienvenue() {
         <h3>{tr("Comment tu t'appelles ?")}</h3>
         <Prenom />
       </motion.section>
+      <motion.section className="g panel" style={teinte("#ee5a3f")} {...arrivee(2)}>
+        <h3>{tr("Tu veux noter quoi ?")}</h3>
+        <ChoixDeLaFormule bienvenue />
+      </motion.section>
       <motion.section className="g panel" style={teinte("#5b9dff")} {...arrivee(2)}>
         <h3>{tr("Ta ville, pour la météo")}</h3>
         <VilleDeLaMeteo />
@@ -52,6 +59,12 @@ export function Bienvenue() {
         <motion.section className="g panel" style={teinte("#2a9d8f")} {...arrivee(3)}>
           <h3>{tr("Ton agenda Google")}</h3>
           <AgendaGoogle />
+        </motion.section>
+      )}
+      {rappelsPossibles && (
+        <motion.section className="g panel" style={teinte("#d0607e")} {...arrivee(4)}>
+          <h3>{tr("Un rappel le soir ?")}</h3>
+          <Rappels />
         </motion.section>
       )}
       <motion.section className="g panel" style={teinte("#8b6fc0")} {...arrivee(4)}>

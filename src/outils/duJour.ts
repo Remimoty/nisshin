@@ -1,8 +1,9 @@
 import motsAnglais from "../donnees/mots-anglais.txt?raw";
 import motsFrancais from "../donnees/mots-francais.txt?raw";
 import oeuvres from "../donnees/oeuvres.txt?raw";
-import { ETAPES } from "../donnees/themes";
+import { journal } from "./journal";
 import { anglais, frEn } from "./langue";
+import { etapesDe, montre } from "./panneaux";
 
 /* Œuvre du jour, mot du jour et petite question. Tout dépend seulement de la date : chaque jour a les siens, même hors connexion. */
 const lignes = (texte: string) =>
@@ -69,7 +70,10 @@ function hasard(texte: string) {
 }
 
 /** Le nom de la tuile où se cache la question de ce jour-là. */
-export const tuileDeLaQuestion = (jour: string) => ETAPES[hasard("tuile" + jour) % ETAPES.length].nom;
+export function tuileDeLaQuestion(jour: string) {
+  const etapes = montre(journal(), "question") ? etapesDe(journal()) : [];
+  return etapes[hasard("tuile" + jour) % etapes.length]?.nom;
+}
 
 export interface Question {
   texte: string;

@@ -146,7 +146,7 @@ def open_mental():
 def leave_welcome():
     # Tout en bas : un bouton à moitié visible se toucherait sur la barre de gestes du téléphone.
     find("C'est parti")
-    for _ in range(4):
+    for _ in range(7):
         adb("shell", "input", "swipe", "270", "900", "270", "250", "700")
     time.sleep(3)
     # Un geste trop lent peut toucher un champ : le clavier couvrirait alors le bouton.
@@ -505,6 +505,32 @@ def protection():
     print("Lien externe ouvert", flush=True)
 
 
+def reminder():
+    """Un rappel demandé pour 21 h arrive à 21 h, app fermée, sans rien dire du journal."""
+    tap(find("Réglages"))
+    tap(find("Rappels"))
+    tap(find("Me rappeler de noter ma journée"))
+    allow = find("Allow", seconds=20, required=False, foreign=True)
+    if allow is not None:
+        tap(allow)
+    find("Certains téléphones")
+    adb("shell", "input", "keyevent", "HOME")
+    adb("shell", "am", "kill", APP)
+    adb("root", check=False)
+    time.sleep(5)
+    adb("shell", "settings", "put", "global", "auto_time", "0")
+    adb("shell", "date $(date +%m%d)2059$(date +%Y).30")
+    for _ in range(40):
+        shown = adb("shell", "dumpsys", "notification", "--noredact").decode(errors="replace")
+        if f"pkg={APP}" in shown:
+            text = re.search(r"android.text=.*?\((.*?)\)\n", shown[shown.index(f"pkg={APP}"):])
+            print("Rappel reçu :", text and text[1], flush=True)
+            return
+        time.sleep(5)
+    print(adb("shell", "date").decode(), adb("shell", "dumpsys alarm | grep -A6 " + APP).decode()[:3000])
+    sys.exit("Le rappel n'est pas arrivé")
+
+
 def widget():
     """Le widget se pose, montre la journée, et ses boutons ouvrent la bonne page."""
     tap(find("Réglages"))
@@ -548,6 +574,7 @@ def widget():
     tap(on_home("Raconte"))
     find("Raconte-moi ta journée")
     print("Et même quand l'app était fermée", flush=True)
+    reminder()
     # Le lendemain, sans ouvrir l'app : l'anneau repart de zéro et le mot change.
     adb("shell", "input", "keyevent", "HOME")
     word = lambda: [label(n) for n in screen() if n.get("package") == APP and label(n)]

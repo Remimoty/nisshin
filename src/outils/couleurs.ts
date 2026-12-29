@@ -1,5 +1,5 @@
 import { THEMES, TUILES } from "../donnees/themes";
-import type { Journal } from "./journal";
+import type { Habitude, Journal } from "./journal";
 
 const PALETTES: Record<string, string[]> = {
   nord: ["#5e81ac", "#88c0d0", "#b48ead", "#bf616a", "#a3be8c", "#81a1c1", "#ebcb8b", "#7b8496"],
@@ -71,3 +71,9 @@ export const couleurDeTuile = (j: Journal, nom: string) => {
 };
 export const couleurDeTheme = (j: Journal, id: string) =>
   paletteActive(j)?.[TUILES.findIndex(t => t.themes.includes(id))] ?? THEMES.find(t => t.id == id)!.couleur;
+
+/** Chaque habitude prend la couleur d'une tuile, dans l'ordre où elle a été créée. */
+export function couleurDHabitude(j: Journal, { id }: Habitude) {
+  const place = (j.hab ?? []).findIndex(h => h.id == id);
+  return couleurDeTuile(j, TUILES[(place + TUILES.length) % TUILES.length].nom);
+}

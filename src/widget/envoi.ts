@@ -1,12 +1,12 @@
 import type { Mouvement } from "../animations/reglage";
 import { lireFinesse } from "../animations/reglage";
-import { ETAPES } from "../donnees/themes";
 import { terminee } from "../outils/avancement";
 import { encreSur, estClair } from "../outils/couleurs";
 import { aujourdhui, decaler } from "../outils/dates";
 import { motDuJour } from "../outils/duJour";
-import { CLES_DE_STYLE, type Journal } from "../outils/journal";
+import { CLES_DE_STYLE, FICTIF, type Journal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
+import { etapesDe } from "../outils/panneaux";
 import { telephone } from "../outils/telephone";
 import { anneau, decor } from "./dessin";
 
@@ -55,19 +55,20 @@ async function photographier(svg: string) {
 
 async function preparer(j: Journal) {
   const jour = aujourdhui(),
-    faites = ETAPES.filter(tuile => terminee(j, jour, tuile)).length,
+    etapes = etapesDe(j),
+    faites = etapes.filter(tuile => terminee(j, jour, tuile)).length,
     mouvement = (j.mouv || "organique") as Mouvement,
     couleurs = teintes(j),
     { quantite, taille } = lireFinesse(),
     dessiner = (part: number) => photographier(anneau({ mouvement, part, quantite, taille, ...couleurs })),
     etat = (n: number) =>
-      n == ETAPES.length
+      n && n == etapes.length
         ? frEn("Journée bouclée", "Day complete")
-        : frEn(`${n} tuiles remplies sur ${ETAPES.length}`, `${n} of ${ETAPES.length} tiles filled`);
+        : frEn(`${n} tuiles remplies sur ${etapes.length}`, `${n} of ${etapes.length} tiles filled`);
   return {
     jour,
     ...couleurs,
-    anneau: await dessiner(faites / ETAPES.length),
+    anneau: await dessiner(faites / (etapes.length || 1)),
     anneauVide: await dessiner(0),
     decor: await photographier(decor({ mouvement, encre: couleurs.encre })),
     etat: etat(faites),
@@ -87,14 +88,14 @@ let dernier = "",
 /** Met le widget à jour si l'avancement, la date, la langue ou l'apparence ont changé. */
 export function actualiserLeWidget(j: Journal) {
   // Absent des anciennes versions de l'app Android.
-  if (!telephone?.widget) return;
+  if (FICTIF || !telephone?.widget) return;
   clearTimeout(attente);
   attente = setTimeout(async () => {
     const jour = aujourdhui(),
       signature = JSON.stringify([
         jour,
         j.lang,
-        ETAPES.map(tuile => terminee(j, jour, tuile)),
+        etapesDe(j).map(tuile => terminee(j, jour, tuile)),
         CLES_DE_STYLE.map(cle => j[cle]),
       ]);
     if (signature == dernier) return;

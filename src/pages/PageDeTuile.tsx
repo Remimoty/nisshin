@@ -5,7 +5,7 @@ import { EnTete } from "../composants/EnTete";
 import { Evolution } from "../composants/Evolution";
 import { Extraits } from "../composants/Extraits";
 import { Musique } from "../composants/Musique";
-import { CHAMPS_PRINCIPAUX, ETAPES, themeDe, type Theme, type Tuile } from "../donnees/themes";
+import { themeDe, type Theme, type Tuile } from "../donnees/themes";
 import { essentielRempli, terminee, toutRempli } from "../outils/avancement";
 import { couleurDeTheme } from "../outils/couleurs";
 import { decaler, enDuree } from "../outils/dates";
@@ -14,17 +14,18 @@ import { champsReplies, modifier, reponses, sommeil, useJournal } from "../outil
 import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { allerAEtape, basculerCourbe, estEnSaisie, useNavigation } from "../outils/navigation";
+import { champsDe, etapesDe, montre, type TuileVisible } from "../outils/panneaux";
 import { EnCours } from "./Bibliotheque";
 import { Question } from "./Question";
 import { Statistiques } from "./Statistiques";
 
 /** Une tuile ouverte : ses champs à remplir, ou ses courbes. */
-export function PageDeTuile({ tuile }: { tuile: Tuile }) {
+export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
   const j = useJournal(),
     { jour, courbe, etape } = useNavigation();
   return (
     <>
-      <EnTete page={tuile.nom}>
+      <EnTete page={tuile.nom} titre={tuile.titre}>
         <Musique />
         <BoutonIcone
           icone={courbe ? "Saisie" : "Courbe"}
@@ -32,7 +33,7 @@ export function PageDeTuile({ tuile }: { tuile: Tuile }) {
           onClick={basculerCourbe}
         />
       </EnTete>
-      {tuile.nom == "Découvertes" && !courbe && <EnCours />}
+      {tuile.nom == "Découvertes" && !courbe && montre(j, "biblio") && <EnCours />}
       {tuile.themes.map(id => (
         <Panneau key={id} couleur={couleurDeTheme(j, id)} marge>
           {tuile.themes.length > 1 && <h3 className="ttl">{tr(themeDe(id).nom)}</h3>}
@@ -61,9 +62,7 @@ function SaisieDuTheme({ theme, jour }: { theme: Theme; jour: string }) {
     // Rien ne se replie pendant qu'on écrit : le champ sauterait sous le doigt. On attend le prochain appui.
     [figes, setFiges] = useState<string[] | null>(null),
     replies = figes ?? champsReplies(j, jour, id),
-    estPrincipal = (nom: string) => CHAMPS_PRINCIPAUX[id].includes(nom),
-    principaux = theme.champs.filter(c => estPrincipal(c.nom)),
-    autres = theme.champs.filter(c => !estPrincipal(c.nom));
+    { principaux, autres } = champsDe(j, id);
   return (
     <div
       style={{ display: "contents" }}
@@ -160,7 +159,8 @@ function Parcours({ tuile, etape }: { tuile: Tuile; etape: number }) {
   const j = useJournal(),
     { jour, courbe } = useNavigation(),
     [depart] = useState(j),
-    derniere = etape == ETAPES.length - 1,
+    combien = etapesDe(j).length,
+    derniere = etape == combien - 1,
     // On n'enchaîne que si la personne vient de remplir quelque chose sur cette tuile.
     onEnchaine = j !== depart && !courbe && essentielRempli(j, jour, tuile),
     attente = toutRempli(j, jour, tuile) ? 2000 : 8000;
@@ -187,7 +187,7 @@ function Parcours({ tuile, etape }: { tuile: Tuile; etape: number }) {
         <span style={{ alignSelf: "center" }}>
           {etape + 1}
           {frEn(" sur ", " of ")}
-          {ETAPES.length}
+          {combien}
         </span>
       </div>
       {onEnchaine && <p>{tr("Essentiel rempli, la suite arrive. Touche l'écran pour rester.")}</p>}

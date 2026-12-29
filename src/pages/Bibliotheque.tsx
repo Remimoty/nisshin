@@ -81,21 +81,19 @@ export function Bibliotheque() {
       </div>
       {finies.length > 0 && <Finies key={type} liste={finies} ouvrir={setOuverte} />}
       {choisie && (
-        <Volet fermer={fermer}>
-          <div className="card" style={teinte(COULEUR)}>
-            <Fiche oeuvre={choisie} place={ouverte!} options={["Terminé", "Arrêté", "Reprendre"]} />
-            <Note oeuvre={choisie} place={ouverte!} />
-            <div className="chips">
-              <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
-              <Bouton
-                onClick={() => {
-                  supprimer(ouverte!);
-                  if (aConfirmer == ouverte) setOuverte(null);
-                }}
-              >
-                {tr(aConfirmer == ouverte ? "Confirmer la suppression" : "Supprimer")}
-              </Bouton>
-            </div>
+        <Volet fermer={fermer} style={teinte(COULEUR)}>
+          <Fiche oeuvre={choisie} place={ouverte!} options={["Terminé", "Arrêté", "Reprendre"]} />
+          <Note oeuvre={choisie} place={ouverte!} />
+          <div className="chips">
+            <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
+            <Bouton
+              onClick={() => {
+                supprimer(ouverte!);
+                if (aConfirmer == ouverte) setOuverte(null);
+              }}
+            >
+              {tr(aConfirmer == ouverte ? "Confirmer la suppression" : "Supprimer")}
+            </Bouton>
           </div>
         </Volet>
       )}

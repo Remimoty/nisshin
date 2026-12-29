@@ -11,12 +11,15 @@ type Affiches = Record<string, string>;
 
 function charger(): Affiches {
   try {
-    return JSON.parse(seRappeler("affiches") ?? "{}");
+    const lues: Affiches = JSON.parse(seRappeler("affiches") ?? "{}");
+    // Celles qu'on n'avait pas trouvées ont une nouvelle chance à chaque lancement.
+    return Object.fromEntries(Object.entries(lues).filter(([, adresse]) => adresse));
   } catch {
     return {};
   }
 }
-const affiches = creerMagasin({ actives: seRappeler("avecAffiches") == "1", trouvees: charger() });
+type Etat = "" | "cherche" | "pause" | "horsLigne";
+const affiches = creerMagasin({ actives: seRappeler("avecAffiches") == "1", trouvees: charger(), etat: "" as Etat });
 export const useAffiches = affiches.utiliser;
 export function activerLesAffiches(oui: boolean) {
   retenir("avecAffiches", oui ? 1 : 0);
@@ -64,8 +67,10 @@ async function chercherUnLot(oeuvres: Oeuvre[]): Promise<Affiches> {
     });
   const reponse = await fetch(adresse, { signal: AbortSignal.timeout(15_000) });
   if (!reponse.ok) throw Error(String(reponse.status));
-  const { query = {} } = (await reponse.json()) as Reponse,
-    pages = new Map(query.pages?.map(p => [p.title, p])),
+  // Trop de demandes, Wikipédia peut aussi répondre « 200 » avec une erreur dedans : ce n'est pas « aucune affiche ».
+  const { query } = (await reponse.json()) as Reponse;
+  if (!query?.pages) throw Error("réponse sans page");
+  const pages = new Map(query.pages?.map(p => [p.title, p])),
     renvois = new Map([...(query.normalized ?? []), ...(query.redirects ?? [])].map(r => [r.from, r.to]));
   const suivre = (nom: string) => {
     for (let n = 0; n < 4 && renvois.has(nom); n++) nom = renvois.get(nom)!;
@@ -85,13 +90,17 @@ async function chercherUnLot(oeuvres: Oeuvre[]): Promise<Affiches> {
 let attente: Oeuvre[] = [],
   enCours = false,
   repriseA = 0;
+/** Wikipédia demande une pause, ou il n'y a pas de réseau. */
+const PAUSE = 45_000;
 
 /** Cherche les affiches qui manquent parmi celles qu'on regarde. Un lot à la fois, et une pause si Wikipédia le demande. */
 export async function chercherLesAffiches(regardees: Oeuvre[]) {
   if (!affiches.lire().actives) return;
   attente = regardees.filter(o => !o.img && affiches.lire().trouvees[cleDe(o)] == null);
-  if (enCours || Date.now() < repriseA) return;
+  if (enCours || !attente.length || Date.now() < repriseA) return;
   enCours = true;
+  affiches.changer({ etat: "cherche" });
+  let etat: Etat = "";
   while (attente.length) {
     const lot = attente.splice(0, PAR_LOT);
     try {
@@ -99,9 +108,12 @@ export async function chercherLesAffiches(regardees: Oeuvre[]) {
       affiches.changer({ trouvees });
       retenir("affiches", JSON.stringify(trouvees));
     } catch {
-      repriseA = Date.now() + 60_000;
+      repriseA = Date.now() + PAUSE;
+      etat = navigator.onLine ? "pause" : "horsLigne";
+      setTimeout(() => void chercherLesAffiches(regardees), PAUSE + 500);
       break;
     }
   }
   enCours = false;
+  affiches.changer({ etat });
 }

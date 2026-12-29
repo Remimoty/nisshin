@@ -1,0 +1,6 @@
+<!-- Le logo en un seul ton, comme Android le demande pour une notification. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32">
+    <path android:fillColor="#FFF" android:pathData="M16,16m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+    <path android:strokeColor="#FFF" android:strokeWidth="2.8" android:strokeLineCap="round" android:pathData="M25,7a13,13 0,1 0,4 10" />
+</vector>

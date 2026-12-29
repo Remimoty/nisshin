@@ -27,3 +27,12 @@ const agenda = creerMagasin({ lu: lire(), a: Date.now() });
 export const useAgenda = () => agenda.utiliser().lu;
 /** Relit l'agenda ; sert aussi à faire disparaître un événement qui vient de finir. */
 export const relireAgenda = () => telephone && agenda.ecrire({ lu: lire(), a: Date.now() });
+
+/** Les événements d'un autre jour ; rien tant que l'agenda n'est pas autorisé, ou avec une ancienne version de l'app. */
+export function evenementsDu(jour: string): Evenement[] {
+  try {
+    return (telephone?.agendaDu && (JSON.parse(telephone.agendaDu(jour)) as Agenda).evenements) || [];
+  } catch {
+    return [];
+  }
+}

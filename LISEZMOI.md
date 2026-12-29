@@ -6,7 +6,8 @@ Android (APK) et sur iPhone (page web à installer). Tout reste sur le télépho
 L'app n'est pas publique : elle se donne par une adresse secrète, hébergée par Cloudflare Pages.
 
 - **iPhone :** l'adresse elle-même, à ouvrir dans Safari.
-- **Android :** la même, suivie de `/nisshin.apk`.
+- **Android :** `https://apk.` + le secret + `.pages.dev/nisshin.apk`. Cette adresse ne contient que l'APK : le lien télécharge
+  toujours. L'APK reste aussi joint à la page.
 
 L'adresse n'est écrite nulle part ici : c'est `https://` + le secret GitHub `NISSHIN_ADRESSE` + `.pages.dev`.
 
@@ -25,7 +26,7 @@ La page est écrite en TypeScript avec React ; Motion fait les animations. Un fi
 | `src/sons` | la musique Nisshin (calculée, sans fichier audio) et les sons au toucher |
 | `src/widget` | les images du widget Android |
 | `src/style` | les couleurs et les styles |
-| `android/app` | l'enveloppe Android en Java : micro, agenda, verrou, Google Drive |
+| `android/app` | l'enveloppe Android en Java : micro, agenda, rappels, verrou, Google Drive |
 | `android/widget` | le widget de l'écran d'accueil |
 | `essais` | les essais automatiques, sur navigateur et sur Android simulé |
 
@@ -37,6 +38,10 @@ Pour changer…
 | un mot du jour ou sa phrase | `src/donnees/mots-francais.txt`, une ligne par mot |
 | une traduction | `src/donnees/anglais.txt` |
 | ce qu'une courbe montre | `src/donnees/statistiques.ts` |
+| les questions de la version rapide | `src/outils/panneaux.ts` |
+| une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
+| les tableaux à l'encre | `src/animations/tableau.ts` |
+| les données fictives | `src/donnees/fictif.ts` |
 | les choix d'un réglage | `src/donnees/reglages.ts` |
 | la façon de trier un récit | `src/donnees/regles.ts` |
 
@@ -57,6 +62,8 @@ Pour changer…
 - La dictée passe par le service vocal du téléphone, souvent celui de Google.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
 - Le widget ne contient que l'avancement de la journée et le mot du jour.
+- Un rappel ne montre qu'une phrase toute faite, jamais le journal. C'est `Rappel.java` qui le pose.
+- Les données fictives ont leur propre place : le vrai journal n'est alors ni lu, ni changé, ni copié.
 - Une sauvegarde relue est triée champ par champ (`src/outils/nettoyage.ts`) avant d'entrer dans l'app.
 - La clé qui signe l'APK n'est pas dans ce dépôt : c'est le secret GitHub `NISSHIN_CLE`.
 

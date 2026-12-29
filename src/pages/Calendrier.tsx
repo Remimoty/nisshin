@@ -1,0 +1,261 @@
+import { useState } from "react";
+import { Bouton, BoutonIcone, Choix, Icone, teinte } from "../composants/Base";
+import { EnTete } from "../composants/EnTete";
+import { joursNotes, resumeDuJour, vuesDuCalendrier, type Vue } from "../outils/bilan";
+import { evenementsDu } from "../outils/agenda";
+import { couleurDeTheme, couleurDHabitude } from "../outils/couleurs";
+import { aujourdhui, decaler, heureEtMinute, jourEcrit, moisDe, nomDuMois } from "../outils/dates";
+import { faite } from "../outils/habitudes";
+import { useJournal } from "../outils/journal";
+import { frEn, langue, tr } from "../outils/langue";
+import { useGarde } from "../outils/magasin";
+import { CALENDRIER, choisirJour, ouvrir, useNavigation } from "../outils/navigation";
+import { Segment } from "./reglages/Menu";
+import { Tendances } from "./Tendances";
+
+type Partie = "mois" | "annee" | "tendances";
+
+/** Ma vie vue de plus loin : le mois, l'année, et ce qui en ressort. */
+export function Calendrier() {
+  const [partie, setPartie] = useGarde<Partie>("partie du calendrier", "mois"),
+    j = useJournal(),
+    { jour } = useNavigation(),
+    [mois, setMois] = useState(moisDe(jour)),
+    [cle, setCle] = useGarde("vue du calendrier", ""),
+    vues = vuesDuCalendrier(j),
+    vue = vues.find(v => v.cle == cle) ?? vues[0];
+  return (
+    <>
+      <EnTete page={CALENDRIER} />
+      <Segment
+        options={[
+          ["mois", "Mois"],
+          ["annee", "Année"],
+          ["tendances", "Tendances"],
+        ]}
+        valeur={partie}
+        choisir={setPartie}
+      />
+      {partie == "tendances" ? (
+        <Tendances />
+      ) : (
+        <div className="g panel" style={teinte(vue.couleur, { marginTop: 12 })}>
+          <div className="couleurs">
+            <Choix options={vues.map(v => [v.cle, v.nom] as const)} valeur={vue.cle} choisir={setCle} />
+          </div>
+          {partie == "mois" ? (
+            <Mois mois={mois} setMois={setMois} vue={vue} />
+          ) : (
+            <Annee
+              annee={+mois.slice(0, 4)}
+              changer={n => setMois(n + mois.slice(4))}
+              vue={vue}
+              choisir={m => {
+                setMois(m);
+                setPartie("mois");
+              }}
+            />
+          )}
+          <div className="echelle" aria-hidden="true">
+            <small>{tr("moins")}</small>
+            {[0.1, 0.35, 0.6, 0.85, 1].map(p => (
+              <i key={p} style={{ background: nuance(p) }} />
+            ))}
+            <small>{tr("plus")}</small>
+          </div>
+        </div>
+      )}
+      {partie == "mois" && <Jour />}
+    </>
+  );
+}
+
+const nuance = (part: number) => `color-mix(in srgb, var(--c) ${Math.round(14 + part * 86)}%, transparent)`;
+
+/** Les jours d'un mois, précédés des cases vides avant le premier. */
+function casesDuMois(mois: string) {
+  const premier = mois + "-01",
+    vides = (new Date(premier + "T12:00").getDay() + 6) % 7,
+    jours: string[] = [];
+  for (let d = premier; moisDe(d) == mois; d = decaler(d, 1)) jours.push(d);
+  return [...Array.from({ length: vides }, () => null), ...jours];
+}
+
+const moisSuivant = (mois: string, n: number) => {
+  const date = new Date(mois + "-15T12:00");
+  date.setMonth(date.getMonth() + n);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+};
+
+function Entre({
+  titre,
+  avant,
+  apres,
+  detail,
+}: {
+  titre: string;
+  avant: () => void;
+  apres: () => void;
+  detail: string;
+}) {
+  return (
+    <div className="entre">
+      <BoutonIcone icone="Retour" nom={tr("Avant")} onClick={avant} />
+      <div>
+        <h3>{titre}</h3>
+        <small>{detail}</small>
+      </div>
+      <BoutonIcone icone="Avancer" nom={tr("Après")} onClick={apres} />
+    </div>
+  );
+}
+
+const notes = (n: number) =>
+  frEn(`${n} jour${n > 1 ? "s" : ""} noté${n > 1 ? "s" : ""}`, `${n} day${n > 1 ? "s" : ""} written`);
+
+function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) => void; vue: Vue }) {
+  const j = useJournal(),
+    { jour } = useNavigation(),
+    // Une semaine quelconque commençant un lundi, pour écrire L M M J V S D dans la bonne langue.
+    lettres = Array.from({ length: 7 }, (_, i) =>
+      new Date(2024, 0, 1 + i).toLocaleDateString(langue(), { weekday: "narrow" }),
+    );
+  return (
+    <>
+      <Entre
+        titre={nomDuMois(mois)}
+        avant={() => setMois(moisSuivant(mois, -1))}
+        apres={() => setMois(moisSuivant(mois, 1))}
+        detail={notes(joursNotes(j, mois))}
+      />
+      <div className="mois">
+        {lettres.map((lettre, i) => (
+          <small key={i}>{lettre}</small>
+        ))}
+        {casesDuMois(mois).map((d, i) => {
+          if (!d) return <span key={i} />;
+          const part = vue.part(d);
+          return (
+            <button
+              key={d}
+              type="button"
+              className={(d == jour ? "choisi" : "") + (d == aujourdhui() ? " ce-jour" : "")}
+              aria-label={jourEcrit(d)}
+              aria-pressed={d == jour}
+              style={part == null ? undefined : { background: nuance(part) }}
+              onClick={() => choisirJour(d)}
+            >
+              {+d.slice(8)}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Annee({
+  annee,
+  changer,
+  vue,
+  choisir,
+}: {
+  annee: number;
+  changer: (annee: number) => void;
+  vue: Vue;
+  choisir: (mois: string) => void;
+}) {
+  const j = useJournal();
+  return (
+    <>
+      <Entre
+        titre={String(annee)}
+        avant={() => changer(annee - 1)}
+        apres={() => changer(annee + 1)}
+        detail={notes(joursNotes(j, String(annee)))}
+      />
+      <div className="annee">
+        {Array.from({ length: 12 }, (_, i) => {
+          const mois = `${annee}-${String(i + 1).padStart(2, "0")}`;
+          return (
+            <button key={mois} type="button" aria-label={nomDuMois(mois)} onClick={() => choisir(mois)}>
+              <small>{nomDuMois(mois, true)}</small>
+              <span>
+                {casesDuMois(mois).map((d, i) => {
+                  const part = d && vue.part(d);
+                  return (
+                    <i key={i} className={d ? "" : "vide"} style={part ? { background: nuance(part) } : undefined} />
+                  );
+                })}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/** Tout ce qui est gardé du jour choisi. */
+function Jour() {
+  const j = useJournal(),
+    { jour } = useNavigation(),
+    themes = resumeDuJour(j, jour),
+    habitudes = (j.hab ?? []).filter(h => faite(j, h, jour)),
+    evenements = evenementsDu(jour),
+    rencontres = j.meet?.[jour] ?? [],
+    recits = j.told?.[jour] ?? [];
+  return (
+    <div className="g panel" style={teinte("#8b6fc0", { marginTop: 12 })}>
+      <h3>{jourEcrit(jour)}</h3>
+      {habitudes.length > 0 && (
+        <div className="chips">
+          {habitudes.map(h => (
+            <span key={h.id} className="chip" style={teinte(couleurDHabitude(j, h))}>
+              {h.ico} {h.nom}
+            </span>
+          ))}
+        </div>
+      )}
+      {evenements.map((e, i) => (
+        <p key={i} className="avec-icone">
+          <Icone nom="Calendrier" />
+          {(e.jour ? "" : heureEtMinute(e.debut) + " · ") + (e.titre || frEn("(sans titre)", "(untitled)"))}
+        </p>
+      ))}
+      {rencontres.length > 0 && (
+        <p className="avec-icone">
+          <Icone nom="Cercle" />
+          {[...new Set(rencontres.map(r => r.name))].join(", ")}
+        </p>
+      )}
+      {recits.map((r, i) => (
+        <p key={i} className="recit">
+          « {r.x} »
+        </p>
+      ))}
+      {themes.map(({ id, nom, lignes }) => (
+        <details key={id} style={teinte(couleurDeTheme(j, id))}>
+          <summary>
+            <span>{tr(nom)}</span>
+            <small>{lignes[0].filter(Boolean).join(" : ")}</small>
+          </summary>
+          <dl>
+            {lignes.map(([question, reponse], i) => (
+              <div key={i}>
+                <dt>{question}</dt>
+                <dd>{reponse || "✓"}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      ))}
+      {!themes.length && !habitudes.length && !recits.length && (
+        <p>{tr(jour > aujourdhui() ? "Pas encore vécu." : "Rien de noté ce jour-là.")}</p>
+      )}
+      <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => ouvrir(null)}>
+        {tr("Remplir ou corriger cette journée")}
+      </Bouton>
+    </div>
+  );
+}

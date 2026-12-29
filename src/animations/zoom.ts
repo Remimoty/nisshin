@@ -6,8 +6,8 @@ interface Vue {
   x: number;
   y: number;
 }
-const ENTIERE: Vue = { echelle: 1, x: 0, y: 0 },
-  PLUS_PRES = 6;
+const ENTIERE: Vue = { echelle: 1, x: 0, y: 0 };
+export const PLUS_PRES = 6;
 export const vueEntiere = () => garder("vue de la carte", ENTIERE);
 
 /** Pincer zoome là où sont les doigts ; un seul doigt déplace la carte une fois zoomée. La page, elle, ne bouge pas. */

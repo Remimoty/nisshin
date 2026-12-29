@@ -5,13 +5,16 @@ import { useAgenda } from "../../outils/agenda";
 import { modifier, useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { telephone } from "../../outils/telephone";
+import { rappelsActifs, useRappels } from "../../outils/rappels";
 import { Famille, Menu, Rangee } from "./Menu";
 import { AgendaGoogle, VilleDeLaMeteo } from "./Meteo";
+import { Rappels } from "./Rappels";
 
-/** Qui je suis : prénom, ville, agenda et widget. */
+/** Qui je suis : prénom, ville, agenda, rappels et widget. */
 export function Moi() {
   const { city } = useJournal(),
-    agenda = useAgenda();
+    agenda = useAgenda(),
+    { heures } = useRappels();
   return (
     <Famille>
       <Rangee nom="Prénom">
@@ -25,6 +28,9 @@ export function Moi() {
           <AgendaGoogle />
         </Menu>
       )}
+      <Menu nom="Rappels" valeur={rappelsActifs() ? heures.join(" · ") : tr("Aucun")}>
+        <Rappels />
+      </Menu>
       {telephone?.widgetPoser && (
         <Menu nom="Widget">
           <PoserLeWidget />

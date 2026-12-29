@@ -580,21 +580,21 @@ body[data-p="mono"][data-s="mono"]:before {
 .card h3 {
   margin: 10px 0 4px;
 }
-.card > small {
+.defile > small {
   color: var(--soft);
 }
-.card > input + input {
+.defile > input + input {
   margin-top: 10px;
 }
-.card > .lab {
+.defile > .lab {
   display: block;
   margin-top: 14px;
 }
-.card > .chips {
+.defile > .chips {
   margin-top: 10px;
 }
-.card > textarea,
-.card > input {
+.defile > textarea,
+.defile > input {
   width: 100%;
   box-sizing: border-box;
 }

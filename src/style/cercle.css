@@ -47,20 +47,31 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: #0006;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: #0008;
   animation: apparaitre 0.2s;
 }
 .fond-de-fiche .card {
+  position: relative;
+  display: flex;
   width: 100%;
-  max-width: 460px;
-  max-height: 82dvh;
+  max-width: 440px;
+  max-height: min(82dvh, 720px);
   margin: 0;
-  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: 24px 24px 0 0;
+  padding: 0;
+  border: 1.6px solid var(--c);
+  border-radius: 24px;
   background: color-mix(in srgb, var(--c) 9%, var(--bg));
   animation: monter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* C'est l'intérieur qui défile : le cadre, lui, reste entier. */
+.defile {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
 }
 @keyframes apparaitre {
   from {
@@ -275,5 +286,17 @@
 }
 .poussiere {
   stroke: var(--ink);
+  opacity: 0.35;
+}
+.fin {
+  position: sticky;
+  bottom: -18px;
+  z-index: 1;
+  margin: 14px -18px -18px;
+  padding: 10px 18px 16px;
+  background: color-mix(in srgb, var(--c) 9%, var(--bg));
+  border-radius: 0 0 22px 22px;
+}
+.zoomer .btn:disabled {
   opacity: 0.35;
 }

@@ -19,7 +19,7 @@ export interface Place {
 
 /** Taille de bulle pour chaque priorité, de 1 (petite) à 3 (grande). */
 const TAILLES = [0.72, 1, 1.32];
-export const prioriteDe = ({ prio }: Personne) => Math.max(1, Math.min(3, prio ?? 2));
+export const prioriteDe = ({ prio }: Partial<Personne>) => Math.max(1, Math.min(3, prio ?? 2));
 
 /** Le premier rang de bulles autour de « moi », et l'écart entre deux rangs. */
 const PREMIER_RANG = 134,

@@ -7,13 +7,15 @@ import { animerLaPage } from "./animations/pages";
 import { useBienvenue, useOuverture } from "./animations/reglage";
 import { GuideIphone } from "./composants/GuideIphone";
 import { Menu } from "./composants/Menu";
-import { ETAPES, TUILES } from "./donnees/themes";
 import { appliquerApparence } from "./outils/apparence";
-import { useJournal } from "./outils/journal";
+import { FICTIF, journal, useJournal } from "./outils/journal";
+import { tr } from "./outils/langue";
 import {
   allerAEtape,
   BIBLIOTHEQUE,
+  CALENDRIER,
   CERCLE,
+  HABITUDES,
   lieu,
   ouvrir,
   RACONTE,
@@ -22,11 +24,16 @@ import {
   tuileDe,
   useNavigation,
 } from "./outils/navigation";
+import { etapesDe, tuilesDe } from "./outils/panneaux";
+import { envoyerLesRappels } from "./outils/rappels";
 import { Accueil } from "./pages/Accueil";
 import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
+import { Calendrier } from "./pages/Calendrier";
 import { Cercle } from "./pages/Cercle";
+import { Habitudes } from "./pages/Habitudes";
 import { PageDeTuile } from "./pages/PageDeTuile";
+import { quitterLeFictif } from "./outils/fictif";
 import { Raconte, useRecit } from "./pages/Raconte";
 import { Reglages } from "./pages/Reglages";
 import { Tuiles } from "./pages/Tuiles";
@@ -48,7 +55,10 @@ export function App() {
     appliquerApparence(j, vue);
     preparerLaMatiere();
   }, [j, vue]);
-  useEffect(() => actualiserLeWidget(j), [j]);
+  useEffect(() => {
+    actualiserLeWidget(j);
+    envoyerLesRappels(j);
+  }, [j]);
   useAnimationDePage(accueil ? "accueil" : page + (courbe ? " courbe" : ""), rang({ accueil, page }));
   useEffect(() => {
     addEventListener("touchstart", debutDuGlissement, { passive: true });
@@ -68,6 +78,11 @@ export function App() {
     <>
       {/* Rien n'est touchable ni lu derrière l'animation d'ouverture. */}
       <main id="app" inert={ouvertureEnCours}>
+        {FICTIF && (
+          <button type="button" className="fictif" onClick={quitterLeFictif}>
+            {tr("Données fictives · revenir à mon journal")}
+          </button>
+        )}
         {accueil ? (
           <Accueil />
         ) : page == null ? (
@@ -78,6 +93,10 @@ export function App() {
           <Cercle />
         ) : page == BIBLIOTHEQUE ? (
           <Bibliotheque />
+        ) : page == CALENDRIER ? (
+          <Calendrier />
+        ) : page == HABITUDES ? (
+          <Habitudes />
         ) : page == REGLAGES ? (
           <Reglages />
         ) : (
@@ -113,15 +132,16 @@ function debutDuGlissement(e: TouchEvent) {
 }
 function finDuGlissement(e: TouchEvent) {
   const { page, etape } = lieu(),
-    place = TUILES.findIndex(t => t.nom == page),
+    tuiles = tuilesDe(journal()),
+    place = tuiles.findIndex(t => t.nom == page),
     { clientX, clientY } = e.changedTouches[0];
   if (!depart || place < 0) return;
   const dx = clientX - depart.x;
   if (Math.abs(dx) < 80 || Math.abs(clientY - depart.y) > 50) return;
   const voisine = place + (dx < 0 ? 1 : -1);
-  if (!TUILES[voisine]) return;
-  if (etape != null && voisine < ETAPES.length) allerAEtape(voisine);
-  else ouvrir(TUILES[voisine].nom);
+  if (!tuiles[voisine]) return;
+  if (etape != null && voisine < etapesDe(journal()).length) allerAEtape(voisine);
+  else ouvrir(tuiles[voisine].nom);
 }
 
 /** Un son, et des grains, de l'encre ou des gouttes jaillissent sous le doigt. L'orbe a déjà sa propre réaction. */

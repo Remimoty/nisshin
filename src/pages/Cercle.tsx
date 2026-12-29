@@ -59,7 +59,12 @@ export function Cercle() {
         )}
       </div>
       {ouverte && (
-        <Volet fermer={fermer}>
+        <Volet
+          fermer={fermer}
+          style={teinte(
+            COULEURS_DES_LIENS[(selection.ajout ? selection.ajout.rel : lienDe(personne!)) ?? ""] ?? COULEUR,
+          )}
+        >
           {selection.ajout ? (
             <Ajout ajout={selection.ajout} changer={changer} />
           ) : (
@@ -94,52 +99,80 @@ function ChoixDuLien({ lien, choisir }: { lien: string | null; choisir: (lien: s
 
 type Changer = (partie: Partial<Selection>) => void;
 
-function Ajout({ ajout, changer }: { ajout: NonNullable<Selection["ajout"]>; changer: Changer }) {
+function Ajout({ ajout, changer }: { ajout: Partial<Personne>; changer: Changer }) {
   const { people = [] } = useJournal(),
     [message, setMessage] = useState(""),
-    ecrire = (partie: Partial<typeof ajout>) => changer({ ajout: { ...ajout, ...partie } });
+    [plus, setPlus] = useState(false),
+    ecrire = (partie: Partial<Personne>) => {
+      setMessage("");
+      changer({ ajout: { ...ajout, ...partie } });
+    };
   const ajouter = () => {
-    const nom = ajout.nom.trim(),
-      role = ajout.role.trim(),
-      { lien } = ajout;
-    if (!nom) return setMessage("Écris un prénom.");
-    if (!lien) return setMessage("Choisis un lien.");
-    if (people.some(p => memeNom(p.name, nom))) return setMessage("Ce prénom est déjà dans ton cercle.");
-    modifier(j => void (j.people ??= []).push({ name: nom, rel: lien, ...(role && { role }) }));
-    // La fiche s'ouvre aussitôt, pour y mettre une photo ou la suite.
-    changer({ ajout: null, personne: nom });
+    const name = ajout.name?.trim();
+    if (!name) return setMessage("Écris un prénom.");
+    if (!ajout.rel) return setMessage("Choisis un lien.");
+    if (people.some(p => memeNom(p.name, name))) return setMessage("Ce prénom est déjà dans ton cercle.");
+    modifier(j => void (j.people ??= []).push({ ...ajout, name }));
+    changer({ ajout: null });
   };
   return (
-    <div className="card" style={teinte(COULEURS_DES_LIENS[ajout.lien ?? ""] ?? COULEUR)}>
+    <>
       <h3>{tr("Ajouter quelqu’un")}</h3>
       <Saisie
         autoFocus
-        valeur={ajout.nom}
-        saisir={nom => ecrire({ nom })}
+        valeur={ajout.name}
+        saisir={name => ecrire({ name })}
         placeholder={tr("Prénom ou surnom")}
         aria-label={tr("Prénom ou surnom")}
       />
-      <Saisie
-        valeur={ajout.role}
-        saisir={role => ecrire({ role })}
-        placeholder={tr("Son rôle : mère, collègue, coach…")}
-        aria-label={tr("Son rôle")}
-      />
-      <ChoixDuLien
-        lien={ajout.lien}
-        choisir={lien => {
-          ecrire({ lien });
-          setMessage("");
-        }}
-      />
+      <ChoixDuLien lien={ajout.rel ?? null} choisir={rel => ecrire({ rel })} />
+      {plus && (
+        <>
+          <Portrait personne={{ ...ajout, name: ajout.name ?? "" }} ecrire={ecrire} />
+          <Priorite personne={ajout} ecrire={ecrire} />
+          <Details personne={ajout} ecrire={ecrire} />
+        </>
+      )}
       <Message>{tr(message)}</Message>
-      <div className="chips">
+      <div className="chips fin">
         <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
+        <Bouton onClick={() => setPlus(!plus)}>{tr(plus ? "Moins" : "Plus d’infos")}</Bouton>
         <Bouton onClick={() => changer({ ajout: null })}>{tr("Annuler")}</Bouton>
       </div>
-    </div>
+    </>
   );
 }
+
+type Ecrire = (partie: Partial<Personne>) => void;
+
+const Priorite = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ecrire }) => (
+  <>
+    <label className="lab">{tr("Place dans mon cercle")}</label>
+    <Choix
+      options={[
+        [1, tr("Petite")],
+        [2, tr("Normale")],
+        [3, tr("Grande")],
+      ]}
+      valeur={prioriteDe(personne)}
+      choisir={prio => ecrire({ prio })}
+    />
+  </>
+);
+
+const Details = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ecrire }) => (
+  <>
+    <Ligne
+      nom="Son rôle"
+      aide="Mère, collègue, coach…"
+      valeur={personne.role}
+      ecrire={role => ecrire({ role: role.trim() })}
+    />
+    <Ligne nom="Depuis quand" valeur={personne.since} ecrire={since => ecrire({ since })} />
+    <Ligne nom="Contexte de la rencontre" zone valeur={personne.ctx} ecrire={ctx => ecrire({ ctx })} />
+    <Ligne nom="Moments marquants" zone valeur={personne.marks} ecrire={marks => ecrire({ marks })} />
+  </>
+);
 
 function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien: string | null; changer: Changer }) {
   const j = useJournal(),
@@ -172,21 +205,11 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
     changer({ personne: null });
   };
   return (
-    <div className="card" style={teinte(COULEURS_DES_LIENS[lienDe(personne)])}>
+    <>
       <h3>{personne.name}</h3>
       <small>{[personne.role, nomDuLien(lienDe(personne))].filter(Boolean).join(" · ")}</small>
       <Portrait personne={personne} ecrire={ecrire} />
-      <label className="lab">{tr("Place dans mon cercle")}</label>
-      <Choix
-        options={[
-          [1, tr("Petite")],
-          [2, tr("Normale")],
-          [3, tr("Grande")],
-        ]}
-        valeur={prioriteDe(personne)}
-        choisir={prio => ecrire({ prio })}
-        couleur={COULEURS_DES_LIENS[lienDe(personne)]}
-      />
+      <Priorite personne={personne} ecrire={ecrire} />
       <ChoixDuLien
         lien={lienDe(personne)}
         choisir={rel => {
@@ -195,30 +218,25 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
           if (lien) changer({ lien: rel });
         }}
       />
-      <Ligne nom="Son rôle" valeur={personne.role} ecrire={t => ecrire({ role: t.trim() })} />
-      <div className="chips">
-        <Bouton onClick={() => setPlus(!plus)}>{tr(plus ? "Moins" : "Plus d’infos")}</Bouton>
-      </div>
       {plus && (
         <>
           <Prenom nom={personne.name} renommer={renommer} />
-          <Ligne nom="Depuis quand" valeur={personne.since} ecrire={since => ecrire({ since })} />
-          <Ligne nom="Contexte de la rencontre" zone valeur={personne.ctx} ecrire={ctx => ecrire({ ctx })} />
-          <Ligne nom="Moments marquants" zone valeur={personne.marks} ecrire={marks => ecrire({ marks })} />
+          <Details personne={personne} ecrire={ecrire} />
         </>
       )}
-      <div className="chips">
+      <div className="chips fin">
         <Bouton onClick={() => changer({ personne: null })}>{tr("Fermer")}</Bouton>
+        <Bouton onClick={() => setPlus(!plus)}>{tr(plus ? "Moins" : "Plus d’infos")}</Bouton>
         <Bouton onClick={supprimer}>{tr(aConfirmer ? "Confirmer la suppression" : "Supprimer")}</Bouton>
       </div>
-    </div>
+    </>
   );
 }
 
 const SYMBOLES = "❤️,⭐,🏠,👩,👨,👵,👴,👶,🐶,🐱,🎸,🎬,📷,🏎️,🎮,⚽,💼,📚,🍀,🌙".split(",");
 
 /** Une photo ou un petit symbole, à la place des initiales. */
-function Portrait({ personne, ecrire }: { personne: Personne; ecrire: (partie: Partial<Personne>) => void }) {
+function Portrait({ personne, ecrire }: { personne: Personne; ecrire: Ecrire }) {
   const [ouvert, setOuvert] = useState(false),
     [message, setMessage] = useState("");
   const choisir = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -270,11 +288,13 @@ function Portrait({ personne, ecrire }: { personne: Personne; ecrire: (partie: P
 
 function Ligne({
   nom,
+  aide,
   valeur,
   ecrire,
   zone,
 }: {
   nom: string;
+  aide?: string;
   valeur: string | undefined;
   ecrire: (texte: string) => void;
   zone?: boolean;
@@ -282,7 +302,13 @@ function Ligne({
   return (
     <>
       <label className="lab">{tr(nom)}</label>
-      <Saisie type={zone ? "zone" : "text"} aria-label={tr(nom)} valeur={valeur} saisir={ecrire} />
+      <Saisie
+        type={zone ? "zone" : "text"}
+        aria-label={tr(nom)}
+        valeur={valeur}
+        saisir={ecrire}
+        placeholder={aide && tr(aide)}
+      />
     </>
   );
 }
