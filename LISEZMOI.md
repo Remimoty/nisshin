@@ -1,0 +1,61 @@
+# Nisshin 日新
+
+Un journal quotidien : des tuiles à remplir, un récit à dicter, le cercle des proches et des courbes. L'app tourne sur
+Android (APK) et sur iPhone (page web à installer). Tout reste sur le téléphone : il n'y a ni compte ni serveur.
+
+- **Android :** https://github.com/remimoty/nisshin/releases/latest/download/nisshin.apk
+- **iPhone :** https://remimoty.github.io/nisshin/ (à ouvrir dans Safari)
+
+## Où se trouve quoi
+
+La page est écrite en TypeScript avec React ; Motion fait les animations. Un fichier par page ou par sujet, en français.
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/App.tsx` | le point de départ : quelle page afficher |
+| `src/pages` | une page de l'app par fichier ; `reglages` pour les menus des réglages |
+| `src/composants` | les morceaux communs : boutons, menus, champs, curseurs |
+| `src/donnees` | les questions, œuvres, mots, traductions, et les choix des réglages |
+| `src/outils` | le journal, les dates, la météo, la copie, la langue, le lien avec Android |
+| `src/animations` | l'ouverture, l'orbe, la carte du Cercle, les cadres et les éclats de chaque mouvement |
+| `src/widget` | les images du widget Android |
+| `src/style` | les couleurs et les styles |
+| `android/app` | l'enveloppe Android en Java : micro, agenda, verrou, Google Drive |
+| `android/widget` | le widget de l'écran d'accueil |
+| `essais` | les essais automatiques, sur navigateur et sur Android simulé |
+
+Pour changer…
+
+| … quoi | c'est ici |
+| --- | --- |
+| une question ou ses réponses | `src/donnees/themes.ts` (attention : les intitulés servent de noms de rangement) |
+| un mot du jour ou sa phrase | `src/donnees/mots-francais.txt`, une ligne par mot |
+| une traduction | `src/donnees/anglais.txt` |
+| ce qu'une courbe montre | `src/donnees/statistiques.ts` |
+| les choix d'un réglage | `src/donnees/reglages.ts` |
+| la façon de trier un récit | `src/donnees/regles.ts` |
+
+## Fabriquer et essayer
+
+- `npm install` puis `npm run dev` : voir l'app pendant qu'on la modifie.
+- `npm run build` : la version finale, dans `dist`. Quatre polices sont alors téléchargées, car leur licence interdit de
+  les déposer dans ce dépôt public.
+- `npm run build && npm run essai` : tout essayer (demande Playwright).
+- Chaque envoi sur `main` publie l'APK et la page web, après un essai court. Écrire `[essai complet]` dans le message
+  de l'envoi fait aussi vérifier le verrou, la copie chiffrée, la dictée et l'agenda.
+
+## Sécurité
+
+- La page ne peut joindre que la météo (Open-Meteo), qui reçoit seulement la position arrondie de la ville choisie.
+  Android et la règle de sécurité de la page (CSP) le vérifient chacun de leur côté.
+- La dictée passe par le service vocal du téléphone, souvent celui de Google.
+- La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
+- Le widget ne contient que l'avancement de la journée et le mot du jour.
+- Une sauvegarde relue est triée champ par champ (`src/outils/nettoyage.ts`) avant d'entrer dans l'app.
+- La clé qui signe l'APK n'est pas dans ce dépôt : c'est le secret GitHub `NISSHIN_CLE`.
+
+## À ne jamais changer
+
+Sinon le journal des téléphones serait perdu : la clé `nisshin2.journal`, l'identifiant Android `fr.nisshin.app2`,
+l'adresse de la page dans `MainActivity.java`, les intitulés français des questions, et le nom du fichier
+`.github/workflows/v2.yml`, dont le compteur donne le numéro de version.

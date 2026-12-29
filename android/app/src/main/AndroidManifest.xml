@@ -24,7 +24,7 @@
         android:dataExtractionRules="@xml/sauvegarde_android"
         android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="${nom}"
+        android:label="Nisshin"
         android:theme="@style/Nisshin">
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
         <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />

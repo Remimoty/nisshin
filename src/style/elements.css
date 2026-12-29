@@ -1,0 +1,592 @@
+/* Boutons, champs, panneaux, menu : tout ce qui sert sur plusieurs pages. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tile {
+  padding: 16px 14px;
+  text-align: left;
+  border-radius: 22px;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tile small {
+  color: var(--soft);
+}
+.panel {
+  padding: 6px 14px 14px;
+  border-radius: 22px;
+}
+/* La même bordure colorée sur toutes les tuiles et tous les panneaux, en bas ou en haut selon les réglages. */
+.tile,
+.panel {
+  border-bottom: 2px solid var(--c, var(--edge));
+}
+:where(body[data-b="top"]) :is(.tile, .panel) {
+  border-width: 2px 1px 1px;
+  border-color: var(--c, var(--edge)) var(--edge) var(--edge);
+}
+.row {
+  padding: 9px 0;
+}
+.kids {
+  border-left: 2px solid var(--c);
+  padding-left: 12px;
+  margin-left: 11px;
+}
+.lab {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--soft);
+}
+.chk {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  text-align: left;
+}
+.box {
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  border: 1.5px solid var(--c);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: transparent;
+}
+.on .box {
+  background: var(--c);
+  color: var(--sur, #fff);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  border: 1px solid var(--c);
+  background: none;
+  border-radius: 20px;
+  padding: 5px 12px;
+}
+.chip.on {
+  background: var(--c);
+  color: var(--sur, #fff);
+}
+.box svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chip,
+.btn,
+.box,
+.tile,
+nav button {
+  transition: transform 0.15s;
+}
+:is(.chip, .btn, .tile, nav button):active,
+.chk:active .box {
+  transform: scale(0.94);
+}
+.chip.on,
+.on .box {
+  box-shadow:
+    inset 0 1px 0 #ffffff66,
+    0 5px 14px -7px var(--c);
+}
+/* Bouton choisi : petit rebond et onde de couleur ; la coche se dessine. */
+.chip.pop,
+.btn.pop,
+.pop .box {
+  animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+nav .pop svg {
+  animation: pop 0.45s;
+  border-radius: 50%;
+}
+.on.pop .box path {
+  stroke-dasharray: 24;
+  animation: tick 0.35s 0.05s ease-out backwards;
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c, #8fd3f4) 55%, transparent);
+  }
+  45% {
+    transform: scale(1.07);
+  }
+  100% {
+    box-shadow: 0 0 0 13px transparent;
+  }
+}
+@keyframes tick {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+.pane {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  /* Flou fixe qui s'estompe : bien plus léger qu'un flou recalculé à chaque image. */
+  backdrop-filter: blur(14px) saturate(1.5);
+  animation: clear 0.5s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.pane:after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 42%, #ffffff30 49%, #ffffff0a 53%, transparent 60%);
+  animation: sheen 0.5s ease-out both;
+}
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheen {
+  from {
+    transform: translateX(-35%);
+  }
+  to {
+    transform: translateX(45%);
+  }
+}
+.tile {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  min-height: 128px;
+}
+.tile svg {
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  stroke: var(--c);
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.book {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  align-items: flex-start;
+}
+.cover {
+  width: 64px;
+  height: 96px;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--edge);
+  background: var(--glass);
+  display: grid;
+  place-items: center;
+  font-size: calc(12px * var(--fs, 1));
+  text-align: center;
+  cursor: pointer;
+}
+.delta {
+  margin-left: 8px;
+  font-size: calc(13px * var(--fs, 1));
+  color: var(--soft);
+  white-space: nowrap;
+}
+.delta.up {
+  color: #4ee08a;
+}
+.delta.bad {
+  color: #ff7d7d;
+}
+main {
+  padding-bottom: 110px;
+}
+nav {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: 440px;
+  margin: auto;
+  display: flex;
+  padding: 6px;
+  z-index: 5;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(18px);
+}
+nav button {
+  flex: 1;
+  background: none;
+  border: 0;
+  border-radius: 18px;
+  padding: 11px 2px;
+  font-size: calc(13px * var(--fs, 1));
+  color: var(--soft);
+}
+nav button.on {
+  background: var(--glass);
+  color: var(--ink);
+}
+.grid .tile:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.grid .tile.end {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--c) 85%, #000), color-mix(in srgb, var(--c) 50%, #000));
+  filter: saturate(1.35);
+}
+.tile.end small {
+  color: #fff;
+}
+.tile.end svg {
+  stroke: #fff;
+}
+.tile.end span:after {
+  content: " ✓";
+  color: #6dff9f;
+  font-weight: 500;
+}
+nav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+  margin: auto;
+}
+.br {
+  flex-basis: 100%;
+  height: 4px;
+}
+.cal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px;
+  font-size: calc(13px * var(--fs, 1));
+}
+.cal svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cal input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: inline-block;
+  vertical-align: middle;
+}
+.btn.act {
+  width: calc(50% - 5px);
+  margin: 0 10px 10px 0;
+  padding: 12px;
+}
+.btn.act + .btn.act {
+  margin-right: 0;
+}
+/* Curseurs : rail en verre, remplissage coloré, perle brillante. --fill va de 0 à 1. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--k) 40%, transparent), var(--k)) 0 0 /
+      calc(14px + (100% - 28px) * var(--fill)) 100% no-repeat,
+    color-mix(in srgb, var(--ink) 12%, transparent);
+  box-shadow: inset 0 1px 3px #0006;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid #ffffffd9;
+  background: radial-gradient(circle at 35% 28%, #fff, transparent 42%), var(--k);
+  box-shadow:
+    0 3px 10px #0007,
+    0 0 16px -2px var(--k);
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.18);
+  box-shadow:
+    0 4px 14px #0008,
+    0 0 0 9px color-mix(in srgb, var(--k) 25%, transparent);
+}
+.val {
+  min-width: 38px;
+  padding: 3px 7px;
+  border-radius: 12px;
+  text-align: center;
+  white-space: nowrap;
+  font-weight: 500;
+  font-size: calc(17px * var(--fs, 1));
+  background: color-mix(in srgb, var(--k) 24%, transparent);
+}
+.unset input {
+  opacity: 0.65;
+}
+.slide {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+header {
+  gap: 6px;
+}
+header h1 {
+  font-size: calc(19px * var(--fs, 1));
+}
+header .btn {
+  padding: 7px 9px;
+}
+.chip svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+details {
+  border-top: 1px solid var(--edge);
+  padding: 10px 0;
+}
+summary {
+  cursor: pointer;
+  padding: 2px 0;
+}
+details[open] summary {
+  margin-bottom: 10px;
+}
+/* Espacements entre champs, choix et boutons */
+a.btn {
+  display: inline-block;
+  color: inherit;
+}
+:is(.row, .kids, .panel, details) > .lab:not(:first-child) {
+  margin-top: 14px;
+}
+:is(.row, .kids, .panel, details) > :is(input, textarea, .chips, .btn, .chip) + :is(input, textarea, .chips, .btn) {
+  margin-top: 10px;
+}
+.book .btn {
+  margin-top: 10px;
+}
+.row > .btn {
+  margin-right: 8px;
+}
+.kids > .chip {
+  margin: 0 6px 6px 0;
+}
+.kids > .chips {
+  margin: 6px 0;
+}
+[data-s="ultramin"][data-v="h"] main > .panel {
+  padding: 12px 14px;
+}
+h1.ic svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Menus dépliants : l'anneau du logo, qui se remplit de rouge à l'ouverture */
+summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--soft);
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+details[open] > summary:after {
+  background: var(--sun);
+  border-color: var(--sun);
+}
+.told {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.told > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.told small,
+.panel > small {
+  color: var(--soft);
+}
+.told .chip {
+  flex: none;
+  max-width: 45%;
+}
+select.chip {
+  appearance: none;
+  -webkit-appearance: none;
+  color: var(--ink);
+  font: inherit;
+}
+select option {
+  background: var(--bg);
+  color: var(--ink);
+}
+body[data-one] .delta.bad {
+  color: var(--soft);
+}
+progress {
+  accent-color: var(--c);
+}
+body[data-p="mono"][data-s="mono"] :is(main, nav),
+body[data-p="mono"][data-s="mono"]:before {
+  filter: none;
+}
+/* Couleurs à choisir : une pastille, son nom n'est lu que par les lecteurs d'écran. */
+.swatch {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill) content-box;
+  padding: 5px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: transform 0.2s;
+}
+.swatch svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  stroke-width: 2.6;
+}
+.langue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(13px * var(--fs, 1));
+}
+.swatch.on {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.swatch:active {
+  transform: scale(0.92);
+}
+.orb.live .core {
+  fill: color-mix(in srgb, var(--c) 55%, var(--bg));
+}
+.wide {
+  display: block;
+  width: 100%;
+}
+.mid {
+  text-align: center;
+}
+.legend {
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.card {
+  border: 1px solid var(--c);
+  border-radius: 16px;
+  padding: 4px 14px 14px;
+  margin-top: 12px;
+}
+.card h3 {
+  margin: 10px 0 4px;
+}
+.card > small {
+  color: var(--soft);
+}
+.card > input + input {
+  margin-top: 10px;
+}
+.card > .lab {
+  display: block;
+  margin-top: 14px;
+}
+.card > .chips {
+  margin-top: 10px;
+}
+.card > textarea,
+.card > input {
+  width: 100%;
+  box-sizing: border-box;
+}
