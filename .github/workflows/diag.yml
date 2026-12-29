@@ -1,0 +1,14 @@
+name: Diagnostic
+on: { push: { branches: ['claude/**'] } }
+permissions: { contents: read }
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: npm ci && npm run build
+      - run: |
+          mkdir "$RUNNER_TEMP/outil" && cd "$RUNNER_TEMP/outil"
+          npm init -y > /dev/null && npm i playwright@1.56.1 > /dev/null && npx playwright install --with-deps webkit > /dev/null
+          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/essais/diag.cjs" "$GITHUB_WORKSPACE/dist"
