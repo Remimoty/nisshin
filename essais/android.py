@@ -8,6 +8,8 @@ APP = "fr.nisshin.app2"
 # Le code Java garde le nom de la première version.
 CODE = "fr.nisshin.app"
 BACKUP = "nisshin-sauvegarde.json"
+# Où glisser le doigt sur un écran large de 540 : à droite des boutons, mais avant le bord, réservé au geste Retour.
+COULOIR = "504"
 
 
 def adb(*args, check=True):
@@ -87,7 +89,7 @@ def tap(node):
         # Un champ vide n'a pas de texte à retrouver : tap_field le fait défiler lui-même.
         if not label(node) or node.get("bounds") != "[0,0][0,0]" and not under_menu(node):
             break
-        adb("shell", "input", "swipe", "520", "1000", "520", "700", "400")
+        adb("shell", "input", "swipe", COULOIR, "1000", COULOIR, "700", "400")
         time.sleep(2)
         node = find(label(node))
     a, b, c, d = map(int, re.findall(r"\d+", node.get("bounds")))
@@ -107,7 +109,7 @@ def tap_field(rank=0):
                 before = [n for n in nodes[:fields[rank]] if label(n) and "WebView" not in n.get("class")]
                 below = any(n.get("bounds") != "[0,0][0,0]" for n in before)
                 a, b = ("600", "450") if below else ("450", "600")
-                adb("shell", "input", "swipe", "520", a, "520", b, "400")
+                adb("shell", "input", "swipe", COULOIR, a, COULOIR, b, "400")
             elif field.get("focused") == "true":
                 return
             else:
@@ -147,6 +149,9 @@ def show_everything():
 def open_mental():
     # Si l'émulateur a relancé l'app entre-temps, elle revient à la page d'accueil : on recommence.
     for _ in range(3):
+        # Android a pu tuer l'app avant d'écrire que la bienvenue était passée : elle la remontre, et c'est voulu.
+        if find("Commencer la journée", 60, required=False) is None:
+            leave_welcome()
         tap(find("Commencer la journée"))
         if find("Mental", 30, required=False) is not None:
             show_everything()
@@ -212,7 +217,6 @@ launch()
 find("Comment tu t'appelles")
 shot("0-bienvenue")
 leave_welcome()
-find("Commencer la journée")
 # Un gel pendant que l'émulateur finit de démarrer n'est pas compté ; ensuite, aucun n'est accepté.
 freezes = exits().count("(ANR)")
 shot("1-ouverture")
@@ -269,11 +273,15 @@ def telephone():
     print("Lexu ouverte dans son appli", flush=True)
 
     # Musique : pause, lecture et suivant doivent commander un autre lecteur sans quitter l'app.
-    def player_got(word):
-        for _ in range(10):
-            if word in adb("logcat", "-d", "-s", "FausseMusique:I").decode(errors="replace"):
-                return adb("logcat", "-c")
-            time.sleep(1)
+    def player_got(word, button=None):
+        # Un émulateur lent perd parfois un appui : on le refait.
+        for _ in range(3):
+            if button:
+                tap(find(button))
+            for _ in range(10):
+                if word in adb("logcat", "-d", "-s", "FausseMusique:I").decode(errors="replace"):
+                    return adb("logcat", "-c")
+                time.sleep(1)
         sys.exit(f"Le lecteur n'a pas reçu : {word}")
 
 
@@ -293,12 +301,9 @@ def telephone():
     adb("shell", "input", "keyevent", "HOME")
     time.sleep(2)
     launch()
-    tap(find("Mettre en pause"))
-    player_got("PAUSE")
-    tap(find("Lancer ma playlist"))
-    player_got("LECTURE")
-    tap(find("Morceau suivant"))
-    player_got("SUIVANT")
+    player_got("PAUSE", "Mettre en pause")
+    player_got("LECTURE", "Lancer ma playlist")
+    player_got("SUIVANT", "Morceau suivant")
     find("Sommeil et rêves")
     shot("7-musique")
     print("Musique commandée sans quitter l'app", flush=True)
@@ -360,7 +365,8 @@ def telephone():
 
     # Météo : vraie recherche de ville et vrai relevé.
     tap(find("Choisir ma ville"))
-    tap_field()
+    # Le premier champ est le prénom.
+    tap_field(1)
     adb("shell", "input", "text", "Toulouse")
     adb("shell", "input", "keyevent", "ENTER")
     tap(find("Toulouse,"))
