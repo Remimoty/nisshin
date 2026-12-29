@@ -56,15 +56,16 @@ Pour changer…
 
 ## Sécurité
 
-- La page ne peut joindre que la météo (Open-Meteo), qui reçoit la position arrondie de la ville choisie, et Wikipédia,
-  qui reçoit les titres de la bibliothèque seulement si on a demandé les affiches.
-  Android et la règle de sécurité de la page (CSP) le vérifient chacun de leur côté.
+- La page ne peut joindre que la météo (Open-Meteo), qui reçoit la position arrondie de la ville choisie, et des
+  bibliothèques d'affiches (TMDB, TVmaze, Open Library, Wikipédia), qui reçoivent les titres seulement si on a demandé les
+  affiches. Android et la règle de sécurité de la page (CSP) le vérifient chacun de leur côté.
 - La dictée passe par le service vocal du téléphone, souvent celui de Google.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
 - Le widget ne contient que l'avancement de la journée et le mot du jour.
-- Un rappel ne montre qu'une phrase toute faite, jamais le journal. C'est `Rappel.java` qui le pose.
+- Un rappel ne montre qu'une phrase toute faite, sauf si on active les rappels personnels (`src/outils/messages.ts`). C'est `Rappel.java` qui le pose.
 - Les données fictives ont leur propre place : le vrai journal n'est alors ni lu, ni changé, ni copié.
 - Une sauvegarde relue est triée champ par champ (`src/outils/nettoyage.ts`) avant d'entrer dans l'app.
+- `TMDB_CLE`, secret GitHub facultatif, sert aux affiches de films. Elle finit dans la page : c'est une clé de lecture seule.
 - La clé qui signe l'APK n'est pas dans ce dépôt : c'est le secret GitHub `NISSHIN_CLE`.
 
 ## À ne jamais changer

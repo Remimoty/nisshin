@@ -4,6 +4,7 @@ import { Bouton, Choix, Message, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { EnTete } from "../composants/EnTete";
 import { ListeDHabitudes } from "../composants/HabitudesDuJour";
+import { ChoixDePicto, Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { couleurDHabitude } from "../outils/couleurs";
@@ -45,10 +46,10 @@ export function Habitudes() {
         <div className="chips" style={{ marginTop: 12 }}>
           {modeles.map(m => (
             <Bouton key={m.nom} classe="chip" onClick={() => setOuverte({ ...m, nom: tr(m.nom) })}>
-              {m.ico} {tr(m.nom)}
+              <Picto nom={m.ico} /> {tr(m.nom)}
             </Bouton>
           ))}
-          <Bouton classe="chip" onClick={() => setOuverte({ ico: "⭐", nom: "", fois: 7 })}>
+          <Bouton classe="chip" onClick={() => setOuverte({ ico: "etoile", nom: "", fois: 7 })}>
             {tr("+ Une à moi")}
           </Bouton>
         </div>
@@ -123,7 +124,10 @@ function MesDecouvertes() {
   );
 }
 
-const SYMBOLES = "🧘,💧,🎸,📖,🎬,🚶,🤸,🌙,🏋️,🏃,🥗,🍵,📷,✍️,🧹,💊,🌿,☀️,🎧,💬,💶,🇯🇵,🧠,⭐".split(",");
+const SYMBOLES =
+  "lotus,eau,guitare,lecture,film,marche,etirement,lune,muscu,velo,repas,the,photo,ecrire,dessin,musique,casque,medicament,menage,douche,lit,soleil,plante,montagne,message,telephone,priere,argent,travail,cerveau,flamme,etoile".split(
+    ",",
+  );
 
 /** Créer ou régler une habitude. */
 function Fiche({ depart, fermer }: { depart: Modele | Habitude; fermer: () => void }) {
@@ -166,13 +170,7 @@ function Fiche({ depart, fermer }: { depart: Modele | Habitude; fermer: () => vo
         aria-label={tr("Nom de l'habitude")}
       />
       <Message>{tr(message)}</Message>
-      <div className="symboles">
-        {SYMBOLES.map(ico => (
-          <Bouton key={ico} classe="" actif={h.ico == ico} onClick={() => changer({ ico })}>
-            {ico}
-          </Bouton>
-        ))}
-      </div>
+      <ChoixDePicto noms={SYMBOLES} choisi={h.ico} choisir={ico => changer({ ico })} />
       <label className="lab">{tr("Rythme")}</label>
       <Curseur
         min={1}

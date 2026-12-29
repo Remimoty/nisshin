@@ -839,3 +839,35 @@ Nord|North
 Corps|Body
 Rêves|Dreams
 Route|Driving
+Écrire autre chose|Write something else
+Avec tes mots|In your own words
+Toujours|Always
+Enfance|Childhood
+École|School
+Études|Studies
+Quelques années|A few years
+Peu de temps|Not long
+Culture|Culture
+Soirée|Party
+Par un proche|Through someone close
+En ligne|Online
+Fou rire|Fit of laughter
+Fête|Celebration
+Grande discussion|Deep talk
+Projet commun|Shared project
+Coup dur traversé|Hard time overcome
+Peut apparaître dans mes rappels|Can appear in my reminders
+Discret|Subtle
+Kalimba|Kalimba
+Rappels personnels|Personal reminders
+Ils citent ton journal et ton Cercle. Android peut les montrer sur l'écran verrouillé.|They quote your journal and your Circle. Android may show them on the lock screen.
+Ce que ça donnerait|What it would look like
+Mes bons moments|My good moments
+Mes proches|My loved ones
+Mes habitudes|My habits
+Mes projets et mes lectures|My projects and reading
+Une curiosité|A curiosity
+Trois par jour au plus, et jamais si elle est déjà remplie.|Three a day at most, and never if it is already filled in.
+Les titres sont envoyés à des bibliothèques publiques pour trouver leur image. Rien d'autre.|Titles are sent to public libraries to find their picture. Nothing else.
+Une bibliothèque demande une petite pause. Je réessaie tout seul.|A library asks for a short break. I will try again on my own.
+Images : TMDB, TVmaze, Open Library et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.|Images: TMDB, TVmaze, Open Library and Wikipedia. This product uses the TMDB API but is not endorsed or certified by TMDB.

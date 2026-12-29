@@ -22,11 +22,11 @@ export function inventer(): Journal {
     people: PERSONNES,
     lib: bibliotheque(fin),
     hab: [
-      { id: "f1", ico: "🧘", nom: "Méditer", fois: 7 },
-      { id: "f2", ico: "💧", nom: "Boire de l'eau", fois: 7, but: 2, unite: "L", pas: 0.25 },
-      { id: "f3", ico: "🎸", nom: "Jouer de la guitare", fois: 3 },
-      { id: "f4", ico: "🎬", nom: "Créer quelque chose", fois: 3 },
-      { id: "f5", ico: "🌙", nom: "Pas d'écran au lit", fois: 5 },
+      { id: "f1", ico: "lotus", nom: "Méditer", fois: 7 },
+      { id: "f2", ico: "eau", nom: "Boire de l'eau", fois: 7, but: 2, unite: "L", pas: 0.25 },
+      { id: "f3", ico: "guitare", nom: "Jouer de la guitare", fois: 3 },
+      { id: "f4", ico: "film", nom: "Créer quelque chose", fois: 3 },
+      { id: "f5", ico: "lune", nom: "Pas d'écran au lit", fois: 5 },
     ],
   };
   for (let n = JOURS; n >= 0; n--) {
@@ -136,24 +136,24 @@ export function inventer(): Journal {
 }
 
 const PERSONNES: Personne[] = [
-  { name: "Hélène", rel: "Famille proche", role: "Mère", ico: "👩", prio: 3, since: "Toujours" },
-  { name: "Bernard", rel: "Famille proche", role: "Père", ico: "👨", prio: 3 },
+  { name: "Hélène", rel: "Famille proche", role: "Mère", ico: "personne", prio: 3, since: "Toujours" },
+  { name: "Bernard", rel: "Famille proche", role: "Père", ico: "personne", prio: 3 },
   { name: "Julie", rel: "Famille proche", role: "Sœur" },
   { name: "Marc", rel: "Famille éloignée", role: "Oncle", prio: 1 },
   {
     name: "Karim",
     rel: "Meilleurs amis",
     role: "Ami d'enfance",
-    ico: "🎸",
+    ico: "guitare",
     prio: 3,
     marks: "Le concert sous la pluie",
   },
-  { name: "Sarah", rel: "Meilleurs amis", ico: "📷" },
+  { name: "Sarah", rel: "Meilleurs amis", ico: "photo" },
   { name: "Théo", rel: "Amis proches", role: "Batteur" },
-  { name: "Inès", rel: "Amis proches", role: "Karting", ico: "🏎️" },
-  { name: "Lucas", rel: "Amis", role: "Cadreur", ico: "🎬" },
+  { name: "Inès", rel: "Amis proches", role: "Karting", ico: "voiture" },
+  { name: "Lucas", rel: "Amis", role: "Cadreur", ico: "film" },
   { name: "Nadia", rel: "Connaissances", role: "Collègue", prio: 1 },
-  { name: "Camille", rel: "Relations spéciales", ico: "🌙" },
+  { name: "Camille", rel: "Relations spéciales", ico: "lune" },
 ];
 const BONNES = [["Joie", "Motivation"], ["Sérénité"], ["Fierté", "Joie"], ["Reconnaissance"], ["Bonheur"]],
   MOINS_BONNES = [["Neutre"], ["Stress"], ["Nostalgie"], ["Ennui"], ["Frustration", "Stress"]],

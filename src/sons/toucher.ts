@@ -30,6 +30,18 @@ const SONS: Record<string, Goutte[]> = {
   classique: [{ de: 760, a: 640, duree: 0.035, volume: 0.09 }],
 };
 
+/** L'autre jeu de sons : une kalimba lointaine, dont chaque appui tire une note. Elles s'accordent toutes entre elles. */
+const KALIMBA = [523.25, 587.33, 698.46, 783.99, 880, 1046.5];
+function kalimba(): Goutte[] {
+  const note = KALIMBA[Math.floor(Math.random() * KALIMBA.length)];
+  return [
+    { de: note, a: note, duree: 0.42, volume: 0.085 },
+    // La lame de métal, brève, au-dessus de la note.
+    { de: note * 3.01, a: note * 3, duree: 0.07, volume: 0.02 },
+  ];
+}
+export type Jeu = "" | "kalimba" | "non";
+
 /** Sonne sous le doigt. Un téléphone sans sortie audio disponible reste muet : le son ne doit jamais gêner le toucher. */
 export function sonner(grave: boolean) {
   if (journal().clic == "non" || telephone?.silencieux?.()) return;
@@ -44,8 +56,11 @@ export function sonner(grave: boolean) {
 function jouer(grave: boolean) {
   const son = allumer(),
     // Deux touchers ne sonnent jamais tout à fait pareil.
-    hauteur = (grave ? 0.72 : 1) * (0.96 + Math.random() * 0.08);
-  for (const { de, a, duree, volume, forme = "sine", retard = 0 } of SONS[journal().mouv || "organique"]) {
+    aLaKalimba = journal().clic == "kalimba",
+    // La kalimba, elle, doit rester juste : une octave plus bas pour un grand bouton.
+    hauteur = aLaKalimba ? (grave ? 0.5 : 1) : (grave ? 0.72 : 1) * (0.96 + Math.random() * 0.08),
+    gouttes = aLaKalimba ? kalimba() : SONS[journal().mouv || "organique"];
+  for (const { de, a, duree, volume, forme = "sine", retard = 0 } of gouttes) {
     const source = son.createOscillator(),
       enveloppe = son.createGain(),
       t = son.currentTime + retard;

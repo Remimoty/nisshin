@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent } from "react";
 import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
+import { traceDe } from "../composants/Picto";
 import type { Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
@@ -287,6 +288,10 @@ function Noeud({ place, tenue, choisi, tailleDuNom, detaille, mouvement, element
       )}
       {personne?.img ? (
         <image href={personne.img} x="-21" y="-21" width="42" height="42" className="photo" />
+      ) : traceDe(personne?.ico) ? (
+        <svg x="-12" y="-12" width="24" height="24" viewBox="0 0 24 24" className="dessin">
+          <g dangerouslySetInnerHTML={{ __html: traceDe(personne?.ico) }} />
+        </svg>
       ) : (
         <text
           y={personne?.ico ? 8.5 : personne ? 5.5 : 9}

@@ -2,13 +2,17 @@ import { Bouton } from "../../composants/Base";
 import { Saisie } from "../../composants/Saisie";
 import { useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
+import { aujourdhui, decaler } from "../../outils/dates";
+import { FAMILLES, messagesAVenir, type Famille } from "../../outils/messages";
 import { MAXIMUM, rappelsActifs, rappelsPossibles, reglerLesRappels, useRappels } from "../../outils/rappels";
 import { telephone } from "../../outils/telephone";
 import { Bascule } from "./Menu";
 
+const TOUTES = Object.keys(FAMILLES) as Famille[];
+
 /** Des rappels discrets, trois par jour au plus. */
 export function Rappels() {
-  const { actifs, heures } = useRappels(),
+  const { actifs, heures, familles } = useRappels(),
     j = useJournal();
   if (!rappelsPossibles)
     return (
@@ -25,7 +29,7 @@ export function Rappels() {
     <>
       <Bascule
         nom="Me rappeler de noter ma journée"
-        aide="Jamais si elle est déjà remplie. Rien de ton journal n'y apparaît."
+        aide="Trois par jour au plus, et jamais si elle est déjà remplie."
         actif={actifs}
         basculer={oui => reglerLesRappels({ actifs: oui }, j)}
       />
@@ -60,6 +64,39 @@ export function Rappels() {
             <Bouton classe="chip" onClick={() => changer([...heures, heures.length == 1 ? "08:00" : "13:00"])}>
               {tr("+ Un autre rappel")}
             </Bouton>
+          )}
+          <Bascule
+            nom="Rappels personnels"
+            aide="Ils citent ton journal et ton Cercle. Android peut les montrer sur l'écran verrouillé."
+            actif={familles.length > 0}
+            basculer={oui => reglerLesRappels({ familles: oui ? TOUTES : [] }, j)}
+          />
+          {familles.length > 0 && (
+            <>
+              <div className="chips" style={{ marginTop: 10 }}>
+                {TOUTES.map(f => (
+                  <Bouton
+                    key={f}
+                    classe="chip"
+                    actif={familles.includes(f)}
+                    onClick={() =>
+                      reglerLesRappels(
+                        { familles: TOUTES.filter(x => (x == f ? !familles.includes(f) : familles.includes(x))) },
+                        j,
+                      )
+                    }
+                  >
+                    {tr(FAMILLES[f])}
+                  </Bouton>
+                ))}
+              </div>
+              <label className="lab">{tr("Ce que ça donnerait")}</label>
+              {[1, 2, 3].map(n => (
+                <p key={n} className="exemple-de-rappel">
+                  {messagesAVenir(j, familles, 1)[decaler(aujourdhui(), n)][0]}
+                </p>
+              ))}
+            </>
           )}
           <p>
             <small>{tr("Certains téléphones retardent les rappels pour ménager la batterie.")}</small>
