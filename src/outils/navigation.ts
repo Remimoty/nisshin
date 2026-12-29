@@ -66,11 +66,13 @@ export function retourAccueil() {
   enHaut();
 }
 
-export function ouvrirReglage(nom: string) {
-  garder("menu " + nom, true);
+/** Va droit à un réglage : son onglet, puis son menu déplié. */
+export function ouvrirReglage(nom: string, onglet: string) {
+  garder("onglet des réglages", onglet);
+  garder("menu ouvert", nom);
   navigation.changer({ accueil: false, page: REGLAGES });
   requestAnimationFrame(() =>
-    document.querySelector(`details[data-nom="${CSS.escape(nom)}"]`)?.scrollIntoView({ block: "center" }),
+    document.querySelector(`[data-nom="${CSS.escape(nom)}"]`)?.scrollIntoView({ block: "center" }),
   );
 }
 

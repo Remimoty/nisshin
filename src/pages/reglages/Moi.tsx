@@ -1,0 +1,77 @@
+import { useState } from "react";
+import { Bouton, Message } from "../../composants/Base";
+import { Saisie } from "../../composants/Saisie";
+import { useAgenda } from "../../outils/agenda";
+import { modifier, useJournal } from "../../outils/journal";
+import { tr } from "../../outils/langue";
+import { telephone } from "../../outils/telephone";
+import { Famille, Menu, Rangee } from "./Menu";
+import { AgendaGoogle, VilleDeLaMeteo } from "./Meteo";
+
+/** Qui je suis : prénom, ville, agenda et widget. */
+export function Moi() {
+  const { city } = useJournal(),
+    agenda = useAgenda();
+  return (
+    <Famille>
+      <Rangee nom="Prénom">
+        <Prenom />
+      </Rangee>
+      <Menu nom="Ville pour la météo" valeur={city?.name ?? tr("À choisir")}>
+        <VilleDeLaMeteo />
+      </Menu>
+      {telephone && (
+        <Menu nom="Google Agenda" valeur={tr(agenda?.etat == "ok" ? "Connecté" : "Non connecté")}>
+          <AgendaGoogle />
+        </Menu>
+      )}
+      {telephone?.widgetPoser && (
+        <Menu nom="Widget">
+          <PoserLeWidget />
+        </Menu>
+      )}
+    </Famille>
+  );
+}
+
+export function Prenom() {
+  const { name } = useJournal();
+  return (
+    <Saisie
+      valeur={name}
+      aria-label={tr("Prénom")}
+      placeholder={tr("Ton prénom")}
+      autoComplete="given-name"
+      saisir={texte =>
+        modifier(j => {
+          j.name = texte.trim();
+        })
+      }
+    />
+  );
+}
+
+function PoserLeWidget() {
+  const [refuse, setRefuse] = useState(false),
+    poser = (grand: boolean) => setRefuse(!telephone!.widgetPoser!(grand));
+  return (
+    <>
+      <p>
+        {tr(
+          "Un cercle qui se complète avec tes tuiles, à ton style, et un micro pour raconter. Rien de ton journal n'y apparaît.",
+        )}
+      </p>
+      <div className="chips">
+        <Bouton classe="chip" onClick={() => poser(true)}>
+          {tr("Grand, avec le mot du jour")}
+        </Bouton>
+        <Bouton classe="chip" onClick={() => poser(false)}>
+          {tr("Petit")}
+        </Bouton>
+      </div>
+      <Message>
+        {refuse && tr("Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.")}
+      </Message>
+    </>
+  );
+}

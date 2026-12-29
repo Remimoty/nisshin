@@ -63,7 +63,7 @@ const reponse: Convertisseur = (valeur, nom) => {
 const reglageDeStyle: Convertisseur = (valeur, cle) => {
   if (cle == "hue") return Array.isArray(valeur) && valeur.length == 2 && valeur.every(estNombre) ? valeur : undefined;
   if (["bw", "op", "fs", "fw", "pn", "pe", "pv"].includes(cle)) return nombre(valeur, cle);
-  return estTexte(valeur) && /^[a-z]*$|^1$/.test(valeur as string) ? valeur : undefined;
+  return estTexte(valeur) && /^[a-z]*$|^[01]$/.test(valeur as string) ? valeur : undefined;
 };
 
 const bibliotheque: Convertisseur = x =>
@@ -102,7 +102,7 @@ const FORME: Record<string, Convertisseur> = {
   city: ville,
   lang: siBon(x => x == "fr" || x == "en"),
   preset: objet(reglageDeStyle, cle => (CLES_DE_STYLE as string[]).includes(cle)),
-  ...Object.fromEntries(["name", "draft", "playlist", "mus"].map(cle => [cle, texte])),
+  ...Object.fromEntries(["name", "draft", "playlist", "mus", "clic"].map(cle => [cle, texte])),
   ...Object.fromEntries(CLES_DE_STYLE.map(cle => [cle, reglageDeStyle])),
 };
 

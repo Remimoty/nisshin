@@ -1,8 +1,9 @@
 import { useMemo } from "react";
+import { useJournal } from "../outils/journal";
 import { CERCLE, useNavigation } from "../outils/navigation";
 import { point } from "./particules";
 import { enso, hasard } from "./pinceau";
-import { useFinesse, useMouvement } from "./reglage";
+import { avecCadres, useFinesse, useMouvement } from "./reglage";
 
 /** Des grains épars, plus nombreux sur les bords de l'écran que devant le texte. Dessin de 400 sur 800. */
 const semer = (nombre: number) =>
@@ -17,10 +18,12 @@ const semer = (nombre: number) =>
 
 /** Ce qui habille le fond de toutes les pages : un ensō très pâle, ou des grains qui dérivent puis se posent. */
 export function Decor() {
-  const mouvement = useMouvement(),
+  const j = useJournal(),
+    mouvement = useMouvement(),
     { quantite, taille } = useFinesse(),
     grains = useMemo(() => semer(Math.round(26 * quantite)), [quantite]),
     { accueil, page } = useNavigation();
+  if (!avecCadres(j)) return null;
   if (mouvement == "encre")
     return (
       <svg className="decor encre-pale" viewBox="-130 -130 260 260" aria-hidden="true">

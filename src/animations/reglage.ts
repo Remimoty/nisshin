@@ -1,9 +1,13 @@
-import { journal, useJournal, type Style } from "../outils/journal";
+import { JAMAIS_OUVERT, journal, useJournal, type Style } from "../outils/journal";
 import { creerMagasin } from "../outils/magasin";
+import { oublier, retenir, seRappeler } from "../outils/memoire";
 
 /** Les façons de bouger, au choix dans les réglages. */
 export type Mouvement = "organique" | "encre" | "jarvis" | "classique";
 export const useMouvement = () => (useJournal().mouv || "organique") as Mouvement;
+
+/** Les cadres et le décor de Nisshin. D'origine, ils n'habillent que le style Givre : les autres ont déjà leurs bordures. */
+export const avecCadres = ({ cad, skin }: Style) => cad == "1" || (cad != "0" && !skin);
 
 /** Les réglages fins, 1 étant le départ. Bornés : une sauvegarde trafiquée ne doit pas figer l'app. */
 const finesse = ({ pn, pe, pv }: Style) => {
@@ -17,8 +21,19 @@ const calme = matchMedia("(prefers-reduced-motion: reduce)");
 /** La personne a demandé à son téléphone de limiter les animations. */
 export const auCalme = () => calme.matches;
 
+/* La page de bienvenue ne s'affiche qu'une fois. Quittée en cours de route, elle revient au lancement suivant. */
+const accueillir = JAMAIS_OUVERT || seRappeler("bienvenue") == "encours";
+if (accueillir) retenir("bienvenue", "encours");
+const bienvenue = creerMagasin({ visible: accueillir });
+export const useBienvenue = () => bienvenue.utiliser().visible;
+export function quitterLaBienvenue() {
+  oublier("bienvenue");
+  bienvenue.changer({ visible: false });
+  ouverture.changer({ visible: !auCalme() });
+}
+
 /* L'ouverture se joue au lancement, et sur demande depuis les réglages. */
-const ouverture = creerMagasin({ numero: 1, visible: !auCalme() });
+const ouverture = creerMagasin({ numero: 1, visible: !auCalme() && !accueillir });
 export const passerLOuverture = () => ouverture.changer({ visible: false });
 export const useOuverture = () => ({
   ...ouverture.utiliser(),

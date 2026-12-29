@@ -1,4 +1,5 @@
-/* La matière de l'app, selon « Mouvements » : data-a = organique, encre, jarvis ou classique (rien ne change).
+/* Les cadres de Nisshin, selon « Mouvements » : data-a = organique, encre, jarvis, classique (rien ne change), ou vide
+   quand un autre style garde ses propres bordures.
    Les cadres sont des pochoirs préparés par animations/matiere.ts ; la couleur vient de la tuile. */
 [data-a="encre"],
 [data-a="jarvis"] {
@@ -14,6 +15,11 @@
 }
 :is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, .card) {
   position: relative;
+}
+/* Demandés par-dessus un autre style, ils remplacent ses bordures en relief au lieu de les doubler. */
+:is([data-a="encre"], [data-a="jarvis"]):not([data-s=""]) :is(.tile, .panel, nav, .card) {
+  box-shadow: none;
+  border-radius: 20px;
 }
 :is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, nav, .card):after {
   content: "";

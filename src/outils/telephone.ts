@@ -19,6 +19,7 @@ export interface Telephone {
   verrouiller(oui: boolean): void;
   identite(): void;
   discretion(oui: boolean): void;
+  silencieux?(): boolean;
   widget?(contenu: string): void;
   /** Faux si l'écran d'accueil ne sait pas poser un widget sur demande. */
   widgetPoser?(grand: boolean): boolean;

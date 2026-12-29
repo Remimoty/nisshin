@@ -16,8 +16,8 @@ import { frEn, langue, tr } from "../../outils/langue";
 import { seRappeler } from "../../outils/memoire";
 import { useTelephone } from "../../outils/telephone";
 
-/** Google Drive dans l'app Android, un fichier à garder soi-même ailleurs. */
-export function CopieDuJournal() {
+/** reprise : à la bienvenue, il n'y a encore rien à enregistrer. Google Drive dans l'app Android, un fichier à garder soi-même ailleurs. */
+export function CopieDuJournal({ reprise }: { reprise?: boolean }) {
   const { message, entrante, motDePasseDemande } = useCopie(),
     telephone = useTelephone(),
     lieu = lieuDeCopie();
@@ -27,10 +27,12 @@ export function CopieDuJournal() {
     <>
       {!telephone ? (
         <>
-          <p>{tr("Supprimer l'app efface ton journal. Garde une copie dans Fichiers, iCloud ou Google Drive.")}</p>
+          {!reprise && (
+            <p>{tr("Supprimer l'app efface ton journal. Garde une copie dans Fichiers, iCloud ou Google Drive.")}</p>
+          )}
           <DerniereCopie />
           <div className="chips">
-            <Bouton onClick={enregistrerUnFichier}>{tr("Enregistrer une copie")}</Bouton>
+            {!reprise && <Bouton onClick={enregistrerUnFichier}>{tr("Enregistrer une copie")}</Bouton>}
             <Bouton onClick={ouvrirUnFichier}>{tr("J'ai déjà une sauvegarde")}</Bouton>
           </div>
         </>

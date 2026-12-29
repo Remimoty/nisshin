@@ -1,3 +1,4 @@
+import { avecCadres } from "../animations/reglage";
 import { couleurUnique, encreSur, estClair } from "./couleurs";
 import type { Journal } from "./journal";
 import { telephone } from "./telephone";
@@ -18,7 +19,7 @@ function accorderBarres() {
 
 /**
  * Reporte les réglages d'apparence sur la page, où le CSS les lit : data-s = style, data-m = mode, data-p = palette,
- * data-f = police, data-r = angles, data-b = côté des bordures, data-a = mouvements, data-v = vue (w accueil, h tuiles, t raconte).
+ * data-f = police, data-r = angles, data-b = côté des bordures, data-a = cadres (au pinceau, en grains…), data-v = vue (w accueil, h tuiles, t raconte).
  */
 export function appliquerApparence(j: Journal, vue: string | undefined) {
   const { style, dataset } = document.body;
@@ -30,7 +31,7 @@ export function appliquerApparence(j: Journal, vue: string | undefined) {
     m: j.skin == "papier" ? "light" : (j.mode ?? ""),
     p: j.pal ?? "",
     b: j.side ?? "",
-    a: j.mouv || "organique",
+    a: avecCadres(j) ? j.mouv || "organique" : "",
   });
   if (vue) dataset.v = vue;
   else delete dataset.v;

@@ -70,12 +70,18 @@ const journal = {
   async function usage() {
     const page = await ouvrir({});
     const image = nom => page.screenshot({ path: `${CAPTURES}/${nom}.png` });
-    await page.locator(".dawn").waitFor({ state: "detached" });
-    assert.equal(await page.locator("text=Agenda").count(), 0);
-    await page.click("text=Mon prénom");
+    // La page de bienvenue, vue une seule fois ; quittée en cours de route, elle revient.
     await page.locator('[aria-label="Prénom"]').fill("Alix <b>");
-    await page.click('[aria-label="Accueil"]');
+    assert.equal(await page.locator("text=Agenda").count(), 0);
+    await image("bienvenue");
+    await page.reload();
+    await page.click("text=Juste essayer");
+    assert.equal(await page.locator('[aria-label="Prénom"]').inputValue(), "Alix <b>");
+    await page.click("text=C'est parti");
+    await page.locator(".dawn").waitFor();
+    await page.locator(".dawn").waitFor({ state: "detached" });
     await page.locator('h3:has-text("Alix <b>")').waitFor();
+    await page.click(".start");
     await page.click(".tile >> nth=2");
     await page.click('text="Joie"');
     await page.locator('[aria-label="Joie : pourquoi ?"]').fill("Du soleil");
@@ -95,7 +101,11 @@ const journal = {
     await page.locator('[aria-label^="Paul,"]').waitFor();
     await image("cercle");
     await page.click('[aria-label="Réglages"]');
+    // Ouvrir un menu referme l'autre.
+    await page.click('.onglet:has-text("Données")');
+    await page.click('summary:has-text("Sauvegarde en texte")');
     await page.click('summary:has-text("Copie dans un fichier")');
+    assert.equal(await page.locator("details[open]").count(), 1);
     const [copie] = await Promise.all([page.waitForEvent("download"), page.click('text="Enregistrer une copie"')]);
     const lue = JSON.parse(fs.readFileSync(await copie.path()));
     assert.equal(lue.name, "Alix <b>");
@@ -173,6 +183,96 @@ const journal = {
     assert.deepEqual(defauts, []);
   }
 
+  /** La musique et les sons au toucher démarrent, et la sortie s'éteint quand tout s'est tu. */
+  async function sons() {
+    const page = await ouvrir({}, journal, () => {
+      const Vrai = window.AudioContext;
+      window.AudioContext = class extends Vrai {
+        constructor(...options) {
+          super(...options);
+          window.sortie = this;
+        }
+      };
+    });
+    await page.click("text=Juste essayer");
+    await page.locator(".dawn").waitFor({ state: "detached" });
+    await page.click(".start");
+    const etat = voulu => page.waitForFunction(v => window.sortie?.state == v, voulu);
+    await etat("running");
+    await etat("suspended");
+    await page.click('[aria-label="Musique"]');
+    await etat("running");
+    await page.waitForTimeout(3000);
+    assert.equal(await page.evaluate(() => window.sortie.state), "running");
+    await page.click('[aria-label="Pause"]');
+    await etat("suspended");
+    await page.context().close();
+  }
+
+  /** Sur iPhone, un journal de la version 1 (même adresse) est repris tout seul, sans page de bienvenue. */
+  async function reprendreLaVersion1() {
+    const contexte = await navigateur.newContext(iphone),
+      page = await contexte.newPage(),
+      ancien = { d: { "2026-01-01": { men: { Émotions: ["Joie"] } } }, w: {}, name: "Alix" };
+    await page.addInitScript(a => (localStorage.givre = a), JSON.stringify(ancien));
+    await page.goto(ADRESSE);
+    await page.click("text=Juste essayer");
+    await page.locator('h3:has-text("Alix")').waitFor();
+    await page.locator(".dawn").waitFor({ state: "detached" });
+    await page.click(".start");
+    await page.click('[aria-label="Réglages"]');
+    await page.locator('[aria-label="Prénom"]').fill("Alix B");
+    const repris = await garde(page);
+    assert.deepEqual([repris.name, repris.d], ["Alix B", ancien.d]);
+    // L'ancien reste en place, par prudence.
+    assert.equal(await page.evaluate(() => localStorage.givre), JSON.stringify(ancien));
+    await contexte.close();
+  }
+
+  /** Dans l'app Android : reprendre le fichier de la version 1 ne doit jamais faire écrire dedans. */
+  async function copieDeLaVersion1() {
+    const page = await ouvrir({ reducedMotion: "reduce" }, journal, () => {
+      window.appels = [];
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+        copieAdopter: () => void window.appels.push("adopter"),
+        copieEcrire: () => void window.appels.push("ecrire"),
+      };
+    });
+    await page.click(".start");
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Données")');
+    await page.click('summary:has-text("Google Drive")');
+    const reprendre = async fichier => {
+      await page.evaluate(texte => window.copie("lu", texte), JSON.stringify(fichier));
+      await page.click('text="Remplacer par la sauvegarde"');
+      return page.evaluate(() => window.appels.splice(0));
+    };
+    const ancien = { d: { "2026-01-01": { men: {} } }, name: "Alix" };
+    assert.deepEqual(await reprendre(ancien), []);
+    await page.locator("text=Le fichier de l'ancienne app n'est pas touché").waitFor();
+    assert.deepEqual(await reprendre({ app: "nisshin2", ...ancien }), ["adopter"]);
+    await page.context().close();
+  }
+
+  /** Les cadres peints n'habillent que Nisshin, sauf si on les demande. */
+  async function cadres() {
+    for (const [skin, cad, attendu] of [
+      ["", undefined, "encre"],
+      ["clay", undefined, ""],
+      ["clay", "1", "encre"],
+      ["", "0", ""],
+    ]) {
+      const page = await ouvrir({ reducedMotion: "reduce" }, { ...journal, mouv: "encre", skin, cad });
+      assert.equal(await page.evaluate(() => document.body.dataset.a), attendu);
+      await page.context().close();
+    }
+  }
+
   /** Les façons de bouger : l'ouverture se termine, la carte et l'orbe répondent. */
   async function mouvements(mouv) {
     const page = await ouvrir({}, { ...journal, mouv });
@@ -192,7 +292,8 @@ const journal = {
     await page.locator('text="Fermer"').evaluate(b => b.scrollIntoView({ block: "center" }));
     await page.click('text="Fermer"');
     await page.click('[aria-label="Réglages"]');
-    await page.click('summary:has-text("Mouvements")');
+    await page.click('.onglet:has-text("Style")');
+    await page.click('summary:has-text("Particules et vitesse")');
     await page.click("text=Revoir l'ouverture");
     await page.locator(".dawn").waitFor();
     await page.click(".dawn");
@@ -205,6 +306,10 @@ const journal = {
   await Promise.all([styles(STYLES.slice(0, 8)), styles(STYLES.slice(8))]);
   // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
   for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
+  await reprendreLaVersion1();
+  await copieDeLaVersion1();
+  await cadres();
+  await sons();
   await usage();
   assert.deepEqual(
     erreurs.filter(e => !/open-meteo|Failed to load resource/.test(e)),
