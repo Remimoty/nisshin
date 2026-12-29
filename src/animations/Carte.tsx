@@ -1,7 +1,7 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useMemo, useRef, type KeyboardEvent } from "react";
 import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
 import { traceDe } from "../composants/Picto";
-import type { Personne } from "../outils/journal";
+import { useJournal, type Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { Anneaux, AnneauxDeGrains } from "./Anneaux";
@@ -27,7 +27,9 @@ export interface Selection {
 const DEMI_LARGEUR = 215,
   DEMI_HAUTEUR = 310,
   /** Peu de monde : la carte s'agrandit un peu pour remplir le cadre. */
-  PLUS_GRAND = 1.25;
+  PLUS_GRAND = 1.25,
+  /** Échelle à partir de laquelle tous les prénoms se lisent. */
+  LISIBLE = 0.62;
 
 interface Proprietes {
   personnes: Personne[];
@@ -41,7 +43,8 @@ interface Proprietes {
 export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
   const mouvement = useMouvement(),
     { taille } = useFinesse(),
-    places = tracerLePlan(personnes, selection.lien),
+    { noms } = useJournal(),
+    places = useMemo(() => tracerLePlan(personnes, selection.lien), [personnes, selection.lien]),
     ajustement = Math.min(
       PLUS_GRAND,
       ...places.map(p => Math.min(DEMI_LARGEUR / (Math.abs(p.x) + 50), DEMI_HAUTEUR / (Math.abs(p.y) + 58))),
@@ -62,6 +65,8 @@ export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
       () => onPince() || !!prise.tenue,
     ),
     glisser = useGlissement(),
+    // Beaucoup de monde vu de loin : seuls les prénoms qui comptent le plus sont écrits.
+    tousLesNoms = noms == "1" || echelle > LISIBLE,
     // Lisible même quand la carte est réduite, sans devenir énorme quand on zoome.
     tailleDuNom = Math.max(9, Math.min(22, 15 / Math.sqrt(echelle)));
   // Des fibres très fines relient les voisins d'un même groupe, comme dans un réseau de neurones.
@@ -185,6 +190,7 @@ export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
                 choisi={!!place.personne && selection.personne == place.personne.name}
                 tailleDuNom={tailleDuNom / place.taille}
                 // De près, il y a la place d'en dire plus.
+                nomme={tousLesNoms || !place.personne || prioriteDe(place.personne) == 3}
                 detaille={echelle > 1.7}
                 mouvement={mouvement}
                 element={nom => element(i, nom)}
@@ -255,21 +261,26 @@ interface ProprietesDuNoeud {
   /** Décrochée, elle suit le doigt. */
   tenue: boolean;
   tailleDuNom: number;
+  /** Son prénom est écrit. */
+  nomme: boolean;
   detaille: boolean;
   mouvement: Mouvement;
   element: (nom: keyof Elements) => (e: SVGElement | null) => void;
   bouton: object;
 }
-function Noeud({ place, tenue, choisi, tailleDuNom, detaille, mouvement, element, bouton }: ProprietesDuNoeud) {
+function Noeud({ place, tenue, choisi, tailleDuNom, nomme, detaille, mouvement, element, bouton }: ProprietesDuNoeud) {
   const { personne, lien, taille } = place,
+    dessin = traceDe(personne?.ico),
     // Contours irréguliers au lieu de cercles parfaits.
     aLaMain = mouvement != "classique",
     // Le petit « + » d'un groupe déjà peuplé se passe de nom : sa couleur suffit.
-    mots = personne
-      ? [personne.name.length > 11 && !detaille ? personne.name.slice(0, 10) + "…" : personne.name]
-      : taille < 1
-        ? []
-        : nomDuLien(lien).split(" ");
+    mots = !nomme
+      ? []
+      : personne
+        ? [personne.name.length > 11 && !detaille ? personne.name.slice(0, 10) + "…" : personne.name]
+        : taille < 1
+          ? []
+          : nomDuLien(lien).split(" ");
   return (
     <g
       ref={element("noeud")}
@@ -288,9 +299,9 @@ function Noeud({ place, tenue, choisi, tailleDuNom, detaille, mouvement, element
       )}
       {personne?.img ? (
         <image href={personne.img} x="-21" y="-21" width="42" height="42" className="photo" />
-      ) : traceDe(personne?.ico) ? (
+      ) : dessin ? (
         <svg x="-12" y="-12" width="24" height="24" viewBox="0 0 24 24" className="dessin">
-          <g dangerouslySetInnerHTML={{ __html: traceDe(personne?.ico) }} />
+          <g dangerouslySetInnerHTML={{ __html: dessin }} />
         </svg>
       ) : (
         <text

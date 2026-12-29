@@ -176,7 +176,7 @@ button.rond-habitude:not([aria-pressed]) {
 .bande > div {
   display: flex;
   gap: 6px;
-  margin: 4px -14px 0;
+  margin: 8px -14px 0;
   padding: 0 14px;
   overflow-x: auto;
   scrollbar-width: none;

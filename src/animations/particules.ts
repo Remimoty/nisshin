@@ -2,7 +2,7 @@ import { hasard } from "./pinceau";
 
 /* Le nuage de particules du mouvement Jarvis. Chaque particule connaît sa place dans plusieurs volumes, et passe de l'un
    à l'autre. Toutes tiennent dans quelques tracés faits de points : bien plus léger qu'un élément par particule. */
-export type Point3 = [x: number, y: number, z: number];
+type Point3 = [x: number, y: number, z: number];
 
 const OR = Math.PI * (3 - Math.sqrt(5));
 const VOLUMES: ((i: number, n: number) => Point3)[] = [

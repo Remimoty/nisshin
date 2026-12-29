@@ -60,7 +60,7 @@ export interface Ville {
   lat: number;
   lon: number;
 }
-export interface Extrait {
+interface Extrait {
   /** Thème où l'extrait est rangé. */
   t: string;
   x: string;
@@ -149,6 +149,8 @@ export interface Journal extends Style {
   clic?: string;
   city?: Ville;
   lang?: string;
+  /** Prénoms de la carte du Cercle : « 1 » les écrit toujours tous. */
+  noms?: string;
   /** Heures sur « 24 » ou « 12 ». */
   hr?: string;
   preset?: Style;

@@ -6,7 +6,7 @@ import type { Mouvement } from "../animations/reglage";
 
 /* Les images du widget, au style de « Mouvements ». Des textes SVG : envoi.ts en fait des photos. */
 
-export interface Teintes {
+interface Teintes {
   encre: string;
   accent: string;
   surAccent: string;

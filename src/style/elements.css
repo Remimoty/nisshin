@@ -556,9 +556,6 @@ body[data-p="mono"][data-s="mono"]:before {
   display: block;
   width: 100%;
 }
-.mid {
-  text-align: center;
-}
 /* Une seule ligne, qui glisse de côté : la carte garde sa hauteur. */
 .legend {
   display: flex;

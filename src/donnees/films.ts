@@ -1,6 +1,6 @@
 import liste from "./films.txt?raw";
 
-export interface FilmConnu {
+interface FilmConnu {
   titre: string;
   /** Son nom dans Letterboxd, quand il diffère. */
   anglais: string;

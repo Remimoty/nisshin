@@ -10,7 +10,7 @@ import { niveau } from "./panneaux";
 
 /* Ce que le journal raconte dans la durée : pour le calendrier et les tendances. */
 
-export const joursAvant = (jour: string, n: number) => Array.from({ length: n }, (_, i) => decaler(jour, i - n + 1));
+const joursAvant = (jour: string, n: number) => Array.from({ length: n }, (_, i) => decaler(jour, i - n + 1));
 
 export function moyenne(valeurs: (number | null)[]) {
   const remplies = valeurs.filter(v => v != null);

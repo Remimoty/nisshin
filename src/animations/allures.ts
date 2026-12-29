@@ -161,7 +161,7 @@ function organique(
         ],
         ici = surLaCourbe(attache, pli, but, ne),
         { taille } = lireFinesse(),
-        largeur = (1.6 + Math.min(4, force * 0.7)) * taille,
+        largeur = (1.6 + Math.min(4, force * 0.7)) * taille * place.finesse,
         // La tige qui pousse s'arrête où en est la personne.
         pliIci: Point = [attache[0] + (pli[0] - attache[0]) * ne, attache[1] + (pli[1] - attache[1]) * ne],
         k = avanceeDeLImpulsion(t, i, force),
@@ -169,7 +169,11 @@ function organique(
         choisi = e.noeud.classList.contains("on");
       poser(e.noeud, { transform: `translate(${ici[0]} ${ici[1]}) scale(${Math.max(0.01, ne) * place.taille})` });
       poser(e.trait, {
-        d: tige(surOrbite(a, 44), pliIci, ici, [largeur + 7 * taille, largeur, largeur + 3.5 * taille]),
+        d: tige(surOrbite(a, 44), pliIci, ici, [
+          largeur + 7 * taille * place.finesse,
+          largeur,
+          largeur + 3.5 * taille * place.finesse,
+        ]),
       });
       poser(e.attache, { cx: 0, cy: 0, r: 0 });
       poser(e.impulsion, { cx: ix, cy: iy, r: 2 + largeur * 0.55, opacity: ne < 0.9 ? 0 : Math.sin(k * Math.PI) });
@@ -201,7 +205,7 @@ const jarvis = (
       vitesse = 0.1 + Math.min(5, force) * 0.05,
       choisi = e.noeud.classList.contains("on"),
       { quantite } = lireFinesse(),
-      flux = Math.round(FLUX * quantite),
+      flux = Math.max(4, Math.round(FLUX * quantite * place.finesse)),
       parArc = Math.round(8 * quantite);
     let lien = "";
     for (let n = 0; n < flux; n++) {
@@ -248,7 +252,7 @@ const encre = (ressorts: Ressorts[]): Allure => ({
       bout = surLaCourbe(attache, courbure, centre, avance),
       pli: Point = [attache[0] + (courbure[0] - attache[0]) * avance, attache[1] + (courbure[1] - attache[1]) * avance],
       { taille } = lireFinesse(),
-      largeur = (2 + Math.min(5, force * 0.8)) * taille,
+      largeur = (2 + Math.min(5, force * 0.8)) * taille * place.finesse,
       k = avanceeDeLImpulsion(t * 0.6, i, force),
       [ix, iy] = surLaCourbe(attache, pli, bout, k),
       choisi = e.noeud.classList.contains("on");
@@ -265,7 +269,11 @@ const encre = (ressorts: Ressorts[]): Allure => ({
               ecart * Math.sin((n / 20) * 2 * Math.PI + 0.3 * Math.sin(t * 0.4 + i)) * Math.sin((n / 20) * Math.PI);
           return [x - Math.sin(a) * vague, y + Math.cos(a) * vague] as Point;
         });
-    poser(e.trait, { d: plume(ligne(9), 0.9, largeur * 1.5) + plume(ligne(-7), 0.6, 1.1 * taille) });
+    poser(e.trait, {
+      d:
+        plume(ligne(9 * place.finesse), 0.9 * place.finesse, largeur * 1.5) +
+        plume(ligne(-7 * place.finesse), 0.6 * place.finesse, 1.1 * taille * place.finesse),
+    });
     poser(e.attache, { cx: attache[0], cy: attache[1], r: 0 });
     poser(e.impulsion, {
       cx: ix,
