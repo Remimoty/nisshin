@@ -150,7 +150,7 @@ def leave_welcome():
         # gauche des boutons, car un geste trop lent est pris pour un appui et changerait ici ce que l'app montre ; mais pas
         # tout au bord, qui appartient au geste Retour d'Android.
         for _ in range(6):
-            adb("shell", "input", "swipe", "72", "1700", "72", "700", "500")
+            adb("shell", "input", "swipe", "35", "950", "35", "250", "500")
             time.sleep(1)
         time.sleep(3)
         if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
@@ -159,6 +159,8 @@ def leave_welcome():
         tap(find("C'est parti"))
         if find("Commencer la journée", 40, required=False) is not None:
             return
+        shot("0-bienvenue-bloquee")
+        print("Bouton :", [n.get("bounds") for n in screen() if label(n) == "C'est parti"], flush=True)
     sys.exit("La page de bienvenue ne se quitte pas")
 
 
