@@ -587,9 +587,11 @@ function faireUnZip(fichiers) {
     await page.click('text="Mois"');
     const mois = await page.locator(".entre h3").innerText();
     await page.locator(".mois").evaluate(e => {
-      const doigt = x => new Touch({ identifier: 1, target: e, clientX: x, clientY: 300 });
-      e.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [doigt(80)] }));
-      e.dispatchEvent(new TouchEvent("touchend", { bubbles: true, changedTouches: [doigt(260)] }));
+      // Le moteur de Safari ne laisse pas fabriquer de vrais touchers.
+      const toucher = (type, liste, x) =>
+        e.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { [liste]: [{ clientX: x, clientY: 300 }] }));
+      toucher("touchstart", "touches", 80);
+      toucher("touchend", "changedTouches", 260);
     });
     assert.notEqual(await page.locator(".entre h3").innerText(), mois);
     await page.click('text="Tendances"');
