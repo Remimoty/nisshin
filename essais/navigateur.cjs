@@ -133,8 +133,16 @@ function faireUnZip(fichiers) {
     await page.click("text=Plus d’infos");
     await page.setInputFiles(".portrait input", SITE + "/icone-180.png");
     await page.locator(".portrait img").waitFor();
+    // Des propositions toutes prêtes, et ses propres mots en plus.
+    await page.click('.chip:text-is("Enfance")');
+    await page.click('.chip:text-is("Voyage") >> nth=1');
+    await page.click('.chip:text-is("Fou rire")');
+    await page.click('[aria-label="Écrire autre chose"] >> nth=2');
+    await page.locator('textarea[aria-label="Moments marquants"]').fill("Le lac gelé");
     await page.click('text="Ajouter"');
     await page.locator('[aria-label^="Paul,"]').waitFor();
+    const { since, marks } = (await garde(page)).people[0];
+    assert.deepEqual([since, marks], ["Enfance", "Fou rire, Voyage\nLe lac gelé"]);
     await image("cercle");
     await page.click('[aria-label="Réglages"]');
     // Ouvrir un menu referme l'autre.
@@ -388,10 +396,23 @@ function faireUnZip(fichiers) {
     await page.click("text=Afficher les affiches");
     await page.locator(".grille img").waitFor();
     assert.equal(questions, 1);
+    // Les séries viennent de TVmaze, et une série inconnue n'arrête pas les autres.
+    await page.route("https://api.tvmaze.com/**", route => {
+      const connue = new URL(route.request().url()).searchParams.get("q") == "Lost";
+      route.fulfill({
+        status: connue ? 200 : 404,
+        headers: { "access-control-allow-origin": "*" },
+        json: connue ? { image: { medium: "http://static.tvmaze.com/lost.jpg" } } : {},
+      });
+    });
+    await page.route("https://static.tvmaze.com/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
     await page.click('text="Séries"');
     await page.click("text=Ouvrir la liste");
     await page.click('text="Dark"');
     await page.click('text="Lost : Les Disparus"');
+    await page.click('text="Filtrer"');
+    await page.click('text="Toutes"');
+    await page.locator(".grille img").waitFor();
     await page.click('.chip.on:text-is("Dark")');
     const { lib } = await garde(page);
     assert.deepEqual(
@@ -443,6 +464,9 @@ function faireUnZip(fichiers) {
     await allerA("Contenu", page);
     await page.click(".formules >> text=Essentiel");
     assert.equal(await page.locator("nav button").count(), 2);
+    // Puis à la carte : le Cercle revient.
+    await page.click('.bascule:has-text("Cercle")');
+    assert.equal(await page.locator("nav button").count(), 3);
     await page.click("nav button >> nth=0");
     assert.equal(await page.locator(".tile").count(), 3);
     await page.click('.tile:has-text("Mental")');
@@ -458,6 +482,20 @@ function faireUnZip(fichiers) {
     const dernier = () => page.evaluate(() => window.rappels.at(-1));
     assert.deepEqual((await dernier()).heures, ["21:00", "08:00", "13:00"]);
     assert.equal((await dernier()).faite, "");
+    // Les phrases ne citent le journal et les proches que si on le demande.
+    assert.deepEqual((await dernier()).messages, {});
+    await page.click("text=Rappels personnels");
+    const prevues = Object.values((await dernier()).messages);
+    assert.equal(prevues.length, 14);
+    assert.ok(prevues.every(p => p.length == 3 && p.every(t => t)));
+    assert.match(prevues.flat().join(), /petit mot à (Paul|Marie-Claire|Inès)/);
+    await page.click('.chip.on:text-is("Mes proches")');
+    assert.doesNotMatch(
+      Object.values((await dernier()).messages)
+        .flat()
+        .join(),
+      /petit mot|petit message/,
+    );
     await page.click("nav button >> nth=0");
     for (let i = 0; i < 3; i++) {
       await page.locator(".tile").nth(i).click();

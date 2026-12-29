@@ -23,7 +23,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * Les rappels du jour, trois au plus. La page dépose les heures, les textes, et la date du jour s'il est déjà rempli : dans
- * ce cas, on se tait. Rien du journal n'apparaît dans la notification.
+ * ce cas, on se tait. Elle peut aussi déposer des phrases personnelles, si la personne les a demandées.
  */
 public class Rappel extends BroadcastReceiver {
     private static final String RING = "fr.nisshin.RAPPEL";
@@ -44,7 +44,7 @@ public class Rappel extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         String content = memory(context).getString("contenu", "{}");
-        if (RING.equals(intent.getAction()) && !doneToday(content)) show(context, content);
+        if (RING.equals(intent.getAction()) && !doneToday(content)) show(context, content, intent.getIntExtra("rang", 0));
         schedule(context, content);
     }
 
@@ -66,7 +66,7 @@ public class Rappel extends BroadcastReceiver {
             // Illisible : aucune alarme.
         }
         for (int i = 0; i < MAX; i++) {
-            PendingIntent alarm = PendingIntent.getBroadcast(context, i, new Intent(context, Rappel.class).setAction(RING),
+            PendingIntent alarm = PendingIntent.getBroadcast(context, i, new Intent(context, Rappel.class).setAction(RING).putExtra("rang", i),
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             alarms.cancel(alarm);
             LocalTime hour = hours == null ? null : parse(hours.optString(i));
@@ -90,14 +90,26 @@ public class Rappel extends BroadcastReceiver {
         }
     }
 
-    private static void show(Context context, String content) {
-        String text = "", channel = "Nisshin";
+    private static Notification.Builder face(Context context, String text) {
+        return new Notification.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.rappel)
+                .setColor(0xFFEE5A3F)
+                .setContentTitle("Nisshin")
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text));
+    }
+
+    private static void show(Context context, String content, int rank) {
+        String neutral = "", text, channel = "Nisshin";
         try {
             JSONObject json = new JSONObject(content);
             JSONArray texts = json.optJSONArray("textes");
             // Un texte différent chaque jour.
-            if (texts != null && texts.length() > 0) text = texts.optString((int) (LocalDate.now().toEpochDay() % texts.length()));
+            if (texts != null && texts.length() > 0) neutral = texts.optString((int) (LocalDate.now().toEpochDay() % texts.length()));
             channel = json.optString("canal", channel);
+            JSONObject messages = json.optJSONObject("messages");
+            JSONArray today = messages == null ? null : messages.optJSONArray(LocalDate.now().toString());
+            text = today == null ? neutral : today.optString(rank, neutral);
         } catch (JSONException e) {
             return;
         }
@@ -106,11 +118,10 @@ public class Rappel extends BroadcastReceiver {
                 new NotificationChannel(CHANNEL, channel, NotificationManager.IMPORTANCE_DEFAULT));
         Intent open = new Intent(context, MainActivity.class).setAction(Intent.ACTION_MAIN).putExtra("page", "Tuiles")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        notifications.notify(NOTIFICATION, new Notification.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.rappel)
-                .setColor(0xFFEE5A3F)
-                .setContentTitle("Nisshin")
-                .setContentText(text)
+        notifications.notify(NOTIFICATION, face(context, text)
+                // Si Android cache le contenu sensible sur l'écran verrouillé, seule la phrase neutre s'y voit.
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setPublicVersion(face(context, neutral).build())
                 .setContentIntent(PendingIntent.getActivity(context, 0, open,
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)

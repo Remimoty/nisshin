@@ -460,3 +460,51 @@ dd {
   width: 100%;
   accent-color: var(--c);
 }
+/* Petits dessins Lucide des habitudes et du Cercle. */
+.picto {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.22em;
+}
+.rond-habitude .picto {
+  position: static;
+  width: 22px;
+  height: 22px;
+  stroke: color-mix(in srgb, var(--c) 45%, var(--ink));
+  stroke-width: 1.7;
+  transform: none;
+}
+.rond-habitude.on .picto {
+  stroke: var(--ink);
+}
+.regularite .picto {
+  color: var(--c);
+}
+.symboles .picto {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+}
+.portrait .rond .picto {
+  width: 28px;
+  height: 28px;
+}
+.dessin {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.exemple-de-rappel {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}

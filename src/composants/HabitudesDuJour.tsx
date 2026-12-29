@@ -5,6 +5,7 @@ import { useJournal, type Habitude, type Journal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { HABITUDES, ouvrir, useNavigation } from "../outils/navigation";
 import { Bouton, Icone, teinte } from "./Base";
+import { Picto } from "./Picto";
 
 /** Part de l'objectif du jour, de 0 à 1. */
 const part = (h: Habitude, q: number) => Math.min(1, q / (h.but ?? 1));
@@ -39,7 +40,7 @@ export function Rond({ habitude: h, jour }: { habitude: Habitude; jour: string }
         <circle cx="30" cy="30" r="27" />
         <circle cx="30" cy="30" r="27" className="plein" pathLength={1} />
       </svg>
-      <span>{h.ico}</span>
+      <Picto nom={h.ico} />
     </button>
   );
 }

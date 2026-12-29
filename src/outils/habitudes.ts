@@ -83,12 +83,12 @@ export interface Modele {
   pas?: number;
 }
 export const MODELES: Modele[] = [
-  { ico: "🧘", nom: "Méditer", fois: 7 },
-  { ico: "💧", nom: "Boire de l'eau", fois: 7, but: 2, unite: "L", pas: 0.25 },
-  { ico: "🎸", nom: "Jouer de la guitare", fois: 3 },
-  { ico: "📖", nom: "Lire", fois: 5, but: 10, unite: "pages", pas: 5 },
-  { ico: "🎬", nom: "Créer quelque chose", fois: 3 },
-  { ico: "🚶", nom: "Marcher", fois: 5, but: 30, unite: "min", pas: 10 },
-  { ico: "🤸", nom: "M'étirer", fois: 3 },
-  { ico: "🌙", nom: "Pas d'écran au lit", fois: 5 },
+  { ico: "lotus", nom: "Méditer", fois: 7 },
+  { ico: "eau", nom: "Boire de l'eau", fois: 7, but: 2, unite: "L", pas: 0.25 },
+  { ico: "guitare", nom: "Jouer de la guitare", fois: 3 },
+  { ico: "lecture", nom: "Lire", fois: 5, but: 10, unite: "pages", pas: 5 },
+  { ico: "film", nom: "Créer quelque chose", fois: 3 },
+  { ico: "marche", nom: "Marcher", fois: 5, but: 30, unite: "min", pas: 10 },
+  { ico: "etirement", nom: "M'étirer", fois: 3 },
+  { ico: "lune", nom: "Pas d'écran au lit", fois: 5 },
 ];

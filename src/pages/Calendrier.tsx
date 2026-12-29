@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bouton, BoutonIcone, Choix, Icone, teinte } from "../composants/Base";
+import { Picto } from "../composants/Picto";
 import { EnTete } from "../composants/EnTete";
 import { joursNotes, resumeDuJour, vuesDuCalendrier, type Vue } from "../outils/bilan";
 import { evenementsDu } from "../outils/agenda";
@@ -212,7 +213,7 @@ function Jour() {
         <div className="chips">
           {habitudes.map(h => (
             <span key={h.id} className="chip" style={teinte(couleurDHabitude(j, h))}>
-              {h.ico} {h.nom}
+              <Picto nom={h.ico} /> {h.nom}
             </span>
           ))}
         </div>

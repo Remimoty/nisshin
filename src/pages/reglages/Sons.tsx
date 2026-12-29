@@ -6,8 +6,8 @@ import { frEn, tr } from "../../outils/langue";
 import { DANS_L_APP } from "../../outils/telephone";
 import { MORCEAUX } from "../../sons/morceaux";
 import { adresseDePlaylist, choisirAmbiance, jouerAmbiance, morceauChoisi, useMusique } from "../../sons/musique";
-import { sonner } from "../../sons/toucher";
-import { Bascule, Famille, Rangee, Segment } from "./Menu";
+import { sonner, type Jeu } from "../../sons/toucher";
+import { Famille, Rangee, Segment } from "./Menu";
 
 /** La musique du bouton lecture, et les petits sons sous le doigt. */
 export function Sons() {
@@ -33,17 +33,23 @@ export function Sons() {
         {choix == "amb" ? <MusiqueNisshin /> : <Playlist />}
       </Famille>
       <Famille nom="Au toucher">
-        <Bascule
-          nom="Sons au toucher"
-          aide="Ils se taisent aussi quand ton téléphone est en silencieux."
-          actif={clic != "non"}
-          basculer={oui => {
+        <Segment<Jeu>
+          options={[
+            ["non", "Aucun"],
+            ["", "Discret"],
+            ["kalimba", "Kalimba"],
+          ]}
+          valeur={(clic ?? "") as Jeu}
+          choisir={jeu => {
             modifier(j => {
-              j.clic = oui ? "" : "non";
+              j.clic = jeu;
             });
-            if (oui) sonner(false);
+            sonner(false);
           }}
         />
+        <p>
+          <small>{tr("Ils se taisent aussi quand ton téléphone est en silencieux.")}</small>
+        </p>
       </Famille>
     </>
   );

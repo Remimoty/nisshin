@@ -74,12 +74,13 @@ const personnes: Convertisseur = x =>
     ? x
         .filter(e => estObjet(e) && estTexte(e.name) && e.name)
         .map(e => {
-          const { img, ico, prio, ...reste } = aPlat(e);
+          const { img, ico, prio, tait, ...reste } = aPlat(e);
           return {
             ...reste,
             ...(estImage(img) && { img }),
             ...(estTexte(ico) && String(ico).length < 12 && { ico }),
             ...(estNombre(prio) && { prio }),
+            ...(tait === true && { tait }),
           };
         })
     : undefined;

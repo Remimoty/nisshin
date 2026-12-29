@@ -61,7 +61,7 @@ export function motDuJour(jour: string) {
 }
 
 /** Nombre tiré d'un texte, toujours le même pour le même texte (FNV-1a). */
-function hasard(texte: string) {
+export function hasard(texte: string) {
   let h = 2166136261;
   for (const lettre of texte) h = Math.imul(h ^ lettre.charCodeAt(0), 16777619);
   h ^= h >>> 15;

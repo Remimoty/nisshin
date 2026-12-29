@@ -3,6 +3,8 @@ import { Carte, type Selection } from "../animations/Carte";
 import { prioriteDe } from "../animations/plan";
 import { Bouton, Choix, Message, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
+import { ChoixDePicto, Picto } from "../composants/Picto";
+import { Propositions } from "../composants/Propositions";
 import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { modifier, useJournal, type Personne } from "../outils/journal";
@@ -10,8 +12,10 @@ import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { useGarde } from "../outils/magasin";
 import { CERCLE } from "../outils/navigation";
+import { rappelsPossibles } from "../outils/rappels";
 import { memeNom } from "../outils/recit";
 import { enVignette } from "../outils/vignette";
+import { Bascule } from "./reglages/Menu";
 
 const COULEUR = "#d0607e";
 const RIEN: Selection = { personne: null, lien: null, ajout: null };
@@ -160,6 +164,10 @@ const Priorite = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: E
   </>
 );
 
+const DEPUIS_QUAND = ["Toujours", "Enfance", "École", "Études", "Travail", "Quelques années", "Peu de temps"],
+  RENCONTRE = ["Famille", "École", "Travail", "Sport", "Culture", "Voyage", "Soirée", "Par un proche", "En ligne"],
+  MOMENTS = ["Fou rire", "Voyage", "Concert", "Fête", "Grande discussion", "Projet commun", "Coup dur traversé"];
+
 const Details = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ecrire }) => (
   <>
     <Ligne
@@ -168,9 +176,32 @@ const Details = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ec
       valeur={personne.role}
       ecrire={role => ecrire({ role: role.trim() })}
     />
-    <Ligne nom="Depuis quand" valeur={personne.since} ecrire={since => ecrire({ since })} />
-    <Ligne nom="Contexte de la rencontre" zone valeur={personne.ctx} ecrire={ctx => ecrire({ ctx })} />
-    <Ligne nom="Moments marquants" zone valeur={personne.marks} ecrire={marks => ecrire({ marks })} />
+    <Propositions
+      nom="Depuis quand"
+      options={DEPUIS_QUAND}
+      valeur={personne.since}
+      ecrire={since => ecrire({ since })}
+    />
+    <Propositions
+      nom="Contexte de la rencontre"
+      options={RENCONTRE}
+      valeur={personne.ctx}
+      ecrire={ctx => ecrire({ ctx })}
+    />
+    <Propositions
+      nom="Moments marquants"
+      options={MOMENTS}
+      plusieurs
+      valeur={personne.marks}
+      ecrire={marks => ecrire({ marks })}
+    />
+    {rappelsPossibles && (
+      <Bascule
+        nom="Peut apparaître dans mes rappels"
+        actif={!personne.tait}
+        basculer={oui => ecrire({ tait: !oui || undefined })}
+      />
+    )}
   </>
 );
 
@@ -233,7 +264,10 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
   );
 }
 
-const SYMBOLES = "❤️,⭐,🏠,👩,👨,👵,👴,👶,🐶,🐱,🎸,🎬,📷,🏎️,🎮,⚽,💼,📚,🍀,🌙".split(",");
+const SYMBOLES =
+  "coeur,etoile,couronne,personne,couple,lunettes,bebe,maison,chien,chat,guitare,musique,film,photo,voiture,jeu,ballon,travail,ecole,livres,avion,montagne,trefle,lune".split(
+    ",",
+  );
 
 /** Une photo ou un petit symbole, à la place des initiales. */
 function Portrait({ personne, ecrire }: { personne: Personne; ecrire: Ecrire }) {
@@ -253,7 +287,13 @@ function Portrait({ personne, ecrire }: { personne: Personne; ecrire: Ecrire }) 
     <>
       <div className="portrait">
         <span className="rond">
-          {personne.img ? <img src={personne.img} alt="" /> : (personne.ico ?? initiales(personne.name))}
+          {personne.img ? (
+            <img src={personne.img} alt="" />
+          ) : personne.ico ? (
+            <Picto nom={personne.ico} />
+          ) : (
+            initiales(personne.name)
+          )}
         </span>
         <label className="btn">
           <input type="file" accept="image/*" hidden onChange={choisir} />
@@ -266,21 +306,14 @@ function Portrait({ personne, ecrire }: { personne: Personne; ecrire: Ecrire }) 
       </div>
       <Message>{tr(message)}</Message>
       {ouvert && (
-        <div className="symboles">
-          {SYMBOLES.map(ico => (
-            <Bouton
-              key={ico}
-              classe=""
-              actif={personne.ico == ico}
-              onClick={() => {
-                ecrire({ ico, img: undefined });
-                setOuvert(false);
-              }}
-            >
-              {ico}
-            </Bouton>
-          ))}
-        </div>
+        <ChoixDePicto
+          noms={SYMBOLES}
+          choisi={personne.ico}
+          choisir={ico => {
+            ecrire({ ico, img: undefined });
+            setOuvert(false);
+          }}
+        />
       )}
     </>
   );

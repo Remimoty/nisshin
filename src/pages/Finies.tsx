@@ -60,7 +60,7 @@ function useVue() {
 const PAR_PAGE = 48;
 const ETATS = {
   cherche: "Je cherche les affiches…",
-  pause: "Wikipédia demande une petite pause. Je réessaie tout seul dans une minute.",
+  pause: "Une bibliothèque demande une petite pause. Je réessaie tout seul.",
   horsLigne: "Pas de réseau : les affiches viendront plus tard.",
 };
 
@@ -88,7 +88,7 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
   const interrupteur = (
     <Bascule
       nom="Afficher les affiches"
-      aide="Les titres sont envoyés à Wikipédia pour trouver leur image. Rien d'autre."
+      aide="Les titres sont envoyés à des bibliothèques publiques pour trouver leur image. Rien d'autre."
       actif={actives}
       basculer={activerLesAffiches}
     />
@@ -169,6 +169,15 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
             <small>{legende(oeuvre)}</small>
           </button>
         ))
+      )}
+      {actives && (
+        <p>
+          <small>
+            {tr(
+              "Images : TMDB, TVmaze, Open Library et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.",
+            )}
+          </small>
+        </p>
       )}
       {retenues.length > combien && (
         <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => setCombien(combien + PAR_PAGE)}>

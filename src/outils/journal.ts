@@ -18,6 +18,8 @@ export interface Personne {
   ico?: string;
   /** Priorité, qui fait la taille de la bulle : 1 petite, 2 normale, 3 grande. */
   prio?: number;
+  /** Ne pas la citer dans les rappels personnels. */
+  tait?: boolean;
 }
 export interface Rencontre {
   name: string;

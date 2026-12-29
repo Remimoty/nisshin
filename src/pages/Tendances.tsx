@@ -1,4 +1,5 @@
 import { Bouton, Choix, Icone, teinte } from "../composants/Base";
+import { Picto } from "../composants/Picto";
 import { Evolution } from "../composants/Evolution";
 import { MESURES } from "../donnees/statistiques";
 import { themeDe, TUILES } from "../donnees/themes";
@@ -45,7 +46,7 @@ export function Tendances() {
           {habitudes.map(({ h, fois, tenues, semaines }) => (
             <div key={h.id} className="regularite" style={teinte(couleurDHabitude(j, h))}>
               <span>
-                {h.ico} {h.nom}
+                <Picto nom={h.ico} /> {h.nom}
               </span>
               <small>
                 {frEn(`${fois} fois`, `${fois} times`)}
