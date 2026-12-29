@@ -1,8 +1,8 @@
 import { useJournal } from "../outils/journal";
 import { creerMagasin } from "../outils/magasin";
 
-/** Les trois façons de bouger, au choix dans les réglages. */
-export type Mouvement = "organique" | "encre" | "classique";
+/** Les façons de bouger, au choix dans les réglages. */
+export type Mouvement = "organique" | "encre" | "jarvis" | "classique";
 export const useMouvement = () => (useJournal().mouv || "organique") as Mouvement;
 
 const calme = matchMedia("(prefers-reduced-motion: reduce)");

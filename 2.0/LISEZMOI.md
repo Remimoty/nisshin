@@ -7,7 +7,7 @@ Les deux versions vivent côte à côte et ne partagent pas leurs données.
 | --- | --- |
 | `src/pages` | un fichier par page de l'app |
 | `src/composants` | les morceaux communs : boutons, menus, champs |
-| `src/animations` | l'ouverture, l'orbe et la carte du cercle, en trois façons de bouger |
+| `src/animations` | l'ouverture, l'orbe et la carte du cercle, en plusieurs façons de bouger |
 | `src/donnees` | les questions, œuvres, mots et règles de tri |
 | `src/outils` | dates, journal, météo, copie, langue |
 | `src/style` | les couleurs et les styles |

@@ -173,7 +173,7 @@ const journal = {
     assert.deepEqual(defauts, []);
   }
 
-  /** Les trois façons de bouger : l'ouverture se termine, la carte et l'orbe répondent. */
+  /** Les façons de bouger : l'ouverture se termine, la carte et l'orbe répondent. */
   async function mouvements(mouv) {
     const page = await ouvrir({}, { ...journal, mouv });
     await page.waitForTimeout(1500);
@@ -204,7 +204,7 @@ const journal = {
 
   await Promise.all([styles(STYLES.slice(0, 8)), styles(STYLES.slice(8))]);
   // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
-  for (const mouv of ["", "encre", "classique"]) await mouvements(mouv);
+  for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
   await usage();
   assert.deepEqual(
     erreurs.filter(e => !/open-meteo|Failed to load resource/.test(e)),
