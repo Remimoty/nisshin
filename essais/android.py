@@ -85,11 +85,15 @@ def under_menu(node):
 
 def tap(node):
     # Hors de l'écran, Android donne une position nulle : on fait défiler jusqu'à l'élément.
-    for _ in range(8):
+    for turn in range(9):
         # Un champ vide n'a pas de texte à retrouver : tap_field le fait défiler lui-même.
         if not label(node) or node.get("bounds") != "[0,0][0,0]" and not under_menu(node):
             break
-        adb("shell", "input", "swipe", COULOIR, "1000", COULOIR, "700", "400")
+        if turn < 3:
+            adb("shell", "input", "swipe", COULOIR, "1000", COULOIR, "700", "400")
+        else:
+            # Le doigt n'a rien fait bouger : la touche « page suivante » du clavier.
+            adb("shell", "input", "keyevent", "93")
         time.sleep(2)
         node = find(label(node))
     a, b, c, d = map(int, re.findall(r"\d+", node.get("bounds")))
@@ -428,7 +432,11 @@ def protection():
     SECRET = "karting-1234-nuit"
     adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
     time.sleep(2)
-    tap(find("Mot de passe de la copie"))
+    # La page glissait peut-être encore sous le doigt : le menu doit vraiment s'ouvrir.
+    for _ in range(3):
+        tap(find("Mot de passe de la copie"))
+        if find("Chiffrer la copie", 12, required=False) is not None:
+            break
     adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
     time.sleep(2)
     for rank in (0, 1):
