@@ -66,6 +66,24 @@ const reglageDeStyle: Convertisseur = (valeur, cle) => {
   return estTexte(valeur) && /^[a-z]*$|^[01]$/.test(valeur as string) ? valeur : undefined;
 };
 
+/** Une image contenue dans la sauvegarde, jamais une adresse. */
+const estImage = (x: unknown) => /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(String(x));
+
+const personnes: Convertisseur = x =>
+  Array.isArray(x)
+    ? x
+        .filter(e => estObjet(e) && estTexte(e.name) && e.name)
+        .map(e => {
+          const { img, ico, prio, ...reste } = aPlat(e);
+          return {
+            ...reste,
+            ...(estImage(img) && { img }),
+            ...(estTexte(ico) && String(ico).length < 12 && { ico }),
+            ...(estNombre(prio) && { prio }),
+          };
+        })
+    : undefined;
+
 const bibliotheque: Convertisseur = x =>
   Array.isArray(x)
     ? x
@@ -74,8 +92,7 @@ const bibliotheque: Convertisseur = x =>
           const { img, ...reste } = aPlat(e);
           return {
             ...reste,
-            // Une couverture est une image contenue dans la sauvegarde, jamais une adresse.
-            ...(/^data:image\/(jpeg|png|webp);base64,/.test(String(img)) && { img }),
+            ...(estImage(img) && { img }),
             log: aPlat(e.log),
           };
         })
@@ -97,7 +114,7 @@ const FORME: Record<string, Convertisseur> = {
   quiz: parJour(objetSimple),
   like: objetSimple,
   mem: objet(textes),
-  people: liste("name"),
+  people: personnes,
   lib: bibliotheque,
   city: ville,
   lang: siBon(x => x == "fr" || x == "en"),

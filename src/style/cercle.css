@@ -1,13 +1,158 @@
 /* Page « Cercle » : la carte et la fiche d’une personne. */
+/* La page tient dans l'écran et ne défile pas : seule la carte bouge, sous les doigts. */
+[data-v="c"] main {
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+  padding: 12px 12px 88px;
+}
+[data-v="c"] .hud {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 .web {
   position: relative;
-  margin: 4px -8px 8px;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -8px 8px;
 }
-.web svg {
-  display: block;
+.web > svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-height: 62vh;
+  height: 100%;
   overflow: hidden;
+  touch-action: none;
+}
+.photo {
+  clip-path: circle(50%);
+}
+.web .ico {
+  font-size: 24px;
+}
+.web .plus {
+  font-size: 26px;
+  font-weight: 300;
+  fill: var(--c);
+}
+.web .role {
+  fill: var(--soft);
+}
+/* La fiche glisse par-dessus la carte, qui reste en place. */
+.fond-de-fiche {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #0006;
+  animation: apparaitre 0.2s;
+}
+.fond-de-fiche .card {
+  width: 100%;
+  max-width: 460px;
+  max-height: 82dvh;
+  margin: 0;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 24px 24px 0 0;
+  background: color-mix(in srgb, var(--c) 9%, var(--bg));
+  animation: monter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes apparaitre {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes monter {
+  from {
+    transform: translateY(60%);
+  }
+}
+.corbeille {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-left: -31px;
+  border: 1.6px solid #ff7d7d;
+  border-radius: 50%;
+  background: color-mix(in srgb, #ff7d7d 16%, var(--bg));
+  color: #ff7d7d;
+  pointer-events: none;
+  transition:
+    transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1),
+    background 0.2s;
+  animation: apparaitre 0.2s;
+}
+.corbeille svg {
+  width: 28px;
+  height: 28px;
+}
+.corbeille.pleine {
+  transform: scale(1.25);
+  background: #ff5c5c;
+  color: #fff;
+}
+/* Par-dessus le bas de la carte : elle ne change pas de taille. */
+.hud {
+  position: relative;
+}
+.annuler {
+  position: absolute;
+  inset: auto 10px 56px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--bg);
+}
+.portrait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.portrait .rond {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border: 1.6px solid var(--c);
+  border-radius: 50%;
+  font-size: 24px;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+}
+.symboles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+}
+.symboles button {
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-size: 24px;
+}
+.symboles button.on {
+  background: color-mix(in srgb, var(--c) 35%, transparent);
 }
 .web text {
   fill: var(--ink);
@@ -76,6 +221,9 @@
   stroke-dasharray: 3 4;
   fill: var(--bg);
 }
+.vers-plus {
+  opacity: 0.5;
+}
 .zoomer {
   position: absolute;
   right: 4px;
@@ -88,9 +236,6 @@
   fill: var(--c);
   stroke: none;
   opacity: 0.6;
-}
-.node:has(path) {
-  touch-action: none;
 }
 .node:has(path) .halo {
   stroke-dasharray: none;

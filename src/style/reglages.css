@@ -182,3 +182,21 @@ summary > small {
   margin-top: 10px;
   color: var(--soft);
 }
+
+/* Une œuvre terminée, sur une ligne. */
+.vu {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  background: none;
+  text-align: left;
+}
+.vu small {
+  flex: none;
+  color: var(--soft);
+}

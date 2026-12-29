@@ -352,8 +352,6 @@ Pas aujourd'hui|Not today
 Rien en cours. Ajoute un livre ou une série dans la bibliothèque.|Nothing in progress. Add a book or a series in the library.
 Ouvrir la bibliothèque|Open the library
 Bibliothèque|Library
-Importer un fichier CSV|Import a CSV file
-Aucune colonne de titre trouvée dans ce fichier.|No title column found in this file.
 Ajouter|Add
 Confirmer la suppression|Confirm deletion
 Supprimer|Delete
@@ -475,7 +473,6 @@ Nouvelle personne|New person
 En vrai|In person
 Message|Message
 Replier|Collapse
-Aucun échange noté.|No contact noted.
 Depuis quand|Since when
 Contexte de la rencontre|How you met
 Moments marquants|Memorable moments
@@ -590,7 +587,6 @@ Prénom|First name
 Choisis un lien.|Choose a link.
 Ce prénom est déjà dans ton cercle.|This name is already in your circle.
 Plus d’infos|More info
-Touche un cercle pour ajouter la première personne.|Tap a circle to add the first person.
 Parler|Speak
 Arrêter|Stop
 Je t’écoute…|I'm listening…
@@ -709,3 +705,23 @@ Mélancolie|Melancholy
 Nocturne|Night
 Jouée en direct par ton téléphone : les notes changent à chaque fois, elle ne tourne jamais en boucle.|Played live by your phone: the notes change every time, it never loops.
 Aurore|Aurora
+Tout revoir|See everything
+Place dans mon cercle|Place in my circle
+Petite|Small
+Normale|Normal
+Grande|Large
+Changer la photo|Change photo
+Symbole|Symbol
+Initiales|Initials
+Cette image ne s'ouvre pas.|This image won't open.
+Terminés|Finished
+Chercher un titre|Search a title
+Tu as vu lesquelles ?|Which ones have you seen?
+100 séries parmi les plus connues. Touche celles que tu as vues, laisse les autres.|100 of the best-known series. Tap the ones you have seen, leave the others.
+Fermer la liste|Close the list
+Ouvrir la liste|Open the list
+Ouvre la page d'export, connecte-toi, puis touche « Export your data ». Reviens ici avec le fichier ZIP téléchargé, sans l'ouvrir.|Open the export page, sign in, then tap “Export your data”. Come back here with the downloaded ZIP file, without opening it.
+Dans Lexu, exporte ta bibliothèque en CSV, puis reviens ici avec le fichier.|In Lexu, export your library as CSV, then come back here with the file.
+Je ne trouve pas de liste de titres dans ce fichier.|I can't find a list of titles in this file.
+Page d'export|Export page
+Importer mon fichier|Import my file

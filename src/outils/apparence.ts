@@ -19,7 +19,7 @@ function accorderBarres() {
 
 /**
  * Reporte les réglages d'apparence sur la page, où le CSS les lit : data-s = style, data-m = mode, data-p = palette,
- * data-f = police, data-r = angles, data-b = côté des bordures, data-a = cadres (au pinceau, en grains…), data-v = vue (w accueil, h tuiles, t raconte).
+ * data-f = police, data-r = angles, data-b = côté des bordures, data-a = cadres (au pinceau, en grains…), data-v = vue (w accueil, h tuiles, t raconte, c cercle).
  */
 export function appliquerApparence(j: Journal, vue: string | undefined) {
   const { style, dataset } = document.body;

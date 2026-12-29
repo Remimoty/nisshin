@@ -42,8 +42,8 @@ export function App() {
     bienvenue = useBienvenue(),
     tuile = tuileDe(page);
 
-  // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte.
-  const vue = accueil ? "w" : page == null ? "h" : page == RACONTE && !recit ? "t" : undefined;
+  // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte, c cercle.
+  const vue = accueil ? "w" : page == null ? "h" : page == RACONTE && !recit ? "t" : page == CERCLE ? "c" : undefined;
   useLayoutEffect(() => {
     appliquerApparence(j, vue);
     preparerLaMatiere();

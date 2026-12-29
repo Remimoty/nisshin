@@ -419,7 +419,7 @@ public class MainActivity extends Activity {
         if (!"https".equals(scheme) && !"http".equals(scheme)) return;
         String host = String.valueOf(url.getHost());
         Intent app = ("." + host).endsWith(".lexu.fr") ? installedApp("lexu")
-                : ("." + host).endsWith(".letterboxd.com") ? installedApp("letterboxd") : null;
+                : ("." + host).endsWith(".letterboxd.com") && String.valueOf(url.getPath()).length() < 2 ? installedApp("letterboxd") : null;
         if (app == null || !start(app)) start(new Intent(Intent.ACTION_VIEW, url));
     }
 
