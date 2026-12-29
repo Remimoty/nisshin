@@ -1,4 +1,4 @@
-import { decaler, moisDe } from "./dates";
+import { aujourdhui, decaler, moisDe } from "./dates";
 import type { Journal, Personne } from "./journal";
 import { frEn } from "./langue";
 
@@ -27,6 +27,14 @@ const feteLe = (texte: string, annee: number) => {
   const jour = texte.slice(-5);
   return `${annee}-${jour == "02-29" && new Date(annee, 2, 0).getDate() == 28 ? "02-28" : jour}`;
 };
+
+/** Le prochain jour où il se fête, et dans combien de jours. */
+export function prochainAnniversaire(naissance: string) {
+  const ici = aujourdhui(),
+    annee = +ici.slice(0, 4),
+    jour = [annee, annee + 1].map(a => feteLe(naissance, a)).find(j => j >= ici)!;
+  return { jour, dans: Math.round((Date.parse(jour) - Date.parse(ici)) / 86_400_000) };
+}
 
 export const anniversairesDu = (j: Journal, jour: string) =>
   (j.people ?? []).filter(p => p.anniv && feteLe(p.anniv, +jour.slice(0, 4)) == jour);

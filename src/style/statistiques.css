@@ -545,3 +545,13 @@ dd {
 .home .fete {
   justify-content: center;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .mois,
+  .annee {
+    animation: apparaitre 0.25s;
+  }
+}
+.mois,
+.annee {
+  touch-action: pan-y;
+}

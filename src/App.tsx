@@ -5,6 +5,7 @@ import { preparerLaMatiere } from "./animations/matiere";
 import { Ouverture } from "./animations/Ouverture";
 import { animerLaPage } from "./animations/pages";
 import { useBienvenue, useOuverture } from "./animations/reglage";
+import { ClavierFini } from "./composants/ClavierFini";
 import { GuideIphone } from "./composants/GuideIphone";
 import { Menu } from "./composants/Menu";
 import { appliquerApparence } from "./outils/apparence";
@@ -105,6 +106,7 @@ export function App() {
       </main>
       <Decor />
       {!accueil && <Menu />}
+      <ClavierFini />
       <Ouverture />
     </>
   );

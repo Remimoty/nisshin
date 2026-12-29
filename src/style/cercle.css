@@ -48,7 +48,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-  background: #0008;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
   animation: apparaitre 0.2s;
 }
 .fond-de-fiche .card {
@@ -72,6 +72,13 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: inherit;
+}
+/* Fiche ouverte : ni la barre du bas ni le cadre de la carte ne dépassent derrière elle. */
+body:has(.fond-de-fiche) nav {
+  visibility: hidden;
+}
+body:has(.fond-de-fiche) .hud:after {
+  opacity: 0;
 }
 @keyframes apparaitre {
   from {

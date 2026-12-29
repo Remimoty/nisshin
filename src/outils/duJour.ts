@@ -1,6 +1,7 @@
 import motsAnglais from "../donnees/mots-anglais.txt?raw";
 import motsFrancais from "../donnees/mots-francais.txt?raw";
 import oeuvres from "../donnees/oeuvres.txt?raw";
+import { decaler } from "./dates";
 import { journal } from "./journal";
 import { anglais, frEn } from "./langue";
 import { etapesDe, montre } from "./panneaux";
@@ -53,6 +54,17 @@ export function oeuvreDuJour(jour: string): OeuvreDuJour {
     annee: frEn(annee, annee.replace("vers", "c.")),
     anecdote: frEn(anecdote, anecdoteAnglaise),
   };
+}
+
+export const NOMBRE_D_OEUVRES = OEUVRES.length;
+/** Les œuvres montrées entre deux jours, la plus récente d'abord, avec le dernier jour où chacune l'a été. */
+export function galerie(debut: string, fin: string) {
+  const vues = new Map<string, { oeuvre: OeuvreDuJour; jour: string }>();
+  for (let jour = fin; jour >= debut && vues.size < OEUVRES.length; jour = decaler(jour, -1)) {
+    const oeuvre = oeuvreDuJour(jour);
+    if (!vues.has(oeuvre.fichier)) vues.set(oeuvre.fichier, { oeuvre, jour });
+  }
+  return [...vues.values()];
 }
 
 export function motDuJour(jour: string) {

@@ -317,3 +317,89 @@ summary > small {
   color: var(--dawn);
   font-size: calc(13px * var(--fs, 1));
 }
+
+/* Les rayons de la bibliothèque, et de quoi les remplir. */
+.rayons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rayons .chips {
+  flex: 1;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rayons .chip {
+  flex: none;
+}
+.rayons > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.rayons > button svg {
+  width: 26px;
+  height: 24px;
+}
+.rayons > button:active {
+  transform: scale(0.92);
+}
+.mur {
+  columns: 2;
+  gap: 12px;
+  margin-top: 14px;
+}
+.mur button {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  break-inside: avoid;
+  text-align: left;
+}
+/* Le passe-partout d'un tableau encadré. */
+.mur img,
+.accrochee img {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  background: #efe9dc;
+  border: 1px solid #0006;
+  box-shadow: 0 8px 18px -10px #000c;
+}
+.mur b {
+  display: block;
+  margin-top: 6px;
+  font-weight: calc(var(--fw, 300) + 100);
+  font-size: calc(14px * var(--fs, 1));
+  line-height: 1.2;
+}
+.mur small {
+  color: var(--soft);
+}
+.accrochee {
+  margin: 14px 0;
+}
+.accrochee img {
+  max-height: 46dvh;
+  object-fit: contain;
+}
+.clavier-fini {
+  position: fixed;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 8;
+  padding: 10px 20px;
+  border: 0;
+  background: var(--sun);
+  color: #fff;
+}

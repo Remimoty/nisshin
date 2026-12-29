@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { direHeure } from "../outils/heures";
 import { modifier, useJournal, type Rencontre } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { memeNom } from "../outils/recit";
 import { Bouton, BoutonIcone, Choix } from "./Base";
 import { Replie } from "./Complements";
+import { Heure } from "./Heure";
 import { Saisie } from "./Saisie";
 
 const COMMENT = ["En vrai", "Appel", "Message"];
@@ -65,7 +67,7 @@ export function AvecQui({ jour }: { jour: string }) {
           return (
             <Replie
               key={vue.name}
-              texte={[vue.name, vue.how && tr(vue.how), vue.at].filter(Boolean).join(" · ")}
+              texte={[vue.name, vue.how && tr(vue.how), vue.at && direHeure(vue.at)].filter(Boolean).join(" · ")}
               ouvrir={() => changer({ ok: false })}
             />
           );
@@ -98,12 +100,7 @@ function DetailDeRencontre({
         {vue.name + (lien ? " · " + lien : "") + frEn(", comment et quand ?", ", how and when?")}
       </label>
       <Choix options={COMMENT.map(c => [c, tr(c)] as const)} valeur={vue.how} choisir={how => changer({ how })} />
-      <Saisie
-        type="time"
-        valeur={vue.at}
-        aria-label={vue.name + frEn(", heure", ", time")}
-        saisir={at => changer({ at })}
-      />
+      <Heure nom={vue.name} valeur={vue.at} saisir={at => changer({ at })} />
       <BoutonIcone icone="Terminer" nom={tr("Replier")} onClick={() => changer({ ok: true })} />
     </>
   );

@@ -20,6 +20,8 @@ const navigation = creerMagasin({
   /** Numéro de l'étape quand on enchaîne les tuiles, sinon null. */
   etape: null as number | null,
   messageDuVerrou: "",
+  /** Page où ramener le bouton Retour, et sa hauteur ; null : les tuiles. */
+  venuDe: null as { page: Page; hauteur: number } | null,
 });
 export const lieu = navigation.lire;
 export const useNavigation = navigation.utiliser;
@@ -39,7 +41,7 @@ export function ouvrir(page: Page, identiteProuvee = false) {
     telephone!.identite();
     return;
   }
-  navigation.changer({ page, etape: null, courbe: false });
+  navigation.changer({ page, etape: null, courbe: false, venuDe: null });
   enHaut();
 }
 
@@ -62,8 +64,14 @@ export const choisirJour = (jour: string) => navigation.changer({ jour });
 export const basculerCourbe = () => navigation.changer({ courbe: !lieu().courbe });
 /** Va aux courbes d'une tuile. */
 export function ouvrirCourbe(tuile: string) {
-  navigation.changer({ page: tuile, etape: null, courbe: true });
+  navigation.changer({ page: tuile, etape: null, courbe: true, venuDe: { page: lieu().page, hauteur: scrollY } });
   enHaut();
+}
+/** Le bouton Retour : la page d'où l'on vient, là où on l'avait laissée. */
+export function reculer() {
+  const { venuDe } = lieu();
+  ouvrir(venuDe?.page ?? null);
+  if (venuDe) requestAnimationFrame(() => scrollTo(0, venuDe.hauteur));
 }
 export function commencer() {
   navigation.changer({ accueil: false });

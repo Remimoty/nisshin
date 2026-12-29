@@ -245,6 +245,7 @@ def telephone():
     """Autres applis, musique, dictée, agenda et météo."""
     # Lexu doit s'ouvrir dans son appli quand elle est installée.
     tap(find("Bibliothèque"))
+    tap(find("Remplir avec Lexu"))
     adb("logcat", "-c")
     tap(find("Ouvrir Lexu"))
     log = adb("logcat", "-d").decode(errors="replace")

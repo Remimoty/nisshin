@@ -8,7 +8,8 @@ import { ActivitesConnues, retenirActivite, NombreDeReveils, Pourquoi, Temperatu
 import { Curseur } from "./Curseur";
 import { EvolutionDuChamp } from "./Evolution";
 import { AvecQui } from "./Rencontres";
-import { Saisie } from "./Saisie";
+import { Heure } from "./Heure";
+import { finirAvecEntree, Saisie } from "./Saisie";
 
 interface Contexte {
   theme: string;
@@ -110,7 +111,7 @@ function ReponseDuChamp({ champ, theme, jour, valeur, changer }: ProprietesDeRep
         />
       );
     case "heure":
-      return <Saisie type="time" aria-label={tr(nom)} valeur={valeur as string} saisir={changer} />;
+      return <Heure nom={tr(nom)} valeur={valeur as string} saisir={changer} />;
     default:
       return (
         <Saisie
@@ -231,6 +232,7 @@ function Duree({
         aria-label={tr(nom) + ", " + tr("minutes")}
         value={montree.min}
         onChange={e => taper({ min: e.target.value })}
+        {...finirAvecEntree}
       />
       <span>min</span>
     </div>

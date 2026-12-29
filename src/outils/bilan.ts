@@ -3,6 +3,7 @@ import { themeDe, THEMES, type Champ } from "../donnees/themes";
 import { couleurDeTheme } from "./couleurs";
 import { arrondi, decaler, enDuree, moisDe } from "./dates";
 import { faite, faitesCetteSemaine, habitudesDe, semaineDe } from "./habitudes";
+import { direHeure } from "./heures";
 import { reponses, type Journal, type Reponse } from "./journal";
 import { frEn, langue, tr } from "./langue";
 import { niveau } from "./panneaux";
@@ -80,6 +81,7 @@ function dire({ type }: Champ, valeur: Reponse) {
   if (type == "case") return "";
   if (type == "duree") return enDuree(valeur as number);
   if (Array.isArray(valeur)) return valeur.map(tr).join(", ");
+  if (type == "heure") return direHeure(String(valeur));
   if (type == "note") return valeur + "/10";
   return typeof valeur == "number" ? valeur.toLocaleString(langue()) : tr(String(valeur));
 }

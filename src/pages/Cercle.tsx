@@ -5,14 +5,14 @@ import { Bouton, Choix, Message, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
 import { ChoixDePicto, Picto } from "../composants/Picto";
 import { Propositions } from "../composants/Propositions";
-import { Saisie } from "../composants/Saisie";
+import { finirAvecEntree, Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { modifier, useJournal, type Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { useGarde } from "../outils/magasin";
 import { CERCLE } from "../outils/navigation";
-import { ecrireNaissance, lireNaissance } from "../outils/anniversaires";
+import { direLAnniversaire, ecrireNaissance, lireNaissance, prochainAnniversaire } from "../outils/anniversaires";
 import { rappelsPossibles } from "../outils/rappels";
 import { memeNom } from "../outils/recit";
 import { enVignette } from "../outils/vignette";
@@ -141,7 +141,7 @@ function Ajout({ ajout, changer }: { ajout: Partial<Personne>; changer: Changer 
       <Message>{tr(message)}</Message>
       <div className="chips fin">
         <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
-        <Bouton onClick={() => setPlus(!plus)}>{tr(plus ? "Moins" : "Plus d’infos")}</Bouton>
+        <Bouton onClick={() => setPlus(!plus)}>{tr(plus ? "Moins d’infos" : "Plus d’infos")}</Bouton>
         <Bouton onClick={() => changer({ ajout: null })}>{tr("Annuler")}</Bouton>
       </div>
     </>
@@ -169,6 +169,8 @@ const Priorite = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: E
 function Naissance({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ecrire }) {
   const [frappe, setFrappe] = useState(() => lireNaissance(personne.anniv)),
     complete = !!frappe.jour && !!frappe.mois,
+    naissance = ecrireNaissance(frappe),
+    prochain = naissance ? prochainAnniversaire(naissance) : null,
     taper = (partie: Partial<typeof frappe>) => {
       const nouvelle = { ...frappe, ...partie };
       setFrappe(nouvelle);
@@ -195,12 +197,18 @@ function Naissance({ personne, ecrire }: { personne: Partial<Personne>; ecrire: 
             max={max}
             placeholder={tr(nom)}
             aria-label={tr("Anniversaire") + ", " + tr(nom)}
+            {...finirAvecEntree}
             value={frappe[cle] ?? ""}
             onChange={e => taper({ [cle]: +e.target.value || undefined })}
           />
         ))}
       </div>
-      <Message>{complete && !ecrireNaissance(frappe) && tr("Cette date n'existe pas.")}</Message>
+      <Message>
+        {complete &&
+          (prochain
+            ? "✓ " + direLAnniversaire({ name: "", ...personne, anniv: naissance }, prochain.jour, prochain.dans).trim()
+            : tr("Cette date n'existe pas."))}
+      </Message>
     </>
   );
 }
@@ -298,8 +306,8 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
         </>
       )}
       <div className="chips fin">
-        <Bouton onClick={() => changer({ personne: null })}>{tr("Fermer")}</Bouton>
-        <Bouton onClick={() => setPlus(!plus)}>{tr(plus ? "Moins" : "Plus d’infos")}</Bouton>
+        <Bouton onClick={() => changer({ personne: null })}>{frEn("Valider", "Done")}</Bouton>
+        <Bouton onClick={() => setPlus(!plus)}>{tr(plus ? "Moins d’infos" : "Plus d’infos")}</Bouton>
         <Bouton onClick={supprimer}>{tr(aConfirmer ? "Confirmer la suppression" : "Supprimer")}</Bouton>
       </div>
     </>

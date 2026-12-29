@@ -138,6 +138,7 @@ function faireUnZip(fichiers) {
     await page.locator('[aria-label="Anniversaire, Mois"]').fill("4");
     await page.locator("text=Cette date n'existe pas.").waitFor();
     await page.locator('[aria-label="Anniversaire, Jour"]').fill("30");
+    await page.locator("text=/✓ .*fête son anniversaire/").waitFor();
     await page.click('.chip:text-is("Enfance")');
     await page.click('.chip:text-is("Voyage") >> nth=1');
     await page.click('.chip:text-is("Fou rire")');
@@ -331,7 +332,7 @@ function faireUnZip(fichiers) {
       ecran = page.viewportSize();
     assert.ok(fiche.x > 5 && fiche.x + fiche.width < ecran.width - 5 && fiche.y + fiche.height < ecran.height - 5);
     assert.ok(await page.evaluate(() => document.querySelector(".card").scrollHeight <= innerHeight));
-    await page.click('text="Fermer"');
+    await page.click('text="Valider"');
     // Au plus large, seul « + » sert.
     assert.equal(await page.locator('[aria-label="Dézoomer"]').count(), 0);
     await page.click('[aria-label="Zoomer"]');
@@ -358,6 +359,7 @@ function faireUnZip(fichiers) {
     await page.click(".start");
     await page.click('[aria-label="Bibliothèque"]');
     await page.click('text="Films"');
+    await page.click('[aria-label="Remplir avec Letterboxd"]');
     const zip = `${CAPTURES}/letterboxd.zip`;
     fs.writeFileSync(
       zip,
@@ -371,7 +373,15 @@ function faireUnZip(fichiers) {
       await page.setInputFiles('[aria-label="Importer mon fichier"]', zip);
       await page.locator(`text=${attendu}`).waitFor();
     }
+    await page.click('text="Valider"');
     await page.locator("text=2021 · ★ 4,5").waitFor();
+    // La liste à cocher reconnaît un film importé sous son nom anglais, et ne l'efface pas : il a une note.
+    await page.click('[aria-label="Tu as vu lesquels ?"]');
+    await page.click('.chip.on:text-is("Dune : Première partie")');
+    assert.equal(await page.locator(".card .chip.on").count(), 1);
+    await page.click('.chip:text-is("Whiplash")');
+    await page.click('.chip.on:text-is("Whiplash")');
+    await page.click('text="Valider"');
     // Les affiches : rien ne part vers Wikipédia sans accord ; ensuite, une seule question pour tous les films.
     let questions = 0;
     await page.route("https://en.wikipedia.org/**", route => {
@@ -411,13 +421,23 @@ function faireUnZip(fichiers) {
     });
     await page.route("https://static.tvmaze.com/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
     await page.click('text="Séries"');
-    await page.click("text=Ouvrir la liste");
+    await page.click('[aria-label="Tu as vu lesquels ?"]');
     await page.click('text="Dark"');
     await page.click('text="Lost : Les Disparus"');
+    await page.click('text="Valider"');
     await page.click('text="Filtrer"');
     await page.click('text="Toutes"');
     await page.locator(".grille img").waitFor();
+    await page.click('[aria-label="Tu as vu lesquels ?"]');
     await page.click('.chip.on:text-is("Dark")');
+    await page.click('text="Valider"');
+    // La galerie : l'œuvre du jour y est accrochée, et Retour referme le tableau avant la page.
+    await page.click('text="Art"');
+    await page.locator(".mur button").first().click();
+    await page.locator(".accrochee img").waitFor();
+    await page.evaluate(() => document.getElementById("back").click());
+    assert.equal(await page.locator(".accrochee").count(), 0);
+    assert.ok((await page.locator(".mur button").count()) >= 1);
     const { lib } = await garde(page);
     assert.deepEqual(
       lib.map(o => o.title),
@@ -483,12 +503,19 @@ function faireUnZip(fichiers) {
     await page.click('text="Joie"');
     // Trois rappels au plus, et silence quand la journée est faite.
     await allerA("Moi", page);
+    // L'heure suit le réglage, pas la langue du téléphone.
+    await page.click('text="9:00 PM"');
     await page.click('summary:has-text("Rappels")');
     await page.click("text=Me rappeler de noter ma journée");
     await page.click("text=+ Un autre rappel");
     await page.click("text=+ Un autre rappel");
     assert.equal(await page.locator("text=+ Un autre rappel").count(), 0);
     const dernier = () => page.evaluate(() => window.rappels.at(-1));
+    assert.equal(await page.locator('.heure-de-rappel >> text="PM"').count(), 2);
+    await page.click('text="21:00"');
+    await page.locator('[aria-label="Heure du rappel 1, heures"]').pressSequentially("2230");
+    assert.equal((await dernier()).heures[0], "22:30");
+    await page.locator('[aria-label="Heure du rappel 1, heures"]').pressSequentially("2100");
     assert.deepEqual((await dernier()).heures, ["21:00", "08:00", "13:00"]);
     assert.equal((await dernier()).faite, "");
     // Les phrases ne citent le journal et les proches que si on le demande.
@@ -551,6 +578,21 @@ function faireUnZip(fichiers) {
     await page.locator(".cartes .panel").nth(5).waitFor();
     await page.click('text="1 an"');
     await page.locator("text=Ce qui va ensemble").waitFor();
+    await page.locator(".cartes .panel").nth(4).click();
+    await page.locator("svg.stats").first().waitFor();
+    // Retour ramène aux tendances, pas aux tuiles.
+    await page.click("#back");
+    await page.locator('.segment .on:text-is("Tendances")').waitFor();
+    // Glisser change de mois.
+    await page.click('text="Mois"');
+    const mois = await page.locator(".entre h3").innerText();
+    await page.locator(".mois").evaluate(e => {
+      const doigt = x => new Touch({ identifier: 1, target: e, clientX: x, clientY: 300 });
+      e.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [doigt(80)] }));
+      e.dispatchEvent(new TouchEvent("touchend", { bubbles: true, changedTouches: [doigt(260)] }));
+    });
+    assert.notEqual(await page.locator(".entre h3").innerText(), mois);
+    await page.click('text="Tendances"');
     await page.locator(".cartes .panel").first().click();
     for (const duree of ["30 jours", "3 mois", "1 an"]) await page.locator(`.chip:text-is("${duree}")`).first().click();
     await page.evaluate(() => dispatchEvent(new Event("visibilitychange")));
@@ -596,8 +638,8 @@ function faireUnZip(fichiers) {
     await page.locator(".node:not(.ghost) .base").nth(2).click({ force: true });
     await page.locator(".card").waitFor();
     // La barre du bas peut recouvrir le bouton : on le remonte d'abord.
-    await page.locator('text="Fermer"').evaluate(b => b.scrollIntoView({ block: "center" }));
-    await page.click('text="Fermer"');
+    await page.locator('text="Valider"').evaluate(b => b.scrollIntoView({ block: "center" }));
+    await page.click('text="Valider"');
     await page.click('[aria-label="Réglages"]');
     await page.click('.onglet:has-text("Style")');
     await page.click('summary:has-text("Particules et vitesse")');

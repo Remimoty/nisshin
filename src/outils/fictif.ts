@@ -6,7 +6,7 @@ export async function essayerLeFictif() {
   const { inventer } = await import("../donnees/fictif"),
     vrai = journal(),
     garde = Object.fromEntries(
-      ([...CLES_DE_STYLE, "name", "city", "lang", "mus", "air", "clic", "playlist"] as (keyof Journal)[])
+      ([...CLES_DE_STYLE, "name", "city", "lang", "hr", "mus", "air", "clic", "playlist"] as (keyof Journal)[])
         .filter(cle => vrai[cle] != null)
         .map(cle => [cle, vrai[cle]]),
     );

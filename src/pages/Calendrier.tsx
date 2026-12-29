@@ -6,7 +6,9 @@ import { joursNotes, resumeDuJour, vuesDuCalendrier, type Vue } from "../outils/
 import { age, anniversairesDu, anniversairesDuMois } from "../outils/anniversaires";
 import { evenementsDu } from "../outils/agenda";
 import { couleurDeTheme, couleurDHabitude } from "../outils/couleurs";
-import { aujourdhui, decaler, heureEtMinute, jourEcrit, moisDe, nomDuMois } from "../outils/dates";
+import { aujourdhui, decaler, jourEcrit, moisDe, nomDuMois } from "../outils/dates";
+import { heureDite } from "../outils/heures";
+import { useBalayage } from "../outils/balayage";
 import { faite } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
@@ -116,7 +118,8 @@ const notes = (n: number) =>
   frEn(`${n} jour${n > 1 ? "s" : ""} noté${n > 1 ? "s" : ""}`, `${n} day${n > 1 ? "s" : ""} written`);
 
 function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) => void; vue: Vue }) {
-  const j = useJournal(),
+  const balayage = useBalayage(sens => setMois(moisSuivant(mois, sens))),
+    j = useJournal(),
     { jour } = useNavigation(),
     fetes = anniversairesDuMois(j, mois),
     // Une semaine quelconque commençant un lundi, pour écrire L M M J V S D dans la bonne langue.
@@ -131,7 +134,7 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
         apres={() => setMois(moisSuivant(mois, 1))}
         detail={notes(joursNotes(j, mois))}
       />
-      <div className="mois">
+      <div key={mois} className="mois" {...balayage}>
         {lettres.map((lettre, i) => (
           <small key={i}>{lettre}</small>
         ))}
@@ -169,7 +172,8 @@ function Annee({
   vue: Vue;
   choisir: (mois: string) => void;
 }) {
-  const j = useJournal();
+  const balayage = useBalayage(sens => changer(annee + sens)),
+    j = useJournal();
   return (
     <>
       <Entre
@@ -178,7 +182,7 @@ function Annee({
         apres={() => changer(annee + 1)}
         detail={notes(joursNotes(j, String(annee)))}
       />
-      <div className="annee">
+      <div key={annee} className="annee" {...balayage}>
         {Array.from({ length: 12 }, (_, i) => {
           const mois = `${annee}-${String(i + 1).padStart(2, "0")}`;
           return (
@@ -233,7 +237,7 @@ function Jour() {
       {evenements.map((e, i) => (
         <p key={i} className="avec-icone">
           <Icone nom="Calendrier" />
-          {(e.jour ? "" : heureEtMinute(e.debut) + " · ") + (e.titre || frEn("(sans titre)", "(untitled)"))}
+          {(e.jour ? "" : heureDite(e.debut) + " · ") + (e.titre || frEn("(sans titre)", "(untitled)"))}
         </p>
       ))}
       {rencontres.length > 0 && (

@@ -1,7 +1,7 @@
 import { CHAMPS_NEUTRES, MIEUX_SI_CA_BAISSE, type Champ } from "../donnees/themes";
 import { arrondi, decaler, enDuree, moisDe, moisPrecedent } from "../outils/dates";
 import { reponses, useJournal } from "../outils/journal";
-import { frEn } from "../outils/langue";
+import { frEn, tr } from "../outils/langue";
 
 interface Proprietes {
   valeur: number | null | undefined;
@@ -19,8 +19,9 @@ export function Evolution({ valeur, avant, sens, afficher, suite }: Proprietes) 
   const brut = valeur - avant,
     // Trop petit pour se voir une fois arrondi : rien n'a bougé.
     ecart = afficher(Math.abs(brut)) === afficher(0) ? 0 : brut,
-    signe = ecart > 0 ? "▲ +" : ecart < 0 ? "▼ −" : "= ",
+    signe = ecart > 0 ? "▲ +" : "▼ −",
     avis = !ecart || !sens ? "" : ecart * sens > 0 ? " up" : " bad";
+  if (!ecart) return <span className="delta">{tr("stable")}</span>;
   return (
     <span className={"delta" + avis}>
       {signe}
