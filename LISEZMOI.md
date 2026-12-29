@@ -3,8 +3,12 @@
 Un journal quotidien : des tuiles à remplir, un récit à dicter, le cercle des proches et des courbes. L'app tourne sur
 Android (APK) et sur iPhone (page web à installer). Tout reste sur le téléphone : il n'y a ni compte ni serveur.
 
-- **Android :** https://github.com/remimoty/nisshin/releases/latest/download/nisshin.apk
-- **iPhone :** https://remimoty.github.io/nisshin/ (à ouvrir dans Safari)
+L'app n'est pas publique : elle se donne par une adresse secrète, hébergée par Cloudflare Pages.
+
+- **iPhone :** l'adresse elle-même, à ouvrir dans Safari.
+- **Android :** la même, suivie de `/nisshin.apk`.
+
+L'adresse n'est écrite nulle part ici : c'est `https://` + le secret GitHub `NISSHIN_ADRESSE` + `.pages.dev`.
 
 ## Où se trouve quoi
 
@@ -39,9 +43,9 @@ Pour changer…
 
 - `npm install` puis `npm run dev` : voir l'app pendant qu'on la modifie.
 - `npm run build` : la version finale, dans `dist`. Quatre polices sont alors téléchargées, car leur licence interdit de
-  les déposer dans ce dépôt public.
+  les redistribuer dans ce dépôt.
 - `npm run build && npm run essai` : tout essayer (demande Playwright).
-- Chaque envoi sur `main` publie l'APK et la page web, après un essai court. Écrire `[essai complet]` dans le message
+- Chaque envoi sur `main` publie l'APK et la page sur Cloudflare, après un essai court. Écrire `[essai complet]` dans le message
   de l'envoi fait aussi vérifier le verrou, la copie chiffrée, la dictée et l'agenda.
 
 ## Sécurité

@@ -3,7 +3,7 @@ name: Android
 on:
   push:
     branches: [main, 'claude/**']
-    paths-ignore: [LISEZMOI.md, '.claude/**', .mwgrc, .github/workflows/web.yml, essais/navigateur.cjs, src/sw.js]
+    paths-ignore: [LISEZMOI.md, '.claude/**', .mwgrc]
   workflow_dispatch:
     inputs:
       complet: { type: boolean, description: Essai complet }
@@ -149,14 +149,19 @@ jobs:
       - name: Vérifier en ligne
         env: { CLOUDFLARE_API_TOKEN: '', CLOUDFLARE_ACCOUNT_ID: '' }
         run: |
+          set -o pipefail
           site="https://$ADRESSE.pages.dev"
-          for essai in $(seq 30); do
-            curl -fsS "$site/" -o page.html && cmp -s page.html dist/index.html && break
-            sleep 10
+          # Juste après un envoi, Cloudflare peut répondre à côté pendant une minute ou deux.
+          lire() { curl -fsS --retry 20 --retry-delay 8 --retry-all-errors "$@"; }
+          for essai in $(seq 20); do
+            lire "$site/" -o page.html && cmp -s page.html dist/index.html && break
+            sleep 8
           done
           cmp page.html dist/index.html
-          curl -fsS "$site/nisshin.apk" -o recu.apk && cmp recu.apk dist/nisshin.apk
-          curl -fsSI "$site/" | grep -i "x-robots-tag: noindex"
-          curl -fsSI "$site/nisshin.apk" | grep -i "content-type"
-          curl -fsS "$site/sw.js" | cmp - dist/sw.js
+          lire "$site/nisshin.apk" -o recu.apk
+          cmp recu.apk dist/nisshin.apk
+          lire "$site/sw.js" -o sw.js
+          cmp sw.js dist/sw.js
+          lire -I "$site/" | grep -i "x-robots-tag: noindex"
+          lire -I "$site/nisshin.apk" | grep -i "content-type: application/vnd.android.package-archive"
           echo "La page et l'APK sont en ligne"
