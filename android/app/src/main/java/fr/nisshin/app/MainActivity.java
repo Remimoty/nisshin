@@ -2,6 +2,7 @@ package fr.nisshin.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
@@ -41,6 +42,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.JulianFields;
 import java.util.Locale;
 import java.util.Map;
@@ -63,6 +65,7 @@ public class MainActivity extends Activity {
     private static final int ASK_MIC = 3;
     private static final int NEW_COPY = 4;
     private static final int OLD_COPY = 5;
+    private static final int ASK_REMIND = 6;
 
     private WebView web;
     private AudioManager audio;
@@ -189,9 +192,22 @@ public class MainActivity extends Activity {
             verrou.setDiscreet(on);
         }
 
-        /** Événements du jour des agendas Google visibles sur ce téléphone, sans ceux que l'on a refusés. */
         @JavascriptInterface
         public String agenda() {
+            return events(LocalDate.now());
+        }
+
+        @JavascriptInterface
+        public String agendaDu(String day) {
+            try {
+                return events(LocalDate.parse(day));
+            } catch (DateTimeParseException e) {
+                return "{\"etat\":\"erreur\"}";
+            }
+        }
+
+        /** Événements d'un jour des agendas Google visibles sur ce téléphone, sans ceux que l'on a refusés. */
+        private String events(LocalDate date) {
             JSONObject answer = new JSONObject();
             try {
                 if (checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
@@ -200,9 +216,9 @@ public class MainActivity extends Activity {
                 String google = googleCalendars();
                 if (google.isEmpty()) return answer.put("etat", "aucun").toString();
                 JSONArray events = new JSONArray();
-                long today = LocalDate.now().getLong(JulianFields.JULIAN_DAY);
+                long day = date.getLong(JulianFields.JULIAN_DAY);
                 Uri uri = CalendarContract.Instances.CONTENT_BY_DAY_URI.buildUpon()
-                        .appendPath(String.valueOf(today)).appendPath(String.valueOf(today)).build();
+                        .appendPath(String.valueOf(day)).appendPath(String.valueOf(day)).build();
                 String[] columns = {CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
                         CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY};
                 String shown = CalendarContract.Instances.CALENDAR_ID + " IN (" + google + ") AND ("
@@ -311,6 +327,29 @@ public class MainActivity extends Activity {
             AppWidgetManager widgets = getSystemService(AppWidgetManager.class);
             return widgets != null && widgets.isRequestPinAppWidgetSupported() && widgets.requestPinAppWidget(
                     new ComponentName(MainActivity.this, large ? "fr.nisshin.widget.Grand" : "fr.nisshin.widget.Petit"), null, null);
+        }
+
+        /** Les heures des rappels et leurs textes ; rien du journal. */
+        @JavascriptInterface
+        public void rappels(String content) {
+            Rappel.save(MainActivity.this, content);
+        }
+
+        @JavascriptInterface
+        public boolean rappelsPermis() {
+            return getSystemService(NotificationManager.class).areNotificationsEnabled();
+        }
+
+        @JavascriptInterface
+        public void rappelsAutoriser() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < 33) {
+                    openAppSettings();
+                    return;
+                }
+                askedAt = SystemClock.elapsedRealtime();
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, ASK_REMIND);
+            });
         }
 
         /** Téléphone en silencieux ou en vibreur : les petits sons au toucher se taisent aussi. */
@@ -470,15 +509,19 @@ public class MainActivity extends Activity {
         return null;
     }
 
+    private void openAppSettings() {
+        start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+    }
+
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
-        if (request != ASK_CALENDAR && request != ASK_MIC) return;
+        if (request != ASK_CALENDAR && request != ASK_MIC && request != ASK_REMIND) return;
         boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         // Après deux refus, Android ne pose plus la question : on ouvre la page de réglages de l'app.
         if (!granted && SystemClock.elapsedRealtime() - askedAt < 500) {
-            start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+            openAppSettings();
         }
-        if (request == ASK_CALENDAR) web.evaluateJavascript("window.revenir&&revenir()", null);
+        if (request != ASK_MIC) web.evaluateJavascript("window.revenir&&revenir()", null);
         else if (granted) listen();
         else tell("voix", "erreur", "permission");
     }

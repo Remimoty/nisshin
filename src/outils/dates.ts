@@ -21,6 +21,25 @@ export function moisPrecedent(jour: string) {
 /** « 28/12 » */
 export const jourEtMois = (jour: string) => jour.slice(8) + "/" + jour.slice(5, 7);
 
+/** « Mardi 29 décembre » */
+export function jourEcrit(jour: string) {
+  const nom = new Date(jour + "T12:00").toLocaleDateString(document.documentElement.lang || "fr", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return nom[0].toUpperCase() + nom.slice(1);
+}
+
+/** « Décembre 2026 » */
+export function nomDuMois(mois: string, court = false) {
+  const nom = new Date(mois + "-15T12:00").toLocaleDateString(document.documentElement.lang || "fr", {
+    month: "long",
+    ...(!court && { year: "numeric" }),
+  });
+  return nom[0].toUpperCase() + nom.slice(1);
+}
+
 const deuxChiffres = (n: number) => String(n).padStart(2, "0");
 
 /** « 09:05 » */

@@ -8,12 +8,14 @@ import { motDuJour, oeuvreDuJour, type OeuvreDuJour } from "../outils/duJour";
 import { modifier, useJournal } from "../outils/journal";
 import { anglais, frEn, saluer, tr } from "../outils/langue";
 import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
+import { montre } from "../outils/panneaux";
 import { commencer, ouvrirReglage } from "../outils/navigation";
 import { telephone } from "../outils/telephone";
 
 /** Page de bienvenue : météo, agenda, œuvre et mot du jour. */
 export function Accueil() {
   const j = useJournal(),
+    avecAgenda = !!telephone && montre(j, "agenda"),
     bonjour = new Date().getHours() < 18 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening");
   return (
     <div className="home">
@@ -22,7 +24,7 @@ export function Accueil() {
         <Musique />
       </div>
       {/* L'agenda n'est lisible que dans l'app Android ; ailleurs, sa place revient à la météo. */}
-      <div className={"g panel " + (telephone ? "duo" : "")} style={teinte("#f2a541")}>
+      <div className={"g panel " + (avecAgenda ? "duo" : "")} style={teinte("#f2a541")}>
         <div>
           <h3>{saluer(bonjour)}</h3>
           {!j.name && !Object.keys(j.d).length && (
@@ -30,17 +32,17 @@ export function Accueil() {
               {tr("Mon prénom")}
             </Bouton>
           )}
-          <Meteo />
+          {montre(j, "meteo") && <Meteo />}
         </div>
-        {telephone && (
+        {avecAgenda && (
           <div>
             <h3>{tr("Agenda")}</h3>
             <AgendaDuJour />
           </div>
         )}
       </div>
-      <OeuvreEncadree />
-      <MotDuJour />
+      {montre(j, "oeuvre") && <OeuvreEncadree />}
+      {montre(j, "mot") && <MotDuJour />}
       <Bouton classe="btn start" onClick={commencer}>
         {tr("Commencer la journée")}
       </Bouton>

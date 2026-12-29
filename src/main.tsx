@@ -9,7 +9,7 @@ import { quandMemoirePleine } from "./outils/journal";
 import { tr } from "./outils/langue";
 import { rafraichirMeteo } from "./outils/meteo";
 import { ouvrirDepuisLeWidget } from "./outils/navigation";
-import { brancher, telephone } from "./outils/telephone";
+import { brancher, relireLeTelephone, telephone } from "./outils/telephone";
 import "./style/base.css";
 import "./style/elements.css";
 import "./style/styles.css";
@@ -35,9 +35,10 @@ quandMemoirePleine(() =>
   alert(tr("Mémoire pleine : ta dernière saisie n'est pas enregistrée. Enlève des photos de la bibliothèque.")),
 );
 
-/** Au retour dans l'app : l'agenda et la météo ont pu changer. */
+/** Au retour dans l'app : l'agenda, la météo et les autorisations ont pu changer. */
 function revenir() {
   relireAgenda();
+  relireLeTelephone();
   void rafraichirMeteo();
 }
 brancher("revenir", revenir);

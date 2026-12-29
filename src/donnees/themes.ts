@@ -345,9 +345,6 @@ export const TUILES: Tuile[] = [
   { nom: "Plus", couleur: "#567c91", themes: ["fin", "mai", "obj", "exp"] },
 ];
 
-/** Les tuiles à remplir chaque jour : toutes sauf « Plus ». */
-export const ETAPES = TUILES.slice(0, -1);
-
 /** Champs montrés d'emblée ; les autres sont derrière « Détails ». */
 export const CHAMPS_PRINCIPAUX: Record<string, string[]> = {
   som: ["État au réveil", "Énergie au réveil", "Heure du coucher", "Heure du réveil", "Souvenir d'un rêve"],

@@ -1,6 +1,6 @@
 import { creerMagasin } from "./magasin";
 import { oublier, retenir, seRappeler } from "./memoire";
-import { journal, quandEnregistre, remplacer, type Journal } from "./journal";
+import { FICTIF, journal, quandEnregistre, remplacer, type Journal } from "./journal";
 import { lireSauvegarde } from "./nettoyage";
 import { brancher, relireLeTelephone, telephone } from "./telephone";
 
@@ -32,10 +32,10 @@ const MARQUE = { app: "nisshin2" };
 const texteDeLaCopie = () => JSON.stringify({ ...MARQUE, ...journal() });
 const porteLaMarque = (texte: string) => texte.startsWith(JSON.stringify(MARQUE).slice(0, -1));
 
-/** Envoie la copie si des changements attendent. Un journal vide ne remplace jamais une copie. */
+/** Envoie la copie si des changements attendent. Un journal vide ou fictif ne remplace jamais une copie. */
 export function envoyerCopie() {
   clearTimeout(attente);
-  if (!seRappeler("aCopier") || journalVide() || !lieuDeCopie()) return;
+  if (FICTIF || !seRappeler("aCopier") || journalVide() || !lieuDeCopie()) return;
   envoye = seRappeler("aCopier");
   telephone!.copieEcrire(texteDeLaCopie());
 }

@@ -1,0 +1,115 @@
+import { Bouton, teinte } from "../../composants/Base";
+import { themeDe, TUILES } from "../../donnees/themes";
+import { couleurDeTuile } from "../../outils/couleurs";
+import { modifier, useJournal } from "../../outils/journal";
+import { tr } from "../../outils/langue";
+import { useGarde } from "../../outils/magasin";
+import {
+  appliquerFormule,
+  formuleActive,
+  montre,
+  niveau,
+  type Formule,
+  type Morceau,
+  type Niveau,
+} from "../../outils/panneaux";
+import { Bascule, Famille, Segment } from "./Menu";
+
+const PAGES: [Morceau, string][] = [
+    ["habitudes", "Habitudes"],
+    ["raconte", "Raconte"],
+    ["cercle", "Cercle"],
+    ["biblio", "Bibliothèque"],
+    ["question", "La question du jour"],
+  ],
+  ACCUEIL: [Morceau, string][] = [
+    ["meteo", "Météo"],
+    ["agenda", "Agenda"],
+    ["oeuvre", "L’œuvre du jour"],
+    ["mot", "Mot du jour"],
+  ];
+
+const regler = (cle: string, valeur: Niveau) =>
+  modifier(j => {
+    (j.pan ??= {})[cle] = valeur;
+  });
+
+/** Ce que l'app montre, du plus simple au plus complet. */
+export function Contenu() {
+  return (
+    <>
+      <Famille nom="Mon Nisshin">
+        <ChoixDeLaFormule />
+        <p>
+          <small>{tr("Cacher n'efface rien : tes réponses reviennent avec le panneau.")}</small>
+        </p>
+      </Famille>
+      <Famille nom="Mes thèmes">
+        <Themes />
+      </Famille>
+      <Famille nom="Mes pages">
+        <Morceaux liste={PAGES} />
+      </Famille>
+      <Famille nom="Page d’accueil">
+        <Morceaux liste={ACCUEIL} />
+      </Famille>
+    </>
+  );
+}
+
+function Themes() {
+  const j = useJournal();
+  return TUILES.flatMap(tuile =>
+    tuile.themes.map(id => (
+      <div key={id} className="theme-au-choix" style={teinte(couleurDeTuile(j, tuile.nom))}>
+        <span>{tr(themeDe(id).nom)}</span>
+        <Segment
+          options={[
+            ["0", "Caché"],
+            ["1", "Rapide"],
+            ["2", "Détaillé"],
+          ]}
+          valeur={niveau(j, id)}
+          choisir={valeur => regler(id, valeur)}
+        />
+      </div>
+    )),
+  );
+}
+
+function Morceaux({ liste }: { liste: [Morceau, string][] }) {
+  const j = useJournal();
+  return liste.map(([cle, nom]) => (
+    <Bascule key={cle} nom={nom} actif={montre(j, cle)} basculer={oui => regler(cle, oui ? "2" : "0")} />
+  ));
+}
+
+const FORMULES: [Formule, string, string][] = [
+  ["essentiel", "Essentiel", "Sommeil, humeur, note du jour et habitudes. Trente secondes."],
+  ["complet", "Complet", "Tous les thèmes, avec tous leurs détails."],
+  ["carte", "À la carte", "Tu choisis chaque panneau, et sa longueur."],
+];
+
+/** Sert aussi à la page de bienvenue. */
+export function ChoixDeLaFormule({ bienvenue }: { bienvenue?: boolean }) {
+  const j = useJournal(),
+    [ouverte, setOuverte] = useGarde("choix à la carte", false),
+    active = ouverte ? "carte" : formuleActive(j);
+  const choisir = (formule: Formule) => {
+    setOuverte(formule == "carte");
+    if (formule != "carte") modifier(j => appliquerFormule(j, formule));
+  };
+  return (
+    <>
+      <div className="formules">
+        {FORMULES.map(([cle, nom, aide]) => (
+          <Bouton key={cle} classe="" actif={active == cle} onClick={() => choisir(cle)}>
+            <b>{tr(nom)}</b>
+            <small>{tr(aide)}</small>
+          </Bouton>
+        ))}
+      </div>
+      {active == "carte" && bienvenue && <Themes />}
+    </>
+  );
+}

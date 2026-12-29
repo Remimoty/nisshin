@@ -4,6 +4,8 @@ import { creerMagasin } from "./magasin";
 export interface Telephone {
   barres(rouge: number, vert: number, bleu: number, clair: boolean): void;
   agenda(): string;
+  /** Les événements d'un jour « AAAA-MM-JJ ». */
+  agendaDu?(jour: string): string;
   autoriserAgenda(): void;
   ecouter(langue: string): void;
   arreter(annuler: boolean): void;
@@ -20,6 +22,10 @@ export interface Telephone {
   identite(): void;
   discretion(oui: boolean): void;
   silencieux?(): boolean;
+  /** Rappels : les heures voulues et leurs textes. */
+  rappels?(contenu: string): void;
+  rappelsPermis?(): boolean;
+  rappelsAutoriser?(): void;
   widget?(contenu: string): void;
   /** Faux si l'écran d'accueil ne sait pas poser un widget sur demande. */
   widgetPoser?(grand: boolean): boolean;

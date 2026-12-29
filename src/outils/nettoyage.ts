@@ -98,6 +98,20 @@ const bibliotheque: Convertisseur = x =>
         })
     : undefined;
 
+const habitudes: Convertisseur = x =>
+  Array.isArray(x)
+    ? x
+        .filter(e => estObjet(e) && estTexte(e.id) && e.id && estTexte(e.nom) && estTexte(e.ico) && estNombre(e.fois))
+        .map(e => {
+          const { fois, but, pas, ...reste } = aPlat(e);
+          return {
+            ...trier(reste, texte),
+            fois: Math.max(1, Math.min(7, Math.round(fois as number))),
+            ...((but as number) > 0 && { but, pas: (pas as number) > 0 ? pas : 1 }),
+          };
+        })
+    : undefined;
+
 const ville: Convertisseur = x =>
   estObjet(x) && estTexte(x.name) && estNombre(x.lat) && estNombre(x.lon)
     ? { name: x.name, lat: x.lat, lon: x.lon }
@@ -116,6 +130,10 @@ const FORME: Record<string, Convertisseur> = {
   mem: objet(textes),
   people: personnes,
   lib: bibliotheque,
+  hab: habitudes,
+  hd: parJour(objet(nombre)),
+  dec: parJour(texte),
+  pan: objet(siBon(x => x == "0" || x == "1" || x == "2")),
   city: ville,
   lang: siBon(x => x == "fr" || x == "en"),
   preset: objet(reglageDeStyle, cle => (CLES_DE_STYLE as string[]).includes(cle)),

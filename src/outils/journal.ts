@@ -38,6 +38,19 @@ export interface Oeuvre {
   an?: string;
   note?: number;
 }
+export interface Habitude {
+  id: string;
+  nom: string;
+  ico: string;
+  /** Nombre de jours par semaine, de 1 à 7. */
+  fois: number;
+  /** Quantité à atteindre dans la journée, son unité, et ce qu'ajoute un appui. */
+  but?: number;
+  unite?: string;
+  pas?: number;
+  /** Jour où elle a été arrêtée ; ce qui était fait reste compté. */
+  fin?: string;
+}
 export interface Ville {
   name: string;
   lat: number;
@@ -116,6 +129,12 @@ export interface Journal extends Style {
   mem?: Record<string, string[]>;
   people?: Personne[];
   lib?: Oeuvre[];
+  /** Mes habitudes, ce qui en a été fait jour par jour, et la découverte gagnée chaque jour. */
+  hab?: Habitude[];
+  hd?: ParJour<Record<string, number>>;
+  dec?: ParJour<string>;
+  /** Ce qui est caché ou raccourci : voir outils/panneaux.ts. */
+  pan?: Record<string, string>;
   name: string;
   draft?: string;
   playlist?: string;
@@ -144,7 +163,12 @@ function lire(texte: string | null): Journal | null {
   }
 }
 
+/** Des données fictives pour essayer l'app. Elles ont leur propre place : le vrai journal n'est ni lu ni changé. */
+export const FICTIF = !!seRappeler("fictif");
+const CLE = FICTIF ? "journalFictif" : "journal";
+
 function charger(): Journal {
+  if (FICTIF) return lire(seRappeler(CLE)) ?? { d: {}, w: {}, name: "" };
   const texte = seRappeler("journal"),
     actuel = lire(texte);
   // Illisible : on met l'original de côté au lieu de l'écraser.
@@ -172,12 +196,12 @@ export const quandMemoirePleine = (fn: () => void) => (memoirePleine = fn);
 export function remplacer(nouveau: Journal) {
   magasin.ecrire(nouveau);
   try {
-    retenir("journal", JSON.stringify(nouveau));
+    retenir(CLE, JSON.stringify(nouveau));
   } catch {
     memoirePleine();
     return;
   }
-  apresEnregistrement();
+  if (!FICTIF) apresEnregistrement();
 }
 
 /** Change le journal et l'enregistre : modifier(j => { j.name = "Alix" }). */

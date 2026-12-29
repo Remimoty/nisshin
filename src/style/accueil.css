@@ -234,3 +234,11 @@ dialog.zoom {
 .quiz .btn {
   margin-top: 10px;
 }
+/* Peu de tuiles : elles gardent une taille raisonnable, et les habitudes prennent la place. */
+[data-v="h"] .grid.peu {
+  flex: none;
+  grid-auto-rows: 100px;
+}
+[data-v="h"] main > .panel + .panel {
+  margin-bottom: 12px;
+}

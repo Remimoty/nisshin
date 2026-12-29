@@ -6,14 +6,15 @@ import { useGarde } from "../outils/magasin";
 import { REGLAGES } from "../outils/navigation";
 import { direMessage } from "../outils/voix";
 import { Apparence } from "./reglages/Apparence";
+import { Contenu } from "./reglages/Contenu";
 import { Donnees } from "./reglages/Donnees";
 import { Moi } from "./reglages/Moi";
 import { Sons } from "./reglages/Sons";
 
-const ONGLETS = { Moi, Style: Apparence, Sons, Données: Donnees };
+const ONGLETS = { Moi, Contenu, Style: Apparence, Sons, Données: Donnees };
 type Onglet = keyof typeof ONGLETS;
 
-/** Les réglages, en quatre onglets : un fichier par onglet dans « reglages ». */
+/** Les réglages, en cinq onglets : un fichier par onglet dans « reglages ». */
 export function Reglages() {
   useJournal();
   const [onglet, setOnglet] = useGarde<Onglet>("onglet des réglages", "Moi"),

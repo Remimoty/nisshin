@@ -1,6 +1,7 @@
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { BIBLIOTHEQUE, CERCLE, ouvrir, RACONTE, REGLAGES, useNavigation, type Page } from "../outils/navigation";
+import { montre, type Morceau } from "../outils/panneaux";
 import { Bouton, Icone } from "./Base";
 
 const ENTREES: [string, Page][] = [
@@ -8,13 +9,16 @@ const ENTREES: [string, Page][] = [
   ...[RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].map(page => [page, page] as [string, Page]),
 ];
 
+/** Les pages que l'on peut cacher. */
+const FACULTATIVES: Record<string, Morceau> = { [RACONTE]: "raconte", [CERCLE]: "cercle", [BIBLIOTHEQUE]: "biblio" };
+
 /** La barre du bas. */
 export function Menu() {
-  useJournal();
+  const j = useJournal();
   const { page } = useNavigation();
   return (
     <nav>
-      {ENTREES.map(([nom, destination]) => (
+      {ENTREES.filter(([nom]) => !FACULTATIVES[nom] || montre(j, FACULTATIVES[nom])).map(([nom, destination]) => (
         <Bouton
           key={nom}
           classe=""

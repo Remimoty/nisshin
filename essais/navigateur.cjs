@@ -128,12 +128,13 @@ function faireUnZip(fichiers) {
     await page.waitForTimeout(1500);
     await page.click(".node .base >> nth=0", { force: true });
     await page.locator('[aria-label="Prénom ou surnom"]').fill("Paul");
-    await page.click('text="Ajouter"');
-    await page.locator('[aria-label^="Paul,"]').waitFor();
-    // La fiche s'est ouverte : une photo, que la copie doit garder.
+    // Tout peut se remplir dès l'ajout, si l'on veut : ici une photo, que la copie doit garder.
+    assert.equal(await page.locator(".portrait").count(), 0);
+    await page.click("text=Plus d’infos");
     await page.setInputFiles(".portrait input", SITE + "/icone-180.png");
     await page.locator(".portrait img").waitFor();
-    await page.click('text="Fermer"');
+    await page.click('text="Ajouter"');
+    await page.locator('[aria-label^="Paul,"]').waitFor();
     await image("cercle");
     await page.click('[aria-label="Réglages"]');
     // Ouvrir un menu referme l'autre.
@@ -309,8 +310,20 @@ function faireUnZip(fichiers) {
     await page.locator('[aria-label="Ajouter : Famille proche"]').click({ force: true });
     await page.locator('[aria-label="Prénom ou surnom"]').fill("Léa");
     await page.click('text="Ajouter"');
-    await page.click('text="Fermer"');
     assert.deepEqual(await cadre(), avant);
+    // La fiche garde son cadre entier dans l'écran, même quand elle défile.
+    await page.locator('[aria-label^="Léa,"]').dispatchEvent("click");
+    await page.click("text=Plus d’infos");
+    await page.waitForTimeout(500);
+    const fiche = await page.locator(".card").boundingBox(),
+      ecran = page.viewportSize();
+    assert.ok(fiche.x > 5 && fiche.x + fiche.width < ecran.width - 5 && fiche.y + fiche.height < ecran.height - 5);
+    assert.ok(await page.evaluate(() => document.querySelector(".card").scrollHeight <= innerHeight));
+    await page.click('text="Fermer"');
+    // Au plus large, seul « + » sert.
+    assert.equal(await page.locator('[aria-label="Dézoomer"]').count(), 0);
+    await page.click('[aria-label="Zoomer"]');
+    await page.click('[aria-label="Tout revoir"]');
     assert.equal(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
     await page.waitForTimeout(1200);
     const bulle = await page.locator('[aria-label^="Paul,"] .base').boundingBox();
@@ -388,6 +401,108 @@ function faireUnZip(fichiers) {
     await page.context().close();
   }
 
+  /** Choisir ce que l'app montre, tenir ses habitudes, et relire sa vie dans le calendrier. */
+  async function monNisshin() {
+    const page = await ouvrir({ reducedMotion: "reduce" }, journal, () => {
+      window.rappels = [];
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => "Drive",
+        copieChiffree: () => "non",
+        copieEcrire: texte => localStorage.setItem("copie envoyée", texte),
+        protection: () => "{}",
+        rappels: contenu => void window.rappels.push(JSON.parse(contenu)),
+        rappelsPermis: () => true,
+        rappelsAutoriser() {},
+      };
+    });
+    const allerA = async (onglet, page) => {
+      await page.click('[aria-label="Réglages"]');
+      await page.click(`.onglet:has-text("${onglet}")`);
+    };
+    await page.click(".start");
+    assert.equal(await page.locator(".tile").count(), 8);
+    // Les habitudes : une seule touche, puis une quantité.
+    await page.click(".titre-lien");
+    await page.click("text=Méditer");
+    await page.click('.card >> text="Ajouter"');
+    await page.click("text=Boire de l'eau");
+    await page.click('.card >> text="Ajouter"');
+    await page.click('.habitude [aria-label="Méditer"]');
+    await page.locator("text=1 sur 7 cette semaine").first().waitFor();
+    assert.equal((await garde(page)).dec, undefined);
+    for (let i = 0; i < 8; i++) await page.click('.habitude [aria-label^="Boire de l\'eau"]');
+    // Toutes faites : une découverte, et des traits sur le tableau.
+    await page.locator("text=Ta découverte du jour").waitFor();
+    assert.ok((await page.locator(".tableau path").count()) >= 3);
+    const jour = Object.keys((await garde(page)).hd)[0];
+    assert.deepEqual(Object.values((await garde(page)).hd[jour]), [1, 2]);
+
+    // Essentiel : trois tuiles, des pages en moins, et rien de perdu.
+    await allerA("Contenu", page);
+    await page.click(".formules >> text=Essentiel");
+    assert.equal(await page.locator("nav button").count(), 2);
+    await page.click("nav button >> nth=0");
+    assert.equal(await page.locator(".tile").count(), 3);
+    await page.click('.tile:has-text("Mental")');
+    assert.equal(await page.locator(".row").count(), 2);
+    await page.click('text="Joie"');
+    // Trois rappels au plus, et silence quand la journée est faite.
+    await allerA("Moi", page);
+    await page.click('summary:has-text("Rappels")');
+    await page.click("text=Me rappeler de noter ma journée");
+    await page.click("text=+ Un autre rappel");
+    await page.click("text=+ Un autre rappel");
+    assert.equal(await page.locator("text=+ Un autre rappel").count(), 0);
+    const dernier = () => page.evaluate(() => window.rappels.at(-1));
+    assert.deepEqual((await dernier()).heures, ["21:00", "08:00", "13:00"]);
+    assert.equal((await dernier()).faite, "");
+    await page.click("nav button >> nth=0");
+    for (let i = 0; i < 3; i++) {
+      await page.locator(".tile").nth(i).click();
+      if (!(await page.locator('[aria-label="Rouvrir la tuile"]').count()))
+        await page.click('[aria-label="Marquer comme terminée"]');
+      await page.click("#back");
+    }
+    assert.equal((await dernier()).faite, jour);
+
+    // Le calendrier relit la journée.
+    await page.click('[aria-label="Calendrier"]');
+    await page.locator('dd:text-is("Joie"), summary:has-text("Joie")').first().waitFor();
+    await page.click('text="Année"');
+    assert.equal(await page.locator(".annee button").count(), 12);
+
+    // Les données fictives remplissent tout, sans toucher au vrai journal ni à sa copie.
+    const vrai = await garde(page);
+    await page.evaluate(() => localStorage.removeItem("copie envoyée"));
+    await allerA("Données", page);
+    await page.click('text="Voir avec des données fictives"');
+    await page.locator(".fictif").waitFor();
+    await page.click(".start");
+    await page.locator(".tile").nth(3).click();
+    await page.click('[aria-label="Marquer comme terminée"], [aria-label="Rouvrir la tuile"]');
+    await page.click('[aria-label="Accueil"]');
+    await page.click('[aria-label="Calendrier"]');
+    await page.click('text="Tendances"');
+    await page.locator(".cartes .panel").nth(5).waitFor();
+    await page.click('text="1 an"');
+    await page.locator("text=Ce qui va ensemble").waitFor();
+    await page.locator(".cartes .panel").first().click();
+    for (const duree of ["30 jours", "3 mois", "1 an"]) await page.locator(`.chip:text-is("${duree}")`).first().click();
+    await page.evaluate(() => dispatchEvent(new Event("visibilitychange")));
+    assert.deepEqual(await garde(page), vrai);
+    // La copie partie en quittant la page est celle du vrai journal, jamais du faux.
+    const copiee = await page.evaluate(() => localStorage["copie envoyée"]);
+    if (copiee) assert.deepEqual(JSON.parse(copiee).d, vrai.d);
+    await page.click(".fictif");
+    await page.locator(".fictif").waitFor({ state: "detached" });
+    await page.locator(".start").waitFor();
+    assert.deepEqual(await garde(page), vrai);
+    assert.equal(await page.evaluate(() => localStorage["nisshin2.journalFictif"]), undefined);
+    await page.context().close();
+  }
+
   /** Les cadres peints n'habillent que Nisshin, sauf si on les demande. */
   async function cadres() {
     for (const [skin, cad, attendu] of [
@@ -441,6 +556,7 @@ function faireUnZip(fichiers) {
     for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
     await cercle();
     await bibliotheque();
+    await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();
     if (MOTEUR != "webkit") await sons();

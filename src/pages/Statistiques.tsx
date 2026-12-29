@@ -3,11 +3,13 @@ import { Choix } from "../composants/Base";
 import { Evolution } from "../composants/Evolution";
 import { MESURES, type Mesure } from "../donnees/statistiques";
 import type { Theme } from "../donnees/themes";
+import { moyenne as moyenneDe, parMorceaux } from "../outils/bilan";
 import { arrondi, decaler, jourEtMois } from "../outils/dates";
 import { reponses, useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { useNavigation } from "../outils/navigation";
+import { direLaDuree } from "./Tendances";
 
 interface Point {
   date: string;
@@ -16,28 +18,36 @@ interface Point {
 type Rempli = Point & { valeur: number };
 const estRempli = (p: Point): p is Rempli => p.valeur != null;
 
-function moyenne(points: Point[]) {
-  const remplis = points.filter(estRempli);
-  return remplis.length ? remplis.reduce((somme, p) => somme + p.valeur, 0) / remplis.length : null;
-}
+const moyenne = (points: Point[]) => moyenneDe(points.map(p => p.valeur));
 
-/** Un thème sur 14 ou 30 jours : chiffre clé, dessin, puis le détail en tableau. */
+/** Au-delà d'un mois, chaque point du dessin réunit une semaine, puis un mois. */
+const reunir = (points: Point[], duree: number): Point[] =>
+  duree <= 30
+    ? points
+    : parMorceaux(points, duree == 90 ? 7 : 30).map(morceau => ({ date: morceau[0].date, valeur: moyenne(morceau) }));
+
+/** Un thème de 14 jours à un an : chiffre clé, dessin, puis le détail en tableau. */
 export function Statistiques({ theme }: { theme: Theme }) {
   const j = useJournal(),
     { jour } = useNavigation(),
     [duree, setDuree] = useGarde("duree des courbes", 14),
     [choisi, setChoisi] = useGarde<string | null>("jour lu", null),
     mesure = MESURES[theme.id],
-    ouiNon = mesure.forme == "ouiNon";
+    enPart = mesure.forme == "ouiNon",
+    // Une part de jours réussis se dessine en colonnes, pas en points.
+    ouiNon = enPart && duree <= 30;
   // La période, précédée d'une autre de même longueur pour comparer.
   const tous: Point[] = Array.from({ length: duree * 2 }, (_, i) => {
       const date = decaler(jour, i - duree * 2 + 1);
       return { date, valeur: mesure.lire(reponses(j, date, theme.id), date, j) };
     }),
-    points = tous.slice(duree),
+    jours = tous.slice(duree),
+    points = reunir(jours, duree),
     remplis = points.filter(estRempli),
-    enMoyenne = moyenne(points);
-  const dire = (v: number) => (ouiNon ? tr(v ? "Oui" : "Non") : arrondi(v).toLocaleString(langue()));
+    reussis = jours.filter(p => p.valeur).length,
+    enMoyenne = moyenne(jours);
+  const dire = (v: number) =>
+    ouiNon ? tr(v ? "Oui" : "Non") : enPart ? Math.round(v * 100) + " %" : arrondi(v).toLocaleString(langue());
   const changerDuree = (n: number) => {
     setDuree(n);
     setChoisi(null);
@@ -45,39 +55,37 @@ export function Statistiques({ theme }: { theme: Theme }) {
   return (
     <>
       <h3>{tr(mesure.titre)}</h3>
-      <Choix
-        options={[14, 30].map(n => [n, frEn(n + " jours", n + " days")] as const)}
-        valeur={duree}
-        choisir={changerDuree}
-      />
+      <Choix options={[14, 30, 90, 365].map(n => [n, direLaDuree(n)] as const)} valeur={duree} choisir={changerDuree} />
       {enMoyenne == null ? (
         <p>{tr("Rien à afficher. Remplis une journée et reviens.")}</p>
       ) : (
         <>
           <div className="figure">
-            <b>{ouiNon ? `${remplis.filter(p => p.valeur).length}/${remplis.length}` : dire(enMoyenne)}</b>
+            <b>{enPart ? `${reussis}/${jours.filter(estRempli).length}` : dire(enMoyenne)}</b>
             <div>
               <small>
-                {tr(ouiNon ? "jours réussis, parmi les jours remplis" : "en moyenne, sur les jours remplis")}
+                {tr(enPart ? "jours réussis, parmi les jours remplis" : "en moyenne, sur les jours remplis")}
               </small>
-              {!ouiNon && (
+              {!enPart && (
                 <Evolution
                   valeur={arrondi(enMoyenne)}
                   avant={moyenne(tous.slice(0, duree))}
                   sens={mesure.sens ?? 1}
                   afficher={dire}
-                  suite={frEn(` vs les ${duree} jours d'avant`, ` vs previous ${duree} days`)}
+                  suite={frEn(" vs la période d'avant", " vs previous period")}
                 />
               )}
             </div>
           </div>
           <Dessin
             mesure={mesure}
+            ouiNon={ouiNon}
             points={points}
             choisi={points.find(p => p.date == choisi) ?? remplis.at(-1)!}
             choisir={setChoisi}
             enMoyenne={enMoyenne}
             dire={dire}
+            quand={date => (duree <= 30 ? "" : frEn("à partir du ", "from ")) + jourEtMois(date)}
           />
           <details>
             <summary>{tr("Voir les chiffres")}</summary>
@@ -113,15 +121,18 @@ function bornes({ forme }: Mesure, valeurs: number[]) {
 
 interface ProprietesDuDessin {
   mesure: Mesure;
+  /** Un point réussi ou non par jour. */
+  ouiNon: boolean;
   points: Point[];
   choisi: Point;
   choisir: (date: string) => void;
   enMoyenne: number;
   dire: (v: number) => string;
+  /** Le jour du point, ou le début de la période qu'il réunit. */
+  quand: (date: string) => string;
 }
-function Dessin({ mesure, points, choisi, choisir, enMoyenne, dire }: ProprietesDuDessin) {
+function Dessin({ mesure, ouiNon, points, choisi, choisir, enMoyenne, dire, quand }: ProprietesDuDessin) {
   const { forme, titre } = mesure,
-    ouiNon = forme == "ouiNon",
     courbe = forme == "note" || forme == "poids",
     remplis = points.filter(estRempli),
     pas = LARGEUR / points.length,
@@ -206,7 +217,7 @@ function Dessin({ mesure, points, choisi, choisir, enMoyenne, dire }: Proprietes
         </text>
       </svg>
       <p className="readout">
-        <span>{jourEtMois(choisi.date)}</span>
+        <span>{quand(choisi.date)}</span>
         <b>{choisi.valeur == null ? frEn("non rempli", "not filled in") : dire(choisi.valeur)}</b>
       </p>
     </>

@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import { Bouton } from "../../composants/Base";
 import { Saisie } from "../../composants/Saisie";
+import { essayerLeFictif, quitterLeFictif } from "../../outils/fictif";
 import { lieuDeCopie, useCopie } from "../../outils/copie";
-import { journal, remplacer } from "../../outils/journal";
+import { FICTIF, journal, remplacer } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { lireSauvegarde } from "../../outils/nettoyage";
 import { protection, telephone, useTelephone } from "../../outils/telephone";
@@ -15,6 +16,14 @@ export function Donnees() {
   useTelephone();
   useCopie();
   const { verrou, discret } = protection();
+  // Avec les données fictives, rien ne doit être copié ni restauré : ce n'est pas le vrai journal.
+  if (FICTIF)
+    return (
+      <Famille nom="Données fictives">
+        <p>{tr("Tu te promènes dans un faux journal. Le tien est intact, et t'attend.")}</p>
+        <Bouton onClick={quitterLeFictif}>{tr("Revenir à mon journal")}</Bouton>
+      </Famille>
+    );
   return (
     <>
       <Famille nom="Sauvegarde">
@@ -43,6 +52,10 @@ export function Donnees() {
           </Menu>
         </Famille>
       )}
+      <Famille nom="Données fictives">
+        <p>{tr("Pour voir l'app bien remplie : un an de journal inventé, à ton style. Le tien n'est pas touché.")}</p>
+        <Bouton onClick={essayerLeFictif}>{tr("Voir avec des données fictives")}</Bouton>
+      </Famille>
     </>
   );
 }

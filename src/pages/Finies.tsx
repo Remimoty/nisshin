@@ -58,13 +58,18 @@ function useVue() {
 }
 
 const PAR_PAGE = 48;
+const ETATS = {
+  cherche: "Je cherche les affiches…",
+  pause: "Wikipédia demande une petite pause. Je réessaie tout seul dans une minute.",
+  horsLigne: "Pas de réseau : les affiches viendront plus tard.",
+};
 
 export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: number) => void }) {
   const [vue, changer] = useVue(),
     [cherche, setCherche] = useState(""),
     [combien, setCombien] = useState(PAR_PAGE),
     [reglages, setReglages] = useState(false),
-    { actives, trouvees } = useAffiches(),
+    { actives, trouvees, etat } = useAffiches(),
     voulu = simplifier(cherche).trim(),
     bonneNote = NOTES.find(([cle]) => cle == vue.note)?.[2] ?? NOTES[0][2],
     ordre = TRIS.find(([cle]) => cle == vue.tri)?.[2] ?? TRIS[0][2],
@@ -78,6 +83,16 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
   const legende = ({ an, note, status }: Oeuvre) =>
     [an, note && "★ " + note.toLocaleString(langue()), status == "Arrêté" && tr("Arrêté")].filter(Boolean).join(" · ");
   const image = (oeuvre: Oeuvre) => oeuvre.img ?? (actives ? afficheDe(trouvees, oeuvre) : undefined);
+
+  // Bien en vue tant que les affiches sont coupées ; rangé avec les filtres ensuite.
+  const interrupteur = (
+    <Bascule
+      nom="Afficher les affiches"
+      aide="Les titres sont envoyés à Wikipédia pour trouver leur image. Rien d'autre."
+      actif={actives}
+      basculer={activerLesAffiches}
+    />
+  );
 
   return (
     <div className="g panel" style={teinte("#8a6d4b", { marginTop: 12 })}>
@@ -93,6 +108,8 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
         valeur={vue.grille ? "grille" : "liste"}
         choisir={v => changer({ grille: v == "grille" })}
       />
+      {!actives && interrupteur}
+      {actives && etat && <small role="status">{tr(ETATS[etat])}</small>}
       <div className="recherche" style={{ marginTop: 10 }}>
         <Saisie
           valeur={cherche}
@@ -130,12 +147,7 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
               />
             </>
           )}
-          <Bascule
-            nom="Afficher les affiches"
-            aide="Les titres sont envoyés à Wikipédia pour trouver leur image. Rien d'autre."
-            actif={actives}
-            basculer={activerLesAffiches}
-          />
+          {actives && interrupteur}
         </div>
       )}
       {!retenues.length && <p>{tr("Rien avec ces filtres.")}</p>}

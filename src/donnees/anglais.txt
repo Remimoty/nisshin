@@ -741,3 +741,101 @@ Affiches par ligne|Posters per row
 Afficher les affiches|Show posters
 Les titres sont envoyés à Wikipédia pour trouver leur image. Rien d'autre.|Titles are sent to Wikipedia to find their picture. Nothing else.
 Rien avec ces filtres.|Nothing with these filters.
+Données fictives · revenir à mon journal|Sample data · back to my journal
+Choisir ma première habitude|Choose my first habit
+Enlever un peu|Remove some
+Habitudes|Habits
+Nouvelle habitude|New habit
+Semaine tenue|Week complete
+Écran|Screen
+Boire de l'eau|Drink water
+Créer quelque chose|Create something
+Jouer de la guitare|Play guitar
+Lire|Read
+M'étirer|Stretch
+Marcher|Walk
+Méditer|Meditate
+Pas d'écran au lit|No screen in bed
+Il s'est passé quoi de bien aujourd'hui ?|What went well today?
+Qu'est-ce que tu veux garder d'aujourd'hui ?|What do you want to keep from today?
+Rappels|Reminders
+Ta journée t'attend, à ton rythme.|Your day is waiting, at your own pace.
+Un mot sur aujourd'hui, même court.|A word about today, even a short one.
+Une minute pour ta journée ?|One minute for your day?
+Tu veux noter quoi ?|What do you want to write down?
+Un rappel le soir ?|An evening reminder?
+Après|Next
+Avant|Previous
+Calendrier|Calendar
+Mois|Month
+Pas encore vécu.|Not lived yet.
+Remplir ou corriger cette journée|Fill in or edit this day
+Rien de noté ce jour-là.|Nothing written that day.
+Tendances|Trends
+moins|less
+plus|more
+Mère, collègue, coach…|Mother, colleague, coach…
+Je cherche les affiches…|Looking for posters…
+Pas de réseau : les affiches viendront plus tard.|No network: posters will come later.
+Wikipédia demande une petite pause. Je réessaie tout seul dans une minute.|Wikipedia asks for a short break. I will try again on my own in a minute.
++ Une à moi|+ My own
+Aujourd'hui|Today
+Ce que tu as déjà fait reste dans tes tableaux et ton calendrier.|What you have already done stays in your paintings and your calendar.
+Chaque habitude faite pose un coup de pinceau. Rien ne s'efface, et chaque mois a son tableau.|Each habit done adds a brush stroke. Nothing is erased, and each month has its painting.
+Choisis-en une ou deux pour commencer. Mieux vaut peu, mais souvent.|Pick one or two to start. Better little, but often.
+Confirmer l'arrêt|Confirm stop
+Donne-lui un nom.|Give it a name.
+Jours par semaine|Days per week
+Le tableau du mois|This month's painting
+Mes découvertes|My discoveries
+Méditer, dessiner, appeler ma famille…|Meditate, draw, call my family…
+Nom|Name
+Nom de l'habitude|Habit name
+Non, faite ou pas|No, done or not
+Par jour|Per day
+Rythme|Rhythm
+Se compte en quantité ?|Measured in amounts?
+Ta découverte du jour|Today's discovery
+Tes habitudes de tous les jours faites, une découverte s'ouvre ici.|Once your daily habits are done, a discovery opens here.
+Tous les jours|Every day
+Unité|Unit
+À chaque appui|Per tap
+fois|times
+1 an|1 year
+Calculé sur trois mois au moins. L'un ne cause pas forcément l'autre.|Computed over at least three months. One does not necessarily cause the other.
+Ce qui va ensemble|What goes together
+Il faut au moins quatre jours remplis pour dessiner une tendance.|It takes at least four filled days to draw a trend.
+Cacher n'efface rien : tes réponses reviennent avec le panneau.|Hiding erases nothing: your answers come back with the panel.
+Contenu|Content
+Complet|Complete
+Détaillé|Detailed
+Essentiel|Essential
+Rapide|Quick
+Mes pages|My pages
+Mes thèmes|My themes
+Mon Nisshin|My Nisshin
+Sommeil, humeur, note du jour et habitudes. Trente secondes.|Sleep, mood, day rating and habits. Thirty seconds.
+Tous les thèmes, avec tous leurs détails.|Every theme, with all its details.
+Tu choisis chaque panneau, et sa longueur.|You choose each panel, and how long it is.
+À la carte|À la carte
+Données fictives|Sample data
+Pour voir l'app bien remplie : un an de journal inventé, à ton style. Le tien n'est pas touché.|To see the app full of entries: a made-up year of journal, in your style. Yours is not touched.
+Revenir à mon journal|Back to my journal
+Tu te promènes dans un faux journal. Le tien est intact, et t'attend.|You are browsing a made-up journal. Yours is untouched and waiting.
+Voir avec des données fictives|View with sample data
++ Un autre rappel|+ Another reminder
+Android bloque encore les notifications de Nisshin.|Android still blocks Nisshin notifications.
+Autoriser|Allow
+Enlever ce rappel|Remove this reminder
+Heure du rappel|Reminder time
+Jamais si elle est déjà remplie. Rien de ton journal n'y apparaît.|Never if it is already filled in. Nothing from your journal appears in it.
+Me rappeler de noter ma journée|Remind me to write my day
+Mets l'app à jour pour avoir les rappels.|Update the app to get reminders.
+Certains téléphones retardent les rappels pour ménager la batterie.|Some phones delay reminders to save battery.
+Une page web ne peut pas te prévenir toute seule. Crée plutôt une alarme qui se répète dans l'appli Horloge ou Rappels de ton téléphone.|A web page cannot notify you on its own. Set a repeating alarm in your phone's Clock or Reminders app instead.
+Image|Film
+Japon|Japan
+Nord|North
+Corps|Body
+Rêves|Dreams
+Route|Driving

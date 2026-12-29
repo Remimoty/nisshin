@@ -1,6 +1,8 @@
-import { ETAPES, TUILES, type Tuile } from "../donnees/themes";
+import { TUILES } from "../donnees/themes";
 import { aujourdhui } from "./dates";
+import { journal } from "./journal";
 import { creerMagasin, garder } from "./magasin";
+import { etapesDe, tuilesDe } from "./panneaux";
 import { brancher, protection, relireLeTelephone, telephone } from "./telephone";
 
 /** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
@@ -8,7 +10,9 @@ export type Page = string | null;
 export const RACONTE = "Raconte",
   CERCLE = "Cercle",
   BIBLIOTHEQUE = "Bibliothèque",
-  REGLAGES = "Réglages";
+  REGLAGES = "Réglages",
+  HABITUDES = "Habitudes",
+  CALENDRIER = "Calendrier";
 
 const navigation = creerMagasin({
   /** La page de bienvenue, avant « Commencer la journée ». */
@@ -25,10 +29,12 @@ export const lieu = navigation.lire;
 export const useNavigation = navigation.utiliser;
 const enHaut = () => scrollTo(0, 0);
 
-export const tuileDe = (page: Page): Tuile | undefined => TUILES.find(t => t.nom == page);
+export const tuileDe = (page: Page) => tuilesDe(journal()).find(t => t.nom == page);
 /** Place de la page dans l'ordre de l'app, pour savoir si l'on avance ou si l'on recule. */
 export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
-  accueil ? -1 : [null, ...TUILES.map(t => t.nom), RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].indexOf(page);
+  accueil
+    ? -1
+    : [null, CALENDRIER, HABITUDES, ...TUILES.map(t => t.nom), RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].indexOf(page);
 
 export function ouvrir(page: Page, identiteProuvee = false) {
   // Le Cercle parle des autres : verrou mis, on redemande qui est là à chaque entrée.
@@ -50,13 +56,19 @@ brancher("verrou", type => {
 
 /** Passe à une étape du questionnaire ; après la dernière, retour aux tuiles. */
 export function allerAEtape(etape: number) {
-  if (etape < ETAPES.length) navigation.changer({ etape, page: ETAPES[etape].nom, courbe: false });
+  const etapes = etapesDe(journal());
+  if (etapes[etape]) navigation.changer({ etape, page: etapes[etape].nom, courbe: false });
   else navigation.changer({ etape: null, page: null });
   enHaut();
 }
 
 export const choisirJour = (jour: string) => navigation.changer({ jour });
 export const basculerCourbe = () => navigation.changer({ courbe: !lieu().courbe });
+/** Va aux courbes d'une tuile. */
+export function ouvrirCourbe(tuile: string) {
+  navigation.changer({ page: tuile, etape: null, courbe: true });
+  enHaut();
+}
 export function commencer() {
   navigation.changer({ accueil: false });
   enHaut();
