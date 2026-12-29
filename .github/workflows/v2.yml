@@ -163,22 +163,20 @@ jobs:
           site="https://$ADRESSE.pages.dev"
           # Juste après un envoi, Cloudflare peut répondre à côté pendant une minute ou deux.
           lire() { curl -fsS --retry 20 --retry-delay 8 --retry-all-errors "$@"; }
-          for essai in $(seq 20); do
-            lire "$site/" -o page.html && cmp -s page.html dist/index.html && break
-            sleep 8
-          done
-          cmp page.html dist/index.html
-          lire "$site/nisshin.apk" -o recu.apk
-          cmp recu.apk dist/nisshin.apk
-          lire "$site/sw.js" -o sw.js
-          cmp sw.js dist/sw.js
+          # Chaque fichier arrive à son rythme : la page peut être neuve quand l'APK est encore l'ancien.
+          attendre() {
+            for essai in $(seq 20); do
+              lire "$1" -o recu && cmp -s recu "$2" && return
+              sleep 8
+            done
+            cmp recu "$2"
+          }
+          attendre "$site/" dist/index.html
+          attendre "$site/nisshin.apk" dist/nisshin.apk
+          attendre "$site/sw.js" dist/sw.js
           lire -I "$site/" | grep -i "x-robots-tag: noindex"
           lire -I "$site/nisshin.apk" | grep -i "content-type: application/vnd.android.package-archive"
-          for essai in $(seq 20); do
-            lire "https://apk.$ADRESSE.pages.dev/nisshin.apk" -o seul.apk && cmp -s seul.apk dist/nisshin.apk && break
-            sleep 8
-          done
-          cmp seul.apk dist/nisshin.apk
+          attendre "https://apk.$ADRESSE.pages.dev/nisshin.apk" dist/nisshin.apk
           lire -I "https://apk.$ADRESSE.pages.dev/nisshin.apk" > entetes.txt
           grep -i "content-disposition: attachment" entetes.txt
           grep -i "content-type: application/vnd.android.package-archive" entetes.txt

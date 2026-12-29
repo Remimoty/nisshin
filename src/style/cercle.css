@@ -49,6 +49,7 @@
   justify-content: center;
   padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
   background: color-mix(in srgb, var(--bg) 82%, transparent);
+  isolation: isolate;
   animation: apparaitre 0.2s;
 }
 .fond-de-fiche .card {
@@ -62,6 +63,7 @@
   border: 1.6px solid var(--c);
   border-radius: 24px;
   background: color-mix(in srgb, var(--c) 9%, var(--bg));
+  will-change: transform;
   animation: monter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* C'est l'intérieur qui défile : le cadre, lui, reste entier. */
@@ -73,12 +75,17 @@
   overscroll-behavior: contain;
   border-radius: inherit;
 }
-/* Fiche ouverte : ni la barre du bas ni le cadre de la carte ne dépassent derrière elle. */
-body:has(.fond-de-fiche) nav {
-  visibility: hidden;
+/* Une fois la fiche posée, la page s'éteint derrière elle : sur Android, elle repassait devant le temps d'une image quand la
+   fiche changeait de hauteur. */
+#racine {
+  transition: visibility 0s;
 }
-body:has(.fond-de-fiche) .hud:after {
-  opacity: 0;
+body:has(.fond-de-fiche) #racine {
+  visibility: hidden;
+  transition-delay: 0.2s;
+}
+body:has(.fond-de-fiche):after {
+  display: none;
 }
 @keyframes apparaitre {
   from {
@@ -306,4 +313,8 @@ body:has(.fond-de-fiche) .hud:after {
 }
 .zoomer .btn:disabled {
   opacity: 0.35;
+}
+/* Lisibles même quand des bulles passent dessous. */
+.zoomer .btn {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
 }
