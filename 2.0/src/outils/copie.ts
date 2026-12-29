@@ -12,6 +12,8 @@ const copie = creerMagasin({
   messageDuMotDePasse: "",
   /** Sauvegarde relue, en attente de confirmation. */
   entrante: null as Journal | null,
+  /** Elle vient de cette app, et non de la version 1. */
+  deCetteApp: false,
   /** La sauvegarde choisie est chiffrée : on demande son mot de passe. */
   motDePasseDemande: false,
 });
@@ -25,12 +27,17 @@ let attente: ReturnType<typeof setTimeout>,
 export const lieuDeCopie = () => telephone?.copieLieu() ?? null;
 const journalVide = () => !Object.keys(journal().d).length;
 
+/* Chaque copie porte cette marque. Sans elle, le fichier est celui de la version 1, qui continue à y écrire. */
+const MARQUE = { app: "nisshin2" };
+const texteDeLaCopie = () => JSON.stringify({ ...MARQUE, ...journal() });
+const porteLaMarque = (texte: string) => texte.startsWith(JSON.stringify(MARQUE).slice(0, -1));
+
 /** Envoie la copie si des changements attendent. Un journal vide ne remplace jamais une copie. */
 export function envoyerCopie() {
   clearTimeout(attente);
   if (!seRappeler("aCopier") || journalVide() || !lieuDeCopie()) return;
   envoye = seRappeler("aCopier");
-  telephone!.copieEcrire(JSON.stringify(journal()));
+  telephone!.copieEcrire(texteDeLaCopie());
 }
 
 export function copierMaintenant() {
@@ -77,6 +84,7 @@ const REPONSES: Record<string, (texte: string | null) => void> = {
     copie.changer({
       motDePasseDemande: false,
       entrante,
+      deCetteApp: porteLaMarque(texte ?? ""),
       message: entrante
         ? ""
         : /"nisshin":"chiffre"/.test(texte ?? "")
@@ -94,10 +102,17 @@ function repondre(type: string, texte: string | null = null) {
 brancher("copie", repondre);
 
 export function accepterLaSauvegarde() {
-  const { entrante } = copie.lire();
+  const { entrante, deCetteApp } = copie.lire();
   if (!entrante) return;
-  telephone?.copieAdopter();
-  copie.changer({ entrante: null });
+  // Le fichier de la version 1 est lu, jamais repris : sinon les deux apps écriraient l'une sur l'autre.
+  if (deCetteApp) telephone?.copieAdopter();
+  copie.changer({
+    entrante: null,
+    message:
+      telephone && !deCetteApp
+        ? "Journal repris. Le fichier de l'ancienne app n'est pas touché : connecte Google Drive pour que celle-ci ait le sien."
+        : "",
+  });
   remplacer(entrante);
 }
 
@@ -111,7 +126,7 @@ export function deconnecterDrive() {
 
 /** Sans l'app Android, la copie est un fichier à garder soi-même : feuille de partage, sinon téléchargement. */
 export async function enregistrerUnFichier() {
-  const fichier = new File([JSON.stringify(journal())], "nisshin-sauvegarde.json", { type: "application/json" });
+  const fichier = new File([texteDeLaCopie()], "nisshin-2-sauvegarde.json", { type: "application/json" });
   try {
     if (navigator.canShare?.({ files: [fichier] })) await navigator.share({ files: [fichier] });
     else {
