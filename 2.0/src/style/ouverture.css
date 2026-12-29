@@ -91,8 +91,31 @@
   }
 }
 
-/* Ouverture à l'encre. */
+/* Ouverture à l'encre : toujours sur une feuille de washi, quel que soit le thème. */
+.dawn:has(.washi) {
+  color: #1b1713;
+  --sun: #c8321f;
+}
+.dawn .washi {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 42%, #eadfca, #d3c3a5);
+  stroke: #8f7a55;
+  stroke-width: 0.7;
+}
+/* Chacun sur son calque : écrire un trait ne fait pas repeindre la feuille. */
+.dawn .washi,
+.dawn .enso,
+.dawn .peint {
+  will-change: transform;
+}
+.washi path {
+  opacity: 0.4;
+}
 .encre {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,7 +123,47 @@
   --c: currentColor;
 }
 .enso {
-  width: 210px;
-  margin: -20px 0;
+  width: 230px;
+  margin: -18px 0;
   overflow: visible;
+}
+.dawn .couche circle {
+  fill: inherit;
+}
+.dawn .peint {
+  width: 168px;
+  overflow: visible;
+  fill: currentColor;
+  stroke: none;
+}
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: 60px;
+}
+.dawn .sceau {
+  width: 38px;
+  stroke: #f3e8d3;
+  stroke-width: 8;
+}
+.sceau .cire {
+  fill: var(--sun);
+  stroke: none;
+}
+.dawn .sceau circle {
+  fill: #dccdb2;
+}
+
+/* Ouverture Jarvis. */
+.dawn .jarvis {
+  width: min(78vw, 46vh);
+  overflow: visible;
+}
+.dawn .soleil {
+  stroke: var(--sun);
+}
+.dawn .code {
+  font-family: ui-monospace, monospace;
+  font-size: 20px;
 }

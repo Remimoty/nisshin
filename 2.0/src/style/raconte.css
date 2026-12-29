@@ -69,7 +69,7 @@
   fill: var(--ink);
 }
 
-/* Orbe organique et orbe à l'encre. */
+/* Orbes organique, à l'encre et Jarvis. */
 .dawn .couche,
 .couche {
   fill: var(--c);
@@ -79,7 +79,12 @@
 .poil {
   fill: none;
   stroke: var(--c);
-  stroke-linecap: butt;
+  stroke-linecap: round;
+}
+.pixels {
+  fill: none;
+  stroke: var(--c, currentColor);
+  stroke-linecap: square;
 }
 .orb svg:has(.couche) .wave {
   fill: var(--ink);

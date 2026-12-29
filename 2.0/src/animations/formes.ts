@@ -55,11 +55,10 @@ export function arc(rayon: number, debut: number, tour: number) {
   return `M${ecrire(point(debut))}A${rayon} ${rayon} 0 ${tour > 180 ? 1 : 0} 1 ${ecrire(point(debut + tour))}`;
 }
 
-/** Les poils du pinceau : chacun a son rayon, son départ, sa longueur et son épaisseur. Rayon de référence : 1. */
-export const POILS = [
-  { r: 1, debut: 118, tour: 318, epais: 0.085, encre: 0.95 },
-  { r: 0.935, debut: 124, tour: 296, epais: 0.05, encre: 0.75 },
-  { r: 1.065, debut: 116, tour: 304, epais: 0.045, encre: 0.7 },
-  { r: 0.885, debut: 132, tour: 252, epais: 0.022, encre: 0.5 },
-  { r: 1.112, debut: 121, tour: 238, epais: 0.018, encre: 0.45 },
-];
+/** Hexagone de rayon r, tourné de a radians. */
+export const hexagone = (r: number, a: number) =>
+  "M" +
+  [0, 1, 2, 3, 4, 5]
+    .map(i => ecrire([Math.cos(a + (i * Math.PI) / 3) * r, Math.sin(a + (i * Math.PI) / 3) * r]))
+    .join("L") +
+  "Z";

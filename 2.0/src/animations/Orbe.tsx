@@ -1,17 +1,19 @@
-import { animate, motion, useSpring } from "motion/react";
+import { animate, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { tr } from "../outils/langue";
 import { niveau } from "../outils/voix";
 import { Anneaux } from "./Anneaux";
-import { arc, galet, POILS } from "./formes";
-import { accelerer, useHorloge } from "./horloge";
+import { Enso, Goutte } from "./Encre";
+import { galet } from "./formes";
+import { accelerer, auPlusFluide, useHorloge } from "./horloge";
+import { Nuage } from "./Nuage";
 import { auCalme, useMouvement } from "./reglage";
 
 /** Le bouton rond de Raconte : il vit au repos et suit la voix pendant l'écoute. */
 export function Orbe({ ecoute, toucher }: { ecoute: boolean; toucher: () => void }) {
   const mouvement = useMouvement(),
     bouton = useRef<HTMLButtonElement>(null),
-    Dessin = { classique: OrbeClassique, organique: OrbeOrganique, encre: OrbeEncre }[mouvement];
+    Dessin = { classique: OrbeClassique, organique: OrbeOrganique, encre: OrbeEncre, jarvis: OrbeJarvis }[mouvement];
   // Le halo suit la force de la voix, que le CSS lit dans --lvl.
   useEffect(() => niveau.on("change", n => bouton.current?.style.setProperty("--lvl", String(n))), []);
   useEffect(() => {
@@ -166,37 +168,21 @@ function OrbeEncre({ ecoute }: { ecoute: boolean }) {
   );
 }
 
-/** Une tache d'encre qui s'étale, puis s'efface dans le papier. */
-export function Goutte({ x, y, taille }: { x: number; y: number; taille: number }) {
-  const tache = useRef<SVGPathElement>(null);
-  useEffect(() => {
-    const etalement = animate(0, 1, {
-      duration: 1.8,
-      ease: [0.1, 0.7, 0.3, 1],
-      onUpdate: k => {
-        tache.current?.setAttribute("d", galet(taille * (0.25 + 0.75 * k), k * 2, x, 0.16));
-        tache.current?.setAttribute("opacity", String(0.5 * (1 - k) ** 1.4));
-      },
-    });
-    return () => etalement.stop();
-  }, [taille, x]);
-  return <path ref={tache} className="couche" transform={`translate(${x} ${y})`} opacity="0" />;
-}
-
-/** Le cercle au pinceau : plusieurs poils partent presque ensemble et ne s'arrêtent pas au même endroit. */
-export function Enso({ rayon, retard = 0, duree = 1.1 }: { rayon: number; retard?: number; duree?: number }) {
-  return POILS.map(({ r, debut, tour, epais, encre }, i) => (
-    <motion.path
-      key={r}
-      className="poil"
-      d={arc(rayon * r, debut, tour)}
-      strokeWidth={rayon * epais}
-      initial={auCalme() ? false : { pathLength: 0, pathSpacing: 2, opacity: 0 }}
-      animate={{ pathLength: 1, pathSpacing: 2, opacity: encre }}
-      transition={{
-        pathLength: { duration: duree - i * 0.05, delay: retard + i * 0.03, ease: [0.45, 0.05, 0.2, 1] },
-        opacity: { duration: 0.05, delay: retard + i * 0.03 },
-      }}
-    />
-  ));
+/** Un cœur de particules : il change de volume, se hérisse avec la voix, et se disperse sous le doigt. */
+function OrbeJarvis({ ecoute }: { ecoute: boolean }) {
+  const eclat = useMotionValue(auCalme() ? 0 : 1);
+  useEffect(() => void animate(eclat, 0, { duration: 1.1, ease: [0.1, 0.8, 0.2, 1] }), []);
+  const disperser = () => {
+    if (auCalme()) return;
+    auPlusFluide(900);
+    eclat.set(0.9);
+    animate(eclat, 0, { type: "spring", stiffness: 90, damping: 9 });
+  };
+  return (
+    <svg viewBox="-100 -100 200 200" aria-hidden="true" onPointerDown={disperser}>
+      <Anneaux rayon={98} />
+      <Nuage nombre={380} rayon={62} grain={1.3} force={() => niveau.get()} eclat={() => eclat.get()} />
+      {ecoute && <Barres ecoute />}
+    </svg>
+  );
 }

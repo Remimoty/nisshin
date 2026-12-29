@@ -98,6 +98,7 @@ export const CHOIX_DE_STYLE: { titre: string; cle: keyof Style; options: Options
     options: [
       ["", "Organique"],
       ["encre", "Encre"],
+      ["jarvis", "Jarvis"],
       ["classique", "Classique (1.71)"],
     ],
   },

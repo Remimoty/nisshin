@@ -1,8 +1,10 @@
 import { animate, motionValue, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
-import { galet, surLaCourbe, tige, type Point } from "./formes";
+import { galet, hexagone, surLaCourbe, tige, type Point } from "./formes";
 import type { Place } from "./Carte";
 import { auPlusFluide } from "./horloge";
+import { point } from "./particules";
+import { coup, hasard, PETIT_ENSO } from "./pinceau";
 import { auCalme, type Mouvement } from "./reglage";
 
 /* Comment la carte du Cercle bouge, pour chaque choix de « Mouvements ». */
@@ -83,13 +85,63 @@ const creerRessorts = (): Ressorts => ({
   dy: motionValue(0),
 });
 
+/** Au bord de la carte, une personne résiste puis s'arrête : son rond et son nom restent visibles. */
+type Limites = (centre: Point) => Point;
+const limiter = ([demiLargeur, demiHauteur]: readonly [number, number]): Limites => {
+  const freiner = (x: number, bord: number, jeu: number) =>
+    x > bord ? bord + jeu * (1 - Math.exp((bord - x) / jeu)) : x;
+  return ([x, y]) => [
+    Math.sign(x) * freiner(Math.abs(x), demiLargeur - 52, 6),
+    y > 0 ? freiner(y, demiHauteur - 62, 10) : -freiner(-y, demiHauteur - 47, 10),
+  ];
+};
+
 const RETOUR = { type: "spring", stiffness: 210, damping: 9, mass: 0.9 } as const;
+
+/** Tirer une personne : les voisines suivent un peu, et tout revient en rebondissant. */
+function tirer(ressorts: Ressorts[], versLaCarte: (pixels: number) => number) {
+  return (i: number) => {
+    let depart: { x: number; y: number } | null = null;
+    const suivre = (e: PointerEvent) => {
+      if (!depart || auCalme()) return;
+      auPlusFluide(300);
+      const x = versLaCarte(e.clientX - depart.x),
+        y = versLaCarte(e.clientY - depart.y);
+      ressorts.forEach((ressort, voisin) => {
+        const ecart = Math.min(Math.abs(voisin - i), ressorts.length - Math.abs(voisin - i)),
+          part = ecart == 0 ? 1 : 0.35 / ecart;
+        ressort.dx.stop();
+        ressort.dy.stop();
+        ressort.dx.set(x * part);
+        ressort.dy.set(y * part);
+      });
+    };
+    const lacher = () => {
+      if (!depart) return;
+      depart = null;
+      auPlusFluide(1800);
+      ressorts.forEach(({ dx, dy }) => {
+        animate(dx, 0, RETOUR);
+        animate(dy, 0, RETOUR);
+      });
+    };
+    return {
+      onPointerDown(e: PointerEvent) {
+        depart = { x: e.clientX, y: e.clientY };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      },
+      onPointerMove: suivre,
+      onPointerUp: lacher,
+      onPointerCancel: lacher,
+    };
+  };
+}
 
 /**
  * Organique : les personnes sortent du centre sur des tiges souples. On peut les tirer : les voisines suivent un peu,
  * et tout revient en rebondissant.
  */
-function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number): Allure {
+function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number, limites: Limites): Allure {
   return {
     placer(e, place, i, t, recents) {
       const { arrivee, dx, dy } = ressorts[i],
@@ -97,7 +149,7 @@ function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number
         ne = arrivee.get(),
         // Un lien étiré se tend : sa courbe s'aplatit.
         tension = Math.min(1, Math.hypot(dx.get(), dy.get()) / 80),
-        but: Point = [centre[0] + dx.get(), centre[1] + dy.get()],
+        but = limites([centre[0] + dx.get(), centre[1] + dy.get()]),
         pli: Point = [
           courbure[0] * (1 - tension * 0.4) + dx.get() * 0.25,
           courbure[1] * (1 - tension * 0.4) + dy.get() * 0.25,
@@ -120,43 +172,54 @@ function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number
       return ici;
     },
     presence: i => ressorts[i].arrivee.get(),
-    gestes(i) {
-      let depart: { x: number; y: number } | null = null;
-      const tirer = (e: PointerEvent) => {
-        if (!depart || auCalme()) return;
-        auPlusFluide(300);
-        const x = versLaCarte(e.clientX - depart.x),
-          y = versLaCarte(e.clientY - depart.y);
-        ressorts.forEach((ressort, voisin) => {
-          const ecart = Math.min(Math.abs(voisin - i), ressorts.length - Math.abs(voisin - i)),
-            part = ecart == 0 ? 1 : 0.35 / ecart;
-          ressort.dx.stop();
-          ressort.dy.stop();
-          ressort.dx.set(x * part);
-          ressort.dy.set(y * part);
-        });
-      };
-      const lacher = () => {
-        if (!depart) return;
-        depart = null;
-        auPlusFluide(1800);
-        ressorts.forEach(({ dx, dy }) => {
-          animate(dx, 0, RETOUR);
-          animate(dy, 0, RETOUR);
-        });
-      };
-      return {
-        onPointerDown(e: PointerEvent) {
-          depart = { x: e.clientX, y: e.clientY };
-          e.currentTarget.setPointerCapture(e.pointerId);
-        },
-        onPointerMove: tirer,
-        onPointerUp: lacher,
-        onPointerCancel: lacher,
-      };
-    },
+    gestes: tirer(ressorts, versLaCarte),
   };
 }
+
+/** Jarvis : des liens faits de particules qui filent vers la personne, et des viseurs qui tournent autour d'elle. */
+const FLUX = 20;
+const jarvis = (ressorts: Ressorts[], versLaCarte: (pixels: number) => number, limites: Limites): Allure => ({
+  placer(e, place, i, t, recents) {
+    const { arrivee, dx, dy } = ressorts[i],
+      { a, attache, centre, courbure } = flotter(place, t),
+      ne = arrivee.get(),
+      but = limites([centre[0] + dx.get(), centre[1] + dy.get()]),
+      ici = surLaCourbe(attache, courbure, but, ne),
+      pli: Point = [attache[0] + (courbure[0] - attache[0]) * ne, attache[1] + (courbure[1] - attache[1]) * ne],
+      depart = surOrbite(a, 60),
+      vitesse = 0.1 + Math.min(5, recents) * 0.05,
+      choisi = e.noeud.classList.contains("on");
+    let flux = "";
+    for (let n = 0; n < FLUX; n++) {
+      const k = (n / FLUX + t * vitesse) % 1,
+        [x, y] = surLaCourbe(depart, pli, ici, k),
+        // Le faisceau s'ouvre au milieu et se referme aux deux bouts.
+        large = 7 * Math.sin(k * Math.PI);
+      flux += point(x, y) + point(x + large * Math.sin(n * 2.4 + t * 1.7), y + large * Math.cos(n * 3.1 + t * 1.3));
+    }
+    let viseur = "";
+    const rayon = choisi ? 32 : 28;
+    for (let n = 0; n < 3; n++) {
+      const de = t * 0.9 + i + (n * 2 * Math.PI) / 3,
+        [x1, y1] = surOrbite(de, rayon),
+        [x2, y2] = surOrbite(de + 1.1, rayon);
+      viseur += `M${x1} ${y1}A${rayon} ${rayon} 0 0 1 ${x2} ${y2}`;
+    }
+    for (let n = 0; n < 9; n++) {
+      const [x, y] = surOrbite(n * 0.7 - t * (0.5 + hasard(n)), rayon + 3 + 5 * hasard(n + i));
+      viseur += point(x, y);
+    }
+    poser(e.noeud, { transform: `translate(${ici[0]} ${ici[1]}) scale(${Math.max(0.01, ne)})` });
+    poser(e.trait, { d: flux });
+    poser(e.attache, { r: 0 });
+    poser(e.impulsion, { r: 0 });
+    poser(e.corps, { d: hexagone(choisi ? 25 : 23, Math.PI / 6) });
+    poser(e.halo, { d: viseur });
+    return ici;
+  },
+  presence: i => ressorts[i].arrivee.get(),
+  gestes: tirer(ressorts, versLaCarte),
+});
 
 /** Encre : les liens sont des coups de pinceau, et chaque personne une tache qui s'étale au bout. */
 const encre = (ressorts: Ressorts[]): Allure => ({
@@ -172,8 +235,16 @@ const encre = (ressorts: Ressorts[]): Allure => ({
       [ix, iy] = surLaCourbe(attache, pli, bout, k),
       choisi = e.noeud.classList.contains("on");
     poser(e.noeud, { transform: `translate(${centre[0]} ${centre[1]})`, opacity: Math.min(1, tache * 2) });
-    // Un coup de pinceau : appuyé au milieu, effilé aux deux bouts.
-    poser(e.trait, { d: tige(surOrbite(a, 47), pli, bout, [1, largeur * 2.2, 0.8]) });
+    // Un coup de pinceau : appuyé au départ, il s'envole vers la personne.
+    poser(e.trait, {
+      d: coup(
+        Array.from({ length: 13 }, (_, n) => surLaCourbe(surOrbite(a, 50), pli, bout, n / 12)),
+        1,
+        largeur * 1.9,
+        i * 20,
+        true,
+      ),
+    });
     poser(e.attache, { cx: attache[0], cy: attache[1], r: 0 });
     poser(e.impulsion, {
       cx: ix,
@@ -182,7 +253,11 @@ const encre = (ressorts: Ressorts[]): Allure => ({
       opacity: ne < 1 ? 0 : 0.8 * Math.sin(k * Math.PI),
     });
     poser(e.corps, { d: galet(24 * (0.3 + 0.7 * tache), t * 0.35, i * 2.3, 0.11) });
-    poser(e.halo, { d: galet((choisi ? 33 : 28) * tache, t * 0.25, i * 2.3 + 2, 0.13) });
+    // Un petit ensō autour de chacun, jamais tourné pareil.
+    poser(e.halo, {
+      d: PETIT_ENSO,
+      transform: `rotate(${i * 97 + t * 4}) scale(${Math.max(0.01, (choisi ? 0.34 : 0.3) * tache)})`,
+    });
     return centre;
   },
   presence: i => ressorts[i].arrivee.get(),
@@ -193,7 +268,7 @@ export function useAllure(
   mouvement: Mouvement,
   places: Place[],
   dessin: RefObject<SVGSVGElement | null>,
-  demiLargeur: number,
+  demis: readonly [demiLargeur: number, demiHauteur: number],
 ): Allure {
   // Un jeu de ressorts par personne, gardé tant qu'elle reste sur la carte.
   const [parNom] = useState(() => new Map<string, Ressorts>()),
@@ -229,6 +304,7 @@ export function useAllure(
 
   if (mouvement == "classique") return classique;
   if (mouvement == "encre") return encre(ressorts);
-  const versLaCarte = (pixels: number) => (pixels * demiLargeur * 2) / dessin.current!.getBoundingClientRect().width;
-  return organique(ressorts, versLaCarte);
+  const versLaCarte = (pixels: number) => pixels / (dessin.current!.getScreenCTM()?.a || 1),
+    limites = limiter(demis);
+  return (mouvement == "jarvis" ? jarvis : organique)(ressorts, versLaCarte, limites);
 }

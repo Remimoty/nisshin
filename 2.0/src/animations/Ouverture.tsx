@@ -1,33 +1,14 @@
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useEffect, type ReactNode } from "react";
-import { Enso, Goutte } from "./Orbe";
+import { ANNEAU, TRAITS } from "./kanji";
+import { Encre } from "./OuvertureEncre";
+import { Jarvis } from "./OuvertureJarvis";
 import { useMouvement, useOuverture } from "./reglage";
 
-/* Ouverture : l'anneau tourne, le soleil se lève, les kanji 日新 s'écrivent trait par trait, puis tout s'efface.
-   Les traits sont dans l'ordre d'écriture, sur deux cases de 100. */
-const TRAITS = [
-  "M22 14V88",
-  "M22 15H78V88",
-  "M22 50H78",
-  "M22 85H78",
-  "M130 7V19",
-  "M113 20H148",
-  "M120 26L124 37",
-  "M141 25L137 37",
-  "M108 39H152",
-  "M111 57H150",
-  "M130 40V93",
-  "M129 58C125 68 118 77 109 83",
-  "M132 61C137 65 142 69 147 75",
-  "M187 11C178 16 169 19 160 20",
-  "M160 20V50C160 68 156 82 147 92",
-  "M160 46H193",
-  "M178 46V94",
-];
-const ANNEAU = "M25 7a13 13 0 1 0 4 10",
-  NOM = [..."nisshin"];
+/* Ouverture : le soleil se lève dans son anneau, les kanji 日新 s'écrivent trait par trait, puis tout s'efface. */
+const NOM = [..."nisshin"];
 
-const DUREES = { classique: 2900, organique: 2700, encre: 3100 };
+const DUREES = { classique: 2900, organique: 2700, encre: 3700, jarvis: 3000 };
 
 /* pathSpacing : un blanc plus long que le trait, sinon un point rond apparaît à son bout pendant qu'il s'écrit. */
 
@@ -40,12 +21,12 @@ export function Ouverture() {
     return () => clearTimeout(minuterie);
     // fermer ne change jamais de rôle ; seul un nouveau départ relance la minuterie.
   }, [numero, visible, mouvement]);
-  const Dessin = { classique: Classique, organique: Organique, encre: Encre }[mouvement];
+  const Dessin = { classique: Classique, organique: Organique, encre: Encre, jarvis: Jarvis }[mouvement];
   return <AnimatePresence>{visible && <Dessin key={numero} fermer={fermer} />}</AnimatePresence>;
 }
 
 /** L'écran qui recouvre l'app ; un toucher le passe. */
-const Ecran = ({
+export const Ecran = ({
   fermer,
   sortie,
   attente = 0,
@@ -143,56 +124,6 @@ function Organique({ fermer }: { fermer: () => void }) {
           </motion.span>
         ))}
       </b>
-    </Ecran>
-  );
-}
-
-/** Trois gouttes tombent, un ensō est brossé, les kanji s'écrivent au pinceau, puis l'encre se dilue. */
-function Encre({ fermer }: { fermer: () => void }) {
-  return (
-    <Ecran fermer={fermer} sortie={0.8}>
-      <motion.div
-        className="encre"
-        exit={{ filter: "blur(9px)", scale: 1.12, transition: { duration: 0.8, ease: "easeIn" } }}
-      >
-        <svg className="enso" viewBox="-100 -100 200 200">
-          <Goutte x={0} y={0} taille={92} />
-          <Goutte x={-46} y={30} taille={34} />
-          <Goutte x={52} y={-38} taille={26} />
-          <motion.circle
-            r="38"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1.1, delay: 0.1, ease: [0.1, 0.8, 0.2, 1] }}
-          />
-          <Enso rayon={76} retard={0.25} duree={1.15} />
-        </svg>
-        <svg className="kanji" viewBox="0 0 200 100">
-          {/* Deux passages décalés donnent au trait l'épaisseur changeante d'un pinceau. */}
-          {TRAITS.flatMap((d, i) =>
-            [7, 4].map(epais => (
-              <motion.path
-                key={d + epais}
-                d={d}
-                strokeWidth={epais}
-                initial={{ pathLength: 0, pathSpacing: 2, opacity: 0 }}
-                animate={{ pathLength: epais == 7 ? 0.72 : 1, pathSpacing: 2, opacity: epais == 7 ? 0.55 : 1 }}
-                transition={{
-                  pathLength: { duration: 0.26, delay: 0.95 + i * 0.075, ease: [0.3, 0, 0.1, 1] },
-                  opacity: { duration: 0.01, delay: 0.95 + i * 0.075 },
-                }}
-              />
-            )),
-          )}
-        </svg>
-        <motion.b
-          initial={{ opacity: 0, filter: "blur(8px)" }}
-          animate={{ opacity: 1, filter: "blur(0px)" }}
-          transition={{ duration: 0.8, delay: 1.9 }}
-        >
-          nisshin
-        </motion.b>
-      </motion.div>
     </Ecran>
   );
 }

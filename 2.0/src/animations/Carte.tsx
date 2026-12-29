@@ -7,7 +7,8 @@ import { useNavigation } from "../outils/navigation";
 import { Anneaux } from "./Anneaux";
 import { useHorloge } from "./horloge";
 import { ORBITE, useAllure, type Elements } from "./allures";
-import { Enso } from "./Orbe";
+import { Enso } from "./Encre";
+import { Nuage, Poussiere } from "./Nuage";
 import { useMouvement } from "./reglage";
 import { useZoom, vueEntiere } from "./zoom";
 
@@ -65,7 +66,7 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
     elements = useRef<Elements[]>([]),
     fibres = useRef<(SVGPathElement | null)[]>([]),
     { vue, zoomer, aBouge, gestes } = useZoom(dessin, demiLargeur, demiHauteur),
-    allure = useAllure(mouvement, places, dessin, demiLargeur / vue.echelle);
+    allure = useAllure(mouvement, places, dessin, [demiLargeur, demiHauteur]);
   // Des fibres très fines relient les voisins d'un même groupe, comme dans un réseau de neurones.
   const voisins = places.flatMap((p, i) => (!vide && p.lien == places[i + 1]?.lien ? [i] : []));
 
@@ -119,6 +120,7 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
           {...gestes}
         >
           <g transform={`translate(${vue.x} ${vue.y}) scale(${vue.echelle})`}>
+            {mouvement == "jarvis" && <Poussiere largeur={demiLargeur} hauteur={demiHauteur} />}
             <circle r={ORBITE} className="orbit" />
             {voisins.map((i, n) => (
               <path
@@ -132,8 +134,8 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
               <g key={lien + personne.name} className="link" style={teinte(COULEURS_DES_LIENS[lien])}>
                 <path
                   ref={element(i, "trait")}
-                  className={mouvement == "classique" ? undefined : "plein"}
-                  strokeWidth={vide ? 1.4 : 1.4 + Math.min(3, recents[i] * 0.5)}
+                  className={{ classique: undefined, organique: "plein", encre: "plein", jarvis: "pixels" }[mouvement]}
+                  strokeWidth={mouvement == "jarvis" ? 2.2 : vide ? 1.4 : 1.4 + Math.min(3, recents[i] * 0.5)}
                 />
                 <circle ref={element(i, "attache")} r="3.6" />
                 {/* Une impulsion parcourt le lien, plus souvent si vous vous êtes parlé récemment. */}
@@ -142,6 +144,7 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
             ))}
             <g className="me" {...bouton(tr("Tout mon cercle"), toutMontrer)}>
               <circle r="46" className="base" />
+              {mouvement == "jarvis" && <Nuage nombre={170} rayon={70} grain={1.2} />}
               {mouvement == "encre" ? <Enso rayon={40} /> : <Anneaux rayon={44} />}
               <circle r="25" className="core" />
               <text y="5">{frEn("Moi", "Me")}</text>
