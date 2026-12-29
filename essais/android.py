@@ -115,6 +115,9 @@ def tap_field(rank=0):
         time.sleep(2)
     shot("echec")
     print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in nodes if label(n)])
+    print("--- Arrêts :", adb("shell", "dumpsys", "activity", "exit-info", APP, check=False).decode(errors="replace")[:3000])
+    log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
+    print("\n".join([l for l in log if re.search("AndroidRuntime|FATAL|DEBUG  |chromium|audio|Audio|moveTask|" + APP, l)][-90:]))
     sys.exit("Champ de texte introuvable")
 
 
@@ -140,9 +143,36 @@ def open_mental():
     sys.exit("La page des tuiles ne s'ouvre pas")
 
 
+def leave_welcome():
+    # Tout en bas : un bouton à moitié visible se toucherait sur la barre de gestes du téléphone.
+    find("C'est parti")
+    for _ in range(4):
+        adb("shell", "input", "swipe", "270", "900", "270", "250", "700")
+    time.sleep(3)
+    # Un geste trop lent peut toucher un champ : le clavier couvrirait alors le bouton.
+    if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "BACK")
+        time.sleep(3)
+    tap(find("C'est parti"))
+
+
 def exits():
     return adb("shell", "dumpsys", "activity", "exit-info", APP).decode(errors="replace")
 
+
+# Deux processeurs pour un téléphone entier : tout est lent sans être figé. Android a une propriété pour ces machines, qui
+# allonge ses délais avant de déclarer un gel ; elle se lit au démarrage du système.
+adb("root", check=False)
+time.sleep(5)
+adb("wait-for-device")
+adb("shell", "setprop ro.hw_timeout_multiplier 5; stop; start", check=False)
+for _ in range(60):
+    time.sleep(3)
+    if adb("shell", "getprop", "init.svc.bootanim", check=False).strip() == b"stopped" and b"package:" in adb("shell", "pm", "path", "android", check=False):
+        break
+time.sleep(20)
+adb("shell", "input", "keyevent", "82", check=False)
+print("Délais allongés :", adb("shell", "getprop", "ro.hw_timeout_multiplier").decode().strip(), flush=True)
 
 # Sans ça, « Pixel Launcher ne répond pas » recouvre l'écran quand l'émulateur est lent.
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
@@ -150,12 +180,14 @@ adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("shell", "wm", "size", "540x1200")
 adb("shell", "wm", "density", "210")
 time.sleep(10)
+# En silencieux, l'app se tait : l'émulateur n'a pas de vraie sortie audio. La partie « sons » le remet en marche.
+adb("shell", "cmd", "audio", "set-ringer-mode", "SILENT", check=False)
 adb("install", v1)
 launch()
 # La page de bienvenue, vue une seule fois.
 find("Comment tu t'appelles")
 shot("0-bienvenue")
-tap(find("C'est parti"))
+leave_welcome()
 find("Commencer la journée")
 # Un gel pendant que l'émulateur finit de démarrer n'est pas compté ; ensuite, aucun n'est accepté.
 freezes = exits().count("(ANR)")
@@ -384,7 +416,7 @@ def protection():
         tap(find("Ouvrir"))
         result = find(answer)
     tap(result)
-    tap(find("C'est parti"))
+    leave_welcome()
     tap(find("Commencer la journée"))
     tap(find("Mental"))
     find("Joie : pourquoi")
@@ -469,11 +501,16 @@ def widget():
     nodes = screen()
     print("Proposition :", [label(n) for n in nodes if label(n)][:20], flush=True)
     tap(next(n for n in nodes if label(n).lower() in ("add to home screen", "add automatically", "add")))
+    time.sleep(4)
     adb("shell", "input", "keyevent", "HOME")
 
     def on_home(text):
         for _ in range(20):
-            for n in screen():
+            nodes = screen()
+            # L'app est encore devant : la touche Accueil a été pressée trop tôt.
+            if any(label(n) == "Bibliothèque" for n in nodes):
+                adb("shell", "input", "keyevent", "HOME")
+            for n in nodes:
                 if label(n).startswith(text) and n.get("package") == APP:
                     return n
             time.sleep(2)
@@ -513,8 +550,31 @@ def widget():
     shot("w3-lendemain")
 
 
+def sounds():
+    """Sons au toucher et musique : l'app reste devant, répond, et ne se ferme pas."""
+    adb("shell", "cmd", "audio", "set-ringer-mode", "NORMAL")
+    pid = lambda: adb("shell", "pidof", APP, check=False).split()[:1]
+    before = pid()
+    for name in ("Cercle", "Bibliothèque", "Raconte", "Réglages", "Accueil") * 3:
+        tap(find(name))
+    find("Sommeil et rêves")
+    tap(find("Musique"))
+    find("Pause")
+    time.sleep(25)
+    log = adb("logcat", "-d").decode(errors="replace")
+    print("\n".join([l for l in log.splitlines() if re.search("AAudio|AudioTrack|AudioContext|chromium", l)][-15:])[:3000])
+    for name in ("Réglages", "Accueil", "Cercle", "Accueil"):
+        tap(find(name))
+    tap(find("Pause"))
+    find("Musique")
+    assert before and pid() == before, "L'app s'est fermée pendant les sons"
+    print("Sons et musique joués, app toujours là", flush=True)
+
+
 time.sleep(8)
-if part == "widget":
+if part == "sons":
+    sounds()
+elif part == "widget":
     widget()
 elif part == "telephone":
     telephone()

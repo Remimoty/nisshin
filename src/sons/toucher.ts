@@ -30,9 +30,18 @@ const SONS: Record<string, Goutte[]> = {
   classique: [{ de: 760, a: 640, duree: 0.035, volume: 0.09 }],
 };
 
-/** grave : un grand bouton, comme une tuile, sonne plus bas et un peu plus fort. */
+/** Sonne sous le doigt. Un téléphone sans sortie audio disponible reste muet : le son ne doit jamais gêner le toucher. */
 export function sonner(grave: boolean) {
   if (journal().clic == "non" || telephone?.silencieux?.()) return;
+  try {
+    jouer(grave);
+  } catch {
+    // Pas de son, tant pis.
+  }
+}
+
+/** grave : un grand bouton, comme une tuile, sonne plus bas et un peu plus fort. */
+function jouer(grave: boolean) {
   const son = allumer(),
     // Deux touchers ne sonnent jamais tout à fait pareil.
     hauteur = (grave ? 0.72 : 1) * (0.96 + Math.random() * 0.08);
