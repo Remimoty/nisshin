@@ -1,15 +1,16 @@
 import { useRef, type KeyboardEvent } from "react";
-import { Bouton, teinte } from "../composants/Base";
-import { echanges, useJournal, type Personne } from "../outils/journal";
+import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
+import type { Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
-import { useNavigation } from "../outils/navigation";
 import { Anneaux, AnneauxDeGrains } from "./Anneaux";
 import { useHorloge } from "./horloge";
 import { ORBITE, useAllure, type Elements } from "./allures";
 import { Enso } from "./Encre";
 import { Nuage, Poussiere } from "./Nuage";
-import { useFinesse, useMouvement, type Mouvement } from "./reglage";
+import { prioriteDe, tracerLePlan, type Place } from "./plan";
+import { usePrise } from "./prise";
+import { auCalme, useFinesse, useMouvement, type Mouvement } from "./reglage";
 import { useZoom, vueEntiere } from "./zoom";
 
 export interface Selection {
@@ -20,59 +21,66 @@ export interface Selection {
   /** Fiche d'ajout en cours. */
   ajout: { nom: string; role: string; lien: string | null } | null;
 }
-export interface Place {
-  personne: Personne;
-  lien: string;
-  angle: number;
-  x: number;
-  y: number;
-}
 
-/** Une place par personne : les liens d'un même groupe se suivent, sur autant d'anneaux que nécessaire. */
-function placer(personnes: Personne[]): Place[] {
-  const n = personnes.length,
-    anneaux = Math.max(1, Math.ceil(n / (n > 18 ? 8 : 9)));
-  return personnes.map((personne, i) => {
-    const rayon = (anneaux == 2 ? 112 : 128) + (i % anneaux) * (anneaux == 2 ? 76 : 92),
-      angle = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / n;
-    return { personne, lien: lienDe(personne), angle, x: Math.cos(angle) * rayon, y: Math.sin(angle) * rayon * 1.18 };
-  });
-}
-
-/** Sans personne, la carte montre un cercle à remplir par lien. */
-const A_REMPLIR: Personne[] = LIENS.slice(0, -1).map(lien => ({ name: "+", rel: lien }));
+/** Le cadre ne change jamais de taille : c'est la carte qui se réduit pour y tenir. */
+const DEMI_LARGEUR = 215,
+  DEMI_HAUTEUR = 310,
+  /** Peu de monde : la carte s'agrandit un peu pour remplir le cadre. */
+  PLUS_GRAND = 1.25;
 
 interface Proprietes {
   personnes: Personne[];
   selection: Selection;
   changer: (partie: Partial<Selection>) => void;
+  /** Une bulle a été glissée dans la corbeille. */
+  jeter: (personne: Personne) => void;
 }
 
-/** La carte : moi au centre, un lien vers chaque personne. */
-export function Carte({ personnes, selection, changer }: Proprietes) {
-  const { jour } = useNavigation(),
-    mouvement = useMouvement(),
+/** La carte : moi au centre, un quartier par lien, une bulle par personne. */
+export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
+  const mouvement = useMouvement(),
     { taille } = useFinesse(),
-    toutes = LIENS.flatMap(lien => personnes.filter(p => lienDe(p) == lien)),
-    vide = !toutes.length,
-    montrees = vide ? A_REMPLIR : selection.lien ? toutes.filter(p => lienDe(p) == selection.lien) : toutes,
-    places = placer(montrees),
-    demiLargeur = Math.max(...places.map(p => Math.abs(p.x))) + 54,
-    demiHauteur = Math.max(...places.map(p => Math.abs(p.y))) + 66,
-    tailleDuNom = Math.max(12.5, Math.min(places.length > 18 ? 15 : 18, (demiLargeur * 2) / 28)),
-    vus = Object.fromEntries(echanges(useJournal(), jour, 30)),
-    recents = places.map(p => (vide ? 0 : (vus[p.personne.name] ?? 0)));
-
-  const dessin = useRef<SVGSVGElement>(null),
+    places = tracerLePlan(personnes, selection.lien),
+    ajustement = Math.min(
+      PLUS_GRAND,
+      ...places.map(p => Math.min(DEMI_LARGEUR / (Math.abs(p.x) + 50), DEMI_HAUTEUR / (Math.abs(p.y) + 58))),
+    ),
+    dessin = useRef<SVGSVGElement>(null),
+    monde = useRef<SVGGElement>(null),
     elements = useRef<Elements[]>([]),
     fibres = useRef<(SVGPathElement | null)[]>([]),
-    { vue, zoomer, aBouge, gestes } = useZoom(dessin, demiLargeur, demiHauteur),
-    allure = useAllure(mouvement, places, dessin, [demiLargeur, demiHauteur]);
+    { vue, zoomer, aBouge, onPince, gestes } = useZoom(dessin, DEMI_LARGEUR, DEMI_HAUTEUR),
+    echelle = vue.echelle * ajustement,
+    ajuste = useRef(ajustement),
+    prise = usePrise(monde, places, place => jeter(place.personne!)),
+    allure = useAllure(
+      mouvement,
+      places,
+      monde,
+      [DEMI_LARGEUR / ajustement, DEMI_HAUTEUR / ajustement],
+      () => onPince() || !!prise.tenue,
+    ),
+    glisser = useGlissement(),
+    // Lisible même quand la carte est réduite, sans devenir énorme quand on zoome.
+    tailleDuNom = Math.max(9, Math.min(22, 15 / Math.sqrt(echelle)));
   // Des fibres très fines relient les voisins d'un même groupe, comme dans un réseau de neurones.
-  const voisins = places.flatMap((p, i) => (!vide && p.lien == places[i + 1]?.lien ? [i] : []));
+  const voisins = places.flatMap((p, i) =>
+    p.personne && places[i + 1]?.personne && p.lien == places[i + 1].lien ? [i] : [],
+  );
 
   useHorloge(t => {
-    const centres = places.map((place, i) => allure.placer(elements.current[i], place, i, t, recents[i]));
+    // Un nouveau rang de bulles : la carte recule en douceur.
+    ajuste.current = auCalme() ? ajustement : ajuste.current + (ajustement - ajuste.current) * 0.12;
+    monde.current!.setAttribute("transform", `translate(${vue.x} ${vue.y}) scale(${vue.echelle * ajuste.current})`);
+    const centres = places.map((place, i) =>
+      allure.placer(
+        elements.current[i],
+        glisser(prise.deplacer(place), place.cle == prise.tenue),
+        i,
+        t,
+        place.personne ? prioriteDe(place.personne) * 2 - 2 : 0,
+      ),
+    );
     voisins.forEach((i, n) => {
       const [x1, y1] = centres[i],
         [x2, y2] = centres[i + 1];
@@ -85,13 +93,10 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
     (elements.current[i] ??= {} as Elements)[nom] = e as never;
   };
 
-  const choisir = ({ personne, lien }: Place) => {
-    if (vide) changer({ ajout: { nom: "", role: "", lien }, personne: null });
-    else changer({ personne: selection.personne == personne.name ? null : personne.name, ajout: null });
-    requestAnimationFrame(() =>
-      document.querySelector(".card")?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+  const choisir = ({ personne, lien }: Place) =>
+    changer(
+      personne ? { personne: personne.name, ajout: null } : { ajout: { nom: "", role: "", lien }, personne: null },
     );
-  };
   const toutMontrer = () => {
     vueEntiere();
     changer({ personne: null, lien: null, ajout: null });
@@ -114,14 +119,29 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
       <div className="web">
         <svg
           ref={dessin}
-          viewBox={`${-demiLargeur} ${-demiHauteur} ${demiLargeur * 2} ${demiHauteur * 2}`}
+          viewBox={`${-DEMI_LARGEUR} ${-DEMI_HAUTEUR} ${DEMI_LARGEUR * 2} ${DEMI_HAUTEUR * 2}`}
           role="group"
           aria-label={tr("Carte de mon cercle")}
-          style={{ touchAction: vue.echelle > 1 ? "none" : "pan-y" }}
           {...gestes}
+          onPointerDown={e => {
+            gestes.onPointerDown(e);
+            prise.commencer(e, () => (aBouge.current = true));
+          }}
+          onPointerMove={e => prise.suivre(e) || gestes.onPointerMove(e)}
+          onPointerUp={e => {
+            prise.lacher(e);
+            gestes.onPointerUp(e);
+          }}
+          onPointerCancel={e => {
+            prise.lacher(e);
+            gestes.onPointerCancel(e);
+          }}
+          onContextMenu={e => e.preventDefault()}
         >
-          <g transform={`translate(${vue.x} ${vue.y}) scale(${vue.echelle})`}>
-            {mouvement == "jarvis" && <Poussiere largeur={demiLargeur} hauteur={demiHauteur} />}
+          <g ref={monde}>
+            {mouvement == "jarvis" && (
+              <Poussiere largeur={DEMI_LARGEUR / ajustement} hauteur={DEMI_HAUTEUR / ajustement} />
+            )}
             <circle r={ORBITE} className="orbit" />
             {voisins.map((i, n) => (
               <path
@@ -131,17 +151,17 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
                 style={teinte(COULEURS_DES_LIENS[places[i].lien])}
               />
             ))}
-            {places.map(({ lien, personne }, i) => (
-              <g key={lien + personne.name} className="link" style={teinte(COULEURS_DES_LIENS[lien])}>
+            {places.map(({ cle, lien, personne }, i) => (
+              <g key={cle} className={personne ? "link" : "link vers-plus"} style={teinte(COULEURS_DES_LIENS[lien])}>
                 <path
                   ref={element(i, "trait")}
                   className={
                     { classique: undefined, organique: "plein", encre: "plein plume", jarvis: "pixels" }[mouvement]
                   }
-                  strokeWidth={mouvement == "jarvis" ? 2.2 * taille : vide ? 1.4 : 1.4 + Math.min(3, recents[i] * 0.5)}
+                  strokeWidth={mouvement == "jarvis" ? 2.2 * taille : personne ? 0.8 + prioriteDe(personne) * 0.6 : 1.2}
                 />
                 <circle ref={element(i, "attache")} r="3.6" />
-                {/* Une impulsion parcourt le lien, plus souvent si vous vous êtes parlé récemment. */}
+                {/* Une impulsion parcourt le lien, plus vite pour les plus importants. */}
                 <circle ref={element(i, "impulsion")} r="3" />
               </g>
             ))}
@@ -160,91 +180,150 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
             </g>
             {places.map((place, i) => (
               <Noeud
-                key={place.lien + place.personne.name}
+                key={place.cle}
                 place={place}
-                vide={vide}
-                choisi={!vide && selection.personne == place.personne.name}
-                tailleDuNom={tailleDuNom}
+                tenue={place.cle == prise.tenue}
+                choisi={!!place.personne && selection.personne == place.personne.name}
+                tailleDuNom={tailleDuNom / place.taille}
+                // De près, il y a la place d'en dire plus.
+                detaille={echelle > 1.7}
                 mouvement={mouvement}
                 element={nom => element(i, nom)}
                 bouton={{
-                  ...bouton(nomLu(place, vide), () => choisir(place)),
-                  ...(vue.echelle == 1 && allure.gestes(i)),
+                  ...bouton(nomLu(place), () => choisir(place)),
+                  ...(vue.echelle == 1 && place.personne && allure.gestes(i)),
                 }}
               />
             ))}
           </g>
         </svg>
-        {places.length > 5 && !vide && (
-          <div className="zoomer">
-            <Bouton aria-label={tr("Dézoomer")} onClick={() => zoomer(0.7)}>
-              −
-            </Bouton>
-            <Bouton aria-label={tr("Zoomer")} onClick={() => zoomer(1.45)}>
-              +
-            </Bouton>
+        {prise.tenue && (
+          <div ref={prise.corbeille} className={"corbeille" + (prise.surLaCorbeille ? " pleine" : "")}>
+            <Icone nom="Effacer" />
           </div>
         )}
+        <div className="zoomer">
+          {(vue.echelle > 1 || selection.lien) && (
+            <BoutonIcone icone="Recentrer" nom={tr("Tout revoir")} onClick={toutMontrer} />
+          )}
+          <Bouton aria-label={tr("Dézoomer")} onClick={() => zoomer(0.6)}>
+            −
+          </Bouton>
+          <Bouton aria-label={tr("Zoomer")} onClick={() => zoomer(1.7)}>
+            +
+          </Bouton>
+        </div>
       </div>
-      {!vide && <Legende personnes={toutes} selection={selection} changer={changer} />}
+      <Legende personnes={personnes} selection={selection} changer={changer} />
     </>
   );
 }
 
-const nomLu = ({ personne, lien }: Place, vide: boolean) =>
-  vide ? frEn("Ajouter : ", "Add: ") + nomDuLien(lien) : personne.name + ", " + nomDuLien(lien);
+/** Quand une personne arrive ou part, les autres rejoignent leur nouvelle place en glissant. */
+function useGlissement() {
+  const ici = useRef(new Map<string, Place>());
+  /** direct : sans glisser, pour ce qui suit le doigt. */
+  return (but: Place, direct: boolean): Place => {
+    const avant = ici.current.get(but.cle);
+    if (!avant || direct || auCalme()) {
+      ici.current.set(but.cle, but);
+      return but;
+    }
+    const vers = (a: number, b: number) => a + (b - a) * 0.12,
+      // Au plus court autour du cercle.
+      tour = Math.atan2(Math.sin(but.angle - avant.angle), Math.cos(but.angle - avant.angle)),
+      place = {
+        ...but,
+        angle: avant.angle + tour * 0.12,
+        x: vers(avant.x, but.x),
+        y: vers(avant.y, but.y),
+        taille: vers(avant.taille, but.taille),
+      };
+    ici.current.set(but.cle, place);
+    return place;
+  };
+}
+
+const nomLu = ({ personne, lien }: Place) =>
+  personne ? personne.name + ", " + nomDuLien(lien) : frEn("Ajouter : ", "Add: ") + nomDuLien(lien);
 
 interface ProprietesDuNoeud {
   place: Place;
-  vide: boolean;
   choisi: boolean;
+  /** Décrochée, elle suit le doigt. */
+  tenue: boolean;
   tailleDuNom: number;
+  detaille: boolean;
   mouvement: Mouvement;
   element: (nom: keyof Elements) => (e: SVGElement | null) => void;
   bouton: object;
 }
-function Noeud({ place, vide, choisi, tailleDuNom, mouvement, element, bouton }: ProprietesDuNoeud) {
-  const nom = place.personne.name,
+function Noeud({ place, tenue, choisi, tailleDuNom, detaille, mouvement, element, bouton }: ProprietesDuNoeud) {
+  const { personne, lien, taille } = place,
     // Contours irréguliers au lieu de cercles parfaits.
     aLaMain = mouvement != "classique",
-    mots = vide ? nomDuLien(place.lien).split(" ") : [nom.length > 11 ? nom.slice(0, 10) + "…" : nom];
+    // Le petit « + » d'un groupe déjà peuplé se passe de nom : sa couleur suffit.
+    mots = personne
+      ? [personne.name.length > 11 && !detaille ? personne.name.slice(0, 10) + "…" : personne.name]
+      : taille < 1
+        ? []
+        : nomDuLien(lien).split(" ");
   return (
     <g
       ref={element("noeud")}
-      className={"node" + (choisi ? " on" : "") + (vide ? " ghost" : "")}
-      style={teinte(COULEURS_DES_LIENS[place.lien])}
+      className={"node" + (choisi || tenue ? " on" : "") + (personne ? "" : " ghost")}
+      data-cle={place.cle}
+      style={teinte(COULEURS_DES_LIENS[lien])}
       {...bouton}
     >
+      {/* Le petit « + » se touche plus largement qu'il ne se voit. */}
+      {!personne && <circle r={24 / taille} fill="transparent" />}
       {aLaMain ? <path ref={element("corps")} className="base" /> : <circle r="23" className="base" />}
       {aLaMain ? (
         <path ref={element("halo")} className={mouvement == "jarvis" ? "halo pixels" : "halo"} />
       ) : (
         <circle r="27" className="halo" />
       )}
-      <text y="5.5" className="ini">
-        {vide ? "+" : initiales(nom)}
-      </text>
+      {personne?.img ? (
+        <image href={personne.img} x="-21" y="-21" width="42" height="42" className="photo" />
+      ) : (
+        <text
+          y={personne?.ico ? 8.5 : personne ? 5.5 : 9}
+          className={personne?.ico ? "ico" : personne ? "ini" : "plus"}
+        >
+          {personne ? (personne.ico ?? initiales(personne.name)) : "+"}
+        </text>
+      )}
       {mots.map((mot, i) => (
-        <text key={i} y={29 + tailleDuNom + i * 13} className="cap" style={{ fontSize: tailleDuNom }}>
+        <text key={i} y={29 + tailleDuNom + i * tailleDuNom * 0.95} className="cap" style={{ fontSize: tailleDuNom }}>
           {mot}
         </text>
       ))}
+      {detaille && personne?.role && (
+        <text y={29 + tailleDuNom * 2} className="cap role" style={{ fontSize: tailleDuNom * 0.75 }}>
+          {personne.role}
+        </text>
+      )}
     </g>
   );
 }
 
 /** Les liens présents et leur nombre de personnes ; toucher n'en montre qu'un. */
-function Legende({ personnes, selection, changer }: Proprietes) {
+function Legende({ personnes, selection, changer }: Omit<Proprietes, "jeter">) {
   return (
-    <div className="chips legend">
+    <div className="legend">
+      <Bouton
+        classe="chip"
+        onClick={() => changer({ ajout: { nom: "", role: "", lien: selection.lien }, personne: null })}
+      >
+        {tr("+ Ajouter quelqu’un")}
+      </Bouton>
       {LIENS.map(lien => {
         const n = personnes.filter(p => lienDe(p) == lien).length,
           actif = selection.lien == lien;
         const basculer = () => {
-          const ouverte = personnes.find(p => p.name == selection.personne),
-            nouveau = actif ? null : lien;
           vueEntiere();
-          changer({ lien: nouveau, personne: ouverte && lienDe(ouverte) == nouveau ? ouverte.name : null });
+          changer({ lien: actif ? null : lien, personne: null });
         };
         return (
           n > 0 && (

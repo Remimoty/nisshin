@@ -1,5 +1,4 @@
 import { produce } from "immer";
-import { decaler } from "./dates";
 import { creerMagasin } from "./magasin";
 import { lireLAncienJournal, retenir, seRappeler } from "./memoire";
 
@@ -14,6 +13,11 @@ export interface Personne {
   since?: string;
   ctx?: string;
   marks?: string;
+  /** Photo réduite, ou petit symbole. */
+  img?: string;
+  ico?: string;
+  /** Priorité, qui fait la taille de la bulle : 1 petite, 2 normale, 3 grande. */
+  prio?: number;
 }
 export interface Rencontre {
   name: string;
@@ -30,6 +34,9 @@ export interface Oeuvre {
   /** Ce qui a été coché, jour par jour. */
   log: ParJour<string>;
   img?: string;
+  /** Année de sortie, et note sur 5, quand Letterboxd les donne. */
+  an?: string;
+  note?: number;
 }
 export interface Ville {
   name: string;
@@ -216,12 +223,4 @@ export function sommeil(r: Reponses): number | null {
   if (!coucher || !reveil) return null;
   const minutes = (heure: Reponse) => +String(heure).slice(0, 2) * 60 + +String(heure).slice(3);
   return (minutes(reveil) - minutes(coucher) + 1440) % 1440;
-}
-
-/** Nombre d'échanges avec chaque personne sur les n derniers jours, du plus au moins fréquent. */
-export function echanges(j: Journal, jour: string, n: number): [string, number][] {
-  const compte: Record<string, number> = {};
-  for (let i = 0; i < n; i++)
-    for (const { name } of j.meet?.[decaler(jour, -i)] ?? []) compte[name] = (compte[name] ?? 0) + 1;
-  return Object.entries(compte).sort((a, b) => b[1] - a[1]);
 }

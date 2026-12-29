@@ -1,69 +1,71 @@
-import { useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { Carte, type Selection } from "../animations/Carte";
-import { Bouton, Message, Panneau, teinte } from "../composants/Base";
+import { prioriteDe } from "../animations/plan";
+import { Bouton, Choix, Message, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
 import { Saisie } from "../composants/Saisie";
-import { echanges, modifier, useJournal, type Personne } from "../outils/journal";
+import { modifier, useJournal, type Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
-import { COULEURS_DES_LIENS, lienDe, LIENS, nomDuLien } from "../outils/liens";
+import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { useGarde } from "../outils/magasin";
-import { CERCLE, useNavigation } from "../outils/navigation";
+import { CERCLE } from "../outils/navigation";
 import { memeNom } from "../outils/recit";
+import { enVignette } from "../outils/vignette";
 
 const COULEUR = "#d0607e";
 const RIEN: Selection = { personne: null, lien: null, ajout: null };
 
-/** Les gens qui comptent : une carte, la fiche de chacun, et le nombre d'échanges récents. */
+/** Les gens qui comptent : une carte qui tient dans l'écran, et la fiche de chacun par-dessus. */
 export function Cercle() {
   const { people = [] } = useJournal(),
     [selection, setSelection] = useGarde("cercle", RIEN),
     changer = (partie: Partial<Selection>) => setSelection({ ...selection, ...partie });
   // La personne ou le groupe choisi a pu disparaître, par exemple après une restauration.
   const personne = people.find(p => p.name == selection.personne),
-    lien = people.some(p => lienDe(p) == selection.lien) ? selection.lien : null;
+    lien = people.some(p => lienDe(p) == selection.lien) ? selection.lien : null,
+    fermer = () => changer({ personne: null, ajout: null }),
+    ouverte = !!(selection.ajout || personne),
+    // La dernière personne mise à la corbeille, le temps de pouvoir changer d'avis.
+    [jetee, setJetee] = useState<{ personne: Personne; place: number } | null>(null);
+  useEffect(() => {
+    if (!jetee) return;
+    const minuterie = setTimeout(() => setJetee(null), 6000);
+    return () => clearTimeout(minuterie);
+  }, [jetee]);
+  const jeter = (personne: Personne) => {
+    setJetee({ personne, place: people.findIndex(p => p.name == personne.name) });
+    modifier(j => {
+      j.people = j.people!.filter(p => p.name != personne.name);
+    });
+  };
+  const annuler = () => {
+    modifier(j => void (j.people ??= []).splice(jetee!.place, 0, jetee!.personne));
+    setJetee(null);
+  };
   return (
     <>
-      <EnTete page={CERCLE} />
-      <div className="g panel hud" style={teinte(COULEUR, { marginBottom: 12 })}>
-        <Carte personnes={people} selection={{ ...selection, lien }} changer={changer} />
-        {!people.length && !selection.ajout && (
-          <p className="mid">{tr("Touche un cercle pour ajouter la première personne.")}</p>
-        )}
-        {selection.ajout ? (
-          <Ajout ajout={selection.ajout} changer={changer} />
-        ) : personne ? (
-          <FicheDePersonne key={personne.name} personne={personne} lien={lien} changer={changer} />
-        ) : (
-          <Bouton classe="btn wide" onClick={() => changer({ ajout: { nom: "", role: "", lien }, personne: null })}>
-            {tr("+ Ajouter quelqu’un")}
-          </Bouton>
+      {/* Fiche ouverte, le bouton Retour la referme d'abord. */}
+      <EnTete page={CERCLE} retour={ouverte ? fermer : undefined} />
+      <div className="g panel hud" style={teinte(COULEUR)}>
+        <Carte personnes={people} selection={{ ...selection, lien }} changer={changer} jeter={jeter} />
+        {jetee && (
+          <div className="annuler" role="status">
+            <span>{jetee.personne.name + frEn(" n'est plus dans ton cercle.", " has left your circle.")}</span>
+            <Bouton classe="chip" onClick={annuler}>
+              {tr("Annuler")}
+            </Bouton>
+          </div>
         )}
       </div>
-      {people.length > 0 && (
-        <Panneau couleur={COULEUR}>
-          <Echanges duree={7} />
-          <Echanges duree={30} />
-        </Panneau>
-      )}
-    </>
-  );
-}
-
-function Echanges({ duree }: { duree: number }) {
-  const { jour } = useNavigation(),
-    liste = echanges(useJournal(), jour, duree);
-  return (
-    <>
-      <h3>{frEn(`Sur ${duree} jours`, `Over ${duree} days`)}</h3>
-      {!liste.length && <p>{tr("Aucun échange noté.")}</p>}
-      {liste.map(([nom, n]) => (
-        <div key={nom}>
-          {frEn(
-            `Vous avez échangé ${n} fois avec ${nom}`,
-            `You were in touch ${n} time${n > 1 ? "s" : ""} with ${nom}`,
+      {ouverte && (
+        <div className="fond-de-fiche" onClick={e => e.target == e.currentTarget && fermer()}>
+          {selection.ajout ? (
+            <Ajout ajout={selection.ajout} changer={changer} />
+          ) : (
+            <FicheDePersonne key={personne!.name} personne={personne!} lien={lien} changer={changer} />
           )}
         </div>
-      ))}
+      )}
     </>
   );
 }
@@ -103,7 +105,8 @@ function Ajout({ ajout, changer }: { ajout: NonNullable<Selection["ajout"]>; cha
     if (!lien) return setMessage("Choisis un lien.");
     if (people.some(p => memeNom(p.name, nom))) return setMessage("Ce prénom est déjà dans ton cercle.");
     modifier(j => void (j.people ??= []).push({ name: nom, rel: lien, ...(role && { role }) }));
-    changer({ ajout: null, lien: null });
+    // La fiche s'ouvre aussitôt, pour y mettre une photo ou la suite.
+    changer({ ajout: null, personne: nom });
   };
   return (
     <div className="card" style={teinte(COULEURS_DES_LIENS[ajout.lien ?? ""] ?? COULEUR)}>
@@ -139,10 +142,8 @@ function Ajout({ ajout, changer }: { ajout: NonNullable<Selection["ajout"]>; cha
 
 function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien: string | null; changer: Changer }) {
   const j = useJournal(),
-    { jour } = useNavigation(),
     [plus, setPlus] = useGarde("plus d'infos", false),
-    [aConfirmer, setAConfirmer] = useState(false),
-    n = Object.fromEntries(echanges(j, jour, 30))[personne.name] ?? 0;
+    [aConfirmer, setAConfirmer] = useState(false);
   const ecrire = (partie: Partial<Personne>) =>
     modifier(
       j =>
@@ -172,15 +173,19 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
   return (
     <div className="card" style={teinte(COULEURS_DES_LIENS[lienDe(personne)])}>
       <h3>{personne.name}</h3>
-      <small>
-        {[
-          personne.role,
-          nomDuLien(lienDe(personne)),
-          frEn(`${n} échange${n > 1 ? "s" : ""} en 30 jours`, `${n} contact${n == 1 ? "" : "s"} in 30 days`),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </small>
+      <small>{[personne.role, nomDuLien(lienDe(personne))].filter(Boolean).join(" · ")}</small>
+      <Portrait personne={personne} ecrire={ecrire} />
+      <label className="lab">{tr("Place dans mon cercle")}</label>
+      <Choix
+        options={[
+          [1, tr("Petite")],
+          [2, tr("Normale")],
+          [3, tr("Grande")],
+        ]}
+        valeur={prioriteDe(personne)}
+        choisir={prio => ecrire({ prio })}
+        couleur={COULEURS_DES_LIENS[lienDe(personne)]}
+      />
       <ChoixDuLien
         lien={lienDe(personne)}
         choisir={rel => {
@@ -206,6 +211,59 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
         <Bouton onClick={supprimer}>{tr(aConfirmer ? "Confirmer la suppression" : "Supprimer")}</Bouton>
       </div>
     </div>
+  );
+}
+
+const SYMBOLES = "❤️,⭐,🏠,👩,👨,👵,👴,👶,🐶,🐱,🎸,🎬,📷,🏎️,🎮,⚽,💼,📚,🍀,🌙".split(",");
+
+/** Une photo ou un petit symbole, à la place des initiales. */
+function Portrait({ personne, ecrire }: { personne: Personne; ecrire: (partie: Partial<Personne>) => void }) {
+  const [ouvert, setOuvert] = useState(false),
+    [message, setMessage] = useState("");
+  const choisir = async (e: ChangeEvent<HTMLInputElement>) => {
+    const fichier = e.target.files?.[0];
+    if (!fichier) return;
+    try {
+      ecrire({ img: await enVignette(fichier, 144, 144), ico: undefined });
+      setMessage("");
+    } catch {
+      setMessage("Cette image ne s'ouvre pas.");
+    }
+  };
+  return (
+    <>
+      <div className="portrait">
+        <span className="rond">
+          {personne.img ? <img src={personne.img} alt="" /> : (personne.ico ?? initiales(personne.name))}
+        </span>
+        <label className="btn">
+          <input type="file" accept="image/*" hidden onChange={choisir} />
+          {tr(personne.img ? "Changer la photo" : "Photo")}
+        </label>
+        <Bouton onClick={() => setOuvert(!ouvert)}>{tr("Symbole")}</Bouton>
+        {(personne.img || personne.ico) && (
+          <Bouton onClick={() => ecrire({ img: undefined, ico: undefined })}>{tr("Initiales")}</Bouton>
+        )}
+      </div>
+      <Message>{tr(message)}</Message>
+      {ouvert && (
+        <div className="symboles">
+          {SYMBOLES.map(ico => (
+            <Bouton
+              key={ico}
+              classe=""
+              actif={personne.ico == ico}
+              onClick={() => {
+                ecrire({ ico, img: undefined });
+                setOuvert(false);
+              }}
+            >
+              {ico}
+            </Bouton>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 

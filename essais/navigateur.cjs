@@ -50,6 +50,33 @@ const journal = {
   })),
 };
 
+/** Un petit fichier ZIP compressé, comme en produit Letterboxd. */
+function faireUnZip(fichiers) {
+  const corps = [],
+    table = [];
+  let place = 0;
+  for (const [nom, texte] of Object.entries(fichiers)) {
+    const donnees = require("zlib").deflateRawSync(texte),
+      entete = Buffer.alloc(30),
+      ligne = Buffer.alloc(46);
+    entete.writeUInt32LE(0x04034b50, 0);
+    entete.writeUInt16LE(nom.length, 26);
+    ligne.writeUInt32LE(0x02014b50, 0);
+    ligne.writeUInt16LE(8, 10);
+    ligne.writeUInt32LE(donnees.length, 20);
+    ligne.writeUInt16LE(nom.length, 28);
+    ligne.writeUInt32LE(place, 42);
+    corps.push(entete, Buffer.from(nom), donnees);
+    table.push(ligne, Buffer.from(nom));
+    place += 30 + nom.length + donnees.length;
+  }
+  const fin = Buffer.alloc(22);
+  fin.writeUInt32LE(0x06054b50, 0);
+  fin.writeUInt16LE(Object.keys(fichiers).length, 10);
+  fin.writeUInt32LE(place, 16);
+  return Buffer.concat([...corps, ...table, fin]);
+}
+
 (async () => {
   const navigateur = await playwright[MOTEUR].launch(),
     { defaultBrowserType, ...iphone } = playwright.devices["iPhone 14"],
@@ -103,6 +130,10 @@ const journal = {
     await page.locator('[aria-label="Prénom ou surnom"]').fill("Paul");
     await page.click('text="Ajouter"');
     await page.locator('[aria-label^="Paul,"]').waitFor();
+    // La fiche s'est ouverte : une photo, que la copie doit garder.
+    await page.setInputFiles(".portrait input", SITE + "/icone-180.png");
+    await page.locator(".portrait img").waitFor();
+    await page.click('text="Fermer"');
     await image("cercle");
     await page.click('[aria-label="Réglages"]');
     // Ouvrir un menu referme l'autre.
@@ -114,6 +145,7 @@ const journal = {
     const lue = JSON.parse(fs.readFileSync(await copie.path()));
     assert.equal(lue.name, "Alix <b>");
     assert.equal(lue.people[0].name, "Paul");
+    assert.match(lue.people[0].img, /^data:image\/jpeg;base64,/);
     const jour = Object.keys(lue.d)[0];
     assert.deepEqual(lue.d[jour].men["Émotions"], ["Joie"]);
     assert.equal(lue.why[jour].men.Joie, "Du soleil");
@@ -263,6 +295,70 @@ const journal = {
     await page.context().close();
   }
 
+  /** Le Cercle : la carte garde sa taille, chaque lien son « + », et la corbeille se rattrape. */
+  async function cercle() {
+    const page = await ouvrir({}, { ...journal, people: [{ name: "Paul", rel: "Famille proche" }] });
+    const noms = async () => (await garde(page)).people.map(p => p.name).join();
+    await page.locator(".dawn").waitFor({ state: "detached" });
+    await page.click(".start");
+    await page.click('[aria-label="Cercle"]');
+    await page.waitForTimeout(2500);
+    const cadre = () => page.locator(".web").boundingBox(),
+      avant = await cadre();
+    assert.equal(await page.locator('.node[aria-label^="Ajouter : "]').count(), 7);
+    await page.locator('[aria-label="Ajouter : Famille proche"]').click({ force: true });
+    await page.locator('[aria-label="Prénom ou surnom"]').fill("Léa");
+    await page.click('text="Ajouter"');
+    await page.click('text="Fermer"');
+    assert.deepEqual(await cadre(), avant);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
+    await page.waitForTimeout(1200);
+    const bulle = await page.locator('[aria-label^="Paul,"] .base').boundingBox();
+    await page.mouse.move(bulle.x + bulle.width / 2, bulle.y + bulle.height / 2);
+    await page.mouse.down();
+    await page.locator(".corbeille").waitFor();
+    const corbeille = await page.locator(".corbeille").boundingBox();
+    await page.mouse.move(corbeille.x + 31, corbeille.y + 31, { steps: 5 });
+    await page.mouse.up();
+    assert.equal(await noms(), "Léa");
+    await page.click('text="Annuler"');
+    assert.equal(await noms(), "Paul,Léa");
+    await page.context().close();
+  }
+
+  /** La bibliothèque lit le ZIP de Letterboxd sans qu'on l'ouvre, et les séries se cochent. */
+  async function bibliotheque() {
+    const page = await ouvrir({ reducedMotion: "reduce" }, journal);
+    await page.click(".start");
+    await page.click('[aria-label="Bibliothèque"]');
+    await page.click('text="Films"');
+    const zip = `${CAPTURES}/letterboxd.zip`;
+    fs.writeFileSync(
+      zip,
+      faireUnZip({
+        "profile.csv": "Username\nalix",
+        "ratings.csv": "Date,Name,Year,Letterboxd URI,Rating\n2024-01-01,Dune,2021,x,4.5",
+        "watched.csv": 'Date,Name,Year,Letterboxd URI\n2024-01-01,Dune,2021,x\n2024-01-01,"Le Bon, la Brute",1966,x',
+      }),
+    );
+    for (const attendu of ["2 titre", "0 titre"]) {
+      await page.setInputFiles('[aria-label="Importer mon fichier"]', zip);
+      await page.locator(`text=${attendu}`).waitFor();
+    }
+    await page.locator("text=2021 · ★ 4.5").waitFor();
+    await page.click('text="Séries"');
+    await page.click("text=Ouvrir la liste");
+    await page.click('text="Dark"');
+    await page.click('text="Lost : Les Disparus"');
+    await page.click('.chip.on:text-is("Dark")');
+    const { lib } = await garde(page);
+    assert.deepEqual(
+      lib.map(o => o.title),
+      ["Dune", "Le Bon, la Brute", "Lost : Les Disparus"],
+    );
+    await page.context().close();
+  }
+
   /** Les cadres peints n'habillent que Nisshin, sauf si on les demande. */
   async function cadres() {
     for (const [skin, cad, attendu] of [
@@ -290,7 +386,7 @@ const journal = {
     await page.click('[aria-label="Cercle"]');
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${CAPTURES}/carte-${mouv || "organique"}.png` });
-    await page.locator(".node .base").nth(2).click({ force: true });
+    await page.locator(".node:not(.ghost) .base").nth(2).click({ force: true });
     await page.locator(".card").waitFor();
     // La barre du bas peut recouvrir le bouton : on le remonte d'abord.
     await page.locator('text="Fermer"').evaluate(b => b.scrollIntoView({ block: "center" }));
@@ -314,6 +410,8 @@ const journal = {
   if (MOITIE != "styles") {
     // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
     for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
+    await cercle();
+    await bibliotheque();
     await reprendreLaVersion1();
     await copieDeLaVersion1();
     if (MOTEUR != "webkit") await sons();

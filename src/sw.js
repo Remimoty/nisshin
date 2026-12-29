@@ -37,6 +37,8 @@ addEventListener("message", e => {
 addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method != "GET" || url.origin != location.origin) return;
+  // Seule l'adresse de l'app ouvre l'app : le lien de l'APK, à côté, doit rester un téléchargement.
+  if (e.request.mode == "navigate" && !/\/(index\.html)?$/.test(url.pathname)) return;
   e.respondWith(
     (async () => {
       const page = await caches.open(PAGES),
