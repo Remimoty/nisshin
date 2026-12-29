@@ -53,9 +53,21 @@ jobs:
         if: always()
         with: { name: 'captures-${{ matrix.api }}-${{ matrix.partie }}', path: '${{ runner.temp }}/captures', if-no-files-found: ignore }
 
+  # La page dans le moteur de Safari, à la taille d'un iPhone.
+  navigateur:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: npm ci && npm run build
+      - run: |
+          mkdir "$RUNNER_TEMP/outil" && cd "$RUNNER_TEMP/outil"
+          npm init -y > /dev/null && npm i playwright@1.56.1 > /dev/null && npx playwright install --with-deps webkit > /dev/null
+          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/essais/navigateur.cjs" "$GITHUB_WORKSPACE/dist" webkit "$RUNNER_TEMP/captures"
+
   publier:
     if: github.ref == 'refs/heads/main'
-    needs: essai
+    needs: [essai, navigateur]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -102,3 +114,49 @@ jobs:
             gh release create nisshin --target "$GITHUB_SHA" --title "$titre" --notes "$notes" --latest
           fi
           gh release upload nisshin "$RUNNER_TEMP/nisshin.apk" --clobber
+
+  # L'adresse à donner : la page pour iPhone, et l'APK à côté (…/nisshin.apk). Elle reste secrète : GitHub la masque ici.
+  cloudflare:
+    if: github.ref == 'refs/heads/main'
+    needs: publier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ADRESSE: ${{ secrets.NISSHIN_ADRESSE }}
+      WRANGLER: wrangler@4.177.0
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Fabriquer la page
+        env: { CLOUDFLARE_API_TOKEN: '', CLOUDFLARE_ACCOUNT_ID: '' }
+        run: npm ci && npm run build
+      # Ajoutés après la fabrication : la page ne doit pas les garder pour le hors-ligne.
+      - name: Joindre l'APK
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download nisshin --pattern nisshin.apk --dir dist
+          cp .github/cloudflare-headers dist/_headers
+      - name: Envoyer
+        run: |
+          for nom in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ADRESSE; do
+            if [ -z "${!nom}" ]; then echo "::error::Secret absent : $nom"; exit 1; fi
+          done
+          npx -y "$WRANGLER" pages project list > projets.txt
+          grep -qw -- "$ADRESSE" projets.txt || npx -y "$WRANGLER" pages project create "$ADRESSE" --production-branch main || true
+          npx -y "$WRANGLER" pages deploy dist --project-name "$ADRESSE" --branch main --commit-dirty=true --commit-message "Nisshin"
+      - name: Vérifier en ligne
+        env: { CLOUDFLARE_API_TOKEN: '', CLOUDFLARE_ACCOUNT_ID: '' }
+        run: |
+          site="https://$ADRESSE.pages.dev"
+          for essai in $(seq 30); do
+            curl -fsS "$site/" -o page.html && cmp -s page.html dist/index.html && break
+            sleep 10
+          done
+          cmp page.html dist/index.html
+          curl -fsS "$site/nisshin.apk" -o recu.apk && cmp recu.apk dist/nisshin.apk
+          curl -fsSI "$site/" | grep -i "x-robots-tag: noindex"
+          curl -fsSI "$site/nisshin.apk" | grep -i "content-type"
+          curl -fsS "$site/sw.js" | cmp - dist/sw.js
+          echo "La page et l'APK sont en ligne"
