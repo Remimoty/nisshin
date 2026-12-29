@@ -328,7 +328,8 @@ function faireUnZip(fichiers) {
 
   /** La bibliothèque lit le ZIP de Letterboxd sans qu'on l'ouvre, et les séries se cochent. */
   async function bibliotheque() {
-    const page = await ouvrir({ reducedMotion: "reduce" }, journal);
+    // Sans la copie hors ligne : dans le moteur de Safari, elle empêche l'essai de répondre à la place de Wikipédia.
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, journal);
     await page.click(".start");
     await page.click('[aria-label="Bibliothèque"]');
     await page.click('text="Films"');
