@@ -2,7 +2,7 @@ import { animate, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { tr } from "../outils/langue";
 import { niveau } from "../outils/voix";
-import { Anneaux } from "./Anneaux";
+import { Anneaux, AnneauxDeGrains } from "./Anneaux";
 import { Enso, Goutte } from "./Encre";
 import { galet } from "./formes";
 import { accelerer, auPlusFluide, useHorloge } from "./horloge";
@@ -180,8 +180,8 @@ function OrbeJarvis({ ecoute }: { ecoute: boolean }) {
   };
   return (
     <svg viewBox="-100 -100 200 200" aria-hidden="true" onPointerDown={disperser}>
-      <Anneaux rayon={98} />
-      <Nuage nombre={380} rayon={62} grain={1.3} force={() => niveau.get()} eclat={() => eclat.get()} />
+      <AnneauxDeGrains rayon={98} grain={1.5} />
+      <Nuage nombre={300} rayon={60} grain={1.3} force={() => niveau.get()} eclat={() => eclat.get()} />
       {ecoute && <Barres ecoute />}
     </svg>
   );

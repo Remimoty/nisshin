@@ -9,6 +9,7 @@ function accorderBarres() {
   const { backgroundColor, colorScheme } = getComputedStyle(document.body),
     clair = colorScheme == "light";
   document.documentElement.style.colorScheme = clair ? "light" : "dark";
+  document.documentElement.classList.toggle("clair", clair);
   if (backgroundColor == barres) return;
   barres = backgroundColor;
   const [r, v, b] = backgroundColor.match(/[\d.]+/g)!.map(Number);

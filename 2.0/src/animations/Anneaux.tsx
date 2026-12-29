@@ -1,5 +1,7 @@
-import { useRef } from "react";
+import { useRef, type SVGProps } from "react";
 import { useHorloge } from "./horloge";
+import { point } from "./particules";
+import { hasard } from "./pinceau";
 
 /** Anneaux façon « interface de pilotage » : part du rayon, épaisseur, tirets, degrés par seconde. */
 const ANNEAUX = [
@@ -9,21 +11,61 @@ const ANNEAUX = [
   { part: 0.68, epais: 0.05, tirets: [0.5, 0.2, 0.12, 0.2], vitesse: 16 },
 ];
 
-export function Anneaux({ rayon }: { rayon: number }) {
-  const cercles = useRef<(SVGCircleElement | null)[]>([]);
+/** Les mêmes anneaux, faits de grains un peu dispersés. Rayon 100. */
+const GRAINS = [
+  { part: 1, nombre: 64, epais: 2, arcs: 0, vitesse: 6 },
+  { part: 0.89, nombre: 150, epais: 5, arcs: 4, vitesse: -11 },
+  { part: 0.77, nombre: 70, epais: 1.5, arcs: 0, vitesse: 4 },
+  { part: 0.68, nombre: 72, epais: 5, arcs: 7, vitesse: 16 },
+].map(({ part, nombre, epais, arcs, vitesse }) => {
+  let d = "";
+  for (let i = 0; i < nombre; i++) {
+    const k = i / nombre,
+      // Un anneau en plusieurs arcs laisse un vide d'un quart entre deux.
+      tour = arcs ? (Math.floor(k * arcs) + ((k * arcs) % 1) * 0.76) / arcs : k,
+      a = (tour + (hasard(i) - 0.5) * 0.006) * 2 * Math.PI,
+      // Quelques grains s'échappent.
+      r = 100 * part + (hasard(i + 500) - 0.5) * epais + (hasard(i + 900) > 0.93 ? 6 : 0);
+    d += point(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  return { d, vitesse };
+});
+
+export const Anneaux = ({ rayon }: { rayon: number }) => (
+  <Tournants
+    elements={ANNEAUX.map(({ part, epais, tirets, vitesse }) => ({
+      vitesse,
+      r: rayon * part,
+      strokeWidth: rayon * epais,
+      strokeDasharray: tirets.map(n => n * rayon).join(" "),
+      className: "ring",
+    }))}
+  />
+);
+
+export const AnneauxDeGrains = ({ rayon, grain }: { rayon: number; grain: number }) => (
+  <g transform={`scale(${rayon / 100})`}>
+    <Tournants
+      elements={GRAINS.map(({ d, vitesse }) => ({
+        vitesse,
+        d,
+        strokeWidth: (grain * 100) / rayon,
+        className: "pixels",
+      }))}
+    />
+  </g>
+);
+
+/** Des cercles, ou des tracés s'ils ont un « d », qui tournent chacun à leur vitesse. */
+function Tournants({ elements }: { elements: ({ vitesse: number } & SVGProps<SVGElement>)[] }) {
+  const refs = useRef<(SVGElement | null)[]>([]);
   useHorloge(t =>
-    ANNEAUX.forEach(
-      ({ vitesse }, i) => vitesse && cercles.current[i]?.setAttribute("transform", `rotate(${(t * vitesse) % 360})`),
+    elements.forEach(
+      ({ vitesse }, i) => vitesse && refs.current[i]?.setAttribute("transform", `rotate(${(t * vitesse) % 360})`),
     ),
   );
-  return ANNEAUX.map(({ part, epais, tirets }, i) => (
-    <circle
-      key={part}
-      ref={c => void (cercles.current[i] = c)}
-      r={rayon * part}
-      strokeWidth={rayon * epais}
-      strokeDasharray={tirets.map(n => n * rayon).join(" ")}
-      className="ring"
-    />
-  ));
+  return elements.map(({ vitesse, ...reste }, i) => {
+    const Forme = (reste.d ? "path" : "circle") as "path";
+    return <Forme key={i} ref={e => void (refs.current[i] = e)} {...(reste as SVGProps<SVGPathElement>)} />;
+  });
 }

@@ -4,7 +4,7 @@ import { galet, hexagone, surLaCourbe, tige, type Point } from "./formes";
 import type { Place } from "./Carte";
 import { auPlusFluide } from "./horloge";
 import { point } from "./particules";
-import { coup, hasard, PETIT_ENSO } from "./pinceau";
+import { hasard, PETIT_ENSO, plume } from "./pinceau";
 import { auCalme, type Mouvement } from "./reglage";
 
 /* Comment la carte du Cercle bouge, pour chaque choix de « Mouvements ». */
@@ -177,7 +177,7 @@ function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number
 }
 
 /** Jarvis : des liens faits de particules qui filent vers la personne, et des viseurs qui tournent autour d'elle. */
-const FLUX = 20;
+const FLUX = 16;
 const jarvis = (ressorts: Ressorts[], versLaCarte: (pixels: number) => number, limites: Limites): Allure => ({
   placer(e, place, i, t, recents) {
     const { arrivee, dx, dy } = ressorts[i],
@@ -199,13 +199,16 @@ const jarvis = (ressorts: Ressorts[], versLaCarte: (pixels: number) => number, l
     }
     let viseur = "";
     const rayon = choisi ? 32 : 28;
-    for (let n = 0; n < 3; n++) {
-      const de = t * 0.9 + i + (n * 2 * Math.PI) / 3,
-        [x1, y1] = surOrbite(de, rayon),
-        [x2, y2] = surOrbite(de + 1.1, rayon);
-      viseur += `M${x1} ${y1}A${rayon} ${rayon} 0 0 1 ${x2} ${y2}`;
+    // Trois arcs de grains tournent autour de la personne…
+    for (let n = 0; n < 33; n++) {
+      const [x, y] = surOrbite(
+        t * 0.9 + i + Math.floor(n / 11) * 2.09 + (n % 11) * 0.12,
+        rayon + 1.6 * (hasard(n) - 0.5),
+      );
+      viseur += point(x, y);
     }
-    for (let n = 0; n < 9; n++) {
+    // … et quelques-uns en sens inverse, un peu plus loin.
+    for (let n = 0; n < 7; n++) {
       const [x, y] = surOrbite(n * 0.7 - t * (0.5 + hasard(n)), rayon + 3 + 5 * hasard(n + i));
       viseur += point(x, y);
     }
@@ -235,16 +238,16 @@ const encre = (ressorts: Ressorts[]): Allure => ({
       [ix, iy] = surLaCourbe(attache, pli, bout, k),
       choisi = e.noeud.classList.contains("on");
     poser(e.noeud, { transform: `translate(${centre[0]} ${centre[1]})`, opacity: Math.min(1, tache * 2) });
-    // Un coup de pinceau : appuyé au départ, il s'envole vers la personne.
-    poser(e.trait, {
-      d: coup(
-        Array.from({ length: 13 }, (_, n) => surLaCourbe(surOrbite(a, 50), pli, bout, n / 12)),
-        1,
-        largeur * 1.9,
-        i * 20,
-        true,
-      ),
-    });
+    // Deux traits de plume qui se croisent : un plein, et un délié très fin.
+    const depart = surOrbite(a, 50),
+      ligne = (ecart: number) =>
+        Array.from({ length: 21 }, (_, n) => {
+          const [x, y] = surLaCourbe(depart, pli, bout, n / 20),
+            vague =
+              ecart * Math.sin((n / 20) * 2 * Math.PI + 0.3 * Math.sin(t * 0.4 + i)) * Math.sin((n / 20) * Math.PI);
+          return [x - Math.sin(a) * vague, y + Math.cos(a) * vague] as Point;
+        });
+    poser(e.trait, { d: plume(ligne(9), 0.9, largeur * 1.5) + plume(ligne(-7), 0.6, 1.1) });
     poser(e.attache, { cx: attache[0], cy: attache[1], r: 0 });
     poser(e.impulsion, {
       cx: ix,

@@ -91,8 +91,20 @@
   }
 }
 
-/* Ouverture à l'encre : toujours sur une feuille de washi, quel que soit le thème. */
+/* Ouverture à l'encre, sur une feuille de washi : teinte à l'encre de Chine le soir, naturelle en mode clair. */
 .dawn:has(.washi) {
+  --feuille: radial-gradient(circle at 50% 42%, #24211f, #100e0d);
+  --fibres: #a08c6c;
+  --papier: #1a1816;
+  background: #100e0d;
+  color: #eae0cc;
+  --sun: #cf3a24;
+}
+.clair .dawn:has(.washi) {
+  --feuille: radial-gradient(circle at 50% 42%, #eadfca, #d3c3a5);
+  --fibres: #8f7a55;
+  --papier: #dccdb2;
+  background: #d3c3a5;
   color: #1b1713;
   --sun: #c8321f;
 }
@@ -101,8 +113,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 50% 42%, #eadfca, #d3c3a5);
-  stroke: #8f7a55;
+  background: var(--feuille);
+  stroke: var(--fibres);
   stroke-width: 0.7;
 }
 /* Chacun sur son calque : écrire un trait ne fait pas repeindre la feuille. */
@@ -152,7 +164,7 @@
   stroke: none;
 }
 .dawn .sceau circle {
-  fill: #dccdb2;
+  fill: var(--papier);
 }
 
 /* Ouverture Jarvis. */

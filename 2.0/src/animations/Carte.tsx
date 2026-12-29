@@ -4,12 +4,12 @@ import { echanges, useJournal, type Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { useNavigation } from "../outils/navigation";
-import { Anneaux } from "./Anneaux";
+import { Anneaux, AnneauxDeGrains } from "./Anneaux";
 import { useHorloge } from "./horloge";
 import { ORBITE, useAllure, type Elements } from "./allures";
 import { Enso } from "./Encre";
 import { Nuage, Poussiere } from "./Nuage";
-import { useMouvement } from "./reglage";
+import { useMouvement, type Mouvement } from "./reglage";
 import { useZoom, vueEntiere } from "./zoom";
 
 export interface Selection {
@@ -134,7 +134,9 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
               <g key={lien + personne.name} className="link" style={teinte(COULEURS_DES_LIENS[lien])}>
                 <path
                   ref={element(i, "trait")}
-                  className={{ classique: undefined, organique: "plein", encre: "plein", jarvis: "pixels" }[mouvement]}
+                  className={
+                    { classique: undefined, organique: "plein", encre: "plein plume", jarvis: "pixels" }[mouvement]
+                  }
                   strokeWidth={mouvement == "jarvis" ? 2.2 : vide ? 1.4 : 1.4 + Math.min(3, recents[i] * 0.5)}
                 />
                 <circle ref={element(i, "attache")} r="3.6" />
@@ -144,8 +146,14 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
             ))}
             <g className="me" {...bouton(tr("Tout mon cercle"), toutMontrer)}>
               <circle r="46" className="base" />
-              {mouvement == "jarvis" && <Nuage nombre={170} rayon={70} grain={1.2} />}
-              {mouvement == "encre" ? <Enso rayon={40} /> : <Anneaux rayon={44} />}
+              {mouvement == "jarvis" && <Nuage nombre={130} rayon={70} grain={1.2} />}
+              {mouvement == "encre" ? (
+                <Enso rayon={40} />
+              ) : mouvement == "jarvis" ? (
+                <AnneauxDeGrains rayon={44} grain={1.2} />
+              ) : (
+                <Anneaux rayon={44} />
+              )}
               <circle r="25" className="core" />
               <text y="5">{frEn("Moi", "Me")}</text>
             </g>
@@ -156,7 +164,7 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
                 vide={vide}
                 choisi={!vide && selection.personne == place.personne.name}
                 tailleDuNom={tailleDuNom}
-                aLaMain={mouvement != "classique"}
+                mouvement={mouvement}
                 element={nom => element(i, nom)}
                 bouton={{
                   ...bouton(nomLu(place, vide), () => choisir(place)),
@@ -190,13 +198,14 @@ interface ProprietesDuNoeud {
   vide: boolean;
   choisi: boolean;
   tailleDuNom: number;
-  /** Contours irréguliers au lieu de cercles parfaits. */
-  aLaMain: boolean;
+  mouvement: Mouvement;
   element: (nom: keyof Elements) => (e: SVGElement | null) => void;
   bouton: object;
 }
-function Noeud({ place, vide, choisi, tailleDuNom, aLaMain, element, bouton }: ProprietesDuNoeud) {
+function Noeud({ place, vide, choisi, tailleDuNom, mouvement, element, bouton }: ProprietesDuNoeud) {
   const nom = place.personne.name,
+    // Contours irréguliers au lieu de cercles parfaits.
+    aLaMain = mouvement != "classique",
     mots = vide ? nomDuLien(place.lien).split(" ") : [nom.length > 11 ? nom.slice(0, 10) + "…" : nom];
   return (
     <g
@@ -206,7 +215,11 @@ function Noeud({ place, vide, choisi, tailleDuNom, aLaMain, element, bouton }: P
       {...bouton}
     >
       {aLaMain ? <path ref={element("corps")} className="base" /> : <circle r="23" className="base" />}
-      {aLaMain ? <path ref={element("halo")} className="halo" /> : <circle r="27" className="halo" />}
+      {aLaMain ? (
+        <path ref={element("halo")} className={mouvement == "jarvis" ? "halo pixels" : "halo"} />
+      ) : (
+        <circle r="27" className="halo" />
+      )}
       <text y="5.5" className="ini">
         {vide ? "+" : initiales(nom)}
       </text>

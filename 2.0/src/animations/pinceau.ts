@@ -44,6 +44,27 @@ export function coup(points: Point[], k: number, epaisseur: number, graine: numb
   return "M" + [...gauche, ...droite].join("L") + "Z";
 }
 
+/** Un trait de plume : un délié (fin), un plein au milieu, un délié. Comme avec une vraie plume, sa pente joue aussi. */
+export function plume(points: Point[], delie: number, plein: number) {
+  const gauche: string[] = [],
+    droite: string[] = [],
+    dernier = points.length - 1;
+  points.forEach(([x, y], i) => {
+    const [ax, ay] = points[Math.max(0, i - 1)],
+      [bx, by] = points[Math.min(dernier, i + 1)],
+      l = Math.hypot(bx - ax, by - ay) || 1,
+      nx = -(by - ay) / l,
+      ny = (bx - ax) / l,
+      s = i / dernier,
+      // Le bec est tenu à 45 degrés.
+      pente = 0.65 + 0.35 * Math.abs(nx + ny) * Math.SQRT1_2,
+      e = (delie + (plein - delie) * Math.sin(s ** 0.8 * Math.PI) ** 2 * pente) / 2;
+    gauche.push((x + nx * e).toFixed(2) + " " + (y + ny * e).toFixed(2));
+    droite.unshift((x - nx * e).toFixed(2) + " " + (y - ny * e).toFixed(2));
+  });
+  return "M" + [...gauche, ...droite].join("L") + "Z";
+}
+
 /** Départ et longueur du cercle au pinceau, en degrés. */
 export const DEPART = 118,
   TOUR = 322;

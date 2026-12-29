@@ -102,10 +102,21 @@
 .me .poil {
   stroke: var(--c);
 }
+.link .plume {
+  opacity: 0.9;
+}
 .link .pixels {
   stroke-dasharray: none;
   stroke-linecap: square;
   opacity: 0.9;
+}
+.node .halo.pixels {
+  stroke-width: 1.7;
+  opacity: 0.75;
+}
+.node.on .halo.pixels {
+  stroke-width: 2.3;
+  opacity: 1;
 }
 .me .pixels {
   pointer-events: none;
