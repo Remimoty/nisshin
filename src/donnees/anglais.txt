@@ -867,7 +867,19 @@ Mes proches|My loved ones
 Mes habitudes|My habits
 Mes projets et mes lectures|My projects and reading
 Une curiosité|A curiosity
-Trois par jour au plus, et jamais si elle est déjà remplie.|Three a day at most, and never if it is already filled in.
+Trois par jour au plus. Journée déjà remplie : seuls un anniversaire ou le bilan du dimanche passent.|Three a day at most. Once the day is filled in, only a birthday or the Sunday review gets through.
 Les titres sont envoyés à des bibliothèques publiques pour trouver leur image. Rien d'autre.|Titles are sent to public libraries to find their picture. Nothing else.
 Une bibliothèque demande une petite pause. Je réessaie tout seul.|A library asks for a short break. I will try again on my own.
 Images : TMDB, TVmaze, Open Library et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.|Images: TMDB, TVmaze, Open Library and Wikipedia. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Anniversaires|Birthdays
+Anniversaire|Birthday
+Où j'étais|Where I was
+Mes rêves|My dreams
+Mes projets|My projects
+Mes films et mes lectures|My films and reading
+Le bilan du dimanche|Sunday review
+C'est dimanche : ta semaine tient en une page. On la regarde ?|It's Sunday: your week fits on one page. Have a look?
+Ton journal est encore trop jeune : les rappels resteront neutres au début.|Your journal is still young: reminders will stay neutral at first.
+Cette date n'existe pas.|This date does not exist.
+Ma semaine|My week
+Jour|Day

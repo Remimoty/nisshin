@@ -20,6 +20,8 @@ export interface Personne {
   prio?: number;
   /** Ne pas la citer dans les rappels personnels. */
   tait?: boolean;
+  /** Naissance : voir outils/anniversaires.ts. */
+  anniv?: string;
 }
 export interface Rencontre {
   name: string;

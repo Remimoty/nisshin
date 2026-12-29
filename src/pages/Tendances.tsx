@@ -3,7 +3,16 @@ import { Picto } from "../composants/Picto";
 import { Evolution } from "../composants/Evolution";
 import { MESURES } from "../donnees/statistiques";
 import { themeDe, TUILES } from "../donnees/themes";
-import { direLaMesure, liens, moyenne, parMorceaux, regularite, tendances, type Tendance } from "../outils/bilan";
+import {
+  direLaMesure,
+  liens,
+  moyenne,
+  parMorceaux,
+  regularite,
+  semaineEnBref,
+  tendances,
+  type Tendance,
+} from "../outils/bilan";
 import { couleurDeTheme, couleurDHabitude } from "../outils/couleurs";
 import { useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
@@ -23,6 +32,7 @@ export function Tendances() {
     trouves = liens(j, jour, Math.max(90, duree));
   return (
     <>
+      <Semaine />
       <div style={teinte("#ee5a3f", { marginTop: 12 })}>
         <Choix options={[30, 90, 365].map(n => [n, direLaDuree(n)] as const)} valeur={duree} choisir={setDuree} />
       </div>
@@ -67,6 +77,54 @@ export function Tendances() {
         ))}
       </div>
     </>
+  );
+}
+
+/** La semaine tient en une carte : c'est elle que le rappel du dimanche ouvre. */
+function Semaine() {
+  const j = useJournal(),
+    { jour } = useNavigation(),
+    { remplis, habitudes, vus, moments, chiffres } = semaineEnBref(j, jour);
+  if (!remplis) return null;
+  return (
+    <div className="g panel" style={teinte("#8b6fc0", { marginTop: 12 })}>
+      <h3>{tr("Ma semaine")}</h3>
+      <small>
+        {frEn(`${remplis} jour${remplis > 1 ? "s" : ""} sur 7`, `${remplis} of 7 days`)}
+        {habitudes > 0 &&
+          frEn(
+            ` · ${habitudes} habitude${habitudes > 1 ? "s" : ""} faite${habitudes > 1 ? "s" : ""}`,
+            ` · ${habitudes} habits done`,
+          )}
+      </small>
+      <div className="chiffres">
+        {chiffres.map(({ id, mesure, valeur, avant }) => (
+          <div key={id} style={teinte(couleurDeTheme(j, id))}>
+            <b>{direLaMesure(mesure, valeur!)}</b>
+            <small>{tr(mesure.titre)}</small>
+            <Evolution
+              valeur={valeur}
+              avant={avant}
+              sens={mesure.sens ?? 1}
+              afficher={v => direLaMesure(mesure, v)}
+              suite=""
+            />
+          </div>
+        ))}
+      </div>
+      {moments.map(moment => (
+        <p key={moment} className="avec-icone">
+          <Picto nom="etoile" />
+          <span>{moment}</span>
+        </p>
+      ))}
+      {vus.length > 0 && (
+        <p className="avec-icone">
+          <Picto nom="couple" />
+          <span>{vus.join(", ")}</span>
+        </p>
+      )}
+    </div>
   );
 }
 

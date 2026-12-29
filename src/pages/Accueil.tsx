@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Bouton, Icone, LienExterne, teinte } from "../composants/Base";
 import { Logo } from "../composants/Logo";
+import { Picto } from "../composants/Picto";
 import { Musique } from "../composants/Musique";
+import { bientot, direLAnniversaire } from "../outils/anniversaires";
 import { relireAgenda, useAgenda, type Evenement } from "../outils/agenda";
 import { aujourdhui, decaler, enJour, heureEtMinute } from "../outils/dates";
 import { motDuJour, oeuvreDuJour, type OeuvreDuJour } from "../outils/duJour";
@@ -9,8 +11,8 @@ import { modifier, useJournal } from "../outils/journal";
 import { anglais, frEn, saluer, tr } from "../outils/langue";
 import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
 import { montre } from "../outils/panneaux";
-import { commencer, ouvrirReglage } from "../outils/navigation";
-import { telephone } from "../outils/telephone";
+import { CERCLE, commencer, ouvrirPage, ouvrirReglage } from "../outils/navigation";
+import { protection, telephone } from "../outils/telephone";
 
 /** Page de bienvenue : météo, agenda, œuvre et mot du jour. */
 export function Accueil() {
@@ -41,12 +43,25 @@ export function Accueil() {
           </div>
         )}
       </div>
+      <Anniversaires />
       {montre(j, "oeuvre") && <OeuvreEncadree />}
       {montre(j, "mot") && <MotDuJour />}
       <Bouton classe="btn start" onClick={commencer}>
         {tr("Commencer la journée")}
       </Bouton>
     </div>
+  );
+}
+
+/** Les anniversaires de la semaine qui vient. Le Cercle est protégé par le verrou : ses noms ne sortent pas d'ici non plus. */
+function Anniversaires() {
+  const fetes = bientot(useJournal(), aujourdhui(), 7);
+  if (!fetes.length || protection().verrou) return null;
+  return (
+    <Bouton classe="g panel fete avec-icone" style={teinte("#d0607e")} onClick={() => ouvrirPage(CERCLE)}>
+      <Picto nom="gateau" />
+      <span>{fetes.map(({ personne, dans, jour }) => direLAnniversaire(personne, jour, dans)).join(" · ")}</span>
+    </Bouton>
   );
 }
 

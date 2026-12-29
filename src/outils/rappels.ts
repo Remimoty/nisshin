@@ -3,7 +3,9 @@ import { aujourdhui } from "./dates";
 import { habitudesDe, routineFinie } from "./habitudes";
 import { FICTIF, type Journal } from "./journal";
 import { tr } from "./langue";
-import { FAMILLES, messagesAVenir, TEXTES, type Famille } from "./messages";
+import { PICTOS } from "../donnees/pictos";
+import { dessinDe, FAMILLES, messagesAVenir, TEXTES, type Famille } from "./messages";
+import { photographier } from "./photographier";
 import { creerMagasin } from "./magasin";
 import { retenir, seRappeler } from "./memoire";
 import { etapesDe } from "./panneaux";
@@ -25,7 +27,7 @@ function charger(): Reglage {
   try {
     const { actifs, heures, familles = [] } = JSON.parse(seRappeler("rappels") ?? "");
     if (Array.isArray(heures) && heures.length)
-      return { actifs: !!actifs, heures, familles: familles.filter((f: string) => Object.hasOwn(FAMILLES, f)) };
+      return { actifs: !!actifs, heures, familles: FAMILLES.filter(f => familles.includes(f)) };
   } catch {
     // Jamais réglé.
   }
@@ -57,19 +59,41 @@ function journeeFaite(j: Journal) {
   );
 }
 
+/** Les dessins des rappels, en images qu'Android sait montrer. Préparés une fois, quand les rappels personnels servent. */
+let images: Record<string, string> = {},
+  enPreparation = false;
+async function preparerLesImages(j: Journal) {
+  if (enPreparation) return;
+  enPreparation = true;
+  const faites = await Promise.all(
+    FAMILLES.map(async f => [
+      f,
+      await photographier(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-6 -6 36 36" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="18" fill="#ee5a3f" stroke="none"/>${PICTOS[dessinDe(f)]}</svg>`,
+      ),
+    ]),
+  );
+  images = Object.fromEntries(faites);
+  envoyerLesRappels(j);
+}
+
 let dernier = "";
 /** Donne à Android les heures, les textes, et la date si la journée est déjà faite. */
 export function envoyerLesRappels(j: Journal) {
   if (FICTIF || !telephone?.rappels) return;
   const { actifs, heures, familles } = rappels.lire(),
+    personnels = actifs && familles.length > 0,
     contenu = JSON.stringify({
       heures: actifs ? heures.slice(0, MAXIMUM) : [],
       faite: journeeFaite(j) ? aujourdhui() : "",
       canal: tr("Rappels"),
       textes: TEXTES.map(tr),
-      messages: actifs && familles.length ? messagesAVenir(j, familles, MAXIMUM) : {},
+      messages: personnels ? messagesAVenir(j, familles, heures.slice(0, MAXIMUM)) : {},
+      images: personnels ? images : {},
     });
   if (contenu == dernier) return;
   dernier = contenu;
   telephone.rappels(contenu);
+  // Sans images, les rappels marchent déjà : elles suivent dès qu'elles sont prêtes.
+  if (personnels) preparerLesImages(j).catch(() => {});
 }

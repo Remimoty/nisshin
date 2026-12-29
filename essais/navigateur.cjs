@@ -134,6 +134,10 @@ function faireUnZip(fichiers) {
     await page.setInputFiles(".portrait input", SITE + "/icone-180.png");
     await page.locator(".portrait img").waitFor();
     // Des propositions toutes prêtes, et ses propres mots en plus.
+    await page.locator('[aria-label="Anniversaire, Jour"]').fill("31");
+    await page.locator('[aria-label="Anniversaire, Mois"]').fill("4");
+    await page.locator("text=Cette date n'existe pas.").waitFor();
+    await page.locator('[aria-label="Anniversaire, Jour"]').fill("30");
     await page.click('.chip:text-is("Enfance")');
     await page.click('.chip:text-is("Voyage") >> nth=1');
     await page.click('.chip:text-is("Fou rire")');
@@ -141,8 +145,8 @@ function faireUnZip(fichiers) {
     await page.locator('textarea[aria-label="Moments marquants"]').fill("Le lac gelé");
     await page.click('text="Ajouter"');
     await page.locator('[aria-label^="Paul,"]').waitFor();
-    const { since, marks } = (await garde(page)).people[0];
-    assert.deepEqual([since, marks], ["Enfance", "Fou rire, Voyage\nLe lac gelé"]);
+    const { since, marks, anniv } = (await garde(page)).people[0];
+    assert.deepEqual([since, anniv, marks], ["Enfance", "04-30", "Fou rire, Voyage\nLe lac gelé"]);
     await image("cercle");
     await page.click('[aria-label="Réglages"]');
     // Ouvrir un menu referme l'autre.
@@ -424,7 +428,11 @@ function faireUnZip(fichiers) {
 
   /** Choisir ce que l'app montre, tenir ses habitudes, et relire sa vie dans le calendrier. */
   async function monNisshin() {
-    const page = await ouvrir({ reducedMotion: "reduce" }, journal, () => {
+    const cinq = new Date();
+    cinq.setDate(cinq.getDate() + 5);
+    const dansCinqJours = new Date(cinq - cinq.getTimezoneOffset() * 60_000).toISOString().slice(0, 10),
+      people = journal.people.map(p => (p.name == "Léa" ? { ...p, anniv: dansCinqJours.slice(5) } : p));
+    const page = await ouvrir({ reducedMotion: "reduce" }, { ...journal, people }, () => {
       window.rappels = [];
       window.Telephone = {
         barres() {},
@@ -442,6 +450,7 @@ function faireUnZip(fichiers) {
       await page.click('[aria-label="Réglages"]');
       await page.click(`.onglet:has-text("${onglet}")`);
     };
+    await page.locator("text=Dans 5 jours, Léa fête son anniversaire").waitFor();
     await page.click(".start");
     assert.equal(await page.locator(".tile").count(), 8);
     // Les habitudes : une seule touche, puis une quantité.
@@ -485,17 +494,32 @@ function faireUnZip(fichiers) {
     // Les phrases ne citent le journal et les proches que si on le demande.
     assert.deepEqual((await dernier()).messages, {});
     await page.click("text=Rappels personnels");
-    const prevues = Object.values((await dernier()).messages);
-    assert.equal(prevues.length, 14);
-    assert.ok(prevues.every(p => p.length == 3 && p.every(t => t)));
-    assert.match(prevues.flat().join(), /petit mot à (Paul|Marie-Claire|Inès)/);
-    await page.click('.chip.on:text-is("Mes proches")');
-    assert.doesNotMatch(
-      Object.values((await dernier()).messages)
-        .flat()
-        .join(),
-      /petit mot|petit message/,
+    const prevues = async () => Object.values((await dernier()).messages).flat(),
+      textes = async () => (await prevues()).map(m => m.texte).join();
+    assert.equal((await prevues()).length, 14 * 3);
+    assert.match(await textes(), /petit mot à (Paul|Marie-Claire|Inès)/);
+    // Un anniversaire dans cinq jours : la veille au dernier rappel, le jour même au premier.
+    const fetes = (await prevues()).filter(m => m.famille == "anniversaires");
+    assert.deepEqual(
+      fetes.map(m => [m.texte, m.toujours]),
+      [
+        ["Demain, Léa fête son anniversaire.", true],
+        ["Aujourd'hui, Léa fête son anniversaire.", true],
+      ],
     );
+    const { messages } = await dernier();
+    assert.equal(
+      messages[dansCinqJours].findIndex(m => m.famille == "anniversaires"),
+      1,
+    );
+    assert.equal((await prevues()).filter(m => m.famille == "bilan").length, 2);
+    // Les dessins suivent, une fois prêts.
+    await page.waitForFunction(() => window.rappels.at(-1).images.anniversaires?.length > 200);
+    await page.click('.chip.on:has-text("Mes proches")');
+    assert.doesNotMatch(await textes(), /petit mot|petit message/);
+    // Un rappel ouvre la bonne page.
+    await page.evaluate(() => window.ouvrirPage("Bilan"));
+    await page.locator("text=Ma semaine").waitFor();
     await page.click("nav button >> nth=0");
     for (let i = 0; i < 3; i++) {
       await page.locator(".tile").nth(i).click();
@@ -507,6 +531,7 @@ function faireUnZip(fichiers) {
 
     // Le calendrier relit la journée.
     await page.click('[aria-label="Calendrier"]');
+    await page.click('text="Mois"');
     await page.locator('dd:text-is("Joie"), summary:has-text("Joie")').first().waitFor();
     await page.click('text="Année"');
     assert.equal(await page.locator(".annee button").count(), 12);

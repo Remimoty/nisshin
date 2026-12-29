@@ -12,6 +12,7 @@ import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { useGarde } from "../outils/magasin";
 import { CERCLE } from "../outils/navigation";
+import { ecrireNaissance, lireNaissance } from "../outils/anniversaires";
 import { rappelsPossibles } from "../outils/rappels";
 import { memeNom } from "../outils/recit";
 import { enVignette } from "../outils/vignette";
@@ -164,6 +165,46 @@ const Priorite = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: E
   </>
 );
 
+/** Jour et mois suffisent ; l'année sert à dire l'âge. */
+function Naissance({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ecrire }) {
+  const [frappe, setFrappe] = useState(() => lireNaissance(personne.anniv)),
+    complete = !!frappe.jour && !!frappe.mois,
+    taper = (partie: Partial<typeof frappe>) => {
+      const nouvelle = { ...frappe, ...partie };
+      setFrappe(nouvelle);
+      ecrire({ anniv: ecrireNaissance(nouvelle) });
+    };
+  return (
+    <>
+      <label className="lab avec-icone">
+        <Picto nom="gateau" /> {tr("Anniversaire")}
+      </label>
+      <div className="dur">
+        {(
+          [
+            ["jour", "Jour", 31],
+            ["mois", "Mois", 12],
+            ["annee", "Année", 2100],
+          ] as const
+        ).map(([cle, nom, max]) => (
+          <input
+            key={cle}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={max}
+            placeholder={tr(nom)}
+            aria-label={tr("Anniversaire") + ", " + tr(nom)}
+            value={frappe[cle] ?? ""}
+            onChange={e => taper({ [cle]: +e.target.value || undefined })}
+          />
+        ))}
+      </div>
+      <Message>{complete && !ecrireNaissance(frappe) && tr("Cette date n'existe pas.")}</Message>
+    </>
+  );
+}
+
 const DEPUIS_QUAND = ["Toujours", "Enfance", "École", "Études", "Travail", "Quelques années", "Peu de temps"],
   RENCONTRE = ["Famille", "École", "Travail", "Sport", "Culture", "Voyage", "Soirée", "Par un proche", "En ligne"],
   MOMENTS = ["Fou rire", "Voyage", "Concert", "Fête", "Grande discussion", "Projet commun", "Coup dur traversé"];
@@ -176,6 +217,7 @@ const Details = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ec
       valeur={personne.role}
       ecrire={role => ecrire({ role: role.trim() })}
     />
+    <Naissance personne={personne} ecrire={ecrire} />
     <Propositions
       nom="Depuis quand"
       options={DEPUIS_QUAND}

@@ -2,17 +2,13 @@ import { TUILES } from "../donnees/themes";
 import { aujourdhui } from "./dates";
 import { journal } from "./journal";
 import { creerMagasin, garder } from "./magasin";
+import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES, RACONTE, REGLAGES } from "./pages";
 import { etapesDe, tuilesDe } from "./panneaux";
 import { brancher, protection, relireLeTelephone, telephone } from "./telephone";
 
 /** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
 export type Page = string | null;
-export const RACONTE = "Raconte",
-  CERCLE = "Cercle",
-  BIBLIOTHEQUE = "Bibliothèque",
-  REGLAGES = "Réglages",
-  HABITUDES = "Habitudes",
-  CALENDRIER = "Calendrier";
+export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER };
 
 const navigation = creerMagasin({
   /** La page de bienvenue, avant « Commencer la journée ». */
@@ -88,13 +84,20 @@ export function ouvrirReglage(nom: string, onglet: string) {
   );
 }
 
-/** Page demandée depuis le widget. */
+/** Ouvre une page depuis l'accueil. */
+export function ouvrirPage(page: Page) {
+  navigation.changer({ accueil: false });
+  ouvrir(page);
+}
+
+/** Page demandée depuis le widget ou un rappel. */
 export function ouvrirDepuisLeWidget(page: string) {
   const { accueil } = lieu();
   if (page == "Accueil") return accueil || retourAccueil();
-  if (page != RACONTE && page != "Tuiles") return;
-  navigation.changer({ accueil: false });
-  ouvrir(page == RACONTE ? RACONTE : null);
+  if (page == BILAN) garder("partie du calendrier", "tendances");
+  const voulue = page == BILAN ? CALENDRIER : page == "Tuiles" ? null : page;
+  if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER].includes(voulue)) return;
+  ouvrirPage(voulue);
 }
 
 export const estEnSaisie = () => !!document.activeElement?.matches("input,textarea");

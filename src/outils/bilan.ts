@@ -231,3 +231,25 @@ export const joursNotes = (j: Journal, debut: string) =>
       (debut.length == 4 ? jour.slice(0, 4) : moisDe(jour)) == debut &&
       Object.values(j.d[jour]).some(r => Object.keys(r).length),
   ).length;
+
+/** Les sept derniers jours en quelques lignes, comparés aux sept d'avant. */
+export function semaineEnBref(j: Journal, jour: string) {
+  const jours = joursAvant(jour, 7),
+    avant = joursAvant(decaler(jour, -7), 7),
+    remplis = jours.filter(d => Object.values(j.d[d] ?? {}).some(r => Object.keys(r).length)),
+    enMoyenne = (id: string, liste: string[]) => moyenne(liste.map(d => mesurer(j, id, d))),
+    moments = jours
+      .toReversed()
+      .flatMap(d => [reponses(j, d, "bil")["Meilleur moment"], reponses(j, d, "men")["Petit bonheur du jour"]])
+      .filter(t => typeof t == "string" && t.trim());
+  return {
+    remplis: remplis.length,
+    habitudes: jours.reduce((n, d) => n + (j.hab ?? []).filter(h => faite(j, h, d)).length, 0),
+    vus: [...new Set(jours.flatMap(d => (j.meet?.[d] ?? []).map(r => r.name)))],
+    moments: [...new Set(moments as string[])].slice(0, 3),
+    chiffres: (["bil", "som", "men"] as const)
+      .filter(id => niveau(j, id) != "0")
+      .map(id => ({ id, mesure: MESURES[id], valeur: enMoyenne(id, jours), avant: enMoyenne(id, avant) }))
+      .filter(c => c.valeur != null),
+  };
+}

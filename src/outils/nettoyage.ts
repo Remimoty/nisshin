@@ -1,4 +1,5 @@
 import { TOUS_LES_CHAMPS, type TypeDeChamp } from "../donnees/themes";
+import { lireNaissance } from "./anniversaires";
 import { avecPrenom, CLES_DE_STYLE, type Journal } from "./journal";
 
 /* Une sauvegarde vient d'un fichier : elle peut être abîmée ou trafiquée. On ne reprend que ce que l'app sait lire,
@@ -74,13 +75,14 @@ const personnes: Convertisseur = x =>
     ? x
         .filter(e => estObjet(e) && estTexte(e.name) && e.name)
         .map(e => {
-          const { img, ico, prio, tait, ...reste } = aPlat(e);
+          const { img, ico, prio, tait, anniv, ...reste } = aPlat(e);
           return {
             ...reste,
             ...(estImage(img) && { img }),
             ...(estTexte(ico) && String(ico).length < 12 && { ico }),
             ...(estNombre(prio) && { prio }),
             ...(tait === true && { tait }),
+            ...(estTexte(anniv) && lireNaissance(anniv as string).jour && { anniv }),
           };
         })
     : undefined;
