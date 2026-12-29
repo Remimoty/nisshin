@@ -1,5 +1,4 @@
 import { createRoot } from "react-dom/client";
-import { preparerLaMatiere } from "./animations/matiere";
 import { App } from "./App";
 import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille } from "./outils/apparence";
@@ -49,7 +48,6 @@ addEventListener("visibilitychange", () => {
 });
 
 suivreLaTaille();
-preparerLaMatiere();
 createRoot(document.getElementById("racine")!).render(<App />);
 reprendreLaCopie();
 if (!telephone) void import("./horsLigne");

@@ -428,7 +428,6 @@ Ambiance de l'app|App ambience
 Le bouton musique relance la dernière écoute de ton appli, sans l'ouvrir. Pour ta playlist au hasard : ouvre-la une fois ici, puis lance-la en aléatoire.|The music button resumes what your music app last played, without opening it. For your playlist on shuffle: open it here once, then start it shuffled.
 Mettre en pause|Pause
 Morceau suivant|Next track
-Langue de l'application|App language
 Français|Français
 English|English
 Sauvegarde des données|Data backup
@@ -665,6 +664,15 @@ Mouvements|Motion
 Organique|Organic
 Encre|Ink
 Classique (1.71)|Classic (1.71)
+Coup de pinceau|Brush stroke
+Nombre de particules|Number of particles
+Taille des particules|Particle size
+Quantité de gouttes|Amount of drops
+Épaisseur du pinceau|Brush thickness
+Épaisseur des liens et des gouttes|Link and drop thickness
+Vitesse (Cercle et Raconte)|Speed (Circle and Tell)
+Revenir aux réglages de départ|Back to the default settings
+Passer l'app en anglais|Switch the app to French
 Revoir l'ouverture|Replay the opening
 Pour l'ouverture, le Cercle et l'orbe de Raconte.|For the opening, the Circle and the Tell orb.
 heures|hours

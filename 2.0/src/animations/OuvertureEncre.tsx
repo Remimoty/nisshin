@@ -4,6 +4,7 @@ import { Enso, Goutte } from "./Encre";
 import { BALAYES, pointsDuTrace, TRAITS } from "./kanji";
 import { Ecran } from "./Ouverture";
 import { coup, hasard } from "./pinceau";
+import { lireFinesse } from "./reglage";
 
 const DEBUT = 1.15,
   PAR_TRAIT = 0.085;
@@ -66,6 +67,7 @@ function Kanji() {
   const traits = useRef<(SVGPathElement | null)[]>([]);
   useEffect(() => {
     const points = TRAITS.map(d => pointsDuTrace(d, 18)),
+      epaisseur = 10 * Math.max(0.6, Math.min(1.5, lireFinesse().taille)),
       total = TRAITS.length * PAR_TRAIT + 0.2;
     const ecriture = animate(0, total, {
       duration: total,
@@ -74,7 +76,7 @@ function Kanji() {
       onUpdate: t =>
         points.forEach((p, i) => {
           const k = (t - i * PAR_TRAIT) / 0.2;
-          if (k > 0 && k < 1.5) traits.current[i]?.setAttribute("d", coup(p, k, 10, i * 20, BALAYES.has(i)));
+          if (k > 0 && k < 1.5) traits.current[i]?.setAttribute("d", coup(p, k, epaisseur, i * 20, BALAYES.has(i)));
         }),
     });
     return () => ecriture.stop();

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect } from "react";
-import { auCalme } from "./reglage";
+import { auCalme, lireFinesse } from "./reglage";
 
 /* Mouvement continu de l'orbe et de la carte. Tout dépend d'une seule horloge, « phase » (en secondes) : on peut quitter
    la page et y revenir, le mouvement reprend là où il en serait. Rien ne tourne hors de ces deux pages. */
@@ -15,7 +15,7 @@ export const auPlusFluide = (duree: number) => (finDuVif = Math.max(finDuVif, pe
 
 function avancer() {
   const maintenant = performance.now();
-  phase += ((maintenant - dernier) / 1000) * vitesse;
+  phase += ((maintenant - dernier) / 1000) * vitesse * lireFinesse().vitesse;
   dernier = maintenant;
 }
 

@@ -43,7 +43,7 @@ body[data-r="round"] :is(.btn, .chip, input, nav button) {
 body[data-r="round"] .box {
   border-radius: 50%;
 }
-body[data-bw] :is(.tile, .panel, .btn, .chip, input, textarea) {
+body[data-bw] :is(.tile, .panel, .btn, .chip, input:not([type="range"]), textarea) {
   border-style: solid;
   border-width: var(--bw);
 }

@@ -62,7 +62,7 @@ const reponse: Convertisseur = (valeur, nom) => {
 
 const reglageDeStyle: Convertisseur = (valeur, cle) => {
   if (cle == "hue") return Array.isArray(valeur) && valeur.length == 2 && valeur.every(estNombre) ? valeur : undefined;
-  if (["bw", "op", "fs", "fw"].includes(cle)) return nombre(valeur, cle);
+  if (["bw", "op", "fs", "fw", "pn", "pe", "pv"].includes(cle)) return nombre(valeur, cle);
   return estTexte(valeur) && /^[a-z]*$|^1$/.test(valeur as string) ? valeur : undefined;
 };
 

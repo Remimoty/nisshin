@@ -4,8 +4,8 @@ import { galet, hexagone, surLaCourbe, tige, type Point } from "./formes";
 import type { Place } from "./Carte";
 import { auPlusFluide } from "./horloge";
 import { point } from "./particules";
-import { hasard, PETIT_ENSO, plume } from "./pinceau";
-import { auCalme, type Mouvement } from "./reglage";
+import { hasard, petitEnso, plume } from "./pinceau";
+import { auCalme, lireFinesse, type Mouvement } from "./reglage";
 
 /* Comment la carte du Cercle bouge, pour chaque choix de « Mouvements ». */
 
@@ -155,7 +155,8 @@ function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number
           courbure[1] * (1 - tension * 0.4) + dy.get() * 0.25,
         ],
         ici = surLaCourbe(attache, pli, but, ne),
-        largeur = 1.6 + Math.min(4, recents * 0.7),
+        { taille } = lireFinesse(),
+        largeur = (1.6 + Math.min(4, recents * 0.7)) * taille,
         // La tige qui pousse s'arrête où en est la personne.
         pliIci: Point = [attache[0] + (pli[0] - attache[0]) * ne, attache[1] + (pli[1] - attache[1]) * ne],
         k = avanceeDeLImpulsion(t, i, recents),
@@ -163,7 +164,7 @@ function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number
         choisi = e.noeud.classList.contains("on");
       poser(e.noeud, { transform: `translate(${ici[0]} ${ici[1]}) scale(${Math.max(0.01, ne)})` });
       poser(e.trait, {
-        d: tige(surOrbite(a, 44), pliIci, ici, [largeur + 7, largeur, largeur + 3.5]),
+        d: tige(surOrbite(a, 44), pliIci, ici, [largeur + 7 * taille, largeur, largeur + 3.5 * taille]),
       });
       poser(e.attache, { cx: 0, cy: 0, r: 0 });
       poser(e.impulsion, { cx: ix, cy: iy, r: 2 + largeur * 0.55, opacity: ne < 0.9 ? 0 : Math.sin(k * Math.PI) });
@@ -188,32 +189,35 @@ const jarvis = (ressorts: Ressorts[], versLaCarte: (pixels: number) => number, l
       pli: Point = [attache[0] + (courbure[0] - attache[0]) * ne, attache[1] + (courbure[1] - attache[1]) * ne],
       depart = surOrbite(a, 60),
       vitesse = 0.1 + Math.min(5, recents) * 0.05,
-      choisi = e.noeud.classList.contains("on");
-    let flux = "";
-    for (let n = 0; n < FLUX; n++) {
-      const k = (n / FLUX + t * vitesse) % 1,
+      choisi = e.noeud.classList.contains("on"),
+      { quantite } = lireFinesse(),
+      flux = Math.round(FLUX * quantite),
+      parArc = Math.round(8 * quantite);
+    let lien = "";
+    for (let n = 0; n < flux; n++) {
+      const k = (n / flux + t * vitesse) % 1,
         [x, y] = surLaCourbe(depart, pli, ici, k),
         // Le faisceau s'ouvre au milieu et se referme aux deux bouts.
         large = 7 * Math.sin(k * Math.PI);
-      flux += point(x, y) + point(x + large * Math.sin(n * 2.4 + t * 1.7), y + large * Math.cos(n * 3.1 + t * 1.3));
+      lien += point(x, y) + point(x + large * Math.sin(n * 2.4 + t * 1.7), y + large * Math.cos(n * 3.1 + t * 1.3));
     }
     let viseur = "";
     const rayon = choisi ? 32 : 28;
     // Trois arcs de grains tournent autour de la personne…
-    for (let n = 0; n < 24; n++) {
+    for (let n = 0; n < 3 * parArc; n++) {
       const [x, y] = surOrbite(
-        t * 0.9 + i + Math.floor(n / 8) * 2.09 + (n % 8) * 0.16,
+        t * 0.9 + i + Math.floor(n / parArc) * 2.09 + (n % parArc) * (1.28 / parArc),
         rayon + 1.6 * (hasard(n) - 0.5),
       );
       viseur += point(x, y);
     }
     // … et quelques-uns en sens inverse, un peu plus loin.
-    for (let n = 0; n < 4; n++) {
+    for (let n = 0; n < 4 * quantite; n++) {
       const [x, y] = surOrbite(n * 0.7 - t * (0.5 + hasard(n)), rayon + 3 + 5 * hasard(n + i));
       viseur += point(x, y);
     }
     poser(e.noeud, { transform: `translate(${ici[0]} ${ici[1]}) scale(${Math.max(0.01, ne)})` });
-    poser(e.trait, { d: flux });
+    poser(e.trait, { d: lien });
     poser(e.attache, { r: 0 });
     poser(e.impulsion, { r: 0 });
     poser(e.corps, { d: hexagone(choisi ? 25 : 23, Math.PI / 6) });
@@ -233,7 +237,8 @@ const encre = (ressorts: Ressorts[]): Allure => ({
       tache = Math.max(0, (ne - 0.45) / 0.55),
       bout = surLaCourbe(attache, courbure, centre, avance),
       pli: Point = [attache[0] + (courbure[0] - attache[0]) * avance, attache[1] + (courbure[1] - attache[1]) * avance],
-      largeur = 2 + Math.min(5, recents * 0.8),
+      { taille } = lireFinesse(),
+      largeur = (2 + Math.min(5, recents * 0.8)) * taille,
       k = avanceeDeLImpulsion(t * 0.6, i, recents),
       [ix, iy] = surLaCourbe(attache, pli, bout, k),
       choisi = e.noeud.classList.contains("on");
@@ -247,7 +252,7 @@ const encre = (ressorts: Ressorts[]): Allure => ({
               ecart * Math.sin((n / 20) * 2 * Math.PI + 0.3 * Math.sin(t * 0.4 + i)) * Math.sin((n / 20) * Math.PI);
           return [x - Math.sin(a) * vague, y + Math.cos(a) * vague] as Point;
         });
-    poser(e.trait, { d: plume(ligne(9), 0.9, largeur * 1.5) + plume(ligne(-7), 0.6, 1.1) });
+    poser(e.trait, { d: plume(ligne(9), 0.9, largeur * 1.5) + plume(ligne(-7), 0.6, 1.1 * taille) });
     poser(e.attache, { cx: attache[0], cy: attache[1], r: 0 });
     poser(e.impulsion, {
       cx: ix,
@@ -258,7 +263,7 @@ const encre = (ressorts: Ressorts[]): Allure => ({
     poser(e.corps, { d: galet(24 * (0.3 + 0.7 * tache), t * 0.35, i * 2.3, 0.11) });
     // Un petit ensō autour de chacun, jamais tourné pareil.
     poser(e.halo, {
-      d: PETIT_ENSO,
+      d: petitEnso(taille),
       transform: `rotate(${i * 97 + t * 4}) scale(${Math.max(0.01, (choisi ? 0.34 : 0.3) * tache)})`,
     });
     return centre;

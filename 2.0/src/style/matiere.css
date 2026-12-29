@@ -46,10 +46,10 @@ body[data-a="encre"][data-r=""] :is(.btn, .chip, input:not([type="range"]), text
 body[data-a="encre"][data-r=""] :is(.box, .tile > svg) {
   border-radius: 46% 54% 52% 48% / 54% 46% 56% 44%;
 }
-[data-a="encre"] header h1 {
+[data-a="encre"] header h1:not(.logo) {
   position: relative;
 }
-[data-a="encre"] header h1:after {
+[data-a="encre"] header h1:not(.logo):after {
   content: "";
   position: absolute;
   left: 0;
@@ -72,6 +72,21 @@ body[data-a="encre"][data-r=""] :is(.box, .tile > svg) {
 /* Organique : des angles inégaux, comme des galets. */
 body[data-a="organique"][data-r=""]:where([data-s=""]) :is(.tile, .panel) {
   border-radius: 28px 20px 30px 18px / 20px 30px 18px 28px;
+}
+
+/* Page révélée au pinceau : un voile, que le trait efface en passant. */
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-linejoin: round;
+}
+.voile .bec {
+  stroke: var(--ink);
+  opacity: 0.6;
 }
 
 /* Décor de fond et éclats sous le doigt. */
@@ -127,6 +142,6 @@ body[data-a="organique"][data-r=""]:where([data-s=""]) :is(.tile, .panel) {
 .eclat.jarvis path {
   fill: none;
   stroke: var(--c);
-  stroke-width: 2.4;
+  stroke-width: calc(2.4px * var(--grain, 1));
   stroke-linecap: square;
 }

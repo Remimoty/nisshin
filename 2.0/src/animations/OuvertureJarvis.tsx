@@ -4,6 +4,7 @@ import { ANNEAU, pointsDuTrace, TRAITS } from "./kanji";
 import { Ecran } from "./Ouverture";
 import { point } from "./particules";
 import { hasard } from "./pinceau";
+import { lireFinesse, useFinesse } from "./reglage";
 import type { Point } from "./formes";
 
 const NOM = "nisshin",
@@ -11,16 +12,19 @@ const NOM = "nisshin",
 
 /** Où finit chaque particule : le soleil, puis l'anneau et les kanji. Dessin de 200 sur 260. */
 function places(): { soleil: Point[]; reste: Point[] } {
+  // Trop peu de particules, et les kanji ne se liraient plus.
+  const quantite = Math.max(0.5, lireFinesse().quantite),
+    nombre = (n: number) => Math.round(n * quantite);
   const surLogo = ([x, y]: Point): Point => [(x - 16) * 3.4, (y - 16) * 3.4 - 55],
-    soleil = Array.from({ length: 150 }, (_, i): Point => {
-      const r = 27 * Math.sqrt((i + 0.5) / 150);
+    soleil = Array.from({ length: nombre(150) }, (_, i): Point => {
+      const r = 27 * Math.sqrt((i + 0.5) / nombre(150));
       return [Math.cos(i * 2.4) * r, Math.sin(i * 2.4) * r - 55];
     });
   return {
     soleil,
     reste: [
-      ...pointsDuTrace(ANNEAU, 110).map(surLogo),
-      ...TRAITS.flatMap(d => pointsDuTrace(d, 17)).map(([x, y]): Point => [(x - 100) * 0.72, y * 0.72 + 14]),
+      ...pointsDuTrace(ANNEAU, nombre(110)).map(surLogo),
+      ...TRAITS.flatMap(d => pointsDuTrace(d, nombre(17))).map(([x, y]): Point => [(x - 100) * 0.72, y * 0.72 + 14]),
     ],
   };
 }
@@ -29,7 +33,8 @@ function places(): { soleil: Point[]; reste: Point[] } {
 export function Jarvis({ fermer }: { fermer: () => void }) {
   const soleil = useRef<SVGPathElement>(null),
     reste = useRef<SVGPathElement>(null),
-    nom = useRef<HTMLElement>(null);
+    nom = useRef<HTMLElement>(null),
+    { taille } = useFinesse();
   useEffect(() => {
     const but = places();
     const tracer = (points: Point[], graine: number, t: number) =>
@@ -70,8 +75,8 @@ export function Jarvis({ fermer }: { fermer: () => void }) {
   return (
     <Ecran fermer={fermer} sortie={0.45}>
       <svg className="jarvis" viewBox="-100 -130 200 260">
-        <path ref={soleil} className="pixels soleil" strokeWidth="2.1" />
-        <path ref={reste} className="pixels" strokeWidth="1.7" />
+        <path ref={soleil} className="pixels soleil" strokeWidth={2.1 * taille} />
+        <path ref={reste} className="pixels" strokeWidth={1.7 * taille} />
       </svg>
       <b ref={nom} className="code">
         &nbsp;
