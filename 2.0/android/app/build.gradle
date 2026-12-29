@@ -19,6 +19,7 @@ android {
         versionCode((project.findProperty('versionCode') ?: '1').toInteger())
         versionName "2.${versionCode}"
         manifestPlaceholders = [nom: 'Nisshin 2']
+        buildConfigField 'String', 'FICHIER', '"nisshin-2-sauvegarde.json"'
         buildConfigField 'String', 'SCRIPTS', '"\'self\'"'
     }
 

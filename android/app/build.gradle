@@ -42,6 +42,7 @@ android {
         versionCode((project.findProperty('versionCode') ?: '1').toInteger())
         versionName "1.${versionCode}"
         manifestPlaceholders = [nom: 'Nisshin']
+        buildConfigField 'String', 'FICHIER', '"nisshin-sauvegarde.json"'
         // D'où la page peut lancer du code : ici, d'elle-même.
         buildConfigField 'String', 'SCRIPTS', '"\'unsafe-inline\'"'
     }

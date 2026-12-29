@@ -620,6 +620,7 @@ Voir les chiffres|See the numbers
 Connecté. La première copie partira dès ta première saisie.|Connected. The first copy will be sent with your first entry.
 La copie n'est pas passée. Elle sera retentée ; si ça dure, reconnecte Google Drive.|The copy failed. It will be retried; if it keeps failing, reconnect Google Drive.
 Ce fichier n'est pas une sauvegarde Nisshin.|This file is not a Nisshin backup.
+Journal repris. Le fichier de l'ancienne app n'est pas touché : connecte Google Drive pour que celle-ci ait le sien.|Journal restored. The old app's file is untouched: connect Google Drive so this one gets its own.
 Remplacer par la sauvegarde|Replace with the backup
 Copier maintenant|Copy now
 Déconnecter|Disconnect

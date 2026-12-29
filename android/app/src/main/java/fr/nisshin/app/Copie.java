@@ -53,7 +53,7 @@ class Copie {
         Intent pick = new Intent(existing ? Intent.ACTION_OPEN_DOCUMENT : Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType(existing ? "*/*" : "application/json");
-        return existing ? pick : pick.putExtra(Intent.EXTRA_TITLE, "nisshin-sauvegarde.json");
+        return existing ? pick : pick.putExtra(Intent.EXTRA_TITLE, BuildConfig.FICHIER);
     }
 
     /** Le fichier retenu, seulement si Android nous y donne toujours accès. */

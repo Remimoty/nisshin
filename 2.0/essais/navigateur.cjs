@@ -52,15 +52,16 @@ const journal = {
   const navigateur = await playwright[MOTEUR].launch(),
     { defaultBrowserType, ...iphone } = playwright.devices["iPhone 14"],
     erreurs = [];
-  async function ouvrir(options, depart) {
+  async function ouvrir(options, depart, avant) {
     const contexte = await navigateur.newContext({ ...iphone, acceptDownloads: true, ...options }),
       page = await contexte.newPage();
     page.setDefaultTimeout(20_000);
     page.on("pageerror", e => erreurs.push(e.message));
     page.on("console", m => m.type() == "error" && erreurs.push(m.text()));
     if (depart) await page.addInitScript(j => (localStorage["nisshin2.journal"] ??= j), JSON.stringify(depart));
+    if (avant) await page.addInitScript(avant);
     await page.goto(ADRESSE);
-    await page.click("text=Juste essayer");
+    if (!avant) await page.click("text=Juste essayer");
     return page;
   }
   const garde = page => page.evaluate(() => JSON.parse(localStorage["nisshin2.journal"]));

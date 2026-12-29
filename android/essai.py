@@ -7,6 +7,7 @@ os.makedirs(shots, exist_ok=True)
 APP = autre[0] if autre else "fr.nisshin.app"
 # Le code Java garde le même nom dans les deux versions de l'app.
 CODE = "fr.nisshin.app"
+BACKUP = "nisshin-2-sauvegarde.json" if autre else "nisshin-sauvegarde.json"
 
 
 def adb(*args, check=True):
@@ -342,7 +343,7 @@ def protection():
     back_in_app("✓ Copie automatique")
     find("Dernière copie")
     shot("10-copie")
-    saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
+    saved = adb("shell", f"cat /sdcard/Download/{BACKUP}").decode()
     assert '"Joie"' in saved and '"Cardio"' in saved and json.loads(saved)["d"], saved[:300]
 
     # Mot de passe : le fichier doit devenir illisible, puis se rouvrir après réinstallation avec ce mot de passe seulement.
@@ -359,7 +360,7 @@ def protection():
     tap(find("Chiffrer la copie"))
     find("✓ La copie est chiffrée")
     for _ in range(20):
-        saved = adb("shell", "cat /sdcard/Download/nisshin-sauvegarde.json").decode()
+        saved = adb("shell", f"cat /sdcard/Download/{BACKUP}").decode()
         if '"chiffre"' in saved:
             break
         time.sleep(2)
@@ -373,7 +374,7 @@ def protection():
     open_copy()
     tap(find("J'ai déjà une sauvegarde"))
     in_downloads()
-    tap(find("nisshin-sauvegarde.json", foreign=True))
+    tap(find(BACKUP, foreign=True))
     back_in_app("Cette sauvegarde est chiffrée")
     for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
         tap_field()
