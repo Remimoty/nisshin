@@ -1,0 +1,77 @@
+import { ETAPES, TUILES, type Tuile } from "../donnees/themes";
+import { aujourdhui } from "./dates";
+import { creerMagasin, garder } from "./magasin";
+import { brancher, protection, relireLeTelephone, telephone } from "./telephone";
+
+/** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
+export type Page = string | null;
+export const RACONTE = "Raconte",
+  CERCLE = "Cercle",
+  BIBLIOTHEQUE = "Bibliothèque",
+  REGLAGES = "Réglages";
+
+const navigation = creerMagasin({
+  /** La page de bienvenue, avant « Commencer la journée ». */
+  accueil: true,
+  page: null as Page,
+  jour: aujourdhui(),
+  /** La tuile montre ses courbes au lieu de la saisie. */
+  courbe: false,
+  /** Numéro de l'étape quand on enchaîne les tuiles, sinon null. */
+  etape: null as number | null,
+  messageDuVerrou: "",
+});
+export const lieu = navigation.lire;
+export const useNavigation = navigation.utiliser;
+const enHaut = () => scrollTo(0, 0);
+
+export const tuileDe = (page: Page): Tuile | undefined => TUILES.find(t => t.nom == page);
+/** Place de la page dans l'ordre de l'app, pour savoir si l'on avance ou si l'on recule. */
+export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
+  accueil ? -1 : [null, ...TUILES.map(t => t.nom), RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].indexOf(page);
+
+export function ouvrir(page: Page, identiteProuvee = false) {
+  // Le Cercle parle des autres : verrou mis, on redemande qui est là à chaque entrée.
+  if (page == CERCLE && lieu().page != CERCLE && !identiteProuvee && protection().verrou) {
+    navigation.changer({ etape: null, courbe: false });
+    telephone!.identite();
+    return;
+  }
+  navigation.changer({ page, etape: null, courbe: false });
+  enHaut();
+}
+
+// Réponses d'Android : ok ou non (identité), regle (verrou mis ou ôté).
+brancher("verrou", type => {
+  navigation.changer({ messageDuVerrou: type == "non" ? "Non confirmé : rien n'a changé." : "" });
+  if (type == "ok") ouvrir(CERCLE, true);
+  else relireLeTelephone();
+});
+
+/** Passe à une étape du questionnaire ; après la dernière, retour aux tuiles. */
+export function allerAEtape(etape: number) {
+  if (etape < ETAPES.length) navigation.changer({ etape, page: ETAPES[etape].nom, courbe: false });
+  else navigation.changer({ etape: null, page: null });
+  enHaut();
+}
+
+export const choisirJour = (jour: string) => navigation.changer({ jour });
+export const basculerCourbe = () => navigation.changer({ courbe: !lieu().courbe });
+export function commencer() {
+  navigation.changer({ accueil: false });
+  enHaut();
+}
+export function retourAccueil() {
+  navigation.changer({ accueil: true });
+  enHaut();
+}
+
+export function ouvrirReglage(nom: string) {
+  garder("menu " + nom, true);
+  navigation.changer({ accueil: false, page: REGLAGES });
+  requestAnimationFrame(() =>
+    document.querySelector(`details[data-nom="${CSS.escape(nom)}"]`)?.scrollIntoView({ block: "center" }),
+  );
+}
+
+export const estEnSaisie = () => !!document.activeElement?.matches("input,textarea");

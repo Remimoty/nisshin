@@ -1,0 +1,178 @@
+/* Styles simples : chacun change surtout les couleurs de départ. */
+[data-s="noir"] {
+  --bg: #000;
+  --glass: rgba(255, 255, 255, 0.05);
+  --edge: rgba(255, 255, 255, 0.17);
+}
+[data-s="noir"]:before {
+  display: none;
+}
+[data-s="mono"] main,
+[data-s="mono"] nav,
+[data-s="mono"]:before {
+  filter: grayscale(1);
+}
+[data-s="mono"] {
+  --bg: #070707;
+}
+[data-s$="min"] {
+  --bg: #0b0d10;
+  --edge: rgba(255, 255, 255, 0.14);
+}
+[data-s$="min"]:before,
+[data-s$="min"]:after {
+  display: none;
+}
+[data-s$="min"] .tile,
+[data-s$="min"] .panel {
+  background: none;
+  box-shadow: none;
+  border-radius: 6px;
+  backdrop-filter: none;
+}
+[data-s$="min"] .tile svg {
+  background: none;
+}
+[data-s="max"] {
+  --bg: #12062a;
+  --edge: rgba(255, 255, 255, 0.4);
+}
+[data-s="max"]:before {
+  filter: blur(20px) saturate(3) brightness(1.5);
+}
+[data-s="max"] .tile {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--c) 75%, #000), color-mix(in srgb, var(--c) 25%, #000));
+  box-shadow: 0 8px 28px -8px var(--c);
+}
+[data-s="max"] .tile svg {
+  stroke: #fff;
+}
+[data-s="max"] .panel {
+  border: 2px solid var(--c);
+}
+[data-s="liquid"] {
+  --bg: #05060c;
+  --edge: rgba(255, 255, 255, 0.32);
+}
+[data-s="liquid"]:before {
+  filter: blur(18px) saturate(2.2);
+}
+[data-s="liquid"]:after {
+  display: none;
+}
+[data-s="liquid"] .tile,
+[data-s="liquid"] .panel,
+[data-s="liquid"] nav,
+[data-s="liquid"] .btn {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(26px) saturate(1.9);
+  border-radius: 30px;
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.55),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.18),
+    0 14px 30px -14px #000;
+}
+[data-s="material"] {
+  --bg: #121218;
+  --edge: transparent;
+  --glass: #24242e;
+}
+[data-s="material"]:before,
+[data-s="material"]:after {
+  display: none;
+}
+[data-s="material"] .tile {
+  background: color-mix(in srgb, var(--c) 28%, #1b1b22);
+  box-shadow: none;
+}
+[data-s="material"] .panel {
+  background: #1d1d25;
+  box-shadow: none;
+}
+[data-s="spotify"] {
+  --bg: #000;
+  --edge: transparent;
+  --glass: #232323;
+}
+[data-s="spotify"]:before,
+[data-s="spotify"]:after {
+  display: none;
+}
+[data-s="spotify"] .tile,
+[data-s="spotify"] .panel {
+  background: #161616;
+  box-shadow: none;
+}
+[data-s="notion"] {
+  --bg: #191919;
+  --edge: #373737;
+  --glass: #202020;
+  --soft: #a5a5a2;
+}
+[data-s="notion"]:before,
+[data-s="notion"]:after {
+  display: none;
+}
+[data-s="notion"] .tile,
+[data-s="notion"] .panel {
+  background: #202020;
+  box-shadow: none;
+  border-bottom-width: 1px;
+}
+[data-s="clay"] {
+  --bg: #20233a;
+  --edge: transparent;
+  --glass: #313654;
+}
+[data-s="clay"]:before,
+[data-s="clay"]:after {
+  display: none;
+}
+[data-s="clay"] :is(.tile, .panel, .btn) {
+  background: #313654;
+  border-radius: 30px;
+  box-shadow:
+    inset 3px 3px 8px #ffffff30,
+    inset -5px -5px 12px #0007,
+    0 12px 22px -8px #000a;
+}
+[data-s="clay"] .tile {
+  background: color-mix(in srgb, var(--c) 45%, #313654);
+}
+[data-s="flat"] {
+  --bg: #111418;
+  --edge: transparent;
+  --glass: #1e242c;
+}
+[data-s="flat"]:before,
+[data-s="flat"]:after {
+  display: none;
+}
+[data-s="flat"] :is(.tile, .panel) {
+  background: #1e242c;
+  box-shadow: none;
+  border-radius: 6px;
+}
+[data-s="flat"] .tile {
+  background: color-mix(in srgb, var(--c) 70%, #111);
+}
+[data-s="flat"] .tile svg {
+  stroke: #fff;
+}
+[data-s="japan"] {
+  --bg: #f4eee3;
+  --ink: #33292b;
+  --soft: #7d6d68;
+  --glass: #fbf7f0;
+  --edge: #e3d3c3;
+  color-scheme: light;
+}
+[data-s="japan"]:before {
+  background:
+    radial-gradient(circle at 85% 12%, #e8a0a066, transparent 22%),
+    radial-gradient(circle at 10% 90%, #9db8a055, transparent 30%);
+}
+[data-s="japan"] :is(.tile, .panel) {
+  background: #fbf7f0d9;
+  box-shadow: 0 8px 20px -14px #6b4a3a66;
+}

@@ -1,0 +1,14 @@
+/* Ultra minimaliste : les titres deviennent invisibles mais restent lus par TalkBack */
+[data-s="ultramin"] :is(.tile span, .ttl, .home h3),
+[data-s="ultramin"][data-v="h"] main > .panel > :is(h3, div) {
+  font-size: 0;
+  margin: 0;
+}
+[data-s="ultramin"] .tile.end span:after {
+  font-size: calc(16px * var(--fs, 1));
+}
+[data-s="ultramin"] .tile svg {
+  width: clamp(44px, 8vh, 64px);
+  height: clamp(44px, 8vh, 64px);
+  padding: 0;
+}

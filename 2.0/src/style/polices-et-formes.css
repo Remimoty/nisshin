@@ -1,0 +1,69 @@
+/* Réglages « Police », « Angles », « Bordures », « Opacité » et « Sélection ». */
+body[data-f="inter"] {
+  font-family: Inter, sans-serif;
+}
+body[data-f="space"] {
+  font-family: "Space Grotesk", sans-serif;
+}
+body[data-f="nunito"] {
+  font-family: Nunito, sans-serif;
+}
+body[data-f="serif"] {
+  font-family: Fraunces, serif;
+}
+body[data-f="satoshi"] {
+  font-family: Satoshi, sans-serif;
+}
+body[data-f="clash"] {
+  font-family: "Clash Display", sans-serif;
+}
+body[data-f="gambarino"] {
+  font-family: Gambarino, serif;
+}
+body[data-f="boska"] {
+  font-family: Boska, serif;
+  /* Déliés très fins : illisible en petit à l'épaisseur des autres. */
+  font-weight: calc(var(--fw, 300) + 150);
+}
+body[data-f="system"] {
+  font-family: system-ui, sans-serif;
+}
+body[data-r="square"] :is(.g, .btn, .chip, input, textarea, .tile, .panel, .box, .cover, nav, nav button) {
+  border-radius: 2px;
+}
+body[data-r="soft"] :is(.g, .btn, .chip, input, textarea, .tile, .panel, .cover, nav, nav button) {
+  border-radius: 12px;
+}
+body[data-r="round"] :is(.tile, .panel, nav) {
+  border-radius: 34px;
+}
+body[data-r="round"] :is(.btn, .chip, input, nav button) {
+  border-radius: 30px;
+}
+body[data-r="round"] .box {
+  border-radius: 50%;
+}
+body[data-bw] :is(.tile, .panel, .btn, .chip, input, textarea) {
+  border-style: solid;
+  border-width: var(--bw);
+}
+body[data-op] :is(.tile:not(.end), .panel) {
+  background-color: color-mix(in srgb, var(--ink) var(--op), transparent);
+  background-image: none;
+}
+body[data-inv] .chip {
+  background: var(--c, #567c91);
+  color: #fff;
+}
+body[data-inv] .chip.on {
+  background: transparent;
+  color: var(--ink);
+  border-width: 2px;
+}
+body[data-inv] .box {
+  background: var(--c);
+}
+body[data-inv] .on .box {
+  background: transparent;
+  color: var(--ink);
+}

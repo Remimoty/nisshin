@@ -1,0 +1,107 @@
+[data-s="japan"] .grid .tile.end {
+  color: #fff;
+}
+/* Mode clair */
+body[data-m="light"] {
+  --bg: #eef2f7;
+  --ink: #17212b;
+  --soft: #526170;
+  --glass: rgba(255, 255, 255, 0.75);
+  --edge: rgba(45, 75, 105, 0.2);
+  color-scheme: light;
+}
+body[data-m="light"]:after {
+  opacity: 0.1;
+}
+body[data-m="light"] :is(.tile, .panel) {
+  background: linear-gradient(145deg, #fff, transparent 150px), color-mix(in srgb, var(--c, #8fd3f4) 10%, #ffffffc4);
+  box-shadow: 0 8px 20px -14px #27405a80;
+}
+body[data-m="light"] .grid .tile.end {
+  color: #fff;
+  background: linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 70%, #000));
+}
+body[data-m="light"] .tile:not(.end) svg {
+  stroke: color-mix(in srgb, var(--c) 80%, #000);
+}
+body[data-m="light"] .delta.up {
+  color: #157a3c;
+}
+body[data-m="light"] .delta.bad {
+  color: #c22f2f;
+}
+body[data-m="light"][data-s="noir"] {
+  --bg: #fff;
+}
+body[data-m="light"][data-s="noir"] :is(.tile, .panel) {
+  background: #fff;
+  box-shadow: none;
+}
+body[data-m="light"][data-s$="min"] {
+  --bg: #fafafa;
+}
+body[data-m="light"][data-s$="min"] :is(.tile:not(.end), .panel) {
+  background: none;
+  box-shadow: none;
+}
+body[data-m="light"][data-s="max"] .tile:not(.end) {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--c) 60%, #fff), color-mix(in srgb, var(--c) 25%, #fff));
+}
+body[data-m="light"][data-s="liquid"] :is(.tile:not(.end), .panel, nav, .btn:not(.start)) {
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 1px 1px 1px #fff,
+    0 12px 26px -16px #27405a99;
+}
+body[data-m="light"][data-s="material"] {
+  --bg: #f7f4fb;
+}
+body[data-m="light"][data-s="material"] .tile:not(.end) {
+  background: color-mix(in srgb, var(--c) 24%, #fff);
+  box-shadow: none;
+}
+body[data-m="light"][data-s="material"] .panel {
+  background: #fff;
+  box-shadow: none;
+}
+body[data-m="light"][data-s="spotify"] {
+  --bg: #fff;
+}
+body[data-m="light"][data-s="spotify"] :is(.tile:not(.end), .panel) {
+  background: #f2f2f2;
+  box-shadow: none;
+}
+body[data-m="light"][data-s="notion"] {
+  --bg: #fff;
+}
+body[data-m="light"][data-s="notion"] :is(.tile:not(.end), .panel) {
+  background: #fff;
+  box-shadow: none;
+}
+body[data-m="light"][data-s="clay"] {
+  --bg: #e4e8f4;
+}
+body[data-m="light"][data-s="clay"] :is(.tile:not(.end), .panel, .btn:not(.start)) {
+  background: #f0f2fb;
+  box-shadow:
+    inset 3px 3px 8px #fff,
+    inset -5px -5px 12px #aab3d044,
+    0 12px 22px -10px #6b769980;
+}
+body[data-m="light"][data-s="clay"] .tile:not(.end) {
+  background: color-mix(in srgb, var(--c) 28%, #f4f6ff);
+}
+body[data-m="light"][data-s="flat"] .panel {
+  background: #fff;
+  box-shadow: none;
+}
+body[data-m="light"][data-s="flat"] .tile:not(.end) {
+  background: color-mix(in srgb, var(--c) 38%, #fff);
+  box-shadow: none;
+}
+body[data-m="light"][data-s="japan"] {
+  --bg: #f4eee3;
+  --ink: #33292b;
+  --soft: #7d6d68;
+  --edge: #e3d3c3;
+}

@@ -1,0 +1,195 @@
+import { useEffect, useRef, useState } from "react";
+import { Bouton, Icone, LienExterne, teinte } from "../composants/Base";
+import { Logo } from "../composants/Logo";
+import { Musique } from "../composants/Musique";
+import { relireAgenda, useAgenda, type Evenement } from "../outils/agenda";
+import { aujourdhui, decaler, enJour, heureEtMinute } from "../outils/dates";
+import { motDuJour, oeuvreDuJour, type OeuvreDuJour } from "../outils/duJour";
+import { modifier, useJournal } from "../outils/journal";
+import { anglais, frEn, saluer, tr } from "../outils/langue";
+import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
+import { commencer, ouvrirReglage } from "../outils/navigation";
+import { telephone } from "../outils/telephone";
+
+/** Page de bienvenue : météo, agenda, œuvre et mot du jour. */
+export function Accueil() {
+  const j = useJournal(),
+    bonjour = new Date().getHours() < 18 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening");
+  return (
+    <div className="home">
+      <Logo />
+      <div className="tools">
+        <Musique />
+      </div>
+      {/* L'agenda n'est lisible que dans l'app Android ; ailleurs, sa place revient à la météo. */}
+      <div className={"g panel " + (telephone ? "duo" : "")} style={teinte("#f2a541")}>
+        <div>
+          <h3>{saluer(bonjour)}</h3>
+          {!j.name && !Object.keys(j.d).length && (
+            <Bouton classe="chip" style={{ margin: "0 6px 6px" }} onClick={() => ouvrirReglage("Prénom")}>
+              {tr("Mon prénom")}
+            </Bouton>
+          )}
+          <Meteo />
+        </div>
+        {telephone && (
+          <div>
+            <h3>{tr("Agenda")}</h3>
+            <AgendaDuJour />
+          </div>
+        )}
+      </div>
+      <OeuvreEncadree />
+      <MotDuJour />
+      <Bouton classe="btn start" onClick={commencer}>
+        {tr("Commencer la journée")}
+      </Bouton>
+    </div>
+  );
+}
+
+function Meteo() {
+  const { city } = useJournal(),
+    { releve, echec } = useMeteo(),
+    r = releveUtile(releve, city);
+  useEffect(() => void rafraichirMeteo(), [city]);
+
+  if (!city)
+    return (
+      <Bouton classe="chip" onClick={() => ouvrirReglage("Ville pour la météo")}>
+        {tr("Choisir ma ville")}
+      </Bouton>
+    );
+  if (!r) return <small>{tr(echec ? "Météo indisponible" : "Météo en cours…")}</small>;
+  const { icone, texte } = ciel(r),
+    ancien = Date.now() - r.a > 3_600_000;
+  return (
+    <>
+      <div className="sky">
+        <Icone nom={icone} />
+        {`${r.degres}° · ${tr(texte)}`}
+      </div>
+      <small>
+        {`${city.name} · ${r.min}° / ${r.max}°`}
+        {ancien && frEn(" · relevé à ", " · as of ") + heureEtMinute(r.a)}
+      </small>
+    </>
+  );
+}
+
+function AgendaDuJour() {
+  const agenda = useAgenda();
+  useEffect(() => void relireAgenda(), []);
+
+  if (agenda?.etat == "permission")
+    return (
+      <Bouton classe="chip" onClick={() => telephone!.autoriserAgenda()}>
+        {tr("Connecter Google Agenda")}
+      </Bouton>
+    );
+  if (agenda?.etat != "ok")
+    return <small>{tr(agenda?.etat == "aucun" ? "Aucun agenda Google ici" : "Agenda illisible")}</small>;
+  const tous = agenda.evenements ?? [],
+    restants = tous.filter(e => e.jour || e.fin > Date.now());
+  if (!restants.length) return <small>{tr(tous.length ? "Plus rien aujourd'hui" : "Rien de prévu aujourd'hui")}</small>;
+  // Trois lignes au plus, la troisième pouvant dire combien il en reste.
+  const montres = restants.length > 3 ? 2 : 3,
+    autres = restants.length - montres;
+  return (
+    <>
+      {restants.slice(0, montres).map((e, i) => (
+        <div key={i} className="event">
+          {moment(e)}
+          {e.titre || frEn("(sans titre)", "(untitled)")}
+        </div>
+      ))}
+      {autres > 0 && <small>{frEn(`+ ${autres} autres`, `+ ${autres} more`)}</small>}
+    </>
+  );
+}
+
+/** « 14:00 », ou « → 16:00 » si l'événement a commencé la veille. */
+const moment = ({ jour, debut, fin }: Evenement) =>
+  jour ? "" : enJour(new Date(debut)) == aujourdhui() ? heureEtMinute(debut) + " " : "→ " + heureEtMinute(fin) + " ";
+
+export const Tableau = ({ oeuvre }: { oeuvre: OeuvreDuJour }) => (
+  <img src={`oeuvres/${oeuvre.fichier}.webp`} alt={oeuvre.titre} draggable={false} />
+);
+
+function OeuvreEncadree() {
+  const [hier, setHier] = useState(false),
+    [agrandie, setAgrandie] = useState(false),
+    j = useJournal(),
+    oeuvre = oeuvreDuJour(decaler(aujourdhui(), hier ? -1 : 0)),
+    { fichier, titre, peintre, annee, anecdote } = oeuvre,
+    avis = j.like?.[fichier];
+  const juger = (nouvel: number) =>
+    modifier(j => {
+      const avisDonnes = (j.like ??= {});
+      if (avis == nouvel) delete avisDonnes[fichier];
+      else avisDonnes[fichier] = nouvel;
+    });
+  return (
+    <div className="g panel art" style={teinte("#ee5a3f")}>
+      <h3>{tr(hier ? "L’œuvre d’hier" : "L’œuvre du jour")}</h3>
+      <Bouton classe="frame" aria-label={frEn("Agrandir : ", "Enlarge: ") + titre} onClick={() => setAgrandie(true)}>
+        <Tableau oeuvre={oeuvre} />
+      </Bouton>
+      {agrandie && <PleinEcran oeuvre={oeuvre} fermer={() => setAgrandie(false)} />}
+      <div style={{ fontWeight: 500 }}>{titre}</div>
+      <small>
+        {peintre}, {annee}
+      </small>
+      <p>
+        {anecdote}{" "}
+        <LienExterne
+          vers={
+            `https://${anglais() ? "en" : "fr"}.wikipedia.org/w/index.php?search=` +
+            encodeURIComponent(titre + " " + peintre)
+          }
+        >
+          {tr("En savoir plus")}
+        </LienExterne>
+      </p>
+      <div className="chips">
+        <Bouton classe="chip" actif={avis == 1} onClick={() => juger(1)}>
+          {tr("♥︎ J’aime")}
+        </Bouton>
+        <Bouton classe="chip" actif={avis == -1} onClick={() => juger(-1)}>
+          {tr("Pas pour moi")}
+        </Bouton>
+        <Bouton classe="chip" onClick={() => setHier(!hier)}>
+          {tr(hier ? "Aujourd’hui ›" : "‹ Hier")}
+        </Bouton>
+      </div>
+    </div>
+  );
+}
+
+/** L'œuvre en plein écran ; un toucher ou le bouton Retour la referme. */
+function PleinEcran({ oeuvre, fermer }: { oeuvre: OeuvreDuJour; fermer: () => void }) {
+  const fenetre = useRef<HTMLDialogElement>(null);
+  useEffect(() => fenetre.current?.showModal(), []);
+  return (
+    <dialog ref={fenetre} className="zoom" onClose={fermer}>
+      {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
+      <button type="button" id="back" aria-label={frEn("Fermer l’image", "Close the image")} onClick={fermer}>
+        <Tableau oeuvre={oeuvre} />
+      </button>
+    </dialog>
+  );
+}
+
+function MotDuJour() {
+  const { mot, nature, sens } = motDuJour(aujourdhui());
+  return (
+    <div className="g panel " style={teinte("#2a9d8f")}>
+      <h3>{tr("Mot du jour")}</h3>
+      <div>
+        <b>{mot}</b>
+        <small> · {nature}</small>
+      </div>
+      <p>{sens}</p>
+    </div>
+  );
+}

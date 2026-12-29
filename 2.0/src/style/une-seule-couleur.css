@@ -1,0 +1,90 @@
+/* Une seule couleur : --one remplace toutes les autres, l'encre et les gris restent neutres. */
+body[data-one] {
+  --sun: var(--one);
+  --dawn: var(--one);
+}
+body[data-one] * {
+  --c: var(--one) !important;
+}
+body[data-one]:before,
+body[data-one]:after {
+  --c: var(--one);
+}
+body[data-one] .slide:not(.unset) {
+  --k: var(--one) !important;
+}
+body[data-one] :is(.chip.on, .on .box, .btn.start, .grid .tile.end, .grid .tile.end small) {
+  color: var(--on);
+  font-weight: 500;
+}
+body[data-one] .btn.start,
+body[data-one] .grid .tile.end {
+  background: var(--one);
+  filter: none;
+}
+body[data-one] .grid .tile.end svg {
+  stroke: var(--on);
+  background: none;
+}
+body[data-one] .grid .tile.end span:after {
+  color: inherit;
+}
+body[data-one] .delta.up {
+  color: var(--ink);
+}
+body[data-one][data-inv] .chip:not(.on) {
+  color: var(--on);
+}
+body[data-one][data-inv] :is(.chip.on, .on .box) {
+  color: var(--ink);
+}
+/* Et elle domine le fond, quel que soit le style. */
+body[data-p="mono"][data-p][data-p] {
+  --bg: color-mix(in srgb, var(--one) 13%, #050608);
+  --edge: color-mix(in srgb, var(--one) 30%, transparent);
+  --glass: color-mix(in srgb, var(--one) 9%, transparent);
+  --lacquer: color-mix(in srgb, var(--one) 10%, #0b0d10);
+}
+body[data-p="mono"][data-p][data-p][data-light] {
+  --bg: color-mix(in srgb, var(--one) 16%, #fff);
+  --glass: color-mix(in srgb, var(--one) 5%, #ffffffd9);
+  --lacquer: color-mix(in srgb, var(--one) 5%, #fff);
+}
+body[data-p="mono"]:not([data-s="papier"], [data-s="cyber"], [data-s="deco"]):before {
+  background:
+    radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--one) 48%, transparent), transparent 38%),
+    radial-gradient(circle at 85% 50%, color-mix(in srgb, var(--one) 30%, transparent), transparent 34%),
+    radial-gradient(circle at 30% 85%, color-mix(in srgb, var(--one) 38%, transparent), transparent 36%);
+}
+body[data-p="mono"][data-s="cyber"]:before {
+  background:
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--one) 28%, transparent), transparent 40%),
+    repeating-linear-gradient(color-mix(in srgb, var(--one) 13%, transparent) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--one) 13%, transparent) 0 1px, transparent 1px 34px);
+}
+body[data-p="mono"][data-s="cyber"] nav button.on {
+  color: var(--one);
+  box-shadow: inset 0 -2px var(--one);
+}
+body[data-p="mono"]:is([data-s="clay"], [data-s="flat"], [data-s="material"], [data-s="spotify"], [data-s="notion"])
+  :is(.tile:not(.end), .panel) {
+  background: color-mix(in srgb, var(--one) 20%, #0d0f12);
+}
+body[data-p="mono"][data-light]:is(
+    [data-s="clay"],
+    [data-s="flat"],
+    [data-s="material"],
+    [data-s="spotify"],
+    [data-s="notion"],
+    [data-s="papier"],
+    [data-s="japan"]
+  )
+  :is(.tile:not(.end), .panel) {
+  background: color-mix(in srgb, var(--one) 7%, #fff);
+}
+body[data-p="mono"][data-s="clay"] .btn:not(.start) {
+  background: var(--lacquer);
+}
+body[data-p="mono"][data-s="flat"] .tile:not(.end) svg {
+  stroke: var(--one);
+}

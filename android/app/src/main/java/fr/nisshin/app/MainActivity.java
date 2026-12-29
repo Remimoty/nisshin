@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final Set<String> METEO = Set.of("api.open-meteo.com", "geocoding-api.open-meteo.com");
     // Même si un texte piégé arrivait dans la page, elle ne pourrait parler qu'à la météo.
-    private static final String CSP = "default-src 'none'; script-src 'unsafe-inline'; "
+    private static final String CSP = "default-src 'none'; script-src " + BuildConfig.SCRIPTS + "; "
             + "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; "
             + "connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; "
             + "base-uri 'none'; form-action 'none'";
@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
             verrou.setDiscreet(on);
         }
 
-        /** Événements du jour, tous agendas visibles confondus, sans ceux que l'on a refusés. */
+        /** Événements du jour des agendas Google visibles sur ce téléphone, sans ceux que l'on a refusés. */
         @JavascriptInterface
         public String agenda() {
             JSONObject answer = new JSONObject();
@@ -175,13 +175,15 @@ public class MainActivity extends Activity {
                 if (checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
                     return answer.put("etat", "permission").toString();
                 }
+                String google = googleCalendars();
+                if (google.isEmpty()) return answer.put("etat", "aucun").toString();
                 JSONArray events = new JSONArray();
                 long today = LocalDate.now().getLong(JulianFields.JULIAN_DAY);
                 Uri uri = CalendarContract.Instances.CONTENT_BY_DAY_URI.buildUpon()
                         .appendPath(String.valueOf(today)).appendPath(String.valueOf(today)).build();
                 String[] columns = {CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
                         CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY};
-                String shown = CalendarContract.Instances.VISIBLE + "=1 AND ("
+                String shown = CalendarContract.Instances.CALENDAR_ID + " IN (" + google + ") AND ("
                         + CalendarContract.Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
                         + CalendarContract.Instances.SELF_ATTENDEE_STATUS + "!="
                         + CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED + ")";
@@ -196,6 +198,18 @@ public class MainActivity extends Activity {
             } catch (JSONException | RuntimeException e) {
                 return "{\"etat\":\"erreur\"}";
             }
+        }
+
+        /** Numéros des agendas affichés d'un compte Google, séparés par des virgules. Les autres (Samsung, téléphone…) sont ignorés. */
+        private String googleCalendars() {
+            StringBuilder ids = new StringBuilder();
+            String shown = CalendarContract.Calendars.ACCOUNT_TYPE + "='com.google' AND "
+                    + CalendarContract.Calendars.VISIBLE + "=1";
+            try (Cursor c = getContentResolver().query(CalendarContract.Calendars.CONTENT_URI,
+                    new String[]{CalendarContract.Calendars._ID}, shown, null, null)) {
+                while (c != null && c.moveToNext()) ids.append(ids.length() == 0 ? "" : ",").append(c.getLong(0));
+            }
+            return ids.toString();
         }
 
         @JavascriptInterface
@@ -465,6 +479,7 @@ public class MainActivity extends Activity {
             String type = path.endsWith(".html") ? "text/html"
                     : path.endsWith(".webp") ? "image/webp"
                     : path.endsWith(".css") ? "text/css"
+                    : path.endsWith(".js") ? "text/javascript"
                     : path.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
             try {
                 WebResourceResponse file = new WebResourceResponse(type, type.startsWith("text") ? "utf-8" : null,

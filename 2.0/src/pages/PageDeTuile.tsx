@@ -1,0 +1,196 @@
+import { useEffect, useEffectEvent, useState } from "react";
+import { Bouton, BoutonIcone, Panneau } from "../composants/Base";
+import { ListeDeChamps } from "../composants/Champs";
+import { EnTete } from "../composants/EnTete";
+import { Evolution } from "../composants/Evolution";
+import { Extraits } from "../composants/Extraits";
+import { Musique } from "../composants/Musique";
+import { CHAMPS_PRINCIPAUX, ETAPES, themeDe, type Theme, type Tuile } from "../donnees/themes";
+import { essentielRempli, terminee, toutRempli } from "../outils/avancement";
+import { couleurDeTheme } from "../outils/couleurs";
+import { decaler, enDuree } from "../outils/dates";
+import { tuileDeLaQuestion } from "../outils/duJour";
+import { champsReplies, modifier, reponses, sommeil, useJournal } from "../outils/journal";
+import { frEn, tr } from "../outils/langue";
+import { useGarde } from "../outils/magasin";
+import { allerAEtape, basculerCourbe, estEnSaisie, useNavigation } from "../outils/navigation";
+import { EnCours } from "./Bibliotheque";
+import { Question } from "./Question";
+import { Statistiques } from "./Statistiques";
+
+/** Une tuile ouverte : ses champs à remplir, ou ses courbes. */
+export function PageDeTuile({ tuile }: { tuile: Tuile }) {
+  const j = useJournal(),
+    { jour, courbe, etape } = useNavigation();
+  return (
+    <>
+      <EnTete page={tuile.nom}>
+        <Musique />
+        <BoutonIcone
+          icone={courbe ? "Saisie" : "Courbe"}
+          nom={tr(courbe ? "Saisie" : "Courbe")}
+          onClick={basculerCourbe}
+        />
+      </EnTete>
+      {tuile.nom == "Découvertes" && !courbe && <EnCours />}
+      {tuile.themes.map(id => (
+        <Panneau key={id} couleur={couleurDeTheme(j, id)} marge>
+          {tuile.themes.length > 1 && <h3 className="ttl">{tr(themeDe(id).nom)}</h3>}
+          {courbe ? <Statistiques theme={themeDe(id)} /> : <SaisieDuTheme key={jour} theme={themeDe(id)} jour={jour} />}
+        </Panneau>
+      ))}
+      {!courbe && (
+        <>
+          {tuileDeLaQuestion(jour) == tuile.nom && <Question key={jour} jour={jour} />}
+          <Reinitialiser key={"effacer" + jour} tuile={tuile} jour={jour} />
+          <MarquerTerminee tuile={tuile} jour={jour} />
+        </>
+      )}
+      {etape != null && <Parcours key={etape} tuile={tuile} etape={etape} />}
+    </>
+  );
+}
+
+const estUnTexte = (e: EventTarget) => (e as Element).matches("textarea,input:not([type=range])");
+
+function SaisieDuTheme({ theme, jour }: { theme: Theme; jour: string }) {
+  const j = useJournal(),
+    { id } = theme,
+    [remplis, setRemplis] = useGarde("remplis " + id, false),
+    [details, setDetails] = useGarde("details " + id, false),
+    // Rien ne se replie pendant qu'on écrit : le champ sauterait sous le doigt. On attend le prochain appui.
+    [figes, setFiges] = useState<string[] | null>(null),
+    replies = figes ?? champsReplies(j, jour, id),
+    estPrincipal = (nom: string) => CHAMPS_PRINCIPAUX[id].includes(nom),
+    principaux = theme.champs.filter(c => estPrincipal(c.nom)),
+    autres = theme.champs.filter(c => !estPrincipal(c.nom));
+  return (
+    <div
+      style={{ display: "contents" }}
+      onFocus={e => estUnTexte(e.target) && setFiges(replies)}
+      onClick={e => estUnTexte(e.target) || setFiges(null)}
+    >
+      <Extraits jour={jour} theme={id} />
+      {replies.length > 0 && (
+        <Bouton onClick={() => setRemplis(!remplis)}>
+          {remplis
+            ? tr("Masquer les remplis")
+            : frEn(`Revoir les remplis (${replies.length})`, `Show filled in (${replies.length})`)}
+        </Bouton>
+      )}
+      <ListeDeChamps champs={principaux} theme={id} jour={jour} replies={remplis ? [] : replies} />
+      {autres.length > 0 && <Bouton onClick={() => setDetails(!details)}>{tr(details ? "Moins" : "Détails")}</Bouton>}
+      {details && <ListeDeChamps champs={autres} theme={id} jour={jour} replies={remplis ? [] : replies} />}
+      {id == "som" && <DureeDuSommeil jour={jour} />}
+    </div>
+  );
+}
+
+function DureeDuSommeil({ jour }: { jour: string }) {
+  const j = useJournal(),
+    nuit = sommeil(reponses(j, jour, "som"));
+  if (nuit == null) return null;
+  return (
+    <h3>
+      {frEn("Durée de sommeil : ", "Sleep duration: ")}
+      {enDuree(nuit)}
+      <Evolution
+        valeur={nuit}
+        avant={sommeil(reponses(j, decaler(jour, -1), "som"))}
+        sens={1}
+        afficher={enDuree}
+        suite={frEn(" vs veille", " vs day before")}
+      />
+    </h3>
+  );
+}
+
+/** Efface la tuile du jour, après une seconde confirmation. */
+function Reinitialiser({ tuile, jour }: { tuile: Tuile; jour: string }) {
+  const [arme, setArme] = useGarde("effacer", ""),
+    cle = jour + tuile.nom,
+    pret = arme == cle;
+  const effacer = () => {
+    setArme("");
+    modifier(j => {
+      for (const id of tuile.themes) {
+        delete j.d[jour]?.[id];
+        delete j.why?.[jour]?.[id];
+        if (id == "soc") delete j.meet?.[jour];
+        if (j.told?.[jour]) j.told[jour] = j.told[jour].filter(extrait => extrait.t != id);
+        if (j.o?.[jour]) j.o[jour] = j.o[jour].filter(champ => !champ.startsWith(id + "|"));
+      }
+      delete j.end?.[jour]?.[tuile.nom];
+    });
+  };
+  // En quittant la page, on oublie la première pression : un effacement ne doit pas attendre son heure.
+  const desarmer = useEffectEvent(() => setArme(""));
+  useEffect(() => () => desarmer(), []);
+  return (
+    <BoutonIcone
+      classe="btn act"
+      icone="Effacer"
+      nom={tr(pret ? "Confirmer l'effacement" : "Réinitialiser la tuile")}
+      style={pret ? { color: "#ff7d7d", borderColor: "#ff7d7d" } : undefined}
+      onClick={pret ? effacer : () => setArme(cle)}
+    >
+      {pret && " ?"}
+    </BoutonIcone>
+  );
+}
+
+function MarquerTerminee({ tuile, jour }: { tuile: Tuile; jour: string }) {
+  const finie = terminee(useJournal(), jour, tuile);
+  return (
+    <BoutonIcone
+      classe="btn act"
+      icone={finie ? "Rouvrir" : "Terminer"}
+      nom={tr(finie ? "Rouvrir la tuile" : "Marquer comme terminée")}
+      onClick={() =>
+        modifier(j => {
+          ((j.end ??= {})[jour] ??= {})[tuile.nom] = !finie;
+        })
+      }
+    />
+  );
+}
+
+/** Précédent / Suivant quand on enchaîne les tuiles, et passage automatique une fois l'essentiel rempli. */
+function Parcours({ tuile, etape }: { tuile: Tuile; etape: number }) {
+  const j = useJournal(),
+    { jour, courbe } = useNavigation(),
+    [depart] = useState(j),
+    derniere = etape == ETAPES.length - 1,
+    // On n'enchaîne que si la personne vient de remplir quelque chose sur cette tuile.
+    onEnchaine = j !== depart && !courbe && essentielRempli(j, jour, tuile),
+    attente = toutRempli(j, jour, tuile) ? 2000 : 8000;
+
+  useEffect(() => {
+    if (!onEnchaine) return;
+    const minuterie = setTimeout(() => estEnSaisie() || allerAEtape(etape + 1), attente),
+      annuler = () => clearTimeout(minuterie);
+    // Toucher l'écran ou écrire : la personne veut rester.
+    addEventListener("pointerdown", annuler);
+    addEventListener("input", annuler);
+    return () => {
+      annuler();
+      removeEventListener("pointerdown", annuler);
+      removeEventListener("input", annuler);
+    };
+  }, [onEnchaine, attente, etape, j]);
+
+  return (
+    <>
+      <div className="chips">
+        {etape > 0 && <Bouton onClick={() => allerAEtape(etape - 1)}>{tr("Précédent")}</Bouton>}
+        <Bouton onClick={() => allerAEtape(etape + 1)}>{tr(derniere ? "Terminer" : "Suivant")}</Bouton>
+        <span style={{ alignSelf: "center" }}>
+          {etape + 1}
+          {frEn(" sur ", " of ")}
+          {ETAPES.length}
+        </span>
+      </div>
+      {onEnchaine && <p>{tr("Essentiel rempli, la suite arrive. Touche l'écran pour rester.")}</p>}
+    </>
+  );
+}

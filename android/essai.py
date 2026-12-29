@@ -2,9 +2,11 @@
 import json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-v1, v2, shots, part = sys.argv[1:]
+v1, v2, shots, part, *autre = sys.argv[1:]
 os.makedirs(shots, exist_ok=True)
-APP = "fr.nisshin.app"
+APP = autre[0] if autre else "fr.nisshin.app"
+# Le code Java garde le même nom dans les deux versions de l'app.
+CODE = "fr.nisshin.app"
 
 
 def adb(*args, check=True):
@@ -122,7 +124,9 @@ def close_keyboard(beside):
 
 
 def launch():
-    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/{CODE}.MainActivity")
+    # Pendant l'ouverture animée, un toucher ne fait que la passer.
+    time.sleep(5)
 
 
 def open_mental():
@@ -185,7 +189,7 @@ def telephone():
     adb("logcat", "-c")
     tap(find("Ouvrir Lexu"))
     log = adb("logcat", "-d").decode(errors="replace")
-    assert re.search(r"START u0 .*cmp=fr\.nisshin\.app/\.FausseLexu", log), "Lexu ne s'ouvre pas dans son appli"
+    assert re.search(r"START u0 .*cmp=fr\.nisshin\.app2?/\S*\.FausseLexu", log), "Lexu ne s'ouvre pas dans son appli"
     print("Lexu ouverte dans son appli", flush=True)
 
     # Musique : pause, lecture et suivant doivent commander un autre lecteur sans quitter l'app.
@@ -208,7 +212,7 @@ def telephone():
     adb("shell", "input", "text", "tidal.com/playlist/ab")
     find("✓ Enregistrée")
     shot("6-reglages")
-    adb("shell", "am", "startservice", "-n", f"{APP}/.FausseMusique")
+    adb("shell", "am", "startservice", "-n", f"{APP}/{CODE}.FausseMusique")
     player_got("LECTURE")
     tap(find("Accueil"))
     adb("shell", "input", "keyevent", "HOME")
@@ -225,7 +229,7 @@ def telephone():
     print("Musique commandée sans quitter l'app", flush=True)
 
     # Dictée : l'orbe demande le micro, écrit deux phrases à la suite, puis le micro se ferme.
-    adb("shell", "settings", "put", "secure", "voice_recognition_service", f"{APP}/.FausseVoix")
+    adb("shell", "settings", "put", "secure", "voice_recognition_service", f"{APP}/{CODE}.FausseVoix")
     tap(find("Raconte"))
     tap(find("Parler"))
     tap(find("While using the app", foreign=True))
@@ -244,19 +248,27 @@ def telephone():
     adb("shell", "input", "keyevent", "BACK")
     print("Dictée écrite, micro fermé", flush=True)
 
-    # Agenda : un événement du téléphone doit apparaître sur l'accueil une fois l'accès accordé.
+    # Agenda : l'événement d'un agenda Google doit apparaître sur l'accueil, pas celui d'un agenda propre au téléphone.
     adb("shell", "am", "force-stop", APP)
-    sync = "?caller_is_syncadapter=true&account_name=essai&account_type=LOCAL"
-    adb("shell", f"content insert --uri 'content://com.android.calendar/calendars{sync}' --bind account_name:s:essai "
-        "--bind account_type:s:LOCAL --bind name:s:essai --bind calendar_displayName:s:essai --bind calendar_color:i:255 "
-        "--bind calendar_access_level:i:700 --bind ownerAccount:s:essai --bind visible:i:1 --bind sync_events:i:1")
-    found = re.search(rb"_id=(\d+)", adb("shell", "content query --uri content://com.android.calendar/calendars --projection _id --where \"name='essai'\""))
-    assert found, "Calendrier d'essai non créé"
-    now = int(adb("shell", "date", "+%s"))
-    adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1].decode()} "
-        f"--bind title:s:Karting --bind dtstart:l:{(now - 60) * 1000} --bind dtend:l:{(now + 1200) * 1000} --bind eventTimezone:s:UTC")
+
+    def add_event(kind, title):
+        sync = f"?caller_is_syncadapter=true&account_name=essai&account_type={kind}"
+        adb("shell", f"content insert --uri 'content://com.android.calendar/calendars{sync}' --bind account_name:s:essai "
+            f"--bind account_type:s:{kind} --bind name:s:{title} --bind calendar_displayName:s:essai --bind calendar_color:i:255 "
+            "--bind calendar_access_level:i:700 --bind ownerAccount:s:essai --bind visible:i:1 --bind sync_events:i:1")
+        found = re.search(rb"_id=(\d+)", adb("shell", f"content query --uri content://com.android.calendar/calendars --projection _id --where \"name='{title}'\""))
+        assert found, "Calendrier d'essai non créé"
+        now = int(adb("shell", "date", "+%s"))
+        adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1].decode()} "
+            f"--bind title:s:{title} --bind dtstart:l:{(now - 60) * 1000} --bind dtend:l:{(now + 1200) * 1000} --bind eventTimezone:s:UTC")
+
+    # Au réveil, le fournisseur d'agendas efface ceux des comptes inconnus : on le laisse finir.
+    adb("shell", "content query --uri content://com.android.calendar/calendars --projection _id")
+    time.sleep(10)
+    add_event("LOCAL", "Dentiste")
+    add_event("com.google", "Karting")
     launch()
-    tap(find("Connecter mon agenda"))
+    tap(find("Connecter Google Agenda"))
     shot("8-autorisation")
     tap(find("Allow", foreign=True))
     for _ in range(20):
@@ -268,6 +280,7 @@ def telephone():
         print([label(n) for n in screen()])
         print(adb("shell", "content query --uri content://com.android.calendar/events --projection title:dtstart:dtend:calendar_id", check=False).decode())
         sys.exit("L'événement n'apparaît pas")
+    assert not any("Dentiste" in label(n) for n in screen()), "Un agenda hors Google est affiché"
     print("Agenda lu", flush=True)
 
     # Météo : vraie recherche de ville et vrai relevé.

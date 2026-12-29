@@ -1,0 +1,112 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { Ouverture } from "./animations/Ouverture";
+import { animerLaPage } from "./animations/pages";
+import { useOuverture } from "./animations/reglage";
+import { GuideIphone } from "./composants/GuideIphone";
+import { Menu } from "./composants/Menu";
+import { ETAPES, TUILES } from "./donnees/themes";
+import { appliquerApparence } from "./outils/apparence";
+import { useJournal } from "./outils/journal";
+import {
+  allerAEtape,
+  BIBLIOTHEQUE,
+  CERCLE,
+  lieu,
+  ouvrir,
+  RACONTE,
+  rang,
+  REGLAGES,
+  tuileDe,
+  useNavigation,
+} from "./outils/navigation";
+import { Accueil } from "./pages/Accueil";
+import { Bibliotheque } from "./pages/Bibliotheque";
+import { Cercle } from "./pages/Cercle";
+import { PageDeTuile } from "./pages/PageDeTuile";
+import { Raconte, useRecit } from "./pages/Raconte";
+import { Reglages } from "./pages/Reglages";
+import { Tuiles } from "./pages/Tuiles";
+
+export function App() {
+  const j = useJournal(),
+    { accueil, page, courbe } = useNavigation(),
+    [recit, setRecit] = useRecit(),
+    { visible: ouvertureEnCours } = useOuverture(),
+    tuile = tuileDe(page);
+
+  // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte.
+  const vue = accueil ? "w" : page == null ? "h" : page == RACONTE && !recit ? "t" : undefined;
+  useLayoutEffect(() => appliquerApparence(j, vue), [j, vue]);
+  useAnimationDePage(accueil ? "accueil" : page + (courbe ? " courbe" : ""), rang({ accueil, page }));
+  useEffect(() => {
+    addEventListener("touchstart", debutDuGlissement, { passive: true });
+    addEventListener("touchend", finDuGlissement, { passive: true });
+    document.addEventListener("click", faireRebondir);
+    return () => {
+      removeEventListener("touchstart", debutDuGlissement);
+      removeEventListener("touchend", finDuGlissement);
+      document.removeEventListener("click", faireRebondir);
+    };
+  }, []);
+
+  return (
+    <>
+      {/* Rien n'est touchable ni lu derrière l'animation d'ouverture. */}
+      <main id="app" inert={ouvertureEnCours}>
+        {accueil ? (
+          <Accueil />
+        ) : page == null ? (
+          <Tuiles />
+        ) : page == RACONTE ? (
+          <Raconte recit={recit} setRecit={setRecit} />
+        ) : page == CERCLE ? (
+          <Cercle />
+        ) : page == BIBLIOTHEQUE ? (
+          <Bibliotheque />
+        ) : page == REGLAGES ? (
+          <Reglages />
+        ) : (
+          tuile && <PageDeTuile key={tuile.nom} tuile={tuile} />
+        )}
+      </main>
+      {!accueil && <Menu />}
+      <Ouverture />
+      <GuideIphone />
+    </>
+  );
+}
+
+function useAnimationDePage(vue: string, place: number) {
+  const avant = useRef({ vue, place });
+  useLayoutEffect(() => {
+    if (vue != avant.current.vue) animerLaPage(place < avant.current.place ? -1 : 1);
+    avant.current = { vue, place };
+  }, [vue, place]);
+}
+
+/* Glisser le doigt passe à la tuile voisine. */
+let depart: { x: number; y: number } | null = null;
+function debutDuGlissement(e: TouchEvent) {
+  const { clientX: x, clientY: y } = e.touches[0];
+  depart = (e.target as Element).closest("input,textarea,nav") ? null : { x, y };
+}
+function finDuGlissement(e: TouchEvent) {
+  const { page, etape } = lieu(),
+    place = TUILES.findIndex(t => t.nom == page),
+    { clientX, clientY } = e.changedTouches[0];
+  if (!depart || place < 0) return;
+  const dx = clientX - depart.x;
+  if (Math.abs(dx) < 80 || Math.abs(clientY - depart.y) > 50) return;
+  const voisine = place + (dx < 0 ? 1 : -1);
+  if (!TUILES[voisine]) return;
+  if (etape != null && voisine < ETAPES.length) allerAEtape(voisine);
+  else ouvrir(TUILES[voisine].nom);
+}
+
+/** Le bouton touché rebondit, puis redevient normal. */
+function faireRebondir(e: MouseEvent) {
+  const bouton = (e.target as Element).closest("button");
+  if (!e.detail || !bouton) return;
+  bouton.classList.add("pop");
+  setTimeout(() => bouton.classList.remove("pop"), 500);
+}

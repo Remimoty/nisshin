@@ -1,0 +1,236 @@
+import type { CSSProperties, PointerEvent } from "react";
+import { Choix } from "../composants/Base";
+import { Evolution } from "../composants/Evolution";
+import { MESURES, type Mesure } from "../donnees/statistiques";
+import type { Theme } from "../donnees/themes";
+import { arrondi, decaler, jourEtMois } from "../outils/dates";
+import { reponses, useJournal } from "../outils/journal";
+import { frEn, langue, tr } from "../outils/langue";
+import { useGarde } from "../outils/magasin";
+import { useNavigation } from "../outils/navigation";
+
+interface Point {
+  date: string;
+  valeur: number | null;
+}
+type Rempli = Point & { valeur: number };
+const estRempli = (p: Point): p is Rempli => p.valeur != null;
+
+function moyenne(points: Point[]) {
+  const remplis = points.filter(estRempli);
+  return remplis.length ? remplis.reduce((somme, p) => somme + p.valeur, 0) / remplis.length : null;
+}
+
+/** Un thème sur 14 ou 30 jours : chiffre clé, dessin, puis le détail en tableau. */
+export function Statistiques({ theme }: { theme: Theme }) {
+  const j = useJournal(),
+    { jour } = useNavigation(),
+    [duree, setDuree] = useGarde("duree des courbes", 14),
+    [choisi, setChoisi] = useGarde<string | null>("jour lu", null),
+    mesure = MESURES[theme.id],
+    ouiNon = mesure.forme == "ouiNon";
+  // La période, précédée d'une autre de même longueur pour comparer.
+  const tous: Point[] = Array.from({ length: duree * 2 }, (_, i) => {
+      const date = decaler(jour, i - duree * 2 + 1);
+      return { date, valeur: mesure.lire(reponses(j, date, theme.id), date, j) };
+    }),
+    points = tous.slice(duree),
+    remplis = points.filter(estRempli),
+    enMoyenne = moyenne(points);
+  const dire = (v: number) => (ouiNon ? tr(v ? "Oui" : "Non") : arrondi(v).toLocaleString(langue()));
+  const changerDuree = (n: number) => {
+    setDuree(n);
+    setChoisi(null);
+  };
+  return (
+    <>
+      <h3>{tr(mesure.titre)}</h3>
+      <Choix
+        options={[14, 30].map(n => [n, frEn(n + " jours", n + " days")] as const)}
+        valeur={duree}
+        choisir={changerDuree}
+      />
+      {enMoyenne == null ? (
+        <p>{tr("Rien à afficher. Remplis une journée et reviens.")}</p>
+      ) : (
+        <>
+          <div className="figure">
+            <b>{ouiNon ? `${remplis.filter(p => p.valeur).length}/${remplis.length}` : dire(enMoyenne)}</b>
+            <div>
+              <small>
+                {tr(ouiNon ? "jours réussis, parmi les jours remplis" : "en moyenne, sur les jours remplis")}
+              </small>
+              {!ouiNon && (
+                <Evolution
+                  valeur={arrondi(enMoyenne)}
+                  avant={moyenne(tous.slice(0, duree))}
+                  sens={mesure.sens ?? 1}
+                  afficher={dire}
+                  suite={frEn(` vs les ${duree} jours d'avant`, ` vs previous ${duree} days`)}
+                />
+              )}
+            </div>
+          </div>
+          <Dessin
+            mesure={mesure}
+            points={points}
+            choisi={points.find(p => p.date == choisi) ?? remplis.at(-1)!}
+            choisir={setChoisi}
+            enMoyenne={enMoyenne}
+            dire={dire}
+          />
+          <details>
+            <summary>{tr("Voir les chiffres")}</summary>
+            <table>
+              <tbody>
+                {remplis.toReversed().map(p => (
+                  <tr key={p.date}>
+                    <td>{jourEtMois(p.date)}</td>
+                    <td>{dire(p.valeur)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </>
+      )}
+    </>
+  );
+}
+
+// Repère du dessin : 320 de large, 170 de haut.
+const LARGEUR = 320,
+  HAUT = 22,
+  BAS = 142;
+
+/** Bornes de l'axe vertical. */
+function bornes({ forme }: Mesure, valeurs: number[]) {
+  if (forme == "note") return [0, 10];
+  if (forme == "ouiNon") return [0, 1];
+  if (forme == "poids") return [Math.floor(Math.min(...valeurs)) - 1, Math.ceil(Math.max(...valeurs)) + 1];
+  return [0, Math.max(1, ...valeurs) * 1.1];
+}
+
+interface ProprietesDuDessin {
+  mesure: Mesure;
+  points: Point[];
+  choisi: Point;
+  choisir: (date: string) => void;
+  enMoyenne: number;
+  dire: (v: number) => string;
+}
+function Dessin({ mesure, points, choisi, choisir, enMoyenne, dire }: ProprietesDuDessin) {
+  const { forme, titre } = mesure,
+    ouiNon = forme == "ouiNon",
+    courbe = forme == "note" || forme == "poids",
+    remplis = points.filter(estRempli),
+    pas = LARGEUR / points.length,
+    [bas, haut] = bornes(
+      mesure,
+      remplis.map(p => p.valeur),
+    ),
+    x = (i: number) => (i + 0.5) * pas,
+    y = (v: number) => BAS - ((v - bas) / (haut - bas)) * (BAS - HAUT),
+    hautDuCurseur = ouiNon ? 98 : HAUT - 8,
+    yMoyenne = y(enMoyenne);
+  // Toucher ou glisser sur le dessin lit la valeur du jour.
+  const viser = (e: PointerEvent<SVGSVGElement>) => {
+    const cadre = e.currentTarget.getBoundingClientRect(),
+      i = Math.floor(((e.clientX - cadre.left) / cadre.width) * points.length);
+    choisir(points[Math.max(0, Math.min(points.length - 1, i))].date);
+  };
+  return (
+    <>
+      <svg
+        className="stats"
+        viewBox={ouiNon ? `0 92 ${LARGEUR} 78` : `0 0 ${LARGEUR} 170`}
+        role="img"
+        aria-label={tr(titre)}
+        onPointerDown={viser}
+        onPointerMove={viser}
+      >
+        <path d={`M0 ${BAS}H${LARGEUR}`} className="axis" />
+        {forme == "note" && <path d={`M0 ${y(5)}H${LARGEUR}M0 ${y(10)}H${LARGEUR}`} className="axis" />}
+        <rect
+          className="cursor"
+          x={points.indexOf(choisi) * pas}
+          y={hautDuCurseur}
+          width={pas}
+          height={BAS - hautDuCurseur}
+          rx="6"
+        />
+        {points.map((point, i) => {
+          const actif = point == choisi ? " on" : "";
+          if (!estRempli(point))
+            return <circle key={point.date} cx={x(i)} cy={BAS - 4} r="1.4" className={"none" + actif} />;
+          if (courbe) return null;
+          return ouiNon ? (
+            <circle
+              key={point.date}
+              cx={x(i)}
+              cy={BAS - 24}
+              r={Math.min(8, pas * 0.38)}
+              className={(point.valeur ? "dot" : "miss") + actif}
+            />
+          ) : (
+            <path
+              key={point.date}
+              className={"column" + actif}
+              style={{ "--i": i } as CSSProperties}
+              d={colonne(x(i), Math.max(2, BAS - y(point.valeur)), Math.min(24, pas - 4))}
+            />
+          );
+        })}
+        {courbe && (
+          <Courbe
+            points={points.flatMap((p, i) => (estRempli(p) ? [[x(i), y(p.valeur)] as const] : []))}
+            petits={points.length > 14}
+          />
+        )}
+        {!ouiNon && remplis.length > 1 && (
+          <>
+            <path d={`M0 ${yMoyenne}H${LARGEUR}`} className="mean" />
+            <text x={LARGEUR} y="9" textAnchor="end">
+              {frEn("- - moyenne ", "- - average ") + dire(enMoyenne)}
+            </text>
+          </>
+        )}
+        <text x="0" y="161" textAnchor="start">
+          {jourEtMois(points[0].date)}
+        </text>
+        <text x={x(Math.floor(points.length / 2))} y="161" textAnchor="middle">
+          {jourEtMois(points[Math.floor(points.length / 2)].date)}
+        </text>
+        <text x={LARGEUR} y="161" textAnchor="end">
+          {jourEtMois(points.at(-1)!.date)}
+        </text>
+      </svg>
+      <p className="readout">
+        <span>{jourEtMois(choisi.date)}</span>
+        <b>{choisi.valeur == null ? frEn("non rempli", "not filled in") : dire(choisi.valeur)}</b>
+      </p>
+    </>
+  );
+}
+
+/** Tracé d'une colonne aux coins du haut arrondis, posée sur l'axe. */
+function colonne(centre: number, hauteur: number, largeur: number) {
+  const coin = Math.min(4, hauteur, largeur / 2);
+  return (
+    `M${centre - largeur / 2} ${BAS}v${coin - hauteur}q0 ${-coin} ${coin} ${-coin}` +
+    `h${largeur - 2 * coin}q${coin} 0 ${coin} ${coin}v${hauteur - coin}z`
+  );
+}
+
+function Courbe({ points, petits }: { points: (readonly [number, number])[]; petits: boolean }) {
+  const trace = "M" + points.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L");
+  return (
+    <>
+      <path className="area" d={`${trace}L${points.at(-1)![0]} ${BAS}L${points[0][0]} ${BAS}z`} />
+      <path className="curve" d={trace} pathLength={1} />
+      {points.map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r={petits ? 2 : 4.5} className={petits ? "dot small" : "dot"} />
+      ))}
+    </>
+  );
+}

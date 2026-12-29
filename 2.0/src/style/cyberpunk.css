@@ -1,0 +1,95 @@
+/* Cyberpunk : grille néon et tuiles à coin coupé. */
+[data-s="cyber"] {
+  --bg: #07060f;
+  --ink: #eafcff;
+  --soft: #9fb3d1;
+  --glass: #0d0c1c;
+  --edge: #2b3560;
+  --sun: #ff2a6d;
+  --dawn: #fcee0a;
+}
+[data-s="cyber"][data-f=""] {
+  font-family: "Space Grotesk", sans-serif;
+}
+[data-s="cyber"][data-f=""] :is(h1, h3, .tile span) {
+  font-family: "Clash Display", "Space Grotesk", sans-serif;
+}
+[data-s="cyber"]:before {
+  left: 0;
+  right: 0;
+  filter: none;
+  background:
+    radial-gradient(circle at 15% 20%, #ff2a6d33, transparent 38%),
+    radial-gradient(circle at 90% 70%, #00e5ff2e, transparent 42%),
+    repeating-linear-gradient(#00e5ff14 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(90deg, #00e5ff14 0 1px, transparent 1px 34px);
+}
+[data-s="cyber"]:after {
+  opacity: 0.16;
+  background: repeating-linear-gradient(#000 0 1px, transparent 1px 3px);
+  mix-blend-mode: normal;
+}
+[data-s="cyber"] :is(.tile, .panel) {
+  --cut: 16px;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  background:
+    linear-gradient(-45deg, var(--c) calc(var(--cut) * 0.707 + 2px), transparent calc(var(--cut) * 0.707 + 2.5px)),
+    linear-gradient(160deg, color-mix(in srgb, var(--c) 20%, transparent), transparent 90px), var(--glass);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+[data-s="cyber"] .tile svg {
+  background: none;
+  filter: drop-shadow(0 0 5px var(--c));
+}
+[data-s="cyber"] :is(.btn, .chip, input, textarea, .box, .cover, nav, nav button) {
+  border-radius: 2px;
+}
+[data-s="cyber"] :is(h1, h3, .tile span) {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+[data-s="cyber"] nav button.on {
+  color: #00e5ff;
+  box-shadow: inset 0 -2px #00e5ff;
+}
+[data-s="cyber"] :is(.chip.on, .on .box, .btn.start, .grid .tile.end) {
+  color: #07060f;
+  font-weight: 500;
+}
+[data-s="cyber"] .grid .tile.end {
+  background: var(--c);
+  filter: none;
+}
+[data-s="cyber"] .grid .tile.end :is(svg, span) {
+  stroke: #07060f;
+  filter: none;
+}
+[data-s="cyber"] .tile.end span:after {
+  color: inherit;
+}
+body[data-m="light"][data-s="cyber"] {
+  --bg: #f3efc4;
+  --ink: #14121f;
+  --soft: #4f4a63;
+  --glass: #fffef0;
+  --edge: #bdb88a;
+}
+body[data-m="light"][data-s="cyber"] .tile:not(.end) svg {
+  stroke: color-mix(in srgb, var(--c) 55%, #000);
+  filter: none;
+}
+body[data-m="light"][data-s="cyber"] .grid .tile.end {
+  color: #07060f;
+  background: var(--c);
+}
+body[data-m="light"][data-s="cyber"] :is(.tile:not(.end), .panel) {
+  background:
+    linear-gradient(-45deg, var(--c) calc(var(--cut) * 0.707 + 2px), transparent calc(var(--cut) * 0.707 + 2.5px)),
+    var(--glass);
+  box-shadow: none;
+}
+body[data-m="light"][data-s="cyber"] nav button.on {
+  color: var(--ink);
+}

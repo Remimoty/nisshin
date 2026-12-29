@@ -2620,7 +2620,7 @@ Choisir ma ville|Choose my city
 Météo indisponible|Weather unavailable
 Météo en cours…|Loading weather…
 Agenda|Calendar
-Connecter mon agenda|Connect my calendar
+Connecter Google Agenda|Connect Google Calendar
 Agenda illisible|Can't read the calendar
 Plus rien aujourd'hui|Nothing left today
 Rien de prévu aujourd'hui|Nothing planned today
@@ -2631,8 +2631,10 @@ Chercher|Search
 Recherche…|Searching…
 Aucune ville trouvée.|No city found.
 Pas de connexion. Réessaie plus tard.|No connection. Try again later.
-Agenda du téléphone|Phone calendar
-✓ Connecté. Les agendas masqués dans ton appli d'agenda n'apparaissent pas ici.|✓ Connected. Calendars hidden in your calendar app don't show here.
+Google Agenda|Google Calendar
+Aucun agenda Google ici|No Google calendar here
+Aucun agenda Google affiché sur ce téléphone. Ajoute ton compte Google dans les réglages d'Android, puis ouvre l'appli Google Agenda une fois.|No Google calendar shown on this phone. Add your Google account in Android settings, then open the Google Calendar app once.
+✓ Connecté à Google Agenda. Les agendas que tu y masques n'apparaissent pas ici.|✓ Connected to Google Calendar. Calendars you hide there don't show here.
 Lu sur ton téléphone seulement, jamais modifié ni envoyé.|Read on your phone only, never changed or sent.
 Famille proche|Close family
 Famille éloignée|Extended family
@@ -5238,7 +5240,7 @@ Aloof|adj.|Distant and not friendly.`;
         }
       }
       // ===== 9. Météo, agenda et page d’accueil =====
-      /* Météo réelle (Open-Meteo, pour la ville choisie) et agenda du téléphone. */
+      /* Météo réelle (Open-Meteo, pour la ville choisie) et Google Agenda, lu dans le téléphone. */
       const SKY = [
         [[0, 1], "Soleil", "Ciel dégagé"],
         [[2], "Nuage", "Éclaircies"],
@@ -5358,11 +5360,11 @@ Aloof|adj.|Distant and not friendly.`;
           return;
         }
         if (a.etat == "permission") {
-          btn("chip", "Connecter mon agenda", p, 0, () => phone.autoriserAgenda());
+          btn("chip", "Connecter Google Agenda", p, 0, () => phone.autoriserAgenda());
           return;
         }
         if (a.etat != "ok") {
-          el("small", 0, "Agenda illisible", p);
+          el("small", 0, a.etat == "aucun" ? "Aucun agenda Google ici" : "Agenda illisible", p);
           return;
         }
         const now = Date.now(),
@@ -5452,20 +5454,22 @@ Aloof|adj.|Distant and not friendly.`;
         a.rel = "noopener";
         a.style.color = "inherit";
         if (!phone) return;
-        el("h3", 0, "Agenda du téléphone", p);
+        el("h3", 0, "Google Agenda", p);
         const g = readAgenda();
         seen = agendaNow();
-        if (g?.etat == "permission") btn("btn", "Connecter mon agenda", p, 0, () => phone.autoriserAgenda());
+        if (g?.etat == "permission") btn("btn", "Connecter Google Agenda", p, 0, () => phone.autoriserAgenda());
         el(
           "p",
           0,
           !g
             ? "Agenda illisible"
             : g.etat == "ok"
-              ? "✓ Connecté. Les agendas masqués dans ton appli d'agenda n'apparaissent pas ici."
+              ? "✓ Connecté à Google Agenda. Les agendas que tu y masques n'apparaissent pas ici."
               : g.etat == "permission"
                 ? "Lu sur ton téléphone seulement, jamais modifié ni envoyé."
-                : "Agenda illisible",
+                : g.etat == "aucun"
+                  ? "Aucun agenda Google affiché sur ce téléphone. Ajoute ton compte Google dans les réglages d'Android, puis ouvre l'appli Google Agenda une fois."
+                  : "Agenda illisible",
           p,
         );
       }
@@ -5539,7 +5543,7 @@ Aloof|adj.|Distant and not friendly.`;
           ["Formes", ["Angles", "Couleur des bordures", "Épaisseur des bordures", "Opacité des tuiles", "Sélection"]],
           ["Musique", ["Ma playlist", "Bouton musique"]],
           ["Langue", ["Langue de l'application"]],
-          [phone ? "Météo et agenda" : "Météo", ["Ville pour la météo", "Agenda du téléphone"]],
+          [phone ? "Météo et agenda" : "Météo", ["Ville pour la météo", "Google Agenda"]],
           ["Protection", ["Verrou de l'app", "Applis récentes"]],
           [
             "Sauvegarde",
@@ -6365,7 +6369,13 @@ Aloof|adj.|Distant and not friendly.`;
         }
         if (page == SETTINGS_PAGE && !intro && !document.activeElement?.matches("input,textarea")) draw();
       }
-      addEventListener("visibilitychange", () => (document.hidden ? sendCopy() : phone || revenir()));
+      const openedOn = today();
+      addEventListener("visibilitychange", () => {
+        if (document.hidden) sendCopy();
+        // Rouverte le lendemain sans avoir été fermée : repartir sur le bon jour. L'app Android le fait d'elle-même.
+        else if (!phone && today() != openedOn) location.reload();
+        else if (!phone) revenir();
+      });
       // Sans l'app Android, la copie est un fichier à garder soi-même : feuille de partage, sinon téléchargement.
       async function saveFile() {
         const file = new File([JSON.stringify(db)], "nisshin-sauvegarde.json", { type: "application/json" });
