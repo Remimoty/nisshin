@@ -706,9 +706,6 @@ C'est parti|Let's go
 Tout est facultatif, et se change dans les réglages.|Everything is optional, and can be changed in the settings.
 Ambiance|Mood
 Mélancolie|Melancholy
-Combat|Battle
 Nocturne|Night
-Aube|Dawn
-Jardin|Garden
-Brume|Mist
 Jouée en direct par ton téléphone : les notes changent à chaque fois, elle ne tourne jamais en boucle.|Played live by your phone: the notes change every time, it never loops.
+Aurore|Aurora

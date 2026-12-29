@@ -3,7 +3,7 @@ import { frEn } from "../outils/langue";
 import { creerMagasin } from "../outils/magasin";
 import { brancher, DANS_L_APP } from "../outils/telephone";
 import { creerInstruments } from "./instruments";
-import { MORCEAUX } from "./morceaux";
+import { interpreter, MORCEAUX } from "./morceaux";
 import { allumer, eteindreDans } from "./sortie";
 
 const musique = creerMagasin({
@@ -31,10 +31,10 @@ function faireEntrer() {
     // Évite toute saturation quand plusieurs notes se superposent.
     limite = son.createDynamicsCompressor();
   volume.gain.setValueAtTime(0, son.currentTime);
-  volume.gain.linearRampToValueAtTime(morceau.volume ?? 1, son.currentTime + ENTREE);
+  volume.gain.linearRampToValueAtTime(morceau.volume, son.currentTime + ENTREE);
   volume.connect(limite).connect(son.destination);
   const instruments = creerInstruments(son, volume),
-    jouerJusqua = morceau.jouer(instruments, son.currentTime),
+    jouerJusqua = interpreter(morceau, instruments, son.currentTime),
     // Quelques secondes d'avance : un téléphone occupé ne crée pas de trou.
     avancer = () => jouerJusqua(son.currentTime + 4),
     rythme = setInterval(avancer, 1000);
