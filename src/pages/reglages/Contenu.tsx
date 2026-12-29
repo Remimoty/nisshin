@@ -13,7 +13,7 @@ import {
   type Morceau,
   type Niveau,
 } from "../../outils/panneaux";
-import { Bascule, Famille, Segment } from "./Menu";
+import { Bascule, Famille, Rangee, Segment } from "./Menu";
 
 const PAGES: [Morceau, string][] = [
     ["habitudes", "Habitudes"],
@@ -36,6 +36,7 @@ const regler = (cle: string, valeur: Niveau) =>
 
 /** Ce que l'app montre, du plus simple au plus complet. */
 export function Contenu() {
+  const j = useJournal();
   return (
     <>
       <Famille nom="Mon Nisshin">
@@ -49,6 +50,22 @@ export function Contenu() {
       </Famille>
       <Famille nom="Mes pages">
         <Morceaux liste={PAGES} />
+        {montre(j, "cercle") && (
+          <Rangee nom="Prénoms sur la carte du Cercle">
+            <Segment
+              options={[
+                ["", "Selon le zoom"],
+                ["1", "Toujours tous"],
+              ]}
+              valeur={j.noms ?? ""}
+              choisir={noms =>
+                modifier(j => {
+                  j.noms = noms;
+                })
+              }
+            />
+          </Rangee>
+        )}
       </Famille>
       <Famille nom="Page d’accueil">
         <Morceaux liste={ACCUEIL} />

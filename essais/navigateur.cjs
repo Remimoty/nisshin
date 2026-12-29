@@ -350,6 +350,37 @@ function faireUnZip(fichiers) {
     await page.click('text="Annuler"');
     assert.equal(await noms(), "Paul,Léa");
     await page.context().close();
+
+    // Beaucoup de monde : aucune bulle n'en couvre une autre, et de loin seuls les prénoms importants sont écrits.
+    const liens = ["Famille proche", "Famille éloignée", "Meilleurs amis", "Amis proches", "Amis", "Connaissances"],
+      foule = Array.from({ length: 80 }, (_, i) => ({
+        name: "Personne " + i,
+        rel: liens[(i * i) % 6],
+        prio: i % 9 ? 1 + (i % 2) : 3,
+      })),
+      grande = await ouvrir({ reducedMotion: "reduce" }, { ...journal, people: foule });
+    await grande.click(".start");
+    await grande.click('[aria-label="Cercle"]');
+    await grande.locator('[aria-label^="Personne 79,"]').waitFor({ state: "attached" });
+    const chocs = () =>
+      grande.evaluate(() => {
+        const boites = [...document.querySelectorAll(".node:not(.ghost) .base")].map(b => b.getBoundingClientRect());
+        return boites.filter((a, i) =>
+          boites.some(
+            (b, k) =>
+              k > i &&
+              Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) <
+                (a.width + b.width) / 2 - 1,
+          ),
+        ).length;
+      });
+    assert.equal(await chocs(), 0);
+    const ecrits = () => grande.locator(".node:not(.ghost) .cap").count();
+    assert.equal(await ecrits(), foule.filter(p => p.prio == 3).length);
+    await grande.click('[aria-label="Zoomer"]');
+    await grande.click('[aria-label="Zoomer"]');
+    assert.equal(await ecrits(), foule.length);
+    await grande.context().close();
   }
 
   /** La bibliothèque lit le ZIP de Letterboxd sans qu'on l'ouvre, et les séries se cochent. */

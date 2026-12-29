@@ -408,7 +408,7 @@ export const RETOURS_A_LA_LIGNE: Record<string, string[]> = {
 };
 
 /** Un champ, son thème, et le champ dont il dépend éventuellement. */
-export interface ChampSitue {
+interface ChampSitue {
   theme: Theme;
   champ: Champ;
   parent?: Champ;

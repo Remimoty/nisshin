@@ -15,6 +15,8 @@ export interface Place {
   y: number;
   /** 1 : taille normale. */
   taille: number;
+  /** Épaisseur de son lien, de 1 à moins : beaucoup de monde demande des liens fins. */
+  finesse: number;
 }
 
 /** Taille de bulle pour chaque priorité, de 1 (petite) à 3 (grande). */
@@ -30,6 +32,65 @@ const PREMIER_RANG = 134,
 /** Un écran de téléphone est plus haut que large : la carte aussi. */
 export const ETIREMENT = 1.32;
 
+/** Au-delà de ce nombre, les liens s'affinent. */
+const DU_MONDE = 20,
+  /** Air laissé entre deux bulles : elles flottent un peu, chacune à sa façon. */
+  AIR = 7;
+
+/** La place que prend une bulle avec son prénom, autour de son centre. */
+function boite({ personne, taille }: Place) {
+  const bulle = 29 * taille;
+  if (!personne) return { cote: bulle + AIR / 2, haut: bulle + AIR / 2, bas: bulle + (taille < 1 ? AIR / 2 : 32) };
+  return {
+    cote: Math.max(bulle, Math.min(11, personne.name.length) * 3.9) + AIR / 2,
+    haut: bulle + AIR / 2,
+    bas: 29 * taille + 17 + AIR / 2,
+  };
+}
+
+/** Écarte les bulles qui se touchent, sans les sortir de leur quartier : la plus lointaine s'éloigne le plus. */
+function desserrer(places: Place[]) {
+  const boites = places.map(boite),
+    /** « Moi », au centre, repousse tout le monde. */
+    centre = { cote: 62, haut: 62, bas: 62 };
+  for (let tour = 0; tour < 160; tour++) {
+    let serre = false;
+    places.forEach((a, i) => {
+      const A = boites[i];
+      for (let k = i + 1; k < places.length; k++) {
+        const b = places[k],
+          B = boites[k],
+          dx = b.x - a.x,
+          dy = b.y - a.y,
+          surX = A.cote + B.cote - Math.abs(dx),
+          surY = (dy > 0 ? A.bas + B.haut : A.haut + B.bas) - Math.abs(dy);
+        if (surX <= 0.5 || surY <= 0.5) continue;
+        serre = true;
+        const loinA = Math.hypot(a.x, a.y),
+          partB = Math.hypot(b.x, b.y) >= loinA ? 0.65 : 0.35;
+        // Du côté où il y a le moins à pousser.
+        if (surX < surY) {
+          const sens = dx < 0 ? -1 : 1;
+          a.x -= sens * surX * (1 - partB);
+          b.x += sens * surX * partB;
+        } else {
+          const sens = dy < 0 ? -1 : 1;
+          a.y -= sens * surY * (1 - partB);
+          b.y += sens * surY * partB;
+        }
+      }
+      const rayon = Math.hypot(a.x, a.y),
+        minimum = centre.cote + A.haut + 14;
+      if (rayon < minimum) {
+        a.x *= minimum / rayon;
+        a.y *= minimum / rayon;
+      }
+    });
+    if (!serre) break;
+  }
+  return places;
+}
+
 /** seul : ne montrer que ce lien. */
 export function tracerLePlan(personnes: Personne[], seul: string | null): Place[] {
   const quartiers = LIENS.filter(lien =>
@@ -42,9 +103,17 @@ export function tracerLePlan(personnes: Personne[], seul: string | null): Place[
     // Un quartier peuplé prend plus de place, sans écraser les autres.
     poids = quartiers.map(({ membres }) => Math.max(1, membres.length) ** 0.75),
     total = poids.reduce((somme, p) => somme + p, 0),
+    montres = quartiers.reduce((somme, { membres }) => somme + membres.length, 0),
+    finesse = Math.min(1, Math.sqrt(DU_MONDE / Math.max(1, montres))),
     places: Place[] = [];
-  const poser = (place: Omit<Place, "x" | "y">, rayon: number) =>
-    places.push({ ...place, x: Math.cos(place.angle) * rayon, y: Math.sin(place.angle) * rayon * ETIREMENT });
+  /* Beaucoup de monde : des rangs plus serrés et une carte plus haute remplissent mieux le cadre ; desserrer() remet ensuite
+     l'air qu'il faut. */
+  const dense = montres > DU_MONDE,
+    entreRangs = dense ? 58 : ENTRE_RANGS,
+    largeur = dense ? 54 : LARGEUR,
+    etirement = dense ? 1.62 : ETIREMENT;
+  const poser = (place: Omit<Place, "x" | "y" | "finesse">, rayon: number) =>
+    places.push({ ...place, finesse, x: Math.cos(place.angle) * rayon, y: Math.sin(place.angle) * rayon * etirement });
 
   let debut = -Math.PI / 2;
   quartiers.forEach(({ lien, membres }, q) => {
@@ -52,10 +121,10 @@ export function tracerLePlan(personnes: Personne[], seul: string | null): Place[
     if (!membres.length) poser({ cle: lien + "|+", lien, angle: debut + ouverture / 2, taille: 1 }, PREMIER_RANG);
     let place = 0;
     for (let rang = 0; place < membres.length; rang++) {
-      const rayon = PREMIER_RANG + rang * ENTRE_RANGS,
+      const rayon = PREMIER_RANG + rang * entreRangs,
         // Au premier rang, une demi-place est gardée pour le « + ».
         reserve = rang ? 0 : 0.6,
-        capacite = Math.max(1, Math.floor((ouverture * rayon) / LARGEUR - reserve)),
+        capacite = Math.max(1, Math.floor((ouverture * rayon) / largeur - reserve)),
         ceRang = membres.slice(place, place + capacite),
         pas = ouverture / (ceRang.length + reserve);
       ceRang.forEach((personne, i) =>
@@ -79,5 +148,5 @@ export function tracerLePlan(personnes: Personne[], seul: string | null): Place[
     }
     debut += ouverture;
   });
-  return places;
+  return desserrer(places);
 }

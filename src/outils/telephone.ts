@@ -1,7 +1,7 @@
 import { creerMagasin } from "./magasin";
 
 /** Ce que l'app Android met à disposition de la page (classe Telephone de MainActivity.java). */
-export interface Telephone {
+interface Telephone {
   barres(rouge: number, vert: number, bleu: number, clair: boolean): void;
   agenda(): string;
   /** Les événements d'un jour « AAAA-MM-JJ ». */

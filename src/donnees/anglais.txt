@@ -456,7 +456,6 @@ Sans mot de passe, quiconque entre dans ton compte Google peut lire la copie.|Wi
 Note-le ailleurs : si tu l'oublies, la copie est perdue, personne ne pourra l'ouvrir.|Write it down elsewhere: if you forget it, the copy is lost and nobody can open it.
 Restaurer|Restore
 Sauvegarde illisible|Unreadable backup
-Choisir la date|Choose the date
 Confirmer l'effacement|Confirm clearing
 Réinitialiser la tuile|Reset this tile
 Effacer la note|Clear the rating
@@ -580,7 +579,6 @@ Lien avec moi|Link with me
 Ajouter quelqu’un|Add someone
 + Ajouter quelqu’un|+ Add someone
 Prénom ou surnom|First name or nickname
-Son rôle : mère, collègue, coach…|Their role: mother, colleague, coach…
 Son rôle|Their role
 Prénom|First name
 Écris un prénom.|Write a first name.
@@ -717,9 +715,6 @@ Cette image ne s'ouvre pas.|This image won't open.
 Terminés|Finished
 Chercher un titre|Search a title
 Tu as vu lesquelles ?|Which ones have you seen?
-100 séries parmi les plus connues. Touche celles que tu as vues, laisse les autres.|100 of the best-known series. Tap the ones you have seen, leave the others.
-Fermer la liste|Close the list
-Ouvrir la liste|Open the list
 Ouvre la page d'export, connecte-toi, puis touche « Export your data ». Reviens ici avec le fichier ZIP téléchargé, sans l'ouvrir.|Open the export page, sign in, then tap “Export your data”. Come back here with the downloaded ZIP file, without opening it.
 Dans Lexu, exporte ta bibliothèque en CSV, puis reviens ici avec le fichier.|In Lexu, export your library as CSV, then come back here with the file.
 Je ne trouve pas de liste de titres dans ce fichier.|I can't find a list of titles in this file.
@@ -739,7 +734,6 @@ Filtrer|Filter
 Trier par|Sort by
 Affiches par ligne|Posters per row
 Afficher les affiches|Show posters
-Les titres sont envoyés à Wikipédia pour trouver leur image. Rien d'autre.|Titles are sent to Wikipedia to find their picture. Nothing else.
 Rien avec ces filtres.|Nothing with these filters.
 Données fictives · revenir à mon journal|Sample data · back to my journal
 Choisir ma première habitude|Choose my first habit
@@ -777,7 +771,6 @@ plus|more
 Mère, collègue, coach…|Mother, colleague, coach…
 Je cherche les affiches…|Looking for posters…
 Pas de réseau : les affiches viendront plus tard.|No network: posters will come later.
-Wikipédia demande une petite pause. Je réessaie tout seul dans une minute.|Wikipedia asks for a short break. I will try again on my own in a minute.
 + Une à moi|+ My own
 Aujourd'hui|Today
 Ce que tu as déjà fait reste dans tes tableaux et ton calendrier.|What you have already done stays in your paintings and your calendar.
@@ -828,7 +821,6 @@ Android bloque encore les notifications de Nisshin.|Android still blocks Nisshin
 Autoriser|Allow
 Enlever ce rappel|Remove this reminder
 Heure du rappel|Reminder time
-Jamais si elle est déjà remplie. Rien de ton journal n'y apparaît.|Never if it is already filled in. Nothing from your journal appears in it.
 Me rappeler de noter ma journée|Remind me to write my day
 Mets l'app à jour pour avoir les rappels.|Update the app to get reminders.
 Certains téléphones retardent les rappels pour ménager la batterie.|Some phones delay reminders to save battery.
@@ -865,7 +857,6 @@ Ce que ça donnerait|What it would look like
 Mes bons moments|My good moments
 Mes proches|My loved ones
 Mes habitudes|My habits
-Mes projets et mes lectures|My projects and reading
 Une curiosité|A curiosity
 Trois par jour au plus. Journée déjà remplie : seuls un anniversaire ou le bilan du dimanche passent.|Three a day at most. Once the day is filled in, only a birthday or the Sunday review gets through.
 Les titres sont envoyés à des bibliothèques publiques pour trouver leur image. Rien d'autre.|Titles are sent to public libraries to find their picture. Nothing else.
@@ -897,3 +888,6 @@ Livres|Books
 Films|Films
 Séries|Series
 Effacer l'heure|Clear the time
+Prénoms sur la carte du Cercle|Names on the Circle map
+Selon le zoom|Depending on zoom
+Toujours tous|Always all

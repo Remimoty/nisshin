@@ -133,13 +133,24 @@ def launch():
     time.sleep(5)
 
 
+def show_everything():
+    """Un geste trop lent sur la page de bienvenue a pu choisir « Essentiel » : l'essai a besoin de toutes les pages."""
+    if any(label(n) == "Raconte" for n in screen()):
+        return
+    print("Des pages sont cachées : on remet « Complet »", flush=True)
+    tap(find("Réglages"))
+    tap(find("Contenu"))
+    tap(find("Complet"))
+    tap(find("Accueil"))
+
+
 def open_mental():
     # Si l'émulateur a relancé l'app entre-temps, elle revient à la page d'accueil : on recommence.
     for _ in range(3):
         tap(find("Commencer la journée"))
-        tile = find("Mental", 30, required=False)
-        if tile is not None:
-            return tap(tile)
+        if find("Mental", 30, required=False) is not None:
+            show_everything()
+            return tap(find("Mental"))
     sys.exit("La page des tuiles ne s'ouvre pas")
 
 
@@ -149,9 +160,14 @@ def leave_welcome():
         # Tout en bas : un bouton à moitié visible se toucherait sur la barre de gestes du téléphone. On glisse à
         # gauche des boutons, car un geste trop lent est pris pour un appui et changerait ici ce que l'app montre ; mais pas
         # tout au bord, qui appartient au geste Retour d'Android.
-        for _ in range(6):
-            adb("shell", "input", "swipe", "35", "950", "35", "250", "500")
-            time.sleep(1)
+        # Au clavier d'abord : aucun doigt, donc aucun appui.
+        adb("shell", "input keyevent 93 93 93 93 93 93")
+        time.sleep(3)
+        button = next((n for n in screen() if label(n) == "C'est parti"), None)
+        if button is None or button.get("bounds") == "[0,0][0,0]":
+            for _ in range(6):
+                adb("shell", "input", "swipe", "35", "950", "35", "250", "500")
+                time.sleep(1)
         time.sleep(3)
         if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
             adb("shell", "input", "keyevent", "BACK")

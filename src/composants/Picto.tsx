@@ -2,7 +2,11 @@ import { ANCIENS_EMOJIS, PICTOS } from "../donnees/pictos";
 import { Bouton } from "./Base";
 
 /** Le tracé d'un petit dessin, ou rien si c'est un emoji que l'app ne connaît pas. */
-export const traceDe = (nom: string | undefined) => PICTOS[ANCIENS_EMOJIS[nom ?? ""] ?? nom ?? ""];
+export function traceDe(nom = "") {
+  // Le nom vient du journal, donc peut-être d'une sauvegarde trafiquée : seulement nos propres dessins.
+  const cle = Object.hasOwn(ANCIENS_EMOJIS, nom) ? ANCIENS_EMOJIS[nom] : nom;
+  return Object.hasOwn(PICTOS, cle) ? PICTOS[cle] : undefined;
+}
 
 export function Picto({ nom }: { nom: string }) {
   const trace = traceDe(nom);

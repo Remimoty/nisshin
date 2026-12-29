@@ -4,7 +4,7 @@ import { enAnglais } from "./langue";
 
 /* Tri du récit par mots-clés, entièrement dans le téléphone. */
 
-export interface Phrase {
+interface Phrase {
   texte: string;
   theme: string;
 }
@@ -17,7 +17,7 @@ export interface Trouvaille {
   /** Décoché : l'information ne sera pas enregistrée. */
   garde: boolean;
 }
-export interface Evoquee {
+interface Evoquee {
   nom: string;
   comment: string;
   garde: boolean;

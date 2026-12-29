@@ -333,12 +333,16 @@ summary > small {
 }
 .rayons .chip {
   flex: none;
+  padding: 5px 10px;
+}
+.rayons .chips {
+  gap: 4px;
 }
 .rayons > button {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
+  width: 38px;
   height: 40px;
   padding: 0;
   border: 0;
@@ -402,4 +406,13 @@ summary > small {
   border: 0;
   background: var(--sun);
   color: #fff;
+}
+.musique > .btn {
+  margin-top: 12px;
+}
+@media (max-width: 370px) {
+  .rayons .chip {
+    padding: 5px 6px;
+    font-size: calc(14px * var(--fs, 1));
+  }
 }

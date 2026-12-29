@@ -1,7 +1,7 @@
 // Mots-clés de « Raconte » : ce que chaque mot remplit dans le journal.
 // Les phrases sont comparées en minuscules, sans accents ni apostrophes.
 
-export interface Regle {
+interface Regle {
   theme: string;
   motif: RegExp;
   champ: string | null;

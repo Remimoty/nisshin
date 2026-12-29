@@ -15,7 +15,7 @@ const suivant = (h: Habitude, q: number) => (part(h, q) >= 1 ? 0 : h.but ? q + (
 const dire = (n: number) => n.toLocaleString(langue());
 
 /** « 1,5 / 2 L » ou « 3 sur 5 cette semaine ». On ne dit jamais ce qui manque. */
-export function ouEnEst(j: Journal, h: Habitude, jour: string) {
+function ouEnEst(j: Journal, h: Habitude, jour: string) {
   const n = faitesCetteSemaine(j, h, jour),
     semaine =
       n >= h.fois ? tr("Semaine tenue") : frEn(`${n} sur ${h.fois} cette semaine`, `${n} of ${h.fois} this week`);
@@ -23,7 +23,7 @@ export function ouEnEst(j: Journal, h: Habitude, jour: string) {
 }
 
 /** Le rond d'une habitude : son contour se remplit avec ce qui est fait. */
-export function Rond({ habitude: h, jour }: { habitude: Habitude; jour: string }) {
+function Rond({ habitude: h, jour }: { habitude: Habitude; jour: string }) {
   const j = useJournal(),
     q = quantite(j, h, jour),
     fait = faite(j, h, jour);
