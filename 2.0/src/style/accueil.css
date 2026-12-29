@@ -20,6 +20,11 @@
 .home .chips {
   justify-content: center;
 }
+.home .panel .exemple {
+  margin-top: 4px;
+  color: var(--soft);
+  font-style: italic;
+}
 .sky {
   display: flex;
   gap: 8px;

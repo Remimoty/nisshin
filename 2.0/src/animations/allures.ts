@@ -177,7 +177,7 @@ function organique(ressorts: Ressorts[], versLaCarte: (pixels: number) => number
 }
 
 /** Jarvis : des liens faits de particules qui filent vers la personne, et des viseurs qui tournent autour d'elle. */
-const FLUX = 16;
+const FLUX = 11;
 const jarvis = (ressorts: Ressorts[], versLaCarte: (pixels: number) => number, limites: Limites): Allure => ({
   placer(e, place, i, t, recents) {
     const { arrivee, dx, dy } = ressorts[i],
@@ -200,15 +200,15 @@ const jarvis = (ressorts: Ressorts[], versLaCarte: (pixels: number) => number, l
     let viseur = "";
     const rayon = choisi ? 32 : 28;
     // Trois arcs de grains tournent autour de la personne…
-    for (let n = 0; n < 33; n++) {
+    for (let n = 0; n < 24; n++) {
       const [x, y] = surOrbite(
-        t * 0.9 + i + Math.floor(n / 11) * 2.09 + (n % 11) * 0.12,
+        t * 0.9 + i + Math.floor(n / 8) * 2.09 + (n % 8) * 0.16,
         rayon + 1.6 * (hasard(n) - 0.5),
       );
       viseur += point(x, y);
     }
     // … et quelques-uns en sens inverse, un peu plus loin.
-    for (let n = 0; n < 7; n++) {
+    for (let n = 0; n < 4; n++) {
       const [x, y] = surOrbite(n * 0.7 - t * (0.5 + hasard(n)), rayon + 3 + 5 * hasard(n + i));
       viseur += point(x, y);
     }

@@ -33,8 +33,8 @@ const VOLUMES: ((i: number, n: number) => Point3)[] = [
   },
 ];
 /** Secondes passées dans chaque volume, dont le temps de la métamorphose. */
-const TENUE = 5,
-  PASSAGE = 1.6;
+const TENUE = 2.6,
+  PASSAGE = 1;
 const adoucir = (x: number) => x * x * (3 - 2 * x);
 
 export function creerNuage(n: number) {
@@ -52,7 +52,7 @@ export function creerNuage(n: number) {
     for (let i = 0; i < n; i++) {
       const alea = hasard(i),
         // Les particules ne partent pas toutes ensemble.
-        k = adoucir(Math.max(0, Math.min(1, (passage - alea * 0.6) / (PASSAGE - 0.6)))),
+        k = adoucir(Math.max(0, Math.min(1, (passage - alea * 0.4) / (PASSAGE - 0.4)))),
         trouble = 0.35 * Math.sin(k * Math.PI),
         pointe = force * (0.25 + 0.75 * alea) * (0.5 + 0.5 * Math.sin(i * 0.7 + t * 9)),
         loin = rayon * (1 + 0.03 * Math.sin(t * 2 + i) + pointe * 0.6 + eclat * (0.4 + 1.3 * alea) + trouble * alea),

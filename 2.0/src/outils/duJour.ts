@@ -55,8 +55,8 @@ export function oeuvreDuJour(jour: string): OeuvreDuJour {
 }
 
 export function motDuJour(jour: string) {
-  const [mot, nature, sens] = duJour(mots(), jour);
-  return { mot, nature, sens };
+  const [mot, nature, sens, exemple] = duJour(mots(), jour);
+  return { mot, nature, sens, exemple };
 }
 
 /** Nombre tiré d'un texte, toujours le même pour le même texte (FNV-1a). */

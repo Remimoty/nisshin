@@ -18,7 +18,7 @@ function accorderBarres() {
 
 /**
  * Reporte les réglages d'apparence sur la page, où le CSS les lit : data-s = style, data-m = mode, data-p = palette,
- * data-f = police, data-r = angles, data-b = côté des bordures, data-v = vue (w accueil, h tuiles, t raconte).
+ * data-f = police, data-r = angles, data-b = côté des bordures, data-a = mouvements, data-v = vue (w accueil, h tuiles, t raconte).
  */
 export function appliquerApparence(j: Journal, vue: string | undefined) {
   const { style, dataset } = document.body;
@@ -30,6 +30,7 @@ export function appliquerApparence(j: Journal, vue: string | undefined) {
     m: j.skin == "papier" ? "light" : (j.mode ?? ""),
     p: j.pal ?? "",
     b: j.side ?? "",
+    a: j.mouv || "organique",
   });
   if (vue) dataset.v = vue;
   else delete dataset.v;
@@ -45,6 +46,8 @@ export function appliquerApparence(j: Journal, vue: string | undefined) {
   mesure("op", n => n + "%");
   mesure("fs", n => String(n / 100));
   mesure("fw", String);
+
+  document.body.toggleAttribute("data-sans-trait", j.bw === 0);
 
   const unique = couleurUnique(j);
   document.body.toggleAttribute("data-inv", !!j.inv);

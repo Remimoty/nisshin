@@ -146,11 +146,11 @@ export function Carte({ personnes, selection, changer }: Proprietes) {
             ))}
             <g className="me" {...bouton(tr("Tout mon cercle"), toutMontrer)}>
               <circle r="46" className="base" />
-              {mouvement == "jarvis" && <Nuage nombre={130} rayon={70} grain={1.2} />}
+              {mouvement == "jarvis" && <Nuage nombre={70} rayon={70} grain={1.2} />}
               {mouvement == "encre" ? (
                 <Enso rayon={40} />
               ) : mouvement == "jarvis" ? (
-                <AnneauxDeGrains rayon={44} grain={1.2} />
+                <AnneauxDeGrains rayon={44} grain={1.2} leger />
               ) : (
                 <Anneaux rayon={44} />
               )}

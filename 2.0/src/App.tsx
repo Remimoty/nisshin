@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { Decor } from "./animations/Decor";
+import { eclater } from "./animations/eclats";
 import { Ouverture } from "./animations/Ouverture";
 import { animerLaPage } from "./animations/pages";
 import { useOuverture } from "./animations/reglage";
@@ -42,10 +44,13 @@ export function App() {
     addEventListener("touchstart", debutDuGlissement, { passive: true });
     addEventListener("touchend", finDuGlissement, { passive: true });
     document.addEventListener("click", faireRebondir);
+    // Avant React, qui retire peut-être la tuile touchée pour changer de page.
+    document.addEventListener("click", faireJaillir, true);
     return () => {
       removeEventListener("touchstart", debutDuGlissement);
       removeEventListener("touchend", finDuGlissement);
       document.removeEventListener("click", faireRebondir);
+      document.removeEventListener("click", faireJaillir, true);
     };
   }, []);
 
@@ -69,6 +74,7 @@ export function App() {
           tuile && <PageDeTuile key={tuile.nom} tuile={tuile} />
         )}
       </main>
+      <Decor />
       {!accueil && <Menu />}
       <Ouverture />
       <GuideIphone />
@@ -101,6 +107,12 @@ function finDuGlissement(e: TouchEvent) {
   if (!TUILES[voisine]) return;
   if (etape != null && voisine < ETAPES.length) allerAEtape(voisine);
   else ouvrir(TUILES[voisine].nom);
+}
+
+/** Des grains, de l'encre ou des gouttes jaillissent sous le doigt. L'orbe a déjà sa propre réaction. */
+function faireJaillir(e: MouseEvent) {
+  const bouton = (e.target as Element).closest("button:not(.orb)");
+  if (e.detail && bouton) eclater(bouton, e.clientX, e.clientY);
 }
 
 /** Le bouton touché rebondit, puis redevient normal. */
