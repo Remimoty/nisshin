@@ -547,13 +547,22 @@ def widget():
     """Le widget se pose, montre la journée, et ses boutons ouvrent la bonne page."""
     tap(find("Réglages"))
     tap(find("Widget"))
-    tap(find("Grand, avec le mot du jour"))
-    time.sleep(3)
-    shot("w1-proposition")
-    nodes = screen()
-    print("Proposition :", [label(n) for n in nodes if label(n)][:20], flush=True)
-    tap(next(n for n in nodes if label(n).lower() in ("add to home screen", "add automatically", "add")))
-    time.sleep(4)
+    # L'écran d'accueil d'un émulateur lent laisse parfois tomber l'ajout : on vérifie qu'il est posé, sinon on redemande.
+    for _ in range(3):
+        tap(find("Grand, avec le mot du jour"))
+        time.sleep(3)
+        shot("w1-proposition")
+        nodes = screen()
+        print("Proposition :", [label(n) for n in nodes if label(n)][:20], flush=True)
+        add = [n for n in nodes if label(n).lower() in ("add to home screen", "add automatically", "add")]
+        if add:
+            tap(add[0])
+        time.sleep(6)
+        placed = adb("shell", "dumpsys appwidget | sed -n '/^Widgets:/,/^Hosts:/p'").decode(errors="replace")
+        if "fr.nisshin.widget.Grand" in placed:
+            break
+        # Si Android change la forme de sa réponse, la suite tranchera : le widget sera là, ou non.
+        print("Pas encore posé ?", placed[:400], flush=True)
     adb("shell", "input", "keyevent", "HOME")
 
     def on_home(text):
