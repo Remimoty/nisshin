@@ -1,5 +1,7 @@
-// Essai de la version web au format iPhone. Usage : navigateur.cjs dossier-du-site chromium|webkit dossier-des-captures
-const [, , SITE, MOTEUR, CAPTURES] = process.argv;
+// Essai de la version web au format iPhone.
+// Usage : navigateur.cjs dossier-du-site chromium|webkit dossier-des-captures [styles|usage]
+// Sans dernier mot, tout est essayé ; avec, seulement cette moitié (deux petites machines en parallèle vont plus vite).
+const [, , SITE, MOTEUR, CAPTURES, MOITIE] = process.argv;
 const playwright = require("playwright"),
   assert = require("assert"),
   http = require("http"),
@@ -28,7 +30,7 @@ const serveur = http
 setTimeout(() => {
   console.error("trop long");
   process.exit(1);
-}, 600_000).unref();
+}, 1_200_000).unref();
 
 const STYLES = ["", "clay", "flat", "japan", "liquid", "material", "spotify", "notion", "noir", "mono", "min"].concat([
   "ultramin",
@@ -305,14 +307,18 @@ const journal = {
     await page.context().close();
   }
 
-  await Promise.all([styles(STYLES.slice(0, 8)), styles(STYLES.slice(8))]);
-  // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
-  for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
-  await reprendreLaVersion1();
-  await copieDeLaVersion1();
-  await cadres();
-  if (MOTEUR != "webkit") await sons();
-  await usage();
+  if (MOITIE != "usage") {
+    await Promise.all([styles(STYLES.slice(0, 8)), styles(STYLES.slice(8))]);
+    await cadres();
+  }
+  if (MOITIE != "styles") {
+    // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
+    for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
+    await reprendreLaVersion1();
+    await copieDeLaVersion1();
+    if (MOTEUR != "webkit") await sons();
+    await usage();
+  }
   assert.deepEqual(
     erreurs.filter(e => !/open-meteo|Failed to load resource/.test(e)),
     [],

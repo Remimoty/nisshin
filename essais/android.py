@@ -160,6 +160,20 @@ def exits():
     return adb("shell", "dumpsys", "activity", "exit-info", APP).decode(errors="replace")
 
 
+# Deux processeurs pour un téléphone entier : tout est lent sans être figé. Android a une propriété pour ces machines, qui
+# allonge ses délais avant de déclarer un gel ; elle se lit au démarrage du système.
+adb("root", check=False)
+time.sleep(5)
+adb("wait-for-device")
+adb("shell", "setprop ro.hw_timeout_multiplier 5; stop; start", check=False)
+for _ in range(60):
+    time.sleep(3)
+    if adb("shell", "getprop", "init.svc.bootanim", check=False).strip() == b"stopped" and b"package:" in adb("shell", "pm", "path", "android", check=False):
+        break
+time.sleep(20)
+adb("shell", "input", "keyevent", "82", check=False)
+print("Délais allongés :", adb("shell", "getprop", "ro.hw_timeout_multiplier").decode().strip(), flush=True)
+
 # Sans ça, « Pixel Launcher ne répond pas » recouvre l'écran quand l'émulateur est lent.
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 # Pas de vraie carte graphique ici : à pleine résolution, les flous de la page bloquent l'émulateur.
