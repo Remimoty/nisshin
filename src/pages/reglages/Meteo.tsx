@@ -44,14 +44,16 @@ export function VilleDeLaMeteo() {
           {city.name}
         </p>
       )}
-      <Saisie
-        valeur={nom}
-        saisir={setNom}
-        placeholder={tr("Nom de la ville")}
-        aria-label={tr("Nom de la ville")}
-        onKeyDown={e => e.key == "Enter" && chercher()}
-      />
-      <Bouton onClick={chercher}>{tr("Chercher")}</Bouton>
+      <div className="recherche">
+        <Saisie
+          valeur={nom}
+          saisir={setNom}
+          placeholder={tr("Nom de la ville")}
+          aria-label={tr("Nom de la ville")}
+          onKeyDown={e => e.key == "Enter" && chercher()}
+        />
+        <Bouton onClick={chercher}>{tr("Chercher")}</Bouton>
+      </div>
       <Message>{tr(message)}</Message>
       {villes.length > 0 && (
         <div className="chips">

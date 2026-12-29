@@ -22,6 +22,7 @@ La page est écrite en TypeScript avec React ; Motion fait les animations. Un fi
 | `src/donnees` | les questions, œuvres, mots, traductions, et les choix des réglages |
 | `src/outils` | le journal, les dates, la météo, la copie, la langue, le lien avec Android |
 | `src/animations` | l'ouverture, l'orbe, la carte du Cercle, les cadres et les éclats de chaque mouvement |
+| `src/sons` | la musique Nisshin (calculée, sans fichier audio) et les sons au toucher |
 | `src/widget` | les images du widget Android |
 | `src/style` | les couleurs et les styles |
 | `android/app` | l'enveloppe Android en Java : micro, agenda, verrou, Google Drive |

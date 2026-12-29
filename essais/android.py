@@ -152,6 +152,10 @@ adb("shell", "wm", "density", "210")
 time.sleep(10)
 adb("install", v1)
 launch()
+# La page de bienvenue, vue une seule fois.
+find("Comment tu t'appelles")
+shot("0-bienvenue")
+tap(find("C'est parti"))
 find("Commencer la journée")
 # Un gel pendant que l'émulateur finit de démarrer n'est pas compté ; ensuite, aucun n'est accepté.
 freezes = exits().count("(ANR)")
@@ -206,8 +210,7 @@ def telephone():
     launch()
     tap(find("Commencer la journée"))
     tap(find("Réglages"))
-    adb("shell", "input", "swipe", "270", "900", "270", "270", "600")
-    time.sleep(2)
+    tap(find("Sons"))
     tap(find("Ma playlist"))
     tap_field()
     adb("shell", "input", "text", "tidal.com/playlist/ab")
@@ -310,9 +313,7 @@ def protection():
     # Copie : créer le fichier par le sélecteur d'Android, vérifier son contenu, puis le relire après une réinstallation.
     def open_copy():
         tap(find("Réglages"))
-        for _ in range(4):
-            adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
-        time.sleep(2)
+        tap(find("Données"))
         tap(find("Google Drive"))
         adb("shell", "input", "swipe", "270", "900", "270", "500", "400")
         time.sleep(2)
@@ -370,20 +371,21 @@ def protection():
     adb("uninstall", APP)
     adb("install", v2)
     launch()
-    tap(find("Commencer la journée"))
-    open_copy()
+    # Dès la bienvenue : retrouver son journal sur un téléphone tout neuf.
     tap(find("J'ai déjà une sauvegarde"))
     in_downloads()
     tap(find(BACKUP, foreign=True))
     back_in_app("Cette sauvegarde est chiffrée")
     for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
-        tap_field()
+        # Les deux premiers champs sont le prénom et la ville.
+        tap_field(2)
         adb("shell", "input", "text", attempt)
         close_keyboard("Cette sauvegarde est chiffrée")
         tap(find("Ouvrir"))
         result = find(answer)
     tap(result)
-    tap(find("Accueil"))
+    tap(find("C'est parti"))
+    tap(find("Commencer la journée"))
     tap(find("Mental"))
     find("Joie : pourquoi")
     print("Copie écrite, puis journal retrouvé après réinstallation", flush=True)
@@ -420,9 +422,7 @@ def protection():
     adb("shell", "locksettings", "set-pin", "1234")
     tap(find("Commencer la journée"))
     tap(find("Réglages"))
-    for _ in range(4):
-        adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
-    time.sleep(2)
+    tap(find("Données"))
     tap(find("Verrou de l'app"))
     tap(find("Avec verrou"))
     identity("1234")
@@ -462,9 +462,6 @@ def protection():
 def widget():
     """Le widget se pose, montre la journée, et ses boutons ouvrent la bonne page."""
     tap(find("Réglages"))
-    for _ in range(2):
-        adb("shell", "input", "swipe", "270", "900", "270", "350", "500")
-    time.sleep(2)
     tap(find("Widget"))
     tap(find("Grand, avec le mot du jour"))
     time.sleep(3)

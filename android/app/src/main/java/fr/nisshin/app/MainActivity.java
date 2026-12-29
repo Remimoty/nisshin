@@ -311,6 +311,12 @@ public class MainActivity extends Activity {
                     new ComponentName(MainActivity.this, large ? "fr.nisshin.widget.Grand" : "fr.nisshin.widget.Petit"), null, null);
         }
 
+        /** Téléphone en silencieux ou en vibreur : les petits sons au toucher se taisent aussi. */
+        @JavascriptInterface
+        public boolean silencieux() {
+            return audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
+        }
+
         @JavascriptInterface
         public void barres(int red, int green, int blue, boolean light) {
             runOnUiThread(() -> {

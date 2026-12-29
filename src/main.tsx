@@ -26,6 +26,7 @@ import "./style/raconte.css";
 import "./style/cercle.css";
 import "./style/statistiques.css";
 import "./style/web.css";
+import "./style/reglages.css";
 import "./style/matiere.css";
 
 const ouvertLe = aujourdhui();

@@ -26,7 +26,7 @@ export function Accueil() {
         <div>
           <h3>{saluer(bonjour)}</h3>
           {!j.name && !Object.keys(j.d).length && (
-            <Bouton classe="chip" style={{ margin: "0 6px 6px" }} onClick={() => ouvrirReglage("Prénom")}>
+            <Bouton classe="chip" style={{ margin: "0 6px 6px" }} onClick={() => ouvrirReglage("Prénom", "Moi")}>
               {tr("Mon prénom")}
             </Bouton>
           )}
@@ -56,7 +56,7 @@ function Meteo() {
 
   if (!city)
     return (
-      <Bouton classe="chip" onClick={() => ouvrirReglage("Ville pour la météo")}>
+      <Bouton classe="chip" onClick={() => ouvrirReglage("Ville pour la météo", "Moi")}>
         {tr("Choisir ma ville")}
       </Bouton>
     );

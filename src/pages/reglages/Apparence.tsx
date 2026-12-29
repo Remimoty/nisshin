@@ -1,5 +1,5 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { animationChoisie } from "../../animations/pages";
+import { Fragment, type CSSProperties } from "react";
+import { animationChoisie, animerLaPage } from "../../animations/pages";
 import { useMouvement, useOuverture } from "../../animations/reglage";
 import { Bouton, Choix, Icone } from "../../composants/Base";
 import { Curseur } from "../../composants/Curseur";
@@ -8,38 +8,128 @@ import { apercuDePalette, couleurDeTeinte, encreSur, estClair, TEINTE_DE_DEPART 
 import { arrondi } from "../../outils/dates";
 import { CLES_DE_STYLE, modifier, useJournal, type Style } from "../../outils/journal";
 import { tr } from "../../outils/langue";
-import { Menu } from "./Menu";
+import { retenir, seRappeler } from "../../outils/memoire";
+import { Bascule, Famille, Menu, Rangee, Segment } from "./Menu";
 
 /* Tout ce qui change l'allure de l'app. Les choix et les bornes des curseurs sont dans donnees/reglages.ts. */
 
 const changerStyle = (partie: Style) => modifier(j => void Object.assign(j, partie));
 
-export function MenuDeChoix({ titre, apres, children }: { titre: string; apres?: () => void; children?: ReactNode }) {
-  const { cle, options } = CHOIX_DE_STYLE.find(r => r.titre == titre)!,
-    j = useJournal(),
-    valeur = cle == "anim" ? animationChoisie(j) : ((j[cle] as string) ?? "");
+/** L'onglet Style : l'allure de Nisshin ou une autre, les couleurs, puis les détails. */
+export function Apparence() {
+  const j = useJournal(),
+    nisshin = !j.skin && j.cad != "0";
   return (
-    <Menu nom={titre}>
-      <Choix
-        options={options.map(([k, nom]) => [k, tr(nom)] as const)}
-        valeur={valeur}
-        choisir={v => {
-          changerStyle({ [cle]: v });
-          apres?.();
-        }}
-      />
-      {children}
-    </Menu>
+    <>
+      <Famille>
+        <Segment
+          options={[
+            ["nisshin", "Nisshin"],
+            ["perso", "Personnalisé"],
+          ]}
+          valeur={nisshin ? "nisshin" : "perso"}
+          choisir={choix => {
+            if ((choix == "nisshin") == nisshin) return;
+            // L'autre style est gardé de côté, pour le retrouver en revenant.
+            if (choix == "nisshin") retenir("style", j.skin ?? "");
+            changerStyle(choix == "nisshin" ? { skin: "", cad: "" } : { skin: seRappeler("style") ?? "", cad: "0" });
+          }}
+        />
+        {nisshin ? (
+          <p>{tr("L'allure d'origine : cadres peints et décor, au rythme choisi ci-dessous.")}</p>
+        ) : (
+          <>
+            <Rangee nom="Style">
+              <ChoixDeStyle titre="Style" />
+            </Rangee>
+            <Bascule
+              nom="Ajouter les cadres Nisshin"
+              aide="Ils remplacent les bordures du style."
+              actif={j.cad == "1"}
+              basculer={oui => changerStyle({ cad: oui ? "1" : "0" })}
+            />
+          </>
+        )}
+        <Rangee nom="Mouvements">
+          <ChoixDeStyle titre="Mouvements" />
+        </Rangee>
+      </Famille>
+      <Famille nom="Couleurs">
+        <Segment
+          options={[
+            ["", "Sombre"],
+            ["light", "Clair"],
+          ]}
+          valeur={j.mode ?? ""}
+          choisir={mode => changerStyle({ mode })}
+        />
+        <Rangee nom="Palette">
+          <Palette />
+        </Rangee>
+      </Famille>
+      <Famille nom="Détails">
+        <Menu nom="Particules et vitesse">
+          <Finesses />
+        </Menu>
+        <Menu nom="Texte" valeur={nomDuChoix(j, "Police")}>
+          <ChoixDeStyle titre="Police" />
+          <Mesure titre="Taille du texte" />
+          <Mesure titre="Épaisseur du texte" />
+        </Menu>
+        <Menu nom="Formes et bordures" valeur={nomDuChoix(j, "Angles")}>
+          <span className="lab">{tr("Angles")}</span>
+          <ChoixDeStyle titre="Angles" />
+          <span className="lab">{tr("Couleur des bordures")}</span>
+          <ChoixDeStyle titre="Couleur des bordures" />
+          <Mesure titre="Épaisseur des bordures" />
+          <Mesure titre="Opacité des tuiles" />
+          <Bascule
+            nom="Inverser plein / vide"
+            actif={!!j.inv}
+            basculer={oui => changerStyle({ inv: oui ? "1" : "" })}
+          />
+        </Menu>
+        <Menu nom="Animation entre les pages" valeur={nomDuChoix(j, "Animation entre les pages")}>
+          <ChoixDeStyle titre="Animation entre les pages" apres={() => requestAnimationFrame(() => animerLaPage(1))} />
+        </Menu>
+        <Menu nom="Mon style">
+          <MonStyle />
+        </Menu>
+      </Famille>
+    </>
   );
 }
 
-export function MenuDeMesure({ titre }: { titre: string }) {
+const choixDe = (titre: string) => CHOIX_DE_STYLE.find(r => r.titre == titre)!;
+const valeurDe = (j: Style, cle: keyof Style) => (cle == "anim" ? animationChoisie(j) : ((j[cle] as string) ?? ""));
+/** Le choix en cours, à montrer sans ouvrir le menu. */
+function nomDuChoix(j: Style, titre: string) {
+  const { cle, options } = choixDe(titre);
+  return tr(options.find(([k]) => k == valeurDe(j, cle))?.[1] ?? "");
+}
+
+function ChoixDeStyle({ titre, apres }: { titre: string; apres?: () => void }) {
+  const { cle, options } = choixDe(titre);
+  return (
+    <Choix
+      options={options.map(([k, nom]) => [k, tr(nom)] as const)}
+      valeur={valeurDe(useJournal(), cle)}
+      choisir={v => {
+        changerStyle({ [cle]: v });
+        apres?.();
+      }}
+    />
+  );
+}
+
+function Mesure({ titre }: { titre: string }) {
   const { cle, min, max, pas, depart, unite } = MESURES_DE_STYLE.find(r => r.titre == titre)!,
     valeur = useJournal()[cle] ?? depart,
     // Les bordures se règlent en vrais pixels de l'écran, plus fins que ceux du CSS.
     finesse = cle == "bw" ? devicePixelRatio || 1 : 1;
   return (
-    <Menu nom={titre}>
+    <>
+      <span className="lab">{tr(titre)}</span>
       <Curseur
         min={min}
         max={Math.round(max * finesse)}
@@ -49,7 +139,7 @@ export function MenuDeMesure({ titre }: { titre: string }) {
         afficher={v => arrondi(v / finesse) + unite}
         bouger={v => changerStyle({ [cle]: v / finesse })}
       />
-    </Menu>
+    </>
   );
 }
 
@@ -83,11 +173,11 @@ function Pastille({
   );
 }
 
-export function Palette() {
+function Palette() {
   const j = useJournal(),
     { options } = CHOIX_DE_STYLE.find(r => r.cle == "pal")!;
   return (
-    <Menu nom="Palette">
+    <>
       <div className="chips">
         {options.map(([cle, nom]) => (
           <Pastille
@@ -101,7 +191,7 @@ export function Palette() {
         ))}
       </div>
       {j.pal == "mono" && <CouleurUnique />}
-    </Menu>
+    </>
   );
 }
 
@@ -143,7 +233,8 @@ function CouleurUnique() {
   );
 }
 
-export function Mouvements() {
+/** Quantité, taille, vitesse : les noms dépendent du mouvement choisi. */
+function Finesses() {
   const { rejouer } = useOuverture(),
     mouvement = useMouvement(),
     j = useJournal(),
@@ -176,19 +267,8 @@ export function Mouvements() {
   );
 }
 
-export function Inverser() {
-  const { inv } = useJournal();
-  return (
-    <div className="chips">
-      <Bouton classe="chip" actif={!!inv} onClick={() => changerStyle({ inv: inv ? "" : "1" })}>
-        {tr("Inverser plein / vide")}
-      </Bouton>
-    </div>
-  );
-}
-
 /** Garder ses réglages d'apparence, y revenir, ou tout remettre comme au départ. */
-export function MonStyle() {
+function MonStyle() {
   const { preset } = useJournal();
   const garder = () =>
     modifier(j => {

@@ -58,6 +58,8 @@ export interface Style {
   op?: number;
   fs?: number;
   fw?: number;
+  /** Cadres peints de Nisshin : "" avec le style Givre seulement, "1" toujours, "0" jamais. */
+  cad?: string;
   /** Quantité, taille et vitesse des particules, de l'encre ou des gouttes, en pour cent. */
   pn?: number;
   pe?: number;
@@ -80,6 +82,7 @@ export const CLES_DE_STYLE: (keyof Style)[] = [
     "side",
     "anim",
     "mouv",
+    "cad",
     "pn",
     "pe",
     "pv",
@@ -110,6 +113,8 @@ export interface Journal extends Style {
   draft?: string;
   playlist?: string;
   mus?: string;
+  /** Sons au toucher : « non » les coupe. */
+  clic?: string;
   city?: Ville;
   lang?: string;
   preset?: Style;
@@ -139,6 +144,9 @@ function charger(): Journal {
   // Rien d'écrit ici : sur iPhone, reprendre le journal de la version 1, qu'on laisse en place par prudence.
   return lire(lireLAncienJournal()) ?? actuel ?? { d: {}, w: {}, name: "" };
 }
+
+/** Vrai si ce téléphone n'a encore jamais eu de journal. À lire avant la première écriture. */
+export const JAMAIS_OUVERT = !seRappeler("journal") && !lireLAncienJournal();
 
 const magasin = creerMagasin<Journal>(charger());
 export const journal = magasin.lire;

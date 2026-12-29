@@ -4,7 +4,7 @@ import { eclater } from "./animations/eclats";
 import { preparerLaMatiere } from "./animations/matiere";
 import { Ouverture } from "./animations/Ouverture";
 import { animerLaPage } from "./animations/pages";
-import { useOuverture } from "./animations/reglage";
+import { useBienvenue, useOuverture } from "./animations/reglage";
 import { GuideIphone } from "./composants/GuideIphone";
 import { Menu } from "./composants/Menu";
 import { ETAPES, TUILES } from "./donnees/themes";
@@ -23,12 +23,14 @@ import {
   useNavigation,
 } from "./outils/navigation";
 import { Accueil } from "./pages/Accueil";
+import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
 import { Cercle } from "./pages/Cercle";
 import { PageDeTuile } from "./pages/PageDeTuile";
 import { Raconte, useRecit } from "./pages/Raconte";
 import { Reglages } from "./pages/Reglages";
 import { Tuiles } from "./pages/Tuiles";
+import { sonner } from "./sons/toucher";
 import { actualiserLeWidget } from "./widget/envoi";
 
 /** Toute l'app : la page en cours, la barre du bas, et ce qui s'affiche par-dessus. */
@@ -37,6 +39,7 @@ export function App() {
     { accueil, page, courbe } = useNavigation(),
     [recit, setRecit] = useRecit(),
     { visible: ouvertureEnCours } = useOuverture(),
+    bienvenue = useBienvenue(),
     tuile = tuileDe(page);
 
   // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte.
@@ -61,7 +64,7 @@ export function App() {
     };
   }, []);
 
-  return (
+  const pages = (
     <>
       {/* Rien n'est touchable ni lu derrière l'animation d'ouverture. */}
       <main id="app" inert={ouvertureEnCours}>
@@ -84,6 +87,11 @@ export function App() {
       <Decor />
       {!accueil && <Menu />}
       <Ouverture />
+    </>
+  );
+  return (
+    <>
+      {bienvenue ? <Bienvenue /> : pages}
       <GuideIphone />
     </>
   );
@@ -116,10 +124,13 @@ function finDuGlissement(e: TouchEvent) {
   else ouvrir(TUILES[voisine].nom);
 }
 
-/** Des grains, de l'encre ou des gouttes jaillissent sous le doigt. L'orbe a déjà sa propre réaction. */
+/** Un son, et des grains, de l'encre ou des gouttes jaillissent sous le doigt. L'orbe a déjà sa propre réaction. */
 function faireJaillir(e: MouseEvent) {
   const bouton = (e.target as Element).closest("button:not(.orb)");
-  if (e.detail && bouton) eclater(bouton, e.clientX, e.clientY);
+  if (!e.detail || !bouton) return;
+  eclater(bouton, e.clientX, e.clientY);
+  // Un bouton de musique ne doit pas couvrir la musique.
+  if (!bouton.closest(".musique")) sonner(bouton.matches(".tile, .start, .panel"));
 }
 
 /** Le bouton touché rebondit, puis redevient normal. */

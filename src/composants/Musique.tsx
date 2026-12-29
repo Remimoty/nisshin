@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { tr } from "../outils/langue";
 import { useJournal } from "../outils/journal";
-import { adresseDePlaylist, ambianceSuivante, commander, jouerAmbiance, useMusique } from "../outils/musique";
+import { adresseDePlaylist, ambianceSuivante, commander, jouerAmbiance, useMusique } from "../sons/musique";
 import { BoutonIcone } from "./Base";
 
 /** Boutons de musique : la playlist de la personne si elle en a une, sinon l'ambiance de l'app. */
@@ -15,7 +15,7 @@ export function Musique() {
 
   if (playlistChoisie)
     return (
-      <span style={{ display: "contents" }}>
+      <span className="musique" style={{ display: "contents" }}>
         <BoutonIcone
           icone={lecteur ? "Pause" : "Lire"}
           nom={tr(lecteur ? "Mettre en pause" : "Lancer ma playlist")}
@@ -25,13 +25,13 @@ export function Musique() {
       </span>
     );
   return (
-    <>
+    <span className="musique" style={{ display: "contents" }}>
       <BoutonIcone
         icone={ambiance ? "Pause" : "Son"}
         nom={tr(ambiance ? "Pause" : "Musique")}
         onClick={() => jouerAmbiance(!ambiance)}
       />
       {ambiance && <BoutonIcone icone="Changer" nom={tr("Changer d'ambiance")} onClick={ambianceSuivante} />}
-    </>
+    </span>
   );
 }

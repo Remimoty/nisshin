@@ -412,7 +412,6 @@ Formes|Shapes
 Angles|Corners
 Épaisseur des bordures|Border thickness
 Opacité des tuiles|Tile opacity
-Sélection|Selection
 Inverser plein / vide|Swap filled / outlined
 Sauvegarde|Backup
 Mon style|My style
@@ -424,13 +423,9 @@ Lien Spotify, Deezer ou Tidal|Spotify, Deezer or Tidal link
 Ouvrir la playlist|Open the playlist
 Colle d'abord un lien de playlist.|Paste a playlist link first.
 Bouton musique|Music button
-Ambiance de l'app|App ambience
 Le bouton musique relance la dernière écoute de ton appli, sans l'ouvrir. Pour ta playlist au hasard : ouvre-la une fois ici, puis lance-la en aléatoire.|The music button resumes what your music app last played, without opening it. For your playlist on shuffle: open it here once, then start it shuffled.
 Mettre en pause|Pause
 Morceau suivant|Next track
-Français|Français
-English|English
-Sauvegarde des données|Data backup
 Colle ici une sauvegarde pour la restaurer|Paste a backup here to restore it
 Afficher et copier la mienne|Show and copy mine
 Verrou de l'app|App lock
@@ -466,7 +461,6 @@ Sauvegarde illisible|Unreadable backup
 Choisir la date|Choose the date
 Confirmer l'effacement|Confirm clearing
 Réinitialiser la tuile|Reset this tile
-Confirmer : tout effacer sur cette tuile|Confirm: clear everything on this tile
 Effacer la note|Clear the rating
 Pause|Pause
 Lancer ma playlist|Play my playlist
@@ -565,7 +559,6 @@ Connecter Google Agenda|Connect Google Calendar
 Agenda illisible|Can't read the calendar
 Plus rien aujourd'hui|Nothing left today
 Rien de prévu aujourd'hui|Nothing planned today
-Météo et agenda|Weather and calendar
 Ville pour la météo|City for the weather
 Nom de la ville|City name
 Chercher|Search
@@ -677,9 +670,38 @@ Revoir l'ouverture|Replay the opening
 Pour l'ouverture, le Cercle et l'orbe de Raconte.|For the opening, the Circle and the Tell orb.
 heures|hours
 minutes|minutes
-Écran d'accueil|Home screen
 Widget|Widget
 Un cercle qui se complète avec tes tuiles, à ton style, et un micro pour raconter. Rien de ton journal n'y apparaît.|A circle that fills up with your tiles, in your style, and a microphone to tell your day. Nothing from your journal shows there.
 Grand, avec le mot du jour|Large, with the word of the day
 Petit|Small
 Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.|Your home screen wants you to do it: long-press an empty space, then Widgets.
+À choisir|To choose
+Connecté|Connected
+Non connecté|Not connected
+Activé|On
+Ton prénom|Your first name
+Sons|Sounds
+Données|Data
+Personnalisé|Custom
+L'allure d'origine : cadres peints et décor, au rythme choisi ci-dessous.|The original look: painted frames and decor, moving as chosen below.
+Ajouter les cadres Nisshin|Add the Nisshin frames
+Ils remplacent les bordures du style.|They replace the borders of the style.
+Couleurs|Colours
+Particules et vitesse|Particles and speed
+Texte|Text
+Formes et bordures|Shapes and borders
+Au toucher|On touch
+Sons au toucher|Touch sounds
+Ils se taisent aussi quand ton téléphone est en silencieux.|They also stay quiet when your phone is silent.
+Koto, flûte de bambou et cloche. La mélodie s'invente au fur et à mesure : jamais deux fois la même.|Koto, bamboo flute and bell. The melody makes itself up as it goes: never the same twice.
+Écouter|Listen
+Sauvegarde en texte|Backup as text
+Bienvenue sur Nisshin|Welcome to Nisshin
+se renouveler chaque jour|renew yourself every day
+Comment tu t'appelles ?|What's your name?
+Ta ville, pour la météo|Your city, for the weather
+Ton agenda Google|Your Google calendar
+Ton journal sur Google Drive|Your journal on Google Drive
+Tu as déjà un journal ?|Already have a journal?
+C'est parti|Let's go
+Tout est facultatif, et se change dans les réglages.|Everything is optional, and can be changed in the settings.
