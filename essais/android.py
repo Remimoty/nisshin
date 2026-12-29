@@ -146,10 +146,12 @@ def open_mental():
 def leave_welcome():
     find("C'est parti")
     for _ in range(3):
-        # Tout en bas : un bouton à moitié visible se toucherait sur la barre de gestes du téléphone. On glisse dans la
-        # marge, car un geste trop lent est pris pour un appui, et changerait ici ce que l'app montre.
-        for _ in range(5):
-            adb("shell", "input", "swipe", "20", "1700", "20", "700", "500")
+        # Tout en bas : un bouton à moitié visible se toucherait sur la barre de gestes du téléphone. On glisse à
+        # gauche des boutons, car un geste trop lent est pris pour un appui et changerait ici ce que l'app montre ; mais pas
+        # tout au bord, qui appartient au geste Retour d'Android.
+        for _ in range(6):
+            adb("shell", "input", "swipe", "72", "1700", "72", "700", "500")
+            time.sleep(1)
         time.sleep(3)
         if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
             adb("shell", "input", "keyevent", "BACK")
