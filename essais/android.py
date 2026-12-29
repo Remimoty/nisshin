@@ -144,16 +144,20 @@ def open_mental():
 
 
 def leave_welcome():
-    # Tout en bas : un bouton à moitié visible se toucherait sur la barre de gestes du téléphone.
     find("C'est parti")
-    for _ in range(7):
-        adb("shell", "input", "swipe", "270", "900", "270", "250", "700")
-    time.sleep(3)
-    # Un geste trop lent peut toucher un champ : le clavier couvrirait alors le bouton.
-    if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
-        adb("shell", "input", "keyevent", "BACK")
+    for _ in range(3):
+        # Tout en bas : un bouton à moitié visible se toucherait sur la barre de gestes du téléphone. On glisse dans la
+        # marge, car un geste trop lent est pris pour un appui, et changerait ici ce que l'app montre.
+        for _ in range(5):
+            adb("shell", "input", "swipe", "20", "1700", "20", "700", "500")
         time.sleep(3)
-    tap(find("C'est parti"))
+        if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            adb("shell", "input", "keyevent", "BACK")
+            time.sleep(3)
+        tap(find("C'est parti"))
+        if find("Commencer la journée", 40, required=False) is not None:
+            return
+    sys.exit("La page de bienvenue ne se quitte pas")
 
 
 def exits():
