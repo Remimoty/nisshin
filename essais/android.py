@@ -507,6 +507,9 @@ def protection():
 
 def reminder():
     """Un rappel demandé pour 21 h arrive à 21 h, app fermée, sans rien dire du journal."""
+    # Nous sommes le lendemain : l'app se recharge sur sa page d'accueil.
+    launch()
+    tap(find("Commencer la journée"))
     tap(find("Réglages"))
     tap(find("Rappels"))
     tap(find("Me rappeler de noter ma journée"))
@@ -574,7 +577,6 @@ def widget():
     tap(on_home("Raconte"))
     find("Raconte-moi ta journée")
     print("Et même quand l'app était fermée", flush=True)
-    reminder()
     # Le lendemain, sans ouvrir l'app : l'anneau repart de zéro et le mot change.
     adb("shell", "input", "keyevent", "HOME")
     word = lambda: [label(n) for n in screen() if n.get("package") == APP and label(n)]
@@ -589,6 +591,8 @@ def widget():
     print("Aujourd'hui :", before, "Demain :", after, flush=True)
     assert before[:4] != after[:4] and any(t.startswith("0 tuiles") for t in after), "Le widget ne change pas de jour"
     shot("w3-lendemain")
+    # En dernier : la notification et le changement d'heure dérangent l'écran d'accueil.
+    reminder()
 
 
 def sounds():
