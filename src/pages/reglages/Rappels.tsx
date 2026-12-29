@@ -1,14 +1,12 @@
 import { Bouton } from "../../composants/Base";
+import { Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
-import { aujourdhui, decaler } from "../../outils/dates";
-import { FAMILLES, messagesAVenir, type Famille } from "../../outils/messages";
+import { dessinDe, FAMILLES, messagesAVenir, nomDeFamille, type Famille } from "../../outils/messages";
 import { MAXIMUM, rappelsActifs, rappelsPossibles, reglerLesRappels, useRappels } from "../../outils/rappels";
 import { telephone } from "../../outils/telephone";
 import { Bascule } from "./Menu";
-
-const TOUTES = Object.keys(FAMILLES) as Famille[];
 
 /** Des rappels discrets, trois par jour au plus. */
 export function Rappels() {
@@ -29,7 +27,7 @@ export function Rappels() {
     <>
       <Bascule
         nom="Me rappeler de noter ma journée"
-        aide="Trois par jour au plus, et jamais si elle est déjà remplie."
+        aide="Trois par jour au plus. Journée déjà remplie : seuls un anniversaire ou le bilan du dimanche passent."
         actif={actifs}
         basculer={oui => reglerLesRappels({ actifs: oui }, j)}
       />
@@ -69,33 +67,29 @@ export function Rappels() {
             nom="Rappels personnels"
             aide="Ils citent ton journal et ton Cercle. Android peut les montrer sur l'écran verrouillé."
             actif={familles.length > 0}
-            basculer={oui => reglerLesRappels({ familles: oui ? TOUTES : [] }, j)}
+            basculer={oui => reglerLesRappels({ familles: oui ? FAMILLES : [] }, j)}
           />
           {familles.length > 0 && (
             <>
               <div className="chips" style={{ marginTop: 10 }}>
-                {TOUTES.map(f => (
+                {FAMILLES.map(f => (
                   <Bouton
                     key={f}
                     classe="chip"
                     actif={familles.includes(f)}
                     onClick={() =>
                       reglerLesRappels(
-                        { familles: TOUTES.filter(x => (x == f ? !familles.includes(f) : familles.includes(x))) },
+                        { familles: FAMILLES.filter(x => (x == f ? !familles.includes(f) : familles.includes(x))) },
                         j,
                       )
                     }
                   >
-                    {tr(FAMILLES[f])}
+                    <Picto nom={dessinDe(f)} /> {tr(nomDeFamille(f))}
                   </Bouton>
                 ))}
               </div>
               <label className="lab">{tr("Ce que ça donnerait")}</label>
-              {[1, 2, 3].map(n => (
-                <p key={n} className="exemple-de-rappel">
-                  {messagesAVenir(j, familles, 1)[decaler(aujourdhui(), n)][0]}
-                </p>
-              ))}
+              <Exemples familles={familles} />
             </>
           )}
           <p>
@@ -105,4 +99,20 @@ export function Rappels() {
       )}
     </>
   );
+}
+
+/** Les trois prochains rappels qui citeraient vraiment quelque chose. */
+function Exemples({ familles }: { familles: Famille[] }) {
+  const j = useJournal(),
+    prochains = Object.values(messagesAVenir(j, familles, ["21:00"]))
+      .flat()
+      .filter(m => m.famille);
+  if (!prochains.length)
+    return <p>{tr("Ton journal est encore trop jeune : les rappels resteront neutres au début.")}</p>;
+  return prochains.slice(0, 3).map(({ texte, famille }, i) => (
+    <p key={i} className="exemple-de-rappel avec-icone">
+      <Picto nom={dessinDe(famille!)} />
+      <span>{texte}</span>
+    </p>
+  ));
 }

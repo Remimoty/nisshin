@@ -508,3 +508,40 @@ dd {
   border-radius: 14px;
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+.chiffres b {
+  display: block;
+  color: var(--c);
+  font-size: calc(26px * var(--fs, 1));
+  font-weight: 500;
+  line-height: 1.1;
+}
+.chiffres small {
+  display: block;
+  color: var(--soft);
+}
+.chiffres .delta {
+  margin: 0;
+}
+.mois button {
+  position: relative;
+}
+.mois .picto {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  width: 17px;
+  height: 17px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--bg);
+  stroke-width: 2.2;
+}
+.home .fete {
+  justify-content: center;
+}

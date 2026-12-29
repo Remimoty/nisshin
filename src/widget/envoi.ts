@@ -7,6 +7,7 @@ import { motDuJour } from "../outils/duJour";
 import { CLES_DE_STYLE, FICTIF, type Journal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { etapesDe } from "../outils/panneaux";
+import { photographier } from "../outils/photographier";
 import { telephone } from "../outils/telephone";
 import { anneau, decor } from "./dessin";
 
@@ -39,18 +40,6 @@ function teintes(j: Journal) {
     accent,
     surAccent: encreSur(accent) == "#fff" ? "#ffffff" : "#0b0d10",
   };
-}
-
-/** Une image PNG, sans l'en-tête, à partir d'un dessin SVG. */
-async function photographier(svg: string) {
-  const image = new Image();
-  image.src = "data:image/svg+xml," + encodeURIComponent(svg);
-  await image.decode();
-  const toile = document.createElement("canvas");
-  toile.width = image.width;
-  toile.height = image.height;
-  toile.getContext("2d")!.drawImage(image, 0, 0);
-  return toile.toDataURL("image/png").split(",")[1];
 }
 
 async function preparer(j: Journal) {

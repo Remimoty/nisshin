@@ -19,7 +19,8 @@ export function inventer(): Journal {
     fin = aujourdhui();
   const j: Journal = {
     ...{ d: {}, w: {}, name: "", meet: {}, told: {}, why: {}, end: {}, hd: {}, dec: {} },
-    people: PERSONNES,
+    // Un anniversaire dans trois jours, pour le voir partout.
+    people: PERSONNES.map(p => (p.name == "Julie" ? { ...p, anniv: "1998-" + decaler(fin, 3).slice(5) } : p)),
     lib: bibliotheque(fin),
     hab: [
       { id: "f1", ico: "lotus", nom: "Méditer", fois: 7 },
@@ -95,7 +96,11 @@ export function inventer(): Journal {
         "Cadre de la journée": [travail ? "Travail" : un(["Sortie", "Chez moi", "Amis"])],
         "Sortie dehors": sortie ? "Oui" : "Non",
         ...(sortie && { "Type de sortie": [un(["Cinéma", "Musée", "Karting", "Nature", "Concert"])] }),
-        ...(sortie && { "Durée sortie": entre(60, 260), Appréciation: note(8) }),
+        ...(sortie && {
+          "Durée sortie": entre(60, 260),
+          Appréciation: note(8),
+          "Activité, lieu, ville, personnes": un(LIEUX),
+        }),
       },
       loi: {
         ...(alea() > 0.5 && { Lecture: ["Livre"], Pages: entre(8, 45) }),
@@ -135,8 +140,23 @@ export function inventer(): Journal {
   return j;
 }
 
+const LIEUX = [
+  "Le lac au petit matin",
+  "Une expo de photo à Montpellier",
+  "Karting avec Inès",
+  "Le vieux port, au coucher du soleil",
+];
+
 const PERSONNES: Personne[] = [
-  { name: "Hélène", rel: "Famille proche", role: "Mère", ico: "personne", prio: 3, since: "Toujours" },
+  {
+    name: "Hélène",
+    rel: "Famille proche",
+    role: "Mère",
+    ico: "personne",
+    prio: 3,
+    since: "Toujours",
+    anniv: "1962-04-18",
+  },
   { name: "Bernard", rel: "Famille proche", role: "Père", ico: "personne", prio: 3 },
   { name: "Julie", rel: "Famille proche", role: "Sœur" },
   { name: "Marc", rel: "Famille éloignée", role: "Oncle", prio: 1 },

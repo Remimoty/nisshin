@@ -3,6 +3,7 @@ import { Bouton, BoutonIcone, Choix, Icone, teinte } from "../composants/Base";
 import { Picto } from "../composants/Picto";
 import { EnTete } from "../composants/EnTete";
 import { joursNotes, resumeDuJour, vuesDuCalendrier, type Vue } from "../outils/bilan";
+import { age, anniversairesDu, anniversairesDuMois } from "../outils/anniversaires";
 import { evenementsDu } from "../outils/agenda";
 import { couleurDeTheme, couleurDHabitude } from "../outils/couleurs";
 import { aujourdhui, decaler, heureEtMinute, jourEcrit, moisDe, nomDuMois } from "../outils/dates";
@@ -117,6 +118,7 @@ const notes = (n: number) =>
 function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) => void; vue: Vue }) {
   const j = useJournal(),
     { jour } = useNavigation(),
+    fetes = anniversairesDuMois(j, mois),
     // Une semaine quelconque commençant un lundi, pour écrire L M M J V S D dans la bonne langue.
     lettres = Array.from({ length: 7 }, (_, i) =>
       new Date(2024, 0, 1 + i).toLocaleDateString(langue(), { weekday: "narrow" }),
@@ -141,12 +143,13 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
               key={d}
               type="button"
               className={(d == jour ? "choisi" : "") + (d == aujourdhui() ? " ce-jour" : "")}
-              aria-label={jourEcrit(d)}
+              aria-label={jourEcrit(d) + (fetes.has(d) ? ", " + tr("Anniversaire") : "")}
               aria-pressed={d == jour}
               style={part == null ? undefined : { background: nuance(part) }}
               onClick={() => choisirJour(d)}
             >
               {+d.slice(8)}
+              {fetes.has(d) && <Picto nom="gateau" />}
             </button>
           );
         })}
@@ -204,6 +207,7 @@ function Jour() {
     themes = resumeDuJour(j, jour),
     habitudes = (j.hab ?? []).filter(h => faite(j, h, jour)),
     evenements = evenementsDu(jour),
+    fetes = anniversairesDu(j, jour),
     rencontres = j.meet?.[jour] ?? [],
     recits = j.told?.[jour] ?? [];
   return (
@@ -218,6 +222,14 @@ function Jour() {
           ))}
         </div>
       )}
+      {fetes.map(p => (
+        <p key={p.name} className="avec-icone">
+          <Picto nom="gateau" />
+          {frEn("Anniversaire : ", "Birthday: ") +
+            p.name +
+            (age(p, jour) ? frEn(`, ${age(p, jour)} ans`, `, ${age(p, jour)}`) : "")}
+        </p>
+      ))}
       {evenements.map((e, i) => (
         <p key={i} className="avec-icone">
           <Icone nom="Calendrier" />

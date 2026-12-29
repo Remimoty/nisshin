@@ -9,7 +9,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.BitmapFactory;
 import android.os.Build;
+import android.util.Base64;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -23,7 +25,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * Les rappels du jour, trois au plus. La page dépose les heures, les textes, et la date du jour s'il est déjà rempli : dans
- * ce cas, on se tait. Elle peut aussi déposer des phrases personnelles, si la personne les a demandées.
+ * ce cas, on se tait (sauf anniversaire ou bilan). Elle peut aussi déposer des phrases personnelles, si la personne les a demandées.
  */
 public class Rappel extends BroadcastReceiver {
     private static final String RING = "fr.nisshin.RAPPEL";
@@ -44,7 +46,7 @@ public class Rappel extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         String content = memory(context).getString("contenu", "{}");
-        if (RING.equals(intent.getAction()) && !doneToday(content)) show(context, content, intent.getIntExtra("rang", 0));
+        if (RING.equals(intent.getAction())) show(context, content, intent.getIntExtra("rang", 0));
         schedule(context, content);
     }
 
@@ -100,7 +102,7 @@ public class Rappel extends BroadcastReceiver {
     }
 
     private static void show(Context context, String content, int rank) {
-        String neutral = "", text, channel = "Nisshin";
+        String neutral = "", text, page, picture, channel = "Nisshin";
         try {
             JSONObject json = new JSONObject(content);
             JSONArray texts = json.optJSONArray("textes");
@@ -109,16 +111,24 @@ public class Rappel extends BroadcastReceiver {
             channel = json.optString("canal", channel);
             JSONObject messages = json.optJSONObject("messages");
             JSONArray today = messages == null ? null : messages.optJSONArray(LocalDate.now().toString());
-            text = today == null ? neutral : today.optString(rank, neutral);
+            JSONObject message = today == null ? null : today.optJSONObject(rank);
+            // Journée déjà remplie : on se tait, sauf pour un anniversaire ou le bilan de la semaine.
+            if (doneToday(content) && (message == null || !message.optBoolean("toujours"))) return;
+            text = message == null ? neutral : message.optString("texte", neutral);
+            page = message == null ? "Tuiles" : message.optString("page", "Tuiles");
+            JSONObject pictures = json.optJSONObject("images");
+            picture = message == null || pictures == null ? "" : pictures.optString(message.optString("famille"));
         } catch (JSONException e) {
             return;
         }
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
         notifications.createNotificationChannel(
                 new NotificationChannel(CHANNEL, channel, NotificationManager.IMPORTANCE_DEFAULT));
-        Intent open = new Intent(context, MainActivity.class).setAction(Intent.ACTION_MAIN).putExtra("page", "Tuiles")
+        Intent open = new Intent(context, MainActivity.class).setAction(Intent.ACTION_MAIN).putExtra("page", page)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        byte[] png = Base64.decode(picture, Base64.DEFAULT);
         notifications.notify(NOTIFICATION, face(context, text)
+                .setLargeIcon(BitmapFactory.decodeByteArray(png, 0, png.length))
                 // Si Android cache le contenu sensible sur l'écran verrouillé, seule la phrase neutre s'y voit.
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setPublicVersion(face(context, neutral).build())
