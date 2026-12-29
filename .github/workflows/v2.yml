@@ -21,7 +21,7 @@ jobs:
         # Par défaut : mise à jour par-dessus l'ancienne version, journal intact. Le reste se vérifie
         # en écrivant [essai complet] dans le message de l'envoi.
         api: ${{ fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '[34, 35]' || '[35]') }}
-        partie: ${{ fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '["telephone", "protection"]' || '["mise-a-jour"]') }}
+        partie: ${{ fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '["telephone", "protection"]' || '["mise-a-jour", "widget"]') }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5

@@ -1,0 +1,5 @@
+<!-- Blanc : la vraie couleur est posée par-dessus, selon le thème de l'app. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#fff" />
+    <corners android:radius="26dp" />
+</shape>

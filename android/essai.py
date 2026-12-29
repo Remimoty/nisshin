@@ -459,13 +459,79 @@ def protection():
     print("Lien externe ouvert", flush=True)
 
 
+def widget():
+    """Version 2 : le widget se pose, montre la journée, et ses boutons ouvrent la bonne page."""
+    tap(find("Réglages"))
+    for _ in range(2):
+        adb("shell", "input", "swipe", "270", "900", "270", "350", "500")
+    time.sleep(2)
+    tap(find("Widget"))
+    tap(find("Grand, avec le mot du jour"))
+    time.sleep(3)
+    shot("w1-proposition")
+    nodes = screen()
+    print("Proposition :", [label(n) for n in nodes if label(n)][:20], flush=True)
+    tap(next(n for n in nodes if label(n).lower() in ("add to home screen", "add automatically", "add")))
+    adb("shell", "input", "keyevent", "HOME")
+
+    def on_home(text):
+        for _ in range(20):
+            for n in screen():
+                if label(n).startswith(text) and n.get("package") == APP:
+                    return n
+            time.sleep(2)
+        shot("echec")
+        print("Visible :", [(label(n), n.get("package")) for n in screen() if label(n)])
+        print(adb("logcat", "-d").decode(errors="replace")[-6000:])
+        sys.exit(f"Absent du widget : {text}")
+
+    on_home("Mot du jour")
+    # Une émotion et un récit ne suffisent pas à finir une tuile : l'anneau dit combien le sont.
+    ring = next(n for n in screen() if "tuiles remplies sur" in label(n))
+    print("Anneau :", label(ring), flush=True)
+    shot("w2-accueil")
+    tap(on_home("Raconte"))
+    find("Raconte-moi ta journée")
+    print("Le micro du widget ouvre Raconte", flush=True)
+    # App fermée : la page demandée s'ouvre quand même.
+    adb("shell", "input", "keyevent", "HOME")
+    adb("shell", "am", "kill", APP)
+    time.sleep(3)
+    tap(on_home("Raconte"))
+    find("Raconte-moi ta journée")
+    print("Et même quand l'app était fermée", flush=True)
+    # Le lendemain, sans ouvrir l'app : l'anneau repart de zéro et le mot change.
+    adb("shell", "input", "keyevent", "HOME")
+    word = lambda: [label(n) for n in screen() if n.get("package") == APP and label(n)]
+    before = word()
+    adb("root", check=False)
+    time.sleep(5)
+    adb("shell", "settings", "put", "global", "auto_time", "0")
+    adb("shell", "date $(date -d @$(($(date +%s)+86400)) +%m%d%H%M%Y.%S)")
+    adb("shell", "am", "broadcast", "-a", "fr.nisshin.WIDGET", "-n", f"{APP}/fr.nisshin.widget.Grand")
+    time.sleep(4)
+    after = word()
+    print("Aujourd'hui :", before, "Demain :", after, flush=True)
+    assert before[:4] != after[:4] and any(t.startswith("0 tuiles") for t in after), "Le widget ne change pas de jour"
+    shot("w3-lendemain")
+
+
 time.sleep(8)
-if part == "telephone":
+if part == "widget":
+    widget()
+elif part == "telephone":
     telephone()
 elif part == "protection":
     adb("shell", "am", "force-stop", APP)
     launch()
     protection()
+
+# Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
+if part == "widget":
+    import base64
+    for name in ("w1-proposition", "w2-accueil", "w3-lendemain"):
+        with open(f"{shots}/{name}.png", "rb") as f:
+            print("IMAGE", name, base64.b64encode(f.read()).decode(), flush=True)
 
 report = exits()
 assert "CRASH" not in report and report.count("(ANR)") <= freezes, report

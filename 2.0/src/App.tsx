@@ -29,6 +29,7 @@ import { PageDeTuile } from "./pages/PageDeTuile";
 import { Raconte, useRecit } from "./pages/Raconte";
 import { Reglages } from "./pages/Reglages";
 import { Tuiles } from "./pages/Tuiles";
+import { actualiserLeWidget } from "./widget/envoi";
 
 export function App() {
   const j = useJournal(),
@@ -43,6 +44,7 @@ export function App() {
     appliquerApparence(j, vue);
     preparerLaMatiere();
   }, [j, vue]);
+  useEffect(() => actualiserLeWidget(j), [j]);
   useAnimationDePage(accueil ? "accueil" : page + (courbe ? " courbe" : ""), rang({ accueil, page }));
   useEffect(() => {
     addEventListener("touchstart", debutDuGlissement, { passive: true });

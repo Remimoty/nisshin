@@ -74,4 +74,13 @@ export function ouvrirReglage(nom: string) {
   );
 }
 
+/** Page demandée depuis le widget. */
+export function ouvrirDepuisLeWidget(page: string) {
+  const { accueil } = lieu();
+  if (page == "Accueil") return accueil || retourAccueil();
+  if (page != RACONTE && page != "Tuiles") return;
+  navigation.changer({ accueil: false });
+  ouvrir(page == RACONTE ? RACONTE : null);
+}
+
 export const estEnSaisie = () => !!document.activeElement?.matches("input,textarea");
