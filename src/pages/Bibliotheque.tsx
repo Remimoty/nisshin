@@ -2,21 +2,29 @@ import { useState, type ChangeEvent, type ReactNode } from "react";
 import { Bouton, Choix, LienExterne, Message, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { EnTete } from "../composants/EnTete";
+import { Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
+import { Galerie } from "./Galerie";
 import { Finies } from "./Finies";
+import { FILMS } from "../donnees/films";
 import { SERIES } from "../donnees/series";
 import { afficheDe, useAffiches } from "../outils/affiches";
 import { lireCsv } from "../outils/csv";
 import { modifier, useJournal, type Oeuvre } from "../outils/journal";
-import { frEn, langue, tr } from "../outils/langue";
+import { anglais, frEn, langue, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { BIBLIOTHEQUE, ouvrir, useNavigation } from "../outils/navigation";
 import { enVignette } from "../outils/vignette";
 import { sortirDuZip } from "../outils/zip";
 
 const COULEUR = "#8a6d4b",
-  TYPES = ["Livre", "Film", "Série"];
+  TYPES = [
+    ["Livre", "Livres"],
+    ["Film", "Films"],
+    ["Série", "Séries"],
+    ["Tableau", "Art"],
+  ];
 
 /** Mes livres, films et séries. */
 export function Bibliotheque() {
@@ -25,7 +33,11 @@ export function Bibliotheque() {
     [titre, setTitre] = useState(""),
     [aConfirmer, setAConfirmer] = useState<number | null>(null),
     /** Place de l'œuvre dont la fiche est ouverte. */
-    [ouverte, setOuverte] = useState<number | null>(null);
+    [ouverte, setOuverte] = useState<number | null>(null),
+    /** Le petit volet ouvert depuis les dessins du haut. */
+    [volet, setVolet] = useState<"import" | "liste" | null>(null),
+    /** De quoi refermer le tableau ouvert dans la galerie. */
+    [tableau, setTableau] = useState<{ fermer: () => void } | null>(null);
   const ajouter = () => {
     if (!titre.trim()) return;
     modifier(
@@ -51,35 +63,71 @@ export function Bibliotheque() {
     choisie = ouverte == null ? undefined : lib[ouverte],
     fermer = () => {
       setOuverte(null);
+      setVolet(null);
       setAConfirmer(null);
     };
   return (
     <>
-      <EnTete page={BIBLIOTHEQUE} retour={choisie && fermer} />
-      <Choix options={TYPES.map(t => [t, tr(t + "s")] as const)} valeur={type} choisir={setType} couleur={COULEUR} />
-      <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
-        <div className="recherche" style={{ marginTop: 8 }}>
-          <Saisie
-            valeur={titre}
-            saisir={setTitre}
-            placeholder={tr("Titre")}
-            aria-label={tr("Titre")}
-            onKeyDown={e => e.key == "Enter" && ajouter()}
-          />
-          <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
-        </div>
-        {enCours.map(({ oeuvre, place }) => (
-          <Fiche key={place} oeuvre={oeuvre} place={place} options={["Terminé", "Arrêté", "Reprendre"]}>
-            <Bouton onClick={() => supprimer(place)}>
-              {tr(aConfirmer == place ? "Confirmer la suppression" : "Supprimer")}
-            </Bouton>
-          </Fiche>
-        ))}
+      <EnTete page={BIBLIOTHEQUE} retour={tableau?.fermer ?? (choisie || volet ? fermer : undefined)} />
+      <div className="rayons">
+        <Choix
+          options={TYPES.map(([t, nom]) => [t, tr(nom)] as const)}
+          valeur={type}
+          choisir={t => {
+            setType(t);
+            fermer();
+          }}
+          couleur={COULEUR}
+        />
+        {A_COCHER[type] && (
+          <button type="button" aria-label={tr("Tu as vu lesquels ?")} onClick={() => setVolet("liste")}>
+            <Picto nom="liste" />
+          </button>
+        )}
+        {EXPORTS[type] && (
+          <button
+            type="button"
+            aria-label={frEn("Remplir avec ", "Fill in from ") + EXPORTS[type].nom}
+            onClick={() => setVolet("import")}
+          >
+            {type == "Film" ? <PointsDeLetterboxd /> : <Picto nom="importer" />}
+          </button>
+        )}
       </div>
-      <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
-        {type == "Série" ? <SeriesVues /> : <Importer key={type} type={type} />}
-      </div>
-      {finies.length > 0 && <Finies key={type} liste={finies} ouvrir={setOuverte} />}
+      {type == "Tableau" ? (
+        <Galerie fermee={f => setTableau(f && { fermer: f })} />
+      ) : (
+        <>
+          <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
+            <div className="recherche" style={{ marginTop: 8 }}>
+              <Saisie
+                valeur={titre}
+                saisir={setTitre}
+                placeholder={tr("Titre")}
+                aria-label={tr("Titre")}
+                onKeyDown={e => e.key == "Enter" && ajouter()}
+              />
+              <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
+            </div>
+            {enCours.map(({ oeuvre, place }) => (
+              <Fiche key={place} oeuvre={oeuvre} place={place} options={["Terminé", "Arrêté", "Reprendre"]}>
+                <Bouton onClick={() => supprimer(place)}>
+                  {tr(aConfirmer == place ? "Confirmer la suppression" : "Supprimer")}
+                </Bouton>
+              </Fiche>
+            ))}
+          </div>
+          {finies.length > 0 && <Finies key={type} liste={finies} ouvrir={setOuverte} />}
+        </>
+      )}
+      {volet && (
+        <Volet fermer={fermer} style={teinte(COULEUR)}>
+          {volet == "import" ? <Importer key={type} type={type} /> : <ACocher key={type} type={type} />}
+          <div className="chips fin">
+            <Bouton onClick={fermer}>{frEn("Valider", "Done")}</Bouton>
+          </div>
+        </Volet>
+      )}
       {choisie && (
         <Volet fermer={fermer} style={teinte(COULEUR)}>
           <Fiche oeuvre={choisie} place={ouverte!} options={["Terminé", "Arrêté", "Reprendre"]} />
@@ -124,40 +172,59 @@ function Note({ oeuvre, place }: { oeuvre: Oeuvre; place: number }) {
   );
 }
 
-/** Les séries les plus connues, à cocher d'un toucher. */
-function SeriesVues() {
+interface ACocherUnTitre {
+  titre: string;
+  /** Autre nom sous lequel l'œuvre est peut-être déjà là. */
+  autre?: string;
+  an?: string;
+}
+const A_COCHER: Record<string, ACocherUnTitre[]> = {
+  Film: FILMS.map(film => ({ titre: film.titre, autre: film.anglais, an: film.an })),
+  Série: [...SERIES.keys()].map(titre => ({ titre })),
+};
+
+const nomDe = (c: ACocherUnTitre) => (anglais() && c.autre) || c.titre;
+
+/** Les films ou les séries les plus connus, à cocher d'un toucher. */
+function ACocher({ type }: { type: string }) {
   const { lib = [] } = useJournal(),
-    [ouvert, setOuvert] = useGarde("séries à cocher", false),
-    vues = new Set(lib.filter(o => o.type == "Série").map(o => o.title)),
-    titres = [...SERIES.keys()],
-    n = titres.filter(s => vues.has(s)).length;
-  const basculer = (title: string) =>
+    connus = A_COCHER[type],
+    memeOeuvre = (o: Oeuvre, c: ACocherUnTitre) =>
+      o.type == type && [c.titre, c.autre].includes(o.title) && (!o.an || !c.an || Math.abs(+o.an - +c.an) < 2),
+    n = connus.filter(c => lib.some(o => memeOeuvre(o, c))).length;
+  const basculer = (c: ACocherUnTitre) =>
     modifier(j => {
       const liste = (j.lib ??= []),
-        place = liste.findIndex(o => o.type == "Série" && o.title == title);
-      if (place < 0) liste.push({ type: "Série", title, status: "Terminé", log: {} });
-      // Une série déjà suivie jour par jour ne s'efface pas d'un simple toucher.
-      else if (!Object.keys(liste[place].log).length && !liste[place].img) liste.splice(place, 1);
+        place = liste.findIndex(o => memeOeuvre(o, c));
+      if (place < 0) liste.push({ type, title: nomDe(c), status: "Terminé", log: {}, ...(c.an && { an: c.an }) });
+      // Une œuvre suivie jour par jour, notée ou illustrée ne s'efface pas d'un simple toucher.
+      else if (!Object.keys(liste[place].log).length && !liste[place].img && !liste[place].note) liste.splice(place, 1);
     });
   return (
     <>
-      <h3>{tr("Tu as vu lesquelles ?")}</h3>
-      <p>{tr("100 séries parmi les plus connues. Touche celles que tu as vues, laisse les autres.")}</p>
-      <Bouton onClick={() => setOuvert(!ouvert)}>
-        {tr(ouvert ? "Fermer la liste" : "Ouvrir la liste")} · {n}/{SERIES.size}
-      </Bouton>
-      {ouvert && (
-        <div className="chips" style={{ marginTop: 12 }}>
-          {titres.map(serie => (
-            <Bouton key={serie} classe="chip" actif={vues.has(serie)} onClick={() => basculer(serie)}>
-              {serie}
-            </Bouton>
-          ))}
-        </div>
-      )}
+      <h3>{tr(type == "Série" ? "Tu as vu lesquelles ?" : "Tu as vu lesquels ?")}</h3>
+      <small>
+        {n}/{connus.length} · {tr("parmi les plus connus, touche ceux que tu as vus")}
+      </small>
+      <div className="chips" style={{ marginTop: 12 }}>
+        {connus.map(c => (
+          <Bouton key={c.titre} classe="chip" actif={lib.some(o => memeOeuvre(o, c))} onClick={() => basculer(c)}>
+            {nomDe(c)}
+          </Bouton>
+        ))}
+      </div>
     </>
   );
 }
+
+/** Les trois points de Letterboxd, pour reconnaître son import d'un coup d'œil. */
+const PointsDeLetterboxd = () => (
+  <svg viewBox="0 0 36 24" aria-hidden="true">
+    <circle cx="9" cy="12" r="7" fill="#ff8000" />
+    <circle cx="27" cy="12" r="7" fill="#40bcf4" />
+    <circle cx="18" cy="12" r="7" fill="#00e054" />
+  </svg>
+);
 
 /** Dans la tuile Découvertes : ce qui est en cours de lecture ou de visionnage. */
 export function EnCours() {

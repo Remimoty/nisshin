@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
-import { ouvrir } from "../outils/navigation";
+import { reculer } from "../outils/navigation";
 import { BoutonIcone, Icone } from "./Base";
 
 /** Haut d'une page : retour, titre et boutons propres à la page. */
 export function EnTete({
   page,
   titre = page,
-  retour = () => ouvrir(null),
+  retour = reculer,
   children,
 }: {
   page: string;

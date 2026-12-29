@@ -54,12 +54,15 @@ async function chezTvmaze({ title }: Oeuvre) {
 }
 
 async function chezOpenLibrary({ title }: Oeuvre) {
-  type Reponse = { docs?: { title: string; cover_i?: number }[] };
+  type Reponse = { docs?: { title: string; cover_i?: number; edition_count?: number }[] };
   const lu = await demander<Reponse>("https://openlibrary.org/search.json", {
-      ...{ title, limit: "10", fields: "title,cover_i" },
+      ...{ title, limit: "20", fields: "title,cover_i,edition_count" },
     }),
     voulu = simplifier(title).trim(),
-    avecImage = lu?.docs?.filter(livre => livre.cover_i) ?? [],
+    // Le plus réédité d'abord : c'est l'œuvre elle-même, pas une étude ou une adaptation.
+    avecImage = (lu?.docs ?? [])
+      .filter(livre => livre.cover_i)
+      .sort((a, b) => (b.edition_count ?? 0) - (a.edition_count ?? 0)),
     // Le titre exact d'abord ; sinon, un titre qui le prolonge : « Dune, tome 1 ».
     livre =
       avecImage.find(l => simplifier(l.title).trim() == voulu) ??

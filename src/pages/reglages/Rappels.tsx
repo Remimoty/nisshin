@@ -1,6 +1,6 @@
 import { Bouton } from "../../composants/Base";
 import { Picto } from "../../composants/Picto";
-import { Saisie } from "../../composants/Saisie";
+import { Heure } from "../../composants/Heure";
 import { useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { dessinDe, FAMILLES, messagesAVenir, nomDeFamille, type Famille } from "../../outils/messages";
@@ -41,9 +41,9 @@ export function Rappels() {
         <>
           {heures.map((heure, i) => (
             <div key={i} className="heure-de-rappel">
-              <Saisie
-                type="time"
-                aria-label={tr("Heure du rappel") + " " + (i + 1)}
+              <Heure
+                obligatoire
+                nom={tr("Heure du rappel") + " " + (i + 1)}
                 valeur={heure}
                 saisir={t => t && changer(heures.map((h, k) => (k == i ? t : h)))}
               />

@@ -2,17 +2,19 @@ import { useState } from "react";
 import { Bouton, Message } from "../../composants/Base";
 import { Saisie } from "../../composants/Saisie";
 import { useAgenda } from "../../outils/agenda";
+import { direHeure, surDouze } from "../../outils/heures";
 import { modifier, useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { telephone } from "../../outils/telephone";
 import { rappelsActifs, useRappels } from "../../outils/rappels";
-import { Famille, Menu, Rangee } from "./Menu";
+import { Famille, Menu, Rangee, Segment } from "./Menu";
 import { AgendaGoogle, VilleDeLaMeteo } from "./Meteo";
 import { Rappels } from "./Rappels";
 
 /** Qui je suis : prénom, ville, agenda, rappels et widget. */
 export function Moi() {
-  const { city } = useJournal(),
+  const j = useJournal(),
+    { city } = j,
     agenda = useAgenda(),
     { heures } = useRappels();
   return (
@@ -28,7 +30,21 @@ export function Moi() {
           <AgendaGoogle />
         </Menu>
       )}
-      <Menu nom="Rappels" valeur={rappelsActifs() ? heures.join(" · ") : tr("Aucun")}>
+      <Rangee nom="Heures">
+        <Segment
+          options={[
+            ["24", "21:00"],
+            ["12", "9:00 PM"],
+          ]}
+          valeur={surDouze(j) ? "12" : "24"}
+          choisir={hr =>
+            modifier(j => {
+              j.hr = hr;
+            })
+          }
+        />
+      </Rangee>
+      <Menu nom="Rappels" valeur={rappelsActifs() ? heures.map(direHeure).join(" · ") : tr("Aucun")}>
         <Rappels />
       </Menu>
       {telephone?.widgetPoser && (

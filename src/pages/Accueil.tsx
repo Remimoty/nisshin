@@ -5,8 +5,9 @@ import { Picto } from "../composants/Picto";
 import { Musique } from "../composants/Musique";
 import { bientot, direLAnniversaire } from "../outils/anniversaires";
 import { relireAgenda, useAgenda, type Evenement } from "../outils/agenda";
-import { aujourdhui, decaler, enJour, heureEtMinute } from "../outils/dates";
+import { aujourdhui, decaler, enJour } from "../outils/dates";
 import { motDuJour, oeuvreDuJour, type OeuvreDuJour } from "../outils/duJour";
+import { heureDite } from "../outils/heures";
 import { modifier, useJournal } from "../outils/journal";
 import { anglais, frEn, saluer, tr } from "../outils/langue";
 import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
@@ -53,14 +54,18 @@ export function Accueil() {
   );
 }
 
-/** Les anniversaires de la semaine qui vient. Le Cercle est protégé par le verrou : ses noms ne sortent pas d'ici non plus. */
+/** Les anniversaires de la semaine qui vient. Le Cercle est protégé par le verrou : on n'en dit alors pas les noms. */
 function Anniversaires() {
   const fetes = bientot(useJournal(), aujourdhui(), 7);
-  if (!fetes.length || protection().verrou) return null;
+  if (!fetes.length) return null;
   return (
     <Bouton classe="g panel fete avec-icone" style={teinte("#d0607e")} onClick={() => ouvrirPage(CERCLE)}>
       <Picto nom="gateau" />
-      <span>{fetes.map(({ personne, dans, jour }) => direLAnniversaire(personne, jour, dans)).join(" · ")}</span>
+      <span>
+        {protection().verrou
+          ? tr("Un anniversaire approche dans ton Cercle")
+          : fetes.map(({ personne, dans, jour }) => direLAnniversaire(personne, jour, dans)).join(" · ")}
+      </span>
     </Bouton>
   );
 }
@@ -88,7 +93,7 @@ function Meteo() {
       </div>
       <small>
         {`${city.name} · ${r.min}° / ${r.max}°`}
-        {ancien && frEn(" · relevé à ", " · as of ") + heureEtMinute(r.a)}
+        {ancien && frEn(" · relevé à ", " · as of ") + heureDite(r.a)}
       </small>
     </>
   );
@@ -127,7 +132,7 @@ function AgendaDuJour() {
 
 /** « 14:00 », ou « → 16:00 » si l'événement a commencé la veille. */
 const moment = ({ jour, debut, fin }: Evenement) =>
-  jour ? "" : enJour(new Date(debut)) == aujourdhui() ? heureEtMinute(debut) + " " : "→ " + heureEtMinute(fin) + " ";
+  jour ? "" : enJour(new Date(debut)) == aujourdhui() ? heureDite(debut) + " " : "→ " + heureDite(fin) + " ";
 
 export const Tableau = ({ oeuvre }: { oeuvre: OeuvreDuJour }) => (
   <img src={`oeuvres/${oeuvre.fichier}.webp`} alt={oeuvre.titre} draggable={false} />
@@ -136,16 +141,8 @@ export const Tableau = ({ oeuvre }: { oeuvre: OeuvreDuJour }) => (
 function OeuvreEncadree() {
   const [hier, setHier] = useState(false),
     [agrandie, setAgrandie] = useState(false),
-    j = useJournal(),
     oeuvre = oeuvreDuJour(decaler(aujourdhui(), hier ? -1 : 0)),
-    { fichier, titre, peintre, annee, anecdote } = oeuvre,
-    avis = j.like?.[fichier];
-  const juger = (nouvel: number) =>
-    modifier(j => {
-      const avisDonnes = (j.like ??= {});
-      if (avis == nouvel) delete avisDonnes[fichier];
-      else avisDonnes[fichier] = nouvel;
-    });
+    { fichier, titre, peintre, annee, anecdote } = oeuvre;
   return (
     <div className="g panel art" style={teinte("#ee5a3f")}>
       <h3>{tr(hier ? "L’œuvre d’hier" : "L’œuvre du jour")}</h3>
@@ -169,17 +166,33 @@ function OeuvreEncadree() {
         </LienExterne>
       </p>
       <div className="chips">
-        <Bouton classe="chip" actif={avis == 1} onClick={() => juger(1)}>
-          {tr("♥︎ J’aime")}
-        </Bouton>
-        <Bouton classe="chip" actif={avis == -1} onClick={() => juger(-1)}>
-          {tr("Pas pour moi")}
-        </Bouton>
+        <BoutonsDAvis fichier={fichier} />
         <Bouton classe="chip" onClick={() => setHier(!hier)}>
           {tr(hier ? "Aujourd’hui ›" : "‹ Hier")}
         </Bouton>
       </div>
     </div>
+  );
+}
+
+/** Aimer une œuvre ou non ; toucher encore retire l'avis. */
+export function BoutonsDAvis({ fichier }: { fichier: string }) {
+  const avis = useJournal().like?.[fichier];
+  const juger = (nouvel: number) =>
+    modifier(j => {
+      const avisDonnes = (j.like ??= {});
+      if (avis == nouvel) delete avisDonnes[fichier];
+      else avisDonnes[fichier] = nouvel;
+    });
+  return (
+    <>
+      <Bouton classe="chip" actif={avis == 1} onClick={() => juger(1)}>
+        {tr("♥︎ J’aime")}
+      </Bouton>
+      <Bouton classe="chip" actif={avis == -1} onClick={() => juger(-1)}>
+        {tr("Pas pour moi")}
+      </Bouton>
+    </>
   );
 }
 

@@ -149,6 +149,8 @@ export interface Journal extends Style {
   clic?: string;
   city?: Ville;
   lang?: string;
+  /** Heures sur « 24 » ou « 12 ». */
+  hr?: string;
   preset?: Style;
 }
 

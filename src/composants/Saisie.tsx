@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type Ref } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+  type KeyboardEvent,
+  type Ref,
+} from "react";
 
 type Proprietes = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & {
   /** « zone » donne un champ de plusieurs lignes. */
@@ -11,6 +19,12 @@ type Proprietes = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChang
   lignes?: number;
   zoneRef?: Ref<HTMLTextAreaElement>;
 };
+
+/** La touche du bas du clavier devient « OK » et le range, au lieu de sauter au champ suivant. */
+export const finirAvecEntree = {
+  enterKeyHint: "done",
+  onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => e.key == "Enter" && e.currentTarget.blur(),
+} as const;
 
 /**
  * Champ de texte. Pendant la frappe il montre exactement ce qui est tapé, même si la valeur gardée diffère un peu
@@ -42,6 +56,6 @@ export function Saisie({ type = "text", valeur, saisir, finir, lignes, zoneRef, 
   return type == "zone" ? (
     <textarea {...(commun as object)} ref={zoneRef} rows={lignes} />
   ) : (
-    <input {...commun} type={type} />
+    <input {...finirAvecEntree} {...commun} type={type} />
   );
 }

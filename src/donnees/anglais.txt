@@ -883,3 +883,17 @@ Ton journal est encore trop jeune : les rappels resteront neutres au début.|You
 Cette date n'existe pas.|This date does not exist.
 Ma semaine|My week
 Jour|Day
+Un anniversaire approche dans ton Cercle|A birthday is coming up in your Circle
+stable|steady
+Heures|Time format
+Moins d’infos|Less info
+Tu as vu lesquels ?|Which ones have you seen?
+parmi les plus connus, touche ceux que tu as vus|among the best known, tap the ones you have seen
+Ma galerie|My gallery
+Art|Art
+♥︎ Mes préférées|♥︎ My favourites
+Touche « J'aime » sous une œuvre, elle viendra ici.|Tap “I like it” under an artwork and it will show up here.
+Livres|Books
+Films|Films
+Séries|Series
+Effacer l'heure|Clear the time
