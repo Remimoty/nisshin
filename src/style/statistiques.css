@@ -407,7 +407,7 @@ dd {
 /* Tendances. */
 .cartes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 12px;
 }
@@ -417,6 +417,13 @@ dd {
   align-items: flex-start;
   padding: 12px 14px;
   text-align: left;
+}
+.cartes .panel > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cartes .delta {
+  white-space: normal;
 }
 .cartes b {
   margin-top: 6px;

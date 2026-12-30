@@ -45,7 +45,7 @@ personne, ici comme dans les messages d'enregistrement.
 2. Mettre en forme : `prettier --print-width 120 --arrow-parens avoid --write src essais`.
 3. `essais/outils/essayer.sh` avec les essais touchés. Ajouter un essai pour tout bug corrigé.
 4. `node essais/outils/regarder.cjs` : **regarder vraiment les images**, en sombre, en clair, et en 360x640.
-   `entetes.cjs` si le haut des pages a changé.
+   `entetes.cjs` si le haut des pages a changé ; `parcourir.cjs` quand beaucoup a bougé : il touche chaque bouton et fait Retour.
 5. `essais/outils/publier.sh "Ce qui change"` en tâche de fond. `[skip ci]` évite un passage inutile sur la branche.
 6. Vérifier que la version publiée est la nouvelle avant de donner les liens. L'adresse n'est pas ici : elle est dans la
    conversation, ou à demander.
@@ -73,6 +73,11 @@ personne, ici comme dans les messages d'enregistrement.
   déjà dite (`PHRASE_DITE`), sauf avec `phrase: true`. Elle ne se coupe pas dans les réglages : c'est un choix de la personne.
 - Le Planner (`src/pages/planner`) écrit tout dans un seul champ du journal, `plan`, trié par `PLANNER` dans `nettoyage.ts`. Coupé, il ne
   doit rien laisser derrière lui. Un adage nouveau demande ses tracés : `essais/outils/pinceau.mjs`, et une vérification au dictionnaire.
+- Retour remonte `chemin` (`navigation.ts`) : `allerVoir` ajoute un pas, `ouvrir` (barre du bas) repart de zéro. Seul l'accueil n'a pas
+  de `#back` : c'est de là qu'Android quitte l'app. Une page qui plante est remplacée par `Secours.tsx`, le menu reste.
+- Une couleur posée par `var(--k)` sur un parent qui n'a pas `--k` ne s'hérite pas : l'écrire sur l'élément qui la porte.
+- Les signes du zodiaque sont dessinés (`signes.ts`) : en texte, Samsung en ferait des emojis.
+- Une dépense qui revient (`fixes`) n'est jamais recopiée de mois en mois : `operationsDu` (`budget.ts`) la calcule.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
 - Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
 - `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.
@@ -95,7 +100,8 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; thème de l'année ; carte postale ; portrait de
 goûts ; export en texte.
 
-**Mises de côté** : la vitesse (journal réenregistré à chaque lettre, sensible vers trois ans) ; prévenir quand un journal
+**Mises de côté** : la vitesse (journal réenregistré à chaque lettre ; `enTexte` a retiré la moitié du coût, le reste est
+l'écriture elle-même) ; prévenir quand un journal
 illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social (la carte postale

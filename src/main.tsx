@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
+import { Secours } from "./composants/Secours";
 import { archiverLaSemaine } from "./outils/archives";
 import { chargerLesPhotos } from "./outils/photos";
 import { verifierLIa } from "./outils/ia";
@@ -68,7 +69,11 @@ suivreLaTaille();
 suivreLesBarres();
 // Safari sur iPhone ignore l'interdiction de zoomer écrite dans la page : il faut refuser le geste lui-même.
 addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
-createRoot(document.getElementById("racine")!).render(<App />);
+createRoot(document.getElementById("racine")!).render(
+  <Secours revenir={() => location.reload()}>
+    <App />
+  </Secours>,
+);
 // Les photos et les archives partent avec la copie : on les relit d'abord, sans jamais l'attendre plus de cinq secondes.
 void Promise.race([
   Promise.all([chargerLesPhotos(), archiverLaSemaine()]),

@@ -11,7 +11,7 @@ import { aujourdhui, jourEtMois } from "../outils/dates";
 import { estBref } from "../outils/journee";
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
-import { CALENDRIER, ouvrir, retourAccueil, useNavigation } from "../outils/navigation";
+import { allerVoir, CALENDRIER, reculer, retourAccueil, useNavigation } from "../outils/navigation";
 import { montre, tuilesDe } from "../outils/panneaux";
 import { JourDeTravail } from "./JourDeTravail";
 
@@ -29,7 +29,7 @@ export function Tuiles() {
       <header>
         <Logo court />
         <SorteDeJour jour={jour} />
-        <Bouton classe="btn cal" aria-label={tr("Calendrier")} onClick={() => ouvrir(CALENDRIER)}>
+        <Bouton classe="btn cal" aria-label={tr("Calendrier")} onClick={() => allerVoir(CALENDRIER)}>
           <Icone nom="Calendrier" />
           {jour != aujourdhui() && <span>{jourEtMois(jour)}</span>}
         </Bouton>
@@ -40,6 +40,8 @@ export function Tuiles() {
           onClick={retourAccueil}
         />
         <Musique />
+        {/* Pour le geste Retour d'Android : là d'où l'on vient, sinon l'accueil. Depuis l'accueil, il quitte l'app. */}
+        <button type="button" id="back" hidden onClick={reculer} />
       </header>
       <InviteALaCopie />
       {!montre(j, "habitudes") ? (
@@ -58,7 +60,7 @@ export function Tuiles() {
               key={tuile.nom}
               classe={"g tile" + (terminee(j, jour, tuile) ? " end" : "")}
               style={teinte(couleurDeTuile(j, tuile.nom))}
-              onClick={() => ouvrir(tuile.nom)}
+              onClick={() => allerVoir(tuile.nom)}
             >
               <Icone nom={tuile.nom} />
               <span>{tr(tuile.titre)}</span>

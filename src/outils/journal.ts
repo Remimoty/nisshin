@@ -322,11 +322,33 @@ export const signalerUnChangement = () => apresEnregistrement();
 let memoirePleine = () => {};
 export const quandMemoirePleine = (fn: () => void) => (memoirePleine = fn);
 
+/** Le texte de chaque morceau déjà écrit. Une lettre tapée ne change qu'un jour : les autres se reprennent tels quels, ce qui
+ *  coûte dix fois moins au bout de trois ans. Le journal n'est jamais modifié sur place, donc un morceau gardé reste juste. */
+const dejaEcrits = new WeakMap<object, string>();
+function enTexte(x: object, profondeur = 0): string {
+  const garde = dejaEcrits.get(x);
+  if (garde) return garde;
+  const texte =
+    profondeur == 2 || Array.isArray(x)
+      ? JSON.stringify(x)
+      : "{" +
+        Object.entries(x)
+          .filter(([, v]) => v !== undefined)
+          .map(
+            ([cle, v]) =>
+              JSON.stringify(cle) + ":" + (v && typeof v == "object" ? enTexte(v, profondeur + 1) : JSON.stringify(v)),
+          )
+          .join(",") +
+        "}";
+  if (profondeur) dejaEcrits.set(x, texte);
+  return texte;
+}
+
 /** Remplace tout le journal, par exemple par une sauvegarde. */
 export function remplacer(nouveau: Journal) {
   magasin.ecrire(nouveau);
   try {
-    retenir(CLE, JSON.stringify(nouveau));
+    retenir(CLE, enTexte(nouveau));
   } catch {
     memoirePleine();
     return;

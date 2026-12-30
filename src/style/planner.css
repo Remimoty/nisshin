@@ -321,9 +321,6 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
   border-radius: 6px;
   background: var(--c);
 }
-.etape {
-  min-height: 46px;
-}
 .etape span {
   flex: 1;
   min-width: 0;

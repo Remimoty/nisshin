@@ -185,6 +185,7 @@
   gap: 6px;
 }
 .art .chip {
+  position: relative;
   padding: 3px 11px;
   font-size: calc(14px * var(--fs, 1));
 }

@@ -1516,3 +1516,5 @@ Salaire|Salary
 Loyer, abonnement, salaire… Noté une fois, il revient tout seul.|Rent, subscription, salary… Noted once, it comes back by itself.
 Changer vaut à partir de ce mois-ci. Arrêter garde ce mois-ci et coupe la suite.|A change applies from this month on. Stopping keeps this month and ends the rest.
 Aucun ne domine : tu changes de façon de faire selon le moment.|None leads: you change your ways with the moment.
+Cette page n'a pas pu s'ouvrir|This page could not open
+Ton journal n'a rien perdu. Reviens en arrière, et montre cette ligne à Claude si ça recommence.|Your journal has lost nothing. Go back, and show this line to Claude if it happens again.

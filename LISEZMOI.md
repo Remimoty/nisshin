@@ -46,7 +46,7 @@ Pour changer…
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
 | les sortes de graines et leurs étapes | `src/outils/graines.ts` (ne pas changer les clés) |
 | les adages du matin, et quand chacun se dit | `src/donnees/adages.txt` et `src/outils/phrases.ts` ; leurs traits de pinceau dans `public/pinceau` |
-| l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel) et `releve.ts` (banque) |
+| l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel), `budget.ts` et `releve.ts` (banque) |
 | les affirmations toutes prêtes | `src/donnees/affirmations.ts` (le texte français sert de nom de rangement) |
 | la carte du monde | `public/monde/pays.json`, fait par `essais/outils/carte.mjs` |
 | les tableaux à l'encre | `src/animations/tableau.ts` |

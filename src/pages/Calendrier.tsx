@@ -16,7 +16,7 @@ import { faite } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { garder, useGarde } from "../outils/magasin";
-import { allerVoir, CALENDRIER, choisirJour, LIVRE, ouvrir, useNavigation } from "../outils/navigation";
+import { allerVoir, CALENDRIER, choisirJour, LIVRE, useNavigation } from "../outils/navigation";
 import { montre } from "../outils/panneaux";
 import { enVoyage } from "../outils/voyages";
 import { Segment } from "./reglages/Menu";
@@ -308,7 +308,7 @@ function Jour() {
       {!themes.length && !habitudes.length && !recits.length && (
         <p>{tr(jour > aujourdhui() ? "Pas encore vécu." : "Rien de noté ce jour-là.")}</p>
       )}
-      <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => ouvrir(null)}>
+      <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => allerVoir(null)}>
         {tr("Remplir ou corriger cette journée")}
       </Bouton>
     </div>

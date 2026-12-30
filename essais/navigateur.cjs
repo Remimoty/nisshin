@@ -1588,6 +1588,54 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Le bouton Retour remonte le chemin pas à pas, jusqu'à l'accueil ; et une page qui plante laisse le reste de l'app debout. */
+  async function retours() {
+    // Une bibliothèque abîmée : assez pour faire planter sa page, et elle seule.
+    const depart = { ...journal, hab: [{ id: "a", nom: "Lire", ico: "lecture", fois: 5 }], lib: { abimee: true } };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart);
+    const geste = () => page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    const titre = nom => page.locator(`h1:text-is("${nom}")`).waitFor();
+    const accueil = page.locator(".start");
+    // De l'accueil aux réglages, et retour à l'accueil.
+    await page.click('text="Choisir ma ville"');
+    await titre("Réglages");
+    await geste();
+    await accueil.waitFor();
+    // Rien à remonter : c'est là, et seulement là, qu'Android quitte l'app.
+    assert.equal(await page.locator("#back").count(), 0);
+    // Tuiles, calendrier, tuiles d'un jour, tuile ouverte : quatre pas, quatre retours.
+    await accueil.click();
+    await page.click('[aria-label="Calendrier"]');
+    await titre("Calendrier");
+    await page.click('text="Remplir ou corriger cette journée"');
+    await page.locator(".tile").nth(2).click();
+    await titre("Mental");
+    // Une tuile voisine n'est pas un pas de plus.
+    await page.click('[aria-label="Après"]');
+    await titre("Relations et sorties");
+    await geste();
+    await page.locator(".tile").first().waitFor();
+    await geste();
+    await titre("Calendrier");
+    await geste();
+    await page.locator(".tile").first().waitFor();
+    await geste();
+    await accueil.waitFor();
+    // La page qui plante.
+    await accueil.click();
+    await page.click('[aria-label="Bibliothèque"]');
+    await page.locator('[role="alert"]').waitFor();
+    await page.click('[aria-label="Réglages"]');
+    await titre("Réglages");
+    await page.click('[aria-label="Bibliothèque"]');
+    await page.locator('[role="alert"]').waitFor();
+    await geste();
+    await page.locator(".tile").first().waitFor();
+    // Ces erreurs-là étaient voulues.
+    erreurs.length = 0;
+    await page.context().close();
+  }
+
   /** L'IA du téléphone : elle range, et le tri par mots-clés la remplace dès qu'elle invente, oublie, échoue ou se tait. */
   async function ia() {
     const depart = { ...journal, people: [{ name: "Léa", rel: "Amis" }] };
@@ -2192,6 +2240,7 @@ const PHRASE_DITE = () => {
       sante,
       projets,
       planner,
+      retours,
       ia,
       monNisshin,
       sons,
@@ -2222,6 +2271,7 @@ const PHRASE_DITE = () => {
     await sante();
     await projets();
     await planner();
+    await retours();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();
