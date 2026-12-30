@@ -133,6 +133,8 @@ export function ouvrirPage(page: Page) {
 export function ouvrirDepuisLeWidget(page: string) {
   const { accueil } = lieu();
   if (page == "Accueil") return accueil || retourAccueil();
+  // Android demande pourquoi l'app lit la santé : c'est écrit dans ce réglage.
+  if (page == "Sante") return ouvrirReglage("Montre et santé", "Moi");
   if (page == BILAN) garder("partie du calendrier", "tendances");
   const voulue = page == BILAN ? CALENDRIER : page == "Tuiles" ? null : page;
   if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER, LIVRE].includes(voulue)) return;

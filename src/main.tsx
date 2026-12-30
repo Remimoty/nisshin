@@ -3,6 +3,7 @@ import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
 import { archiverLaSemaine } from "./outils/archives";
 import { chargerLesPhotos } from "./outils/photos";
+import { lireLaSante } from "./outils/sante";
 import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
@@ -43,6 +44,7 @@ quandMemoirePleine(() =>
 function revenir() {
   relireAgenda();
   relireLeTelephone();
+  lireLaSante();
   void rafraichirMeteo();
 }
 brancher("revenir", revenir);
@@ -70,4 +72,5 @@ void Promise.race([
   Promise.all([chargerLesPhotos(), archiverLaSemaine()]),
   new Promise(fin => setTimeout(fin, 5_000)),
 ]).then(reprendreLaCopie);
+lireLaSante();
 if (!telephone) void import("./horsLigne");

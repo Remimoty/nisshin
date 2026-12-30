@@ -33,10 +33,13 @@ export function ListeDeChamps({
 }
 
 function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; principal: boolean }) {
-  const { nom, type } = champ,
-    valeur = reponses(useJournal(), jour, theme)[nom],
+  const j = useJournal(),
+    { nom, type } = champ,
+    valeur = reponses(j, jour, theme)[nom],
     changer = (x: Reponse | null) => repondre(jour, theme, nom, x, principal),
-    commun = { champ, theme, jour, valeur, changer };
+    commun = { champ, theme, jour, valeur, changer },
+    // La montre compte les pas sans dire qu'il y a eu une vraie marche : on les montre sans cocher la case.
+    pasDeLaMontre = nom == "Marche" && j.montre?.[jour]?.Pas != null;
   return (
     <>
       <div className="row">
@@ -55,7 +58,7 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
         {nom == "Quelle activité" && <ActivitesConnues valeur={valeur} choisir={changer} />}
         {nom == "Interactions" && <AvecQui jour={jour} />}
       </div>
-      {champ.sousChamps.length > 0 && nom != "Réveils nocturnes" && estOuvert(champ, valeur) && (
+      {champ.sousChamps.length > 0 && nom != "Réveils nocturnes" && (estOuvert(champ, valeur) || pasDeLaMontre) && (
         <div className="kids">
           <ListeDeChamps champs={champ.sousChamps} theme={theme} jour={jour} />
         </div>

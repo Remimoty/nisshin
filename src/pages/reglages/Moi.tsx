@@ -5,10 +5,13 @@ import { useAgenda } from "../../outils/agenda";
 import { direHeure, surDouze } from "../../outils/heures";
 import { modifier, useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
-import { telephone } from "../../outils/telephone";
+import { montre } from "../../outils/panneaux";
+import { etatDeLaSante } from "../../outils/sante";
+import { telephone, useTelephone } from "../../outils/telephone";
 import { rappelsActifs, useRappels } from "../../outils/rappels";
 import { Famille, Menu, Rangee, Segment } from "./Menu";
 import { AgendaGoogle, VilleDeLaMeteo } from "./Meteo";
+import { Montre } from "./Montre";
 import { Rappels } from "./Rappels";
 
 /** Qui je suis : prénom, ville, agenda, rappels et widget. */
@@ -17,6 +20,7 @@ export function Moi() {
     { city } = j,
     agenda = useAgenda(),
     { heures } = useRappels();
+  useTelephone();
   return (
     <Famille>
       <Rangee nom="Prénom">
@@ -28,6 +32,14 @@ export function Moi() {
       {telephone && (
         <Menu nom="Google Agenda" valeur={tr(agenda?.etat == "ok" ? "Connecté" : "Non connecté")}>
           <AgendaGoogle />
+        </Menu>
+      )}
+      {etatDeLaSante() != "absent" && (
+        <Menu
+          nom="Montre et santé"
+          valeur={tr(etatDeLaSante() == "ok" && montre(j, "sante") ? "Connecté" : "Non connecté")}
+        >
+          <Montre />
         </Menu>
       )}
       <Rangee nom="Heures">

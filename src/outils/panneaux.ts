@@ -6,7 +6,17 @@ import type { Journal } from "./journal";
 
 export type Niveau = "0" | "1" | "2";
 export type Morceau =
-  "raconte" | "cercle" | "biblio" | "habitudes" | "meteo" | "agenda" | "oeuvre" | "mot" | "question" | "jours";
+  | "raconte"
+  | "cercle"
+  | "biblio"
+  | "habitudes"
+  | "meteo"
+  | "agenda"
+  | "oeuvre"
+  | "mot"
+  | "question"
+  | "jours"
+  | "sante";
 
 /** Les questions gardées en version rapide. */
 const RAPIDES: Record<string, string[]> = {
@@ -68,14 +78,15 @@ const ESSENTIEL: Record<string, Niveau> = {
 export type Formule = "essentiel" | "complet" | "carte";
 
 export function appliquerFormule(j: Journal, formule: Formule) {
-  // Les jours de travail se règlent à part : aucune formule n'y touche.
-  const jours = j.pan?.jours;
+  // Les jours de travail et la montre se règlent à part : aucune formule n'y touche.
+  const { jours, sante } = j.pan ?? {};
   if (formule == "essentiel") j.pan = { ...ESSENTIEL };
   else delete j.pan;
   if (jours) (j.pan ??= {}).jours = jours;
+  if (sante) (j.pan ??= {}).sante = sante;
 }
 
 const pareil = (a: Record<string, string>, b: Record<string, string>) =>
   [...new Set([...Object.keys(a), ...Object.keys(b)])].every(cle => (a[cle] ?? "2") == (b[cle] ?? "2"));
-export const formuleActive = ({ pan: { jours: _, ...pan } = {} }: Journal): Formule =>
+export const formuleActive = ({ pan: { jours: _, sante: __, ...pan } = {} }: Journal): Formule =>
   pareil(pan, {}) ? "complet" : pareil(pan, ESSENTIEL) ? "essentiel" : "carte";

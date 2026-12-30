@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Version d'essai seulement : une fausse appli « Lexu » pour vérifier que le lien l'ouvre. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.health.WRITE_SLEEP" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
     <application>
+        <service android:name=".FausseMontre" android:exported="true" />
         <service android:name=".FausseMusique" android:exported="true" />
         <service android:name=".FausseVoix" android:exported="true">
             <intent-filter>

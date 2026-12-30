@@ -1122,3 +1122,11 @@ Ta journée est gardée|Your day is saved
 Le reste peut attendre.|The rest can wait.
 Revoir mes réponses|See my answers
 c'est fait|all done for today
+Montre et santé|Watch and health
+Connecter Health Connect|Connect Health Connect
+Ton sommeil et tes pas rempliront leurs cases tout seuls. Lus sur ton téléphone, jamais envoyés ailleurs que dans ta copie.|Your sleep and steps will fill in by themselves. Read on your phone, never sent anywhere but your own backup.
+Remplir mon sommeil et mes pas|Fill in my sleep and steps
+Ce que tu écris toi-même n'est jamais remplacé.|What you write yourself is never replaced.
+Health Connect ne répond pas.|Health Connect is not responding.
+Aucune nuit reçue|No night received
+Aucun pas reçu|No steps received

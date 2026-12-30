@@ -851,6 +851,102 @@ function faireUnZip(fichiers) {
     await page.context().close();
   }
 
+  /** La montre : elle remplit les cases vides, suit ses propres valeurs, et ne touche jamais à ce qu'on écrit. */
+  async function sante() {
+    const jourDans = n => {
+        const d = new Date();
+        d.setDate(d.getDate() + n);
+        return new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+      },
+      jour = jourDans(0),
+      [hier, avantHier, vieux] = [-1, -2, -9].map(jourDans),
+      depart = { ...journal, d: { [avantHier]: { som: { "Heure du coucher": "22:00" } } } };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart, () => {
+      window.etat = localStorage["nisshin2.essaiSante"] ? "ok" : "permission";
+      window.lectures = 0;
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+        santeEtat: () => window.etat,
+        santeLire: () => window.lectures++,
+        santeAutoriser() {
+          window.etat = "ok";
+          localStorage["nisshin2.essaiSante"] = 1;
+          setTimeout(() => window.revenir());
+        },
+      };
+    });
+    const envoyer = (nuits, pas) =>
+        page.evaluate(
+          ([nuits, pas]) => {
+            const f = nuits.map(([a, b]) => ({ d: +new Date(a), f: +new Date(b) }));
+            window.sante(JSON.stringify({ nuits: f, pas }));
+          },
+          [nuits, pas],
+        ),
+      sommeil = async j => (await garde(page)).d[j]?.som;
+    await page.click(".start");
+    assert.equal(await page.evaluate(() => window.lectures), 0);
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Moi")');
+    await page.click('summary:has-text("Montre et santé")');
+    await page.click('text="Connecter Health Connect"');
+    await page.locator('[role="switch"]:has-text("Remplir mon sommeil")').waitFor();
+    assert(await page.evaluate(() => window.lectures > 0));
+    // Une nuit coupée par un réveil, une sieste, une nuit plus vieille que la semaine.
+    await envoyer(
+      [
+        [hier + "T23:10", jour + "T02:00"],
+        [jour + "T02:30", jour + "T06:25"],
+        [jour + "T14:00", jour + "T14:40"],
+        [avantHier + "T09:00", avantHier + "T16:00"],
+        [vieux + "T01:00", vieux + "T07:00"],
+      ],
+      { [jour]: 1200, [hier]: 8431, [vieux]: 5000 },
+    );
+    await page.locator("details[open] >> text=/23:10 → 06:25/").waitFor();
+    assert.deepEqual(await sommeil(jour), { "Heure du coucher": "23:10", "Heure du réveil": "06:25" });
+    // Un coucher écrit à la main reste ; le réveil vide se remplit, même après une nuit de travail.
+    assert.deepEqual(await sommeil(avantHier), { "Heure du coucher": "22:00", "Heure du réveil": "16:00" });
+    let j = await garde(page);
+    assert.equal(j.d[hier].spo.Pas, 8431);
+    assert.equal(j.d[hier].spo.Marche, undefined);
+    assert.equal(j.d[vieux], undefined);
+    // Les pas du jour montent ; ils se voient sans que « Marche » soit cochée. Corrigés à la main, ils ne bougent plus.
+    await envoyer([], { [jour]: 3400 });
+    await page.click('[aria-label="Accueil"]');
+    await page.click('.tile:has-text("Santé et sport")');
+    const pas = page.locator('.kids .row:has-text("Pas") input').first();
+    assert.equal((await pas.inputValue()).replace(/\D/g, ""), "3400");
+    await pas.fill("5000");
+    await pas.blur();
+    await envoyer([], { [jour]: 6000 });
+    assert.equal((await garde(page)).d[jour].spo.Pas, 5000);
+    // Une case vidée exprès reste vide.
+    await page.evaluate(() => 0);
+    await pas.fill("");
+    await pas.blur();
+    await envoyer([], { [jour]: 7000 });
+    assert.equal((await garde(page)).d[jour].spo.Pas, undefined);
+    // Une journée que seule la montre a remplie n'est pas une journée écrite ; une panne ne casse rien.
+    await page.evaluate(() => window.sante('{"erreur":"code 3"}'));
+    // Coupée : on ne lit plus, on ne remplit plus.
+    await page.click('[aria-label="Réglages"]');
+    await page.locator("details[open] >> text=code 3").waitFor();
+    await page.click('[role="switch"]:has-text("Remplir mon sommeil")');
+    await envoyer([], { [hier]: 9999 });
+    j = await garde(page);
+    assert.equal(j.d[hier].spo.Pas, 8431);
+    // Android demande pourquoi : la page de l'explication.
+    await page.click('[aria-label="Accueil"]');
+    await page.evaluate(() => window.ouvrirPage("Sante"));
+    await page.locator('details[open]:has-text("Montre et santé")').waitFor();
+    await page.context().close();
+  }
+
   /** Le carnet : chercher, semer une idée, une photo par jour, le livre, et de quoi ne rien perdre. */
   async function carnet() {
     const ilYA = n => {
@@ -1311,7 +1407,7 @@ function faireUnZip(fichiers) {
   }
 
   const SEULS = {
-    ...{ cercle, empreinte, bibliotheque, carnet, travail, monNisshin, sons, usage, cadres },
+    ...{ cercle, empreinte, bibliotheque, carnet, travail, sante, monNisshin, sons, usage, cadres },
     versions1: async () => {
       await reprendreLaVersion1();
       await copieDeLaVersion1();
@@ -1333,6 +1429,7 @@ function faireUnZip(fichiers) {
     await bibliotheque();
     await carnet();
     await travail();
+    await sante();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();
