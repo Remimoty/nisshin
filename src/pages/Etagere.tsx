@@ -32,6 +32,7 @@ export function Etagere({
     image = (oeuvre: Oeuvre) => oeuvre.img ?? (actives ? afficheDe(trouvees, oeuvre) : undefined),
     decrire = (oeuvre: Oeuvre) =>
       [
+        oeuvre.top && "Top " + oeuvre.top,
         ...legende(oeuvre),
         oeuvre.an ?? detailsDe(details, oeuvre)?.an,
         oeuvre.note && "★ " + oeuvre.note.toLocaleString(langue()),
@@ -117,7 +118,8 @@ function Appui({
       onContextMenu={e => {
         // Le clic droit, et l'appui long d'Android quand il devance le nôtre.
         e.preventDefault();
-        if (doigt.current || e.button == 2) tenu();
+        if (doigt.current) tenu();
+        else if (e.button == 2) tenir();
       }}
     >
       {children}
@@ -137,7 +139,7 @@ function avalerLeClic() {
 }
 
 /** L'affiche, ou le titre à sa place quand il n'y en a pas ou qu'on est hors ligne. */
-function Affiche({ image, titre }: { image?: string; titre: string }) {
+export function Affiche({ image, titre }: { image?: string; titre: string }) {
   const [ratee, setRatee] = useState<string>();
   return image && image != ratee ? (
     <img className="affiche" src={image} alt="" loading="lazy" onError={() => setRatee(image)} />

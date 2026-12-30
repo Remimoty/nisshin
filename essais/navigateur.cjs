@@ -434,7 +434,7 @@ function faireUnZip(fichiers) {
     await page.click('text="Valider"');
     await page.locator("text=2021 · ★ 4,5").waitFor();
     // Ceux à voir ont leur rayon ; un film vu passe tout seul de l'un à l'autre.
-    await page.click('.segment >> text="À voir"');
+    await page.click('.outils [aria-label="À voir"]');
     assert.equal(await page.locator(".vu").count(), 1);
     await page.fill('[aria-label="Chercher ou ajouter"]', "Stalker");
     await page.click('text="Ajouter"');
@@ -442,7 +442,7 @@ function faireUnZip(fichiers) {
     await page.click('.card >> text="Terminé"');
     await page.click('text="Fermer"');
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.click('.segment >> text="Vus"');
+    await page.click('.outils [aria-label="Vus"]');
     await page.click('.vu:has-text("Stalker")');
     await page.click('.card >> text="Supprimer"');
     await page.click('.card >> text="Confirmer la suppression"');
@@ -457,24 +457,46 @@ function faireUnZip(fichiers) {
     await tenir("Le Bon");
     await page.click('.card >> text="Remettre dans « À voir »"');
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.click('.segment >> text="À voir"');
+    await page.click('.outils [aria-label="À voir"]');
     await tenir("Le Bon");
     await page.click('.card >> text="Marquer comme vu"');
-    await page.click('.segment >> text="Vus"');
+    await page.click('.outils [aria-label="Vus"]');
     assert.equal(await page.locator(".vu").count(), 2);
+    // Le top 5 : prendre une place occupée fait descendre l'autre d'une marche.
+    for (const titre of ["Dune", "Le Bon"]) {
+      await tenir(titre);
+      await page.click('.rangs .chip:text-is("1")');
+      await page.click('.card >> text="Fermer"');
+    }
+    await page.click('[aria-label="Mon top 5"]');
+    await page.locator('.m1:has-text("Le Bon")').waitFor();
+    await page.locator('.m2:has-text("Dune")').waitFor();
+    await page.click('.card >> text="Fermer"');
+    // Repartir vers Letterboxd : un titre avec une virgule reste entier.
+    await page.click('[aria-label="Remplir avec Letterboxd"]');
+    const [export_] = await Promise.all([page.waitForEvent("download"), page.click('.card >> text="Vus · 2"')]);
+    assert.equal(
+      fs
+        .readFileSync(await export_.path(), "utf8")
+        .split("\n")
+        .sort()
+        .join("\n"),
+      '"Le Bon, la Brute",1966,\nDune,2021,4.5\nTitle,Year,Rating',
+    );
+    await page.click('text="Valider"');
     // La recherche passe par tous les rayons, et trouve aussi une année.
     await page.fill('[aria-label="Chercher ou ajouter"]', "1985");
     assert.equal(await page.locator(".vu").count(), 1);
     await page.fill('[aria-label="Chercher ou ajouter"]', "");
     // Chaque tri a deux sens.
-    await page.click('button:has-text("Filtrer et trier")');
+    await page.click('[aria-label="Filtrer et trier"]');
     await page.click('.filtres .chip:text-is("Année")');
     const premier = () => page.locator(".vu span").first().textContent();
     assert.equal(await premier(), "Dune");
-    await page.click('text="Croissant"');
+    await page.click('.tri [aria-label="Décroissant"]');
     assert.equal(await premier(), "Le Bon, la Brute");
     await page.click('.filtres .chip:text-is("Ajout")');
-    await page.click('button:has-text("Filtrer et trier")');
+    await page.click('[aria-label="Filtrer et trier"]');
     // La liste à cocher reconnaît un film importé sous son nom anglais, et ne l'efface pas : il a une note.
     await page.click('[aria-label="Tu as vu lesquels ?"]');
     await page.click('.chip.on:text-is("Dune : Première partie")');
@@ -502,8 +524,8 @@ function faireUnZip(fichiers) {
       });
     });
     await page.route("https://upload.wikimedia.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
-    await page.click('text="Grille"');
-    await page.click('button:has-text("Filtrer et trier")');
+    await page.click('[aria-label="Voir en grille"]');
+    await page.click('[aria-label="Filtrer et trier"]');
     await page.click('text="★ 4 et plus"');
     assert.equal(await page.locator(".grille button").count(), 1);
     assert.equal(questions, 0);
@@ -525,7 +547,7 @@ function faireUnZip(fichiers) {
     await page.click('text="Dark"');
     await page.click('text="Lost : Les Disparus"');
     await page.click('text="Valider"');
-    await page.click('button:has-text("Filtrer et trier")');
+    await page.click('[aria-label="Filtrer et trier"]');
     await page.click('text="Toutes"');
     await page.locator(".grille img").waitFor();
     await page.click('.chip:text-is("Mystère 1")');

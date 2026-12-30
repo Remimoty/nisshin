@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
-import { Picto } from "../composants/Picto";
+import { Dessin, Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { detailsDe, useAffiches } from "../outils/affiches";
@@ -15,8 +15,8 @@ import { Etagere, type Gestes, type Rangee } from "./Etagere";
 import { aFaire, Fiche, Note, noter } from "./Fiches";
 import { Finies } from "./Finies";
 import { Galerie } from "./Galerie";
+import { ChoixDuRang, Podium } from "./Podium";
 import { A_COCHER, ACocher, EXPORTS, Importer, LESQUELS, PointsDeLetterboxd } from "./Remplir";
-import { Segment } from "./reglages/Menu";
 
 const COULEUR = "#8a6d4b",
   TYPES = [
@@ -46,7 +46,7 @@ export function Bibliotheque() {
     [tenue, setTenue] = useState<number | null>(null),
     { jour } = useNavigation(),
     /** Le petit volet ouvert depuis les dessins du haut. */
-    [volet, setVolet] = useState<"import" | "liste" | null>(null),
+    [volet, setVolet] = useState<"import" | "liste" | "podium" | null>(null),
     /** De quoi refermer le tableau ouvert dans la galerie. */
     [tableau, setTableau] = useState<{ fermer: () => void } | null>(null);
   const aVoir = rayon == "envie";
@@ -124,41 +124,49 @@ export function Bibliotheque() {
         <Galerie fermee={f => setTableau(f && { fermer: f })} />
       ) : (
         <>
-          <Segment
-            options={[
-              ["fait", FAITES[type]],
-              ["envie", aFaire(type)],
-            ]}
-            valeur={rayon}
-            choisir={setRayon}
-          />
-          <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
-            <div className="recherche" style={{ marginTop: 8 }}>
-              <Saisie
-                valeur={titre}
-                saisir={setTitre}
-                placeholder={tr("Chercher ou ajouter")}
-                aria-label={tr("Chercher ou ajouter")}
-                enterKeyHint="search"
-                onKeyDown={e => e.key == "Enter" && e.currentTarget.blur()}
-              />
+          <div className="outils" style={teinte(COULEUR)}>
+            <Saisie
+              valeur={titre}
+              saisir={setTitre}
+              placeholder={tr("Chercher ou ajouter")}
+              aria-label={tr("Chercher ou ajouter")}
+              enterKeyHint="search"
+              onKeyDown={e => e.key == "Enter" && e.currentTarget.blur()}
+            />
+            {voulu ? (
               <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
-            </div>
-            {voulu && (
-              <small>
-                {tr("Titre, nom ou année, dans tous les rayons. « Ajouter » le range dans")}{" "}
-                {tr(TYPES.find(([t]) => t == type)![1])} · {tr(aVoir ? aFaire(type) : FAITES[type])}.
-              </small>
+            ) : (
+              <>
+                <Dessin nom={tr(FAITES[type])} picto="vu" actif={!aVoir} onClick={() => setRayon("fait")} />
+                <Dessin nom={tr(aFaire(type))} picto="envie" actif={aVoir} onClick={() => setRayon("envie")} />
+                <Dessin nom={tr("Mon top 5")} picto="podium" onClick={() => setVolet("podium")} />
+              </>
             )}
-            {!voulu &&
-              enCours.map(({ oeuvre, place }) => (
+          </div>
+          {voulu && (
+            <small>
+              {tr("Titre, nom ou année, dans tous les rayons. « Ajouter » le range dans")}{" "}
+              {tr(TYPES.find(([t]) => t == type)![1])} · {tr(aVoir ? aFaire(type) : FAITES[type])}.
+            </small>
+          )}
+          {!voulu && enCours.length > 0 && (
+            <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
+              <h3>{tr("En cours")}</h3>
+              {enCours.map(({ oeuvre, place }) => (
                 <Fiche key={place} oeuvre={oeuvre} place={place} options={["Terminé", "Arrêté", A_VOIR]}>
                   <Bouton onClick={() => supprimer(place)}>
                     {tr(aConfirmer == place ? "Confirmer la suppression" : "Supprimer")}
                   </Bouton>
                 </Fiche>
               ))}
-          </div>
+            </div>
+          )}
+          {!voulu && !rangees.length && !enCours.length && (
+            <p className="vide">
+              {tr(aVoir ? aFaire(type) : FAITES[type])} :{" "}
+              {tr("rien ici pour l'instant. Ajoute un titre juste au-dessus.")}
+            </p>
+          )}
           {voulu && <Trouvees lib={lib} voulu={voulu} {...gestes} />}
           {!voulu && rangees.length > 0 && (
             <Finies
@@ -175,9 +183,19 @@ export function Bibliotheque() {
       )}
       {volet && (
         <Volet fermer={fermer} style={teinte(COULEUR)}>
-          {volet == "import" ? <Importer key={type} type={type} /> : <ACocher key={type} type={type} />}
+          {volet == "import" && <Importer key={type} type={type} />}
+          {volet == "liste" && <ACocher key={type} type={type} />}
+          {volet == "podium" && (
+            <Podium
+              rangees={duType}
+              ouvrir={place => {
+                setVolet(null);
+                setOuverte(place);
+              }}
+            />
+          )}
           <div className="chips fin">
-            <Bouton onClick={fermer}>{frEn("Valider", "Done")}</Bouton>
+            <Bouton onClick={fermer}>{volet == "podium" ? tr("Fermer") : frEn("Valider", "Done")}</Bouton>
           </div>
         </Volet>
       )}
@@ -195,6 +213,7 @@ export function Bibliotheque() {
               ? tr("Marquer comme") + " " + tr(FAITE[prise.type]).toLowerCase()
               : tr("Remettre dans") + " « " + tr(aFaire(prise.type)) + " »"}
           </Bouton>
+          {prise.status != A_VOIR && <ChoixDuRang oeuvre={prise} place={tenue!} />}
           <Bouton
             classe="btn wide"
             style={{ marginTop: 10 }}
@@ -215,15 +234,21 @@ export function Bibliotheque() {
           <Fiche
             oeuvre={choisie}
             place={ouverte!}
+            valeur={choisie.status}
             options={
               choisie.status != A_VOIR
-                ? ["Terminé", "Arrêté", "Reprendre", A_VOIR]
+                ? ["Terminé", "Arrêté", ...(choisie.type == "Film" ? [] : ["Reprendre"])]
                 : choisie.type == "Film"
                   ? ["Terminé"]
                   : ["Terminé", "Commencer"]
             }
           />
-          {choisie.status != A_VOIR && <Note oeuvre={choisie} place={ouverte!} />}
+          {choisie.status != A_VOIR && (
+            <>
+              <ChoixDuRang oeuvre={choisie} place={ouverte!} />
+              <Note oeuvre={choisie} place={ouverte!} />
+            </>
+          )}
           <div className="chips">
             <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
             <Bouton

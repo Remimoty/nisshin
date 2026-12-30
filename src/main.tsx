@@ -27,6 +27,7 @@ import "./style/cercle.css";
 import "./style/statistiques.css";
 import "./style/web.css";
 import "./style/reglages.css";
+import "./style/bibliotheque.css";
 import "./style/matiere.css";
 
 const ouvertLe = aujourdhui();

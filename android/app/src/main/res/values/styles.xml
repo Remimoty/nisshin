@@ -1,6 +1,8 @@
 <resources>
     <color name="fond">#04070C</color>
     <string name="deverrouiller">Déverrouiller</string>
+    <string name="fichier_range">Fichier enregistré</string>
+    <string name="fichier_rate">Le fichier n\'a pas pu être enregistré</string>
     <string name="identite">Ouvrir Nisshin</string>
     <style name="Nisshin" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>

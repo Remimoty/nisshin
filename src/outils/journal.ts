@@ -44,6 +44,8 @@ export interface Oeuvre {
   /** Année de sortie, et note sur 5, quand Letterboxd les donne. */
   an?: string;
   note?: number;
+  /** Sa place dans le top 5 de son rayon. */
+  top?: number;
 }
 export interface Habitude {
   id: string;
