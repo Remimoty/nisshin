@@ -51,7 +51,8 @@ export function Montre() {
                     `${heureDite(nuit.d)} → ${heureDite(nuit.f)} (${jourEtMois(nuit.jour)})`
                   : tr("Aucune nuit reçue"),
                 pas
-                  ? frEn("Pas : ", "Steps: ") + `${pas.n.toLocaleString(langue())} (${jourEtMois(pas.jour)})`
+                  ? frEn("Pas\u00a0:\u00a0", "Steps:\u00a0") +
+                    `${pas.n.toLocaleString(langue())} (${jourEtMois(pas.jour)})`
                   : tr("Aucun pas reçu"),
               ].join(" · ")}
         </Message>

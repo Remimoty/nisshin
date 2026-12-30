@@ -57,6 +57,8 @@ personne, ici comme dans les messages d'enregistrement.
 - Un volet s'affiche hors de `#racine` ; deux volets à la fois se voient l'un à travers l'autre.
 - Safari ne laisse pas créer de vrais touchers dans un essai, et finit ses textes par un retour à la ligne.
 - Dans les essais Android, `adb` est administrateur : pour prouver qu'un accès est refusé, passer par `su 2000`.
+- La montre (`sante.ts`) ne remplit que les cases vides et les siennes. Un jour qu'elle seule a rempli n'est pas « écrit » :
+  passer par `themesEcrits`. Elle ne coche jamais « Marche ».
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
 - Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
 - `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.
@@ -67,17 +69,13 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Décidées dans le principe, dans cet ordre**
 
-1. **Santé par Health Connect** : pas (Android 14 et plus les compte seul dès qu'une app a l'autorisation), sommeil et sport si
-   une montre les y envoie. Les heures debout n'y existent pas. À prouver sur un vrai téléphone, hors du Play Store.
-   Décidé : le sommeil et les pas d'abord ; tout reste remplissable à la main, la montre ne remplit que les cases vides et ne
-   remplace jamais une réponse écrite. Maquette d'abord.
-2. **IA dans le téléphone** (ML Kit GenAI, Gemini Nano) : gratuite, sans rien envoyer, seulement si `checkStatus` dit oui, sinon
+1. **IA dans le téléphone** (ML Kit GenAI, Gemini Nano) : gratuite, sans rien envoyer, seulement si `checkStatus` dit oui, sinon
    le bouton n'existe pas. Elle lit environ 4 000 jetons : l'app cherche et calcule, l'IA rédige, et l'app montre les jours
    utilisés. Elle ne parle que si on l'appelle. Français non garanti : faire d'abord un petit essai jetable. Autres usages : mieux ranger ce qui est dicté, regrouper les rêves (« wagon » avec « train »).
-3. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
+2. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
    vertical, carré ou horizontal), un aperçu, et garder ou recommencer. Plusieurs photos d'une même période à l'écran.
    Maquette appréciée : `essais/maquettes/film.tsx`. À faire quand une saison de photos existe : `lireLaGrande` (`photos.ts`) donne la photo entière, 800 pixels.
-4. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide.
+3. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide.
 
 **Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
 40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; expériences sur soi, par le
@@ -90,7 +88,8 @@ illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social (la carte postale
 suffit, même si l'app devient publique) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
+**Jamais vérifié** : la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
+les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
 
 **Le cap** : le vrai risque est l'abandon, pas le manque de fonctions. Baisser l'effort des soirs chargés passe avant toute
