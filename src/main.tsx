@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
 import { relireAgenda } from "./outils/agenda";
-import { suivreLaTaille } from "./outils/apparence";
+import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
 import { aujourdhui } from "./outils/dates";
 import { quandMemoirePleine } from "./outils/journal";
@@ -58,6 +58,7 @@ addEventListener("visibilitychange", () => {
 });
 
 suivreLaTaille();
+suivreLesBarres();
 // Safari sur iPhone ignore l'interdiction de zoomer écrite dans la page : il faut refuser le geste lui-même.
 addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 createRoot(document.getElementById("racine")!).render(<App />);

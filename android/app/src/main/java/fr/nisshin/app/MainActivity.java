@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
     /** Le fichier à écrire dès que la personne aura choisi où. */
     private String toExport;
     private Verrou verrou;
+    private volatile String margins = "";
     private String dicteeLang;
     /** Page demandée par le widget, à ouvrir dès que l'app est prête. */
     private String askedPage;
@@ -102,13 +103,23 @@ public class MainActivity extends Activity {
         });
         setContentView(root);
 
-        // Garde la page hors des barres système et au-dessus du clavier.
+        // Le fond de la page passe derrière les barres du téléphone ; elle y laisse la place, et reste au-dessus du clavier.
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
+            // Sans quoi Android pose son propre voile derrière les trois boutons.
+            getWindow().setNavigationBarContrastEnforced(false);
+            getWindow().setStatusBarContrastEnforced(false);
             root.setOnApplyWindowInsetsListener((v, insets) -> {
-                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
-                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(i.left, i.top, i.right, i.bottom);
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout());
+                int keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                v.setPadding(bars.left, 0, bars.right, keyboard);
+                float dp = getResources().getDisplayMetrics().density;
+                String now = Math.ceil(bars.top / dp) + "," + (keyboard > 0 ? 0 : Math.ceil(bars.bottom / dp));
+                if (!now.equals(margins)) {
+                    margins = now;
+                    tell("marges", now, null);
+                }
                 return WindowInsets.CONSUMED;
             });
         }
@@ -382,14 +393,21 @@ public class MainActivity extends Activity {
             return audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
         }
 
+        /** Place des barres du haut et du bas, en pixels de la page. */
+        @JavascriptInterface
+        public String marges() {
+            return margins;
+        }
+
         @JavascriptInterface
         public void barres(int red, int green, int blue, boolean light) {
             runOnUiThread(() -> {
                 int color = Color.rgb(red, green, blue);
                 root.setBackgroundColor(color);
                 web.setBackgroundColor(color);
-                getWindow().setStatusBarColor(color);
-                getWindow().setNavigationBarColor(color);
+                int behind = Build.VERSION.SDK_INT >= 30 ? Color.TRANSPARENT : color;
+                getWindow().setStatusBarColor(behind);
+                getWindow().setNavigationBarColor(behind);
                 int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                 View decor = getWindow().getDecorView();
                 int now = decor.getSystemUiVisibility();

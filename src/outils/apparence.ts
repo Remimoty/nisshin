@@ -1,7 +1,7 @@
 import { avecCadres } from "../animations/reglage";
 import { couleurUnique, encreSur, estClair } from "./couleurs";
 import type { Journal } from "./journal";
-import { telephone } from "./telephone";
+import { brancher, telephone } from "./telephone";
 
 let barres = "";
 
@@ -59,6 +59,16 @@ export function appliquerApparence(j: Journal, vue: string | undefined) {
     style.setProperty("--on", encreSur(unique));
   }
   requestAnimationFrame(accorderBarres);
+}
+
+/** Android dit la place de ses barres au démarrage, puis à chaque changement : clavier, rotation. */
+export function suivreLesBarres() {
+  const placer = (hauteurs: string) =>
+    hauteurs.split(",").forEach((h, i) => {
+      document.documentElement.style.setProperty(i ? "--tel-bas" : "--tel-haut", (+h || 0) + "px");
+    });
+  placer(telephone?.marges?.() ?? "");
+  brancher("marges", placer);
 }
 
 /** Le décor garde sa taille quand le clavier s'ouvre ou que la page s'allonge. */

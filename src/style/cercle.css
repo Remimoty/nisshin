@@ -1,7 +1,7 @@
 /* Page « Cercle » : la carte et la fiche d’une personne. */
 /* La page tient dans l'écran et ne défile pas : seule la carte bouge, sous les doigts. */
 [data-v="c"] main {
-  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - var(--haut) - var(--bas));
   min-height: 0;
   padding: 12px 12px 88px;
 }
@@ -47,7 +47,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 14px calc(14px + var(--bas));
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   isolation: isolate;
   animation: apparaitre 0.2s;
