@@ -66,7 +66,8 @@ Pour changer…
 - La dictée passe par le service vocal du téléphone, souvent celui de Google.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
 - Les photos du jour et les états passés du journal vivent dans la base du navigateur (`src/outils/base.ts`), à côté du
-  journal. Ils partent avec la copie, sur Drive ou par mail.
+  journal. Ils partent avec la copie, sur Drive ou par mail. Des photos, seule la vignette part : la version de 800 pixels reste sur le
+  téléphone.
 - La pièce jointe du mail passe par `PieceJointe.java` : un seul fichier, en lecture, pour la seule appli choisie.
 - Le widget ne contient que l'avancement de la journée et le mot du jour.
 - Un rappel ne montre qu'une phrase toute faite, sauf si on active les rappels personnels (`src/outils/messages.ts`). C'est `Rappel.java` qui le pose.

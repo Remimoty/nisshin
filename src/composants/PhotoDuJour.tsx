@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import { jourEcrit } from "../outils/dates";
 import { tr } from "../outils/langue";
-import { oterLaPhoto, poserLaPhoto, usePhotos } from "../outils/photos";
+import { lireLaGrande, oterLaPhoto, poserLaPhoto, usePhotos } from "../outils/photos";
 import { Bouton, Message, teinte } from "./Base";
 import { Picto } from "./Picto";
 import { Volet } from "./Volet";
@@ -9,9 +9,10 @@ import { Volet } from "./Volet";
 /** Une photo par jour : un petit cadre à remplir, ou la photo, qu'un toucher ouvre pour la changer ou l'enlever. */
 export function PhotoDuJour({ jour }: { jour: string }) {
   const photo = usePhotos()[jour],
-    [ouverte, setOuverte] = useState(false),
+    /** L'image montrée en grand, ou rien si le volet est fermé. */
+    [ouverte, setOuverte] = useState(""),
     [rate, setRate] = useState(false),
-    fermer = () => setOuverte(false);
+    fermer = () => setOuverte("");
   const choisir = async (e: ChangeEvent<HTMLInputElement>) => {
     const champ = e.target,
       fichier = champ.files?.[0];
@@ -45,14 +46,15 @@ export function PhotoDuJour({ jour }: { jour: string }) {
         type="button"
         className="photo-du-jour"
         aria-label={tr("Ma photo du jour")}
-        onClick={() => setOuverte(true)}
+        // Lue avant d'ouvrir : le volet a tout de suite sa bonne taille.
+        onClick={async () => setOuverte((await lireLaGrande(jour)) ?? photo)}
       >
         <img src={photo} alt="" />
       </button>
       {ouverte && (
         <Volet fermer={fermer} style={teinte("#ee5a3f")}>
           <h3>{jourEcrit(jour)}</h3>
-          <img className="photo-ouverte" src={photo} alt={tr("Ma photo du jour")} />
+          <img className="photo-ouverte" src={ouverte} alt={tr("Ma photo du jour")} />
           <Message>{rate && tr("Cette image ne s'ouvre pas.")}</Message>
           <div className="chips fin">
             <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
