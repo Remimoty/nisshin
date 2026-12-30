@@ -113,7 +113,8 @@ def tap_field(rank=0):
                 before = [n for n in nodes[:fields[rank]] if label(n) and "WebView" not in n.get("class")]
                 below = any(n.get("bounds") != "[0,0][0,0]" for n in before)
                 a, b = ("600", "450") if below else ("450", "600")
-                adb("shell", "input", "swipe", COULOIR, a, COULOIR, b, "400")
+                # Trois secondes : plus vite, un émulateur lent en fait un lancer, et la page saute d'un bout à l'autre.
+                adb("shell", "input", "swipe", COULOIR, a, COULOIR, b, "3000")
             elif field.get("focused") == "true":
                 return
             else:
@@ -487,7 +488,7 @@ def protection():
         if find("Chiffrer la copie", 12, required=False) is not None:
             break
     # Assez pour dégager les champs de la barre du bas, sans les pousser au-dessus de l'écran.
-    adb("shell", "input", "swipe", "270", "1000", "270", "650", "400")
+    adb("shell", "input", "swipe", "270", "1000", "270", "650", "3000")
     time.sleep(2)
     for rank in (0, 1):
         tap_field(rank)
