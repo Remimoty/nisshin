@@ -86,6 +86,46 @@ export interface Voyage {
   du: string;
   au: string;
 }
+/** Un objectif du Planner : pourquoi, et des étapes à cocher. */
+export interface Objectif {
+  id: string;
+  nom: string;
+  quand?: string;
+  pourquoi?: string;
+  /** « Quand ce sera fait, je me sentirai… » */
+  senti?: string;
+  etapes: { x: string; ok?: boolean }[];
+  /** « p » en pause, « f » fini. */
+  e?: string;
+}
+export interface Depense {
+  id: string;
+  j: string;
+  /** Quoi, combien, et dans quelle enveloppe ; "" : aucune. */
+  x: string;
+  n: number;
+  c: string;
+  /** Vient du relevé de la banque. */
+  r?: boolean;
+}
+/** Tout l'onglet Planner : voir outils/planner.ts. */
+export interface Planner {
+  obj?: Objectif[];
+  /** La roue de la vie, par mois : huit notes au début (a), huit à la fin (b). */
+  roue?: Record<string, { a?: number[]; b?: number[] }>;
+  /** Par numéro de pays : « r » rêvé, « v » visité. */
+  pays?: Record<string, string>;
+  /** Mes propres affirmations, celle du moment, et si elle remplace l'adage du matin. */
+  mots?: string[];
+  mot?: string;
+  reveil?: boolean;
+  /** Naissance : jour, heure, ville, sa place, et le fuseau du téléphone ce jour-là. */
+  ne?: { j: string; h?: string; v?: string; la?: number; lo?: number; f?: string };
+  /** Ce qu'on ne veut pas voir dans « Ciel et nombres ». */
+  sans?: string[];
+  env?: { nom: string; max: number }[];
+  ops?: Depense[];
+}
 export interface Ville {
   name: string;
   lat: number;
@@ -190,6 +230,7 @@ export interface Journal extends Style {
   /** L'expérience en cours : l'habitude, ce qu'on regarde, le début, le nombre de jours. Voir outils/essai.ts. */
   essai?: { h: string; m: string; debut: string; n: number };
   voyages?: Voyage[];
+  plan?: Planner;
   /** Ce que la montre a rempli, par jour et par champ : voir outils/sante.ts. */
   montre?: ParJour<Record<string, string | number>>;
   /** Ce qui est caché ou raccourci : voir outils/panneaux.ts. */

@@ -45,6 +45,10 @@ Pour changer…
 | ce que l'IA du téléphone range, et sa consigne | `src/outils/ia.ts`, et `Ia.java` pour lui parler |
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
 | les sortes de graines et leurs étapes | `src/outils/graines.ts` (ne pas changer les clés) |
+| les adages du matin, et quand chacun se dit | `src/donnees/adages.txt` et `src/outils/phrases.ts` ; leurs traits de pinceau dans `public/pinceau` |
+| l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel) et `releve.ts` (banque) |
+| les affirmations toutes prêtes | `src/donnees/affirmations.ts` (le texte français sert de nom de rangement) |
+| la carte du monde | `public/monde/pays.json`, fait par `essais/outils/carte.mjs` |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
 | les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |
 | les emblèmes et leur ouverture | `src/animations/logos` ; les couleurs du daruma dans `src/donnees/darumas.ts` |
@@ -73,6 +77,7 @@ Pour changer…
   rien ; ils entrent dans le journal, donc dans la copie.
 - L'IA est celle du téléphone (Gemini Nano) : le récit n'en sort pas. La bibliothèque de Google qui y mène voudrait envoyer des
   statistiques d'usage ; le service qui les envoie est retiré de l'app.
+- Le relevé de banque se lit sur le téléphone, et seules les dépenses gardées entrent dans le journal, donc dans la copie.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
 - Les photos du jour et les états passés du journal vivent dans la base du navigateur (`src/outils/base.ts`), à côté du
   journal. Ils partent avec la copie, sur Drive ou par mail. Des photos, seule la vignette part : la version de 800 pixels reste sur le

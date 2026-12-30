@@ -2,13 +2,13 @@ import { TUILES } from "../donnees/themes";
 import { aujourdhui } from "./dates";
 import { journal } from "./journal";
 import { creerMagasin, garder } from "./magasin";
-import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES, LIVRE, RACONTE, REGLAGES } from "./pages";
+import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES, LIVRE, PLANNER, RACONTE, REGLAGES } from "./pages";
 import { etapesDe, tuilesDe } from "./panneaux";
 import { brancher, protection, relireLeTelephone, telephone } from "./telephone";
 
 /** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
 export type Page = string | null;
-export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE };
+export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE, PLANNER };
 
 const navigation = creerMagasin({
   /** La page de bienvenue, avant « Commencer la journée ». */
@@ -32,9 +32,18 @@ export const tuileDe = (page: Page) => tuilesDe(journal()).find(t => t.nom == pa
 export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
   accueil
     ? -1
-    : [null, CALENDRIER, LIVRE, HABITUDES, ...TUILES.map(t => t.nom), RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].indexOf(
-        page,
-      );
+    : [
+        null,
+        CALENDRIER,
+        LIVRE,
+        HABITUDES,
+        ...TUILES.map(t => t.nom),
+        RACONTE,
+        CERCLE,
+        BIBLIOTHEQUE,
+        PLANNER,
+        REGLAGES,
+      ].indexOf(page);
 
 /** Un aller-retour rapide hors du Cercle ne redemande pas l'empreinte. Quitter l'app l'oublie tout de suite. */
 const CONFIANCE = 60_000;

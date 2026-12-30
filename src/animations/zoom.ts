@@ -11,8 +11,13 @@ export const PLUS_PRES = 6;
 export const vueEntiere = () => garder("vue de la carte", ENTIERE);
 
 /** Pincer zoome là où sont les doigts ; un seul doigt déplace la carte une fois zoomée. La page, elle, ne bouge pas. */
-export function useZoom(dessin: RefObject<SVGSVGElement | null>, demiLargeur: number, demiHauteur: number) {
-  const [vue, setVue] = useGarde("vue de la carte", ENTIERE),
+export function useZoom(
+  dessin: RefObject<SVGSVGElement | null>,
+  demiLargeur: number,
+  demiHauteur: number,
+  { cle = "vue de la carte", plusPres = PLUS_PRES } = {},
+) {
+  const [vue, setVue] = useGarde(cle, ENTIERE),
     // Pendant un geste, plusieurs mouvements arrivent avant que React ne redessine.
     courante = useRef(vue),
     doigts = useRef(new Map<number, { x: number; y: number; x0: number; y0: number }>()),
@@ -29,7 +34,7 @@ export function useZoom(dessin: RefObject<SVGSVGElement | null>, demiLargeur: nu
   /** foyer : le point qui ne bouge pas, dans le repère du dessin. */
   const zoomer = (facteur: number, foyer = { x: 0, y: 0 }) => {
     const { echelle, x, y } = courante.current,
-      k = Math.max(1, Math.min(PLUS_PRES, echelle * facteur)) / echelle;
+      k = Math.max(1, Math.min(plusPres, echelle * facteur)) / echelle;
     placer({ echelle: echelle * k, x: foyer.x - (foyer.x - x) * k, y: foyer.y - (foyer.y - y) * k });
   };
   /** Un point de l'écran, dans le repère du dessin. */

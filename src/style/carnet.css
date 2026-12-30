@@ -70,21 +70,27 @@ nav button,
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 1.5px solid var(--dawn);
   border-radius: 50%;
   background: color-mix(in srgb, var(--dawn) 14%, transparent);
   color: var(--dawn);
 }
+/* Plus petite qu'elle ne se touche. */
+.pastille-de-decouverte::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
 .coin .pastille-de-decouverte {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
 }
 .pastille-de-decouverte svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 .pastille-de-decouverte .pastille {
   top: -2px;

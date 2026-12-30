@@ -18,4 +18,7 @@ export const tr = (texte: string) => (anglais() && enAnglais(texte)) || texte;
 /** Pour les phrases construites, qui ne peuvent pas être dans le dictionnaire. */
 export const frEn = (francais: string, enAnglais: string) => (anglais() ? enAnglais : francais);
 
+/** Un nom au milieu d'une phrase : l'anglais garde la majuscule des mois. */
+export const enPhrase = (nom: string) => (anglais() ? nom : nom.toLowerCase());
+
 export const saluer = (bonjour: string) => bonjour + (journal().name ? " " + journal().name : "");

@@ -14,6 +14,8 @@ import {
   type Morceau,
   type Niveau,
 } from "../../outils/panneaux";
+import { PARTIES } from "../../outils/planner";
+import { AuReveil } from "../planner/Affirmations";
 import { Ia } from "./Ia";
 import { Bascule, Famille, Rangee, Segment } from "./Menu";
 
@@ -76,6 +78,37 @@ export function Contenu() {
               }
             />
           </Rangee>
+        )}
+      </Famille>
+      <Famille nom="Planner">
+        <Bascule
+          nom="Afficher le Planner"
+          aide="Objectifs, roue de la vie, carte du monde… Coupé, l'onglet disparaît, et ce que tu y as mis t'attend."
+          actif={montre(j, "planner")}
+          basculer={oui => regler("planner", oui ? "2" : "0")}
+        />
+        {montre(j, "planner") && (
+          <>
+            <Rangee nom="Dedans, garder">
+              <div className="chips">
+                {PARTIES.map(([cle, nom]) => (
+                  <Bouton
+                    key={cle}
+                    classe="chip"
+                    actif={montre(j, cle)}
+                    onClick={() => regler(cle, montre(j, cle) ? "0" : "2")}
+                  >
+                    {tr(nom)}
+                  </Bouton>
+                ))}
+              </div>
+            </Rangee>
+            {montre(j, "plMots") && (
+              <Rangee nom="Le matin, me dire">
+                <AuReveil />
+              </Rangee>
+            )}
+          </>
         )}
       </Famille>
       <Ia />

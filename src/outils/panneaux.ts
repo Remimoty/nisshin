@@ -20,7 +20,10 @@ export type Morceau =
   | "ia"
   | "capsule"
   | "essai"
-  | "voyages";
+  | "voyages"
+  | "planner"
+  | PartieDuPlanner;
+export type PartieDuPlanner = "plObj" | "plRoue" | "plMonde" | "plMots" | "plCiel" | "plBudget";
 
 /** Les questions gardées en version rapide. */
 const RAPIDES: Record<string, string[]> = {
@@ -81,17 +84,19 @@ const ESSENTIEL: Record<string, Niveau> = {
 };
 export type Formule = "essentiel" | "complet" | "carte";
 
+/** Les jours de travail, la montre, l'IA et le Planner se règlent à part : aucune formule n'y touche. */
+const estAPart = (cle: string) => ["jours", "sante", "ia"].includes(cle) || cle.startsWith("pl");
+
 export function appliquerFormule(j: Journal, formule: Formule) {
-  // Les jours de travail, la montre et l'IA se règlent à part : aucune formule n'y touche.
-  const { jours, sante, ia } = j.pan ?? {};
+  const gardes = Object.entries(j.pan ?? {}).filter(([cle]) => estAPart(cle));
   if (formule == "essentiel") j.pan = { ...ESSENTIEL };
   else delete j.pan;
-  if (jours) (j.pan ??= {}).jours = jours;
-  if (sante) (j.pan ??= {}).sante = sante;
-  if (ia) (j.pan ??= {}).ia = ia;
+  if (gardes.length) Object.assign((j.pan ??= {}), Object.fromEntries(gardes));
 }
 
 const pareil = (a: Record<string, string>, b: Record<string, string>) =>
   [...new Set([...Object.keys(a), ...Object.keys(b)])].every(cle => (a[cle] ?? "2") == (b[cle] ?? "2"));
-export const formuleActive = ({ pan: { jours: _, sante: __, ia: ___, ...pan } = {} }: Journal): Formule =>
-  pareil(pan, {}) ? "complet" : pareil(pan, ESSENTIEL) ? "essentiel" : "carte";
+export function formuleActive({ pan = {} }: Journal): Formule {
+  const reste = Object.fromEntries(Object.entries(pan).filter(([cle]) => !estAPart(cle)));
+  return pareil(reste, {}) ? "complet" : pareil(reste, ESSENTIEL) ? "essentiel" : "carte";
+}

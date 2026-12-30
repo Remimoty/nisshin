@@ -1,0 +1,50 @@
+1|nuit|果報は/寝て待て|Kahō wa nete mate|La chance vient à qui sait dormir en l'attendant.|Good fortune comes to those who can sleep while they wait.
+2|nuit|猿も/木から落ちる|Saru mo ki kara ochiru|Même le singe tombe de l'arbre.|Even monkeys fall from trees.
+3|travail|石の上にも/三年|Ishi no ue ni mo san nen|Trois ans assis sur une pierre, et elle se réchauffe.|Three years on a stone, and even the stone grows warm.
+4|travail|千里の道も/一歩から|Senri no michi mo ippo kara|Un chemin de mille lieues commence par un pas.|A journey of a thousand miles begins with a single step.
+5|dure|七転び/八起き|Nana korobi ya oki|Sept fois à terre, huit fois debout.|Fall seven times, stand up eight.
+6|dure|雨降って/地固まる|Ame futte ji katamaru|Après la pluie, le sol est plus ferme.|After the rain, the ground hardens.
+7|libre|日日是/好日|Nichi nichi kore kōjitsu|Chaque jour est un bon jour.|Every day is a good day.
+8|libre|一期/一会|Ichi go ichi e|Une rencontre, une seule fois.|One meeting, once in a lifetime.
+9|libre|明日は/明日の風が吹く|Ashita wa ashita no kaze ga fuku|Demain, c'est le vent de demain qui soufflera.|Tomorrow, tomorrow's wind will blow.
+10|belle|継続は/力なり|Keizoku wa chikara nari|Continuer, c'est déjà une force.|To keep going is already a strength.
+11|belle|笑う門には/福来る|Warau kado ni wa fuku kitaru|Le bonheur entre dans la maison où l'on rit.|Happiness enters the house where people laugh.
+12|nuit|急がば/回れ|Isogaba maware|Si tu es pressé, prends le détour.|If you are in a hurry, take the long way round.
+13|nuit|寝る子は/育つ|Neru ko wa sodatsu|Qui dort bien grandit.|Those who sleep well grow.
+14|nuit|待てば海路の/日和あり|Mateba kairo no hiyori ari|À qui sait attendre, la mer redevient calme.|Wait, and there will come a fine day to set sail.
+15|nuit|弘法にも/筆の誤り|Kōbō ni mo fude no ayamari|Même le maître Kōbō rate un trait de pinceau.|Even master Kōbō makes a slip of the brush.
+16|nuit|急いては/事を仕損じる|Seite wa koto o shisonjiru|La hâte gâche l'ouvrage.|Haste spoils the work.
+17|travail|塵も積もれば/山となる|Chiri mo tsumoreba yama to naru|Même la poussière, à force, devient montagne.|Even dust, piled up, becomes a mountain.
+18|travail|雨垂れ/石を穿つ|Amadare ishi o ugatsu|Goutte après goutte, la pluie perce la pierre.|Drop by drop, the rain wears through stone.
+19|travail|習うより/慣れよ|Narau yori nareyo|La main apprend mieux que le livre.|Practice teaches better than lessons.
+20|travail|縁の下の/力持ち|En no shita no chikaramochi|Sous le plancher, une force discrète porte la maison.|Under the floor, a quiet strength holds up the house.
+21|travail|備えあれば/憂いなし|Sonae areba urei nashi|Qui s'est préparé n'a pas d'inquiétude.|Be prepared, and there is nothing to worry about.
+22|travail|早起きは/三文の徳|Hayaoki wa sanmon no toku|Se lever tôt rapporte toujours trois sous.|Rising early is always worth three coins.
+23|travail|初心/忘るべからず|Shoshin wasuru bekarazu|N'oublie pas l'élan du premier jour.|Never forget the spirit of the first day.
+24|travail|初志/貫徹|Shoshi kantetsu|Aller au bout de ce que l'on s'est promis.|See through what you first set out to do.
+25|travail|日進/月歩|Nisshin geppo|Avancer chaque jour, progresser chaque mois.|Forward each day, further each month.
+26|dure|明けない夜は/ない|Akenai yoru wa nai|Il n'y a pas de nuit sans aube.|There is no night without a dawn.
+27|dure|案ずるより/産むが易し|Anzuru yori umu ga yasushi|Le faire est plus facile que le craindre.|Doing it is easier than fearing it.
+28|dure|苦あれば/楽あり|Ku areba raku ari|Après la peine vient la douceur.|After hardship comes ease.
+29|dure|失敗は/成功のもと|Shippai wa seikō no moto|L'échec est la racine de la réussite.|Failure is the root of success.
+30|dure|災い転じて/福となす|Wazawai tenjite fuku to nasu|D'un malheur, faire une chance.|Turn misfortune into good fortune.
+31|dure|水に/流す|Mizu ni nagasu|Laisser l'eau emporter ce qui est passé.|Let the water carry the past away.
+32|dure|捨てる神あれば/拾う神あり|Suteru kami areba hirou kami ari|Un dieu te laisse, un autre te recueille.|One god lets you go, another picks you up.
+33|dure|大器/晩成|Taiki bansei|Un grand vase est long à façonner.|A great vessel takes a long time to make.
+34|dure|諸行/無常|Shogyō mujō|Tout passe, même ceci.|Everything passes, even this.
+35|belle|有終の/美|Yūshū no bi|La beauté de ce que l'on finit bien.|The beauty of a thing well finished.
+36|belle|好きこそ/物の上手なれ|Suki koso mono no jōzu nare|On devient bon à ce que l'on aime.|You grow good at what you love.
+37|belle|善は/急げ|Zen wa isoge|Une bonne idée n'attend pas.|A good thing should not wait.
+38|belle|鉄は熱い/うちに打て|Tetsu wa atsui uchi ni ute|Bats le fer tant qu'il est chaud.|Strike while the iron is hot.
+39|belle|為せば/成る|Naseba naru|Si tu le fais, cela se fera.|Do it, and it will be done.
+40|belle|足るを/知る|Taru o shiru|Savoir que l'on a assez.|To know that you have enough.
+41|libre|花より/団子|Hana yori dango|Les fleurs, oui, mais d'abord le goûter.|Flowers are fine, but dumplings first.
+42|libre|旅は道連れ/世は情け|Tabi wa michizure yo wa nasake|En voyage, un compagnon ; dans la vie, la bonté.|On the road, a companion; in life, kindness.
+43|libre|十人/十色|Jūnin toiro|Dix personnes, dix couleurs.|Ten people, ten colours.
+44|libre|温故/知新|Onko chishin|Interroger l'ancien pour comprendre le neuf.|Study the old to understand the new.
+45|libre|花鳥/風月|Kachō fūgetsu|Fleurs, oiseaux, vent et lune.|Flowers, birds, wind and moon.
+46|libre|思い立ったが/吉日|Omoitatta ga kichijitsu|Le jour où l'idée te vient est le bon jour.|The day you think of it is the right day.
+47|libre|井の中の蛙/大海を知らず|I no naka no kawazu taikai o shirazu|La grenouille du puits ne connaît pas l'océan.|The frog in the well knows nothing of the ocean.
+48|libre|百聞は/一見に如かず|Hyakubun wa ikken ni shikazu|Voir une fois vaut mieux qu'entendre cent fois.|Seeing once is better than hearing a hundred times.
+49|libre|晴耕/雨読|Seikō udoku|Beau temps, on cultive ; jour de pluie, on lit.|Work the field in fine weather, read when it rains.
+50|libre|行雲/流水|Kōun ryūsui|Aller comme le nuage, couler comme l'eau.|Drift like the clouds, flow like the water.

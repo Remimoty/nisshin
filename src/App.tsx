@@ -8,6 +8,7 @@ import { useBienvenue, useOuverture } from "./animations/reglage";
 import { ClavierFini } from "./composants/ClavierFini";
 import { GuideIphone } from "./composants/GuideIphone";
 import { Menu } from "./composants/Menu";
+import { PhraseDuMatin } from "./composants/PhraseDuMatin";
 import { appliquerApparence } from "./outils/apparence";
 import { FICTIF, journal, useJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
@@ -20,6 +21,7 @@ import {
   glisserVers,
   lieu,
   LIVRE,
+  PLANNER,
   RACONTE,
   rang,
   REGLAGES,
@@ -27,6 +29,7 @@ import {
   useNavigation,
 } from "./outils/navigation";
 import { etapesDe, tuilesDe } from "./outils/panneaux";
+import { usePartie } from "./outils/planner";
 import { envoyerLesRappels } from "./outils/rappels";
 import { Accueil } from "./pages/Accueil";
 import { Bienvenue } from "./pages/Bienvenue";
@@ -37,6 +40,7 @@ import { PorteDuCercle } from "./pages/PorteDuCercle";
 import { Habitudes } from "./pages/Habitudes";
 import { PageDeTuile } from "./pages/PageDeTuile";
 import { quitterLeFictif } from "./outils/fictif";
+import { Planner } from "./pages/planner/Planner";
 import { Raconte, useRecit } from "./pages/Raconte";
 import { Reglages } from "./pages/Reglages";
 import { Tuiles } from "./pages/Tuiles";
@@ -50,6 +54,7 @@ export function App() {
     [recit, setRecit] = useRecit(),
     { visible: ouvertureEnCours } = useOuverture(),
     bienvenue = useBienvenue(),
+    partie = usePartie(),
     tuile = tuileDe(page);
 
   // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte, c cercle.
@@ -62,7 +67,12 @@ export function App() {
     actualiserLeWidget(j);
     envoyerLesRappels(j);
   }, [j]);
-  useAnimationDePage(accueil ? "accueil" : page + (courbe ? " courbe" : ""), rang({ accueil, page }));
+  // Une partie du Planner s'ouvre comme une page.
+  const dedans = !accueil && page == PLANNER ? partie : "";
+  useAnimationDePage(
+    accueil ? "accueil" : page + (courbe ? " courbe" : "") + dedans,
+    rang({ accueil, page }) + (dedans ? 0.5 : 0),
+  );
   useEffect(() => {
     addEventListener("touchstart", debutDuGlissement, { passive: true });
     addEventListener("touchend", finDuGlissement, { passive: true });
@@ -102,6 +112,8 @@ export function App() {
           <Livre />
         ) : page == HABITUDES ? (
           <Habitudes />
+        ) : page == PLANNER ? (
+          <Planner />
         ) : page == REGLAGES ? (
           <Reglages />
         ) : (
@@ -117,6 +129,7 @@ export function App() {
   return (
     <>
       {bienvenue ? <Bienvenue /> : pages}
+      <PhraseDuMatin />
       <GuideIphone />
     </>
   );

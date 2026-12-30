@@ -1,49 +1,81 @@
 import { useState } from "react";
+import { aujourdhui } from "../outils/dates";
 import { decouverte } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { garder, useGarde } from "../outils/magasin";
 import { retenir, seRappeler } from "../outils/memoire";
 import { useNavigation } from "../outils/navigation";
+import { phraseDuJour, revoirLaPhrase, type Phrase } from "../outils/phrases";
+import { grandeOccasion } from "../outils/planner";
 import { Bouton, teinte } from "./Base";
+import { CarteADecouvrir } from "./CarteADecouvrir";
 import { Picto } from "./Picto";
 import { Volet } from "./Volet";
 
-export const noterLaDecouverteVue = (jour: string) => {
-  if (seRappeler("decouverteVue") == jour) return;
+const noterLaDecouverteVue = (jour: string) => {
+  if ((seRappeler("decouverteVue") ?? "") >= jour) return;
   retenir("decouverteVue", jour);
   garder("découverte vue", jour);
 };
+const useDejaVue = (jour: string) => (useGarde("découverte vue", seRappeler("decouverteVue"))[0] ?? "") >= jour;
 
-/** La découverte du jour, à côté des habitudes, dès que la moitié est faite. Un point rouge dit qu'elle n'a pas été lue. */
+/** La découverte du jour : une carte à retourner ou à gratter la première fois, le texte ensuite. */
+export function DecouverteDuJour({ jour }: { jour: string }) {
+  const j = useJournal(),
+    // Retenu à l'ouverture : une fois retournée, la carte reste une carte jusqu'à ce qu'on parte.
+    [connue] = useState(useDejaVue(jour)),
+    [occasion] = useState(() => grandeOccasion(j, jour)),
+    gagnee = decouverte(j.dec?.[jour] ?? "");
+  if (!gagnee) return null;
+  const texte = (
+    <>
+      <small>{tr(gagnee.theme)}</small>
+      <span>{gagnee.texte}</span>
+    </>
+  );
+  return (
+    <>
+      <h3>{tr("Ta découverte du jour")}</h3>
+      {connue ? (
+        <div className="decouverte-connue">{texte}</div>
+      ) : (
+        <CarteADecouvrir occasion={occasion} montrer={() => noterLaDecouverteVue(jour)}>
+          {texte}
+        </CarteADecouvrir>
+      )}
+    </>
+  );
+}
+
+/** L'ampoule, à côté des habitudes : la phrase du matin, et la découverte dès que la moitié est faite. Un point rouge dit
+ *  que la découverte n'a pas été lue. */
 export function PastilleDeDecouverte() {
   const { dec } = useJournal(),
     { jour } = useNavigation(),
     [ouverte, setOuverte] = useState(false),
-    [vue] = useGarde("découverte vue", seRappeler("decouverteVue")),
+    vue = useDejaVue(jour),
     gagnee = decouverte(dec?.[jour] ?? ""),
+    phrase = jour == aujourdhui() ? phraseDuJour() : null,
+    nom = tr(gagnee ? "Ta découverte du jour" : "Ta phrase de ce matin"),
     fermer = () => setOuverte(false);
-  if (!gagnee) return null;
+  if (!gagnee && !phrase) return null;
   return (
     <>
       <button
         type="button"
         className="pastille-de-decouverte"
-        aria-label={tr("Ta découverte du jour")}
-        title={tr("Ta découverte du jour")}
-        onClick={() => {
-          setOuverte(true);
-          noterLaDecouverteVue(jour);
-        }}
+        aria-label={nom}
+        title={nom}
+        onClick={() => setOuverte(true)}
       >
         <Picto nom="idee" />
-        {(vue ?? "") < jour && <i className="pastille" />}
+        {gagnee && !vue && <i className="pastille" />}
       </button>
       {ouverte && (
         <Volet fermer={fermer} style={teinte("#f2a541")}>
-          <h3>{tr("Ta découverte du jour")}</h3>
-          <small>{tr(gagnee.theme)}</small>
-          <p>{gagnee.texte}</p>
+          {phrase && <PhraseRelue phrase={phrase} fermer={fermer} />}
+          <DecouverteDuJour jour={jour} />
           <div className="chips fin">
             {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
             <Bouton id="back" onClick={fermer}>
@@ -53,5 +85,31 @@ export function PastilleDeDecouverte() {
         </Volet>
       )}
     </>
+  );
+}
+
+function PhraseRelue({ phrase, fermer }: { phrase: Phrase; fermer: () => void }) {
+  return (
+    <div className="phrase-relue">
+      <h3>{tr("Ta phrase de ce matin")}</h3>
+      <p>{phrase.texte}</p>
+      {phrase.haut && (
+        <>
+          <small>
+            <i>{phrase.haut + phrase.bas}</i> {phrase.lu}
+          </small>
+          <button
+            type="button"
+            className="lien-discret"
+            onClick={() => {
+              fermer();
+              revoirLaPhrase();
+            }}
+          >
+            {tr("La revoir s'écrire")}
+          </button>
+        </>
+      )}
+    </div>
   );
 }

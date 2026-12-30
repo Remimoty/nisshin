@@ -1202,3 +1202,226 @@ Aboutie|Achieved
 Changer ce que je fais pousser|Change what I grow
 Qu'est-ce que tu veux faire pousser ?|What do you want to grow?
 Une ou plusieurs. Tu pourras changer plus tard : tes graines déjà semées ne bougent pas.|One or several. You can change later: seeds already planted stay as they are.
+Toucher pour passer|Tap to skip
+Ta phrase de ce matin|Your phrase this morning
+La revoir s'écrire|Watch it being written again
+Retourner la carte|Turn the card over
+Touche pour la retourner|Tap to turn it over
+Gratte pour découvrir|Scratch to reveal
+C'est ton anniversaire : celle-ci se gratte.|It's your birthday: scratch this one.
+Ta toute première : celle-ci se gratte.|Your very first: scratch this one.
+Un compte rond de découvertes : celle-ci se gratte.|A round number of discoveries: scratch this one.
+Toutes tes habitudes de la semaine sont tenues : celle-ci se gratte.|All your habits kept this week: scratch this one.
+Modifier|Edit
+Planner|Planner
+Afficher le Planner|Show the Planner
+Objectifs, roue de la vie, carte du monde… Coupé, l'onglet disparaît, et ce que tu y as mis t'attend.|Goals, wheel of life, world map… Turned off, the tab disappears, and what you put in it waits for you.
+Dedans, garder|Inside, keep
+Tout est caché. Réglages, Contenu, pour en remettre.|Everything is hidden. Go to Settings, Content to bring parts back.
+à choisir|to choose
+à remplir|to fill in
+à régler|to set up
+une choisie|one chosen
+ce soir|tonight
+Roue de la vie|Wheel of life
+Carte du monde|World map
+Mes affirmations|My affirmations
+Ciel et nombres|Sky and numbers
+Budget|Budget
+Un objectif, c'est une envie, une raison, et une première petite étape.|A goal is a wish, a reason, and a first small step.
+Un nouvel objectif|A new goal
+Mon objectif|My goal
+Trois au plus en même temps. Finis-en un, ou mets-le en pause.|Three at most at once. Finish one, or pause it.
+En pause|Paused
+Finis|Finished
+Ajoute une première étape|Add a first step
+Toutes les étapes sont faites|All steps are done
+Quand ce sera fait, je me sentirai|When it's done, I will feel
+Les étapes|The steps
+la prochaine|next
+Une étape de plus|One more step
+La plus petite étape possible|The smallest step possible
+C'est fini|It's done
+Quoi ?|What?
+Finir mon solo|Finish my solo
+Pour quand ? (facultatif)|By when? (optional)
+juin|June
+Pourquoi je le veux (facultatif)|Why I want it (optional)
+Pour le jouer devant quelqu'un.|To play it for someone.
+Quand ce sera fait, je me sentirai (facultatif)|When it's done, I will feel (optional)
+fier, et libre|proud, and free
+Les étapes, une par ligne (facultatif)|The steps, one per line (optional)
+Argent|Money
+Proches|Loved ones
+La roue se rouvre le 28. Tu verras alors ce qui a bougé.|The wheel reopens on the 28th. You'll see then what has changed.
+Les mois passés|Past months
+Réponds sans revoir tes notes du début : elles apparaissent après.|Answer without seeing your first marks: they appear afterwards.
+Comment ça va, là, maintenant ?|How are things, right now?
+Garder, et fermer jusqu'au 28|Save, and close until the 28th
+Voir ce qui a bougé|See what has changed
+Garder|Save
+En pointillés, le début. En plein, la fin.|Dashed, the start. Solid, the end.
+En faire un objectif|Turn it into a goal
+j'en rêve|dreaming of it
+visité|visited
+enlevé|removed
+visités|visited
+rêvés|dreamed of
+J'en rêve|Dreaming of
+Visités|Visited
+La carte n'a pas pu s'ouvrir.|The map could not open.
+Touche un pays : j'en rêve, puis visité.|Tap a country: dreaming of it, then visited.
+Chercher un pays|Search for a country
+Agrandir|Zoom in
+Réduire|Zoom out
+Le matin, me dire|In the morning, tell me
+Un adage japonais|A Japanese saying
+Mon affirmation|My affirmation
+Aucune affirmation choisie : l'adage s'affiche en attendant.|No affirmation chosen: the saying shows in the meantime.
+Une fois par jour, après « Commencer la journée ».|Once a day, after “Start the day”.
+Tenir|Hold on
+Calme|Calm
+Créer|Create
+Aimer|Love
+À moi|Mine
+Touche celle qui t'accompagne en ce moment.|Tap the one that is with you right now.
+choisie|chosen
+Rien ici. Écris la première.|Nothing here. Write the first one.
+En écrire une|Write one
+Au présent, et que tu peux croire. Si « je réussis tout » sonne faux, essaie « j'apprends à finir ».|In the present, and one you can believe. If “I succeed at everything” rings false, try “I am learning to finish”.
+Je…|I…
+Une nouvelle affirmation|A new affirmation
+Je tombe, et je me relève.|I fall, and I get up again.
+Un pas aujourd'hui me suffit.|One step today is enough for me.
+Je finis ce que je commence.|I finish what I start.
+J'avance même quand ça ne se voit pas.|I move forward even when it doesn't show.
+Je peux recommencer aujourd'hui.|I can start again today.
+J'ai le droit de me reposer.|I am allowed to rest.
+Je ne regarde pas en arrière plus longtemps qu'il ne faut.|I don't look back longer than I need to.
+Je n'ai rien à prouver aujourd'hui.|I have nothing to prove today.
+Je laisse passer ce qui ne dépend pas de moi.|I let go of what is not up to me.
+Je fais une seule chose à la fois.|I do one thing at a time.
+Mon regard vaut la peine d'être montré.|My way of seeing is worth showing.
+Je fais, puis je juge.|I make first, I judge later.
+Je commence petit, mais je commence.|I start small, but I start.
+Je crée d'abord pour moi.|I create for myself first.
+Je montre avant de trouver ça parfait.|I share before I find it perfect.
+Je mérite des gens fiables.|I deserve people I can count on.
+Je dis ce que je ressens, simplement.|I say what I feel, simply.
+Je laisse les autres m'aider.|I let others help me.
+Je donne sans compter les points.|I give without keeping score.
+Je suis de bonne compagnie, même en silence.|I am good company, even in silence.
+Ma naissance, et ce que je veux voir|My birth, and what I want to see
+Ce soir|Tonight
+Pour le plaisir : un miroir, pas une prédiction. Les textes sont écrits d'avance.|Just for fun: a mirror, not a prediction. The texts are written in advance.
+ajoute ton heure pour savoir|add your time of birth to find out
+il faut l'heure et la ville|needs the time and the city
+Ma naissance|My birth
+Heure (facultatif)|Time (optional)
+Près de quelle ville ? Sert seulement à l'ascendant.|Near which city? Only used for the rising sign.
+Ce que je veux voir|What I want to see
+Le ciel ce soir|Tonight's sky
+Thème du mois|Theme of the month
+Mon signe|My sign
+Signe lunaire|Moon sign
+Ascendant|Rising sign
+Animal japonais|Japanese animal
+Né l'année du|Year of the
+Chemin de vie|Life path
+Mon année|My year
+Nouvelle lune|New moon
+Premier croissant|Waxing crescent
+Premier quartier|First quarter
+Lune gibbeuse croissante|Waxing gibbous moon
+Pleine lune|Full moon
+Lune gibbeuse décroissante|Waning gibbous moon
+Dernier quartier|Last quarter
+Dernier croissant|Waning crescent
+Bélier|Aries
+Taureau|Taurus
+Gémeaux|Gemini
+Cancer|Cancer
+Lion|Leo
+Vierge|Virgo
+Balance|Libra
+Scorpion|Scorpio
+Sagittaire|Sagittarius
+Capricorne|Capricorn
+Verseau|Aquarius
+Poissons|Pisces
+direct, premier|direct, first
+calme, solide|calm, steady
+curieux, vif|curious, quick
+fidèle, protecteur|loyal, protective
+généreux, visible|generous, visible
+précis, exigeant|precise, demanding
+juste, diplomate|fair, diplomatic
+intense, entier|intense, whole
+voyageur, franc|traveller, frank
+patient, tenace|patient, tenacious
+libre, à part|free, one of a kind
+rêveur, sensible|dreamy, sensitive
+Rat|Rat
+Bœuf|Ox
+Tigre|Tiger
+Lapin|Rabbit
+Dragon|Dragon
+Serpent|Snake
+Cheval|Horse
+Chèvre|Goat
+Singe|Monkey
+Coq|Rooster
+Chien|Dog
+Sanglier|Boar
+Ouvrir la voie|Lead the way
+Relier|Connect
+Construire|Build
+Bouger|Move
+Prendre soin|Take care
+Réussir|Succeed
+Transmettre|Pass on
+Laisser venir|Let it come
+S'exprimer|Speak up
+Poser les bases|Lay the foundations
+Changer d'air|Get some fresh air
+S'occuper des siens|Look after your own
+Ralentir|Slow down
+Récolter|Harvest
+Faire le tri|Sort things out
+Lance ce que tu repousses. Même mal, même petit.|Start what you keep putting off. Even badly, even small.
+Écoute, attends, réponds plus tard.|Listen, wait, answer later.
+Montre ce que tu fais, avant de le trouver prêt.|Show what you make, before you find it ready.
+Un travail discret, qui servira longtemps.|Quiet work that will last.
+Dis oui à ce qui n'était pas prévu.|Say yes to what wasn't planned.
+Appelle quelqu'un qui te manque.|Call someone you miss.
+Lis, marche, cherche. Rien ne presse.|Read, walk, search. There's no rush.
+Finis, et demande ce qui t'est dû.|Finish, and ask for what you are owed.
+Laisse partir ce qui est terminé.|Let go of what is over.
+Combien par mois ?|How much a month?
+Courses|Groceries
+Imprévus|Unexpected
+Régler mes enveloppes|Set my envelopes
+Mois précédent|Previous month
+Mois suivant|Next month
+Noter une dépense|Add an expense
+Mes enveloppes|My envelopes
+Sans enveloppe|No envelope
+Les dépenses|Expenses
+Mon relevé de banque|My bank statement
+Mon relevé|My statement
+En option. Télécharge le fichier CSV sur le site de ta banque : l'app le lit ici, et rien ne quitte ton téléphone.|Optional. Download the CSV file from your bank's website: the app reads it here, and nothing leaves your phone.
+Choisir mon relevé|Choose my statement
+Je ne reconnais pas ce fichier. Il me faut un CSV avec une date, un libellé et un montant.|I don't recognise this file. I need a CSV with a date, a description and an amount.
+Rien de neuf dans ce relevé.|Nothing new in this statement.
+Nom de l'enveloppe|Envelope name
+Montant par mois|Amount per month
++ Une enveloppe|+ An envelope
+Une dépense|An expense
+Combien|How much
+Quand|When
+Quoi (facultatif)|What (optional)
+Café|Coffee
+Noter|Save
+Touche l'enveloppe si je me suis trompé. La croix laisse la ligne de côté.|Tap the envelope if I got it wrong. The cross leaves the line out.
+Laisser de côté|Leave out
+Ajouter à mon budget|Add to my budget

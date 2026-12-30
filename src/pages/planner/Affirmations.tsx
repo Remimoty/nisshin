@@ -1,0 +1,135 @@
+import { useState } from "react";
+import { Bouton, Choix } from "../../composants/Base";
+import { Saisie } from "../../composants/Saisie";
+import { AFFIRMATIONS } from "../../donnees/affirmations";
+import { useJournal } from "../../outils/journal";
+import { tr } from "../../outils/langue";
+import { planifier } from "../../outils/planner";
+import { EnTeteDePartie } from "./Planner";
+
+const TOUTES = "Toutes",
+  A_MOI = "À moi";
+
+/** Des phrases à la première personne : on en choisit une, ou on écrit la sienne. */
+export function Affirmations() {
+  const { mots = [], mot } = useJournal().plan ?? {},
+    [filtre, setFiltre] = useState(TOUTES),
+    [neuve, setNeuve] = useState(""),
+    // Les miennes d'abord. Seules celles de l'app se traduisent.
+    toutes = [
+      ...mots.map(x => ({ x, sorte: A_MOI })),
+      ...AFFIRMATIONS.flatMap(([sorte, textes]) => textes.map(x => ({ x, sorte }))),
+    ],
+    visibles = toutes.filter(a => filtre == TOUTES || a.sorte == filtre);
+  const ajouter = () => {
+    const x = neuve.trim();
+    if (!x) return;
+    planifier(p => {
+      p.mots = [...(p.mots ?? []).filter(m => m != x), x];
+      p.mot = x;
+    });
+    setNeuve("");
+    setFiltre(A_MOI);
+  };
+  return (
+    <>
+      <EnTeteDePartie titre="Mes affirmations" />
+      <div className="g panel">
+        <h3>{tr("Le matin, me dire")}</h3>
+        <AuReveil />
+      </div>
+      <div className="filtres">
+        <Choix
+          options={[TOUTES, ...AFFIRMATIONS.map(([s]) => s), A_MOI].map(s => [s, tr(s)] as const)}
+          valeur={filtre}
+          choisir={setFiltre}
+        />
+      </div>
+      <div className="g panel lignes">
+        <small>{tr("Touche celle qui t'accompagne en ce moment.")}</small>
+        {visibles.map(({ x, sorte }) => (
+          <div key={sorte + x}>
+            <button
+              type="button"
+              aria-pressed={mot == x}
+              onClick={() =>
+                planifier(p => {
+                  if (p.mot == x) delete p.mot;
+                  else p.mot = x;
+                })
+              }
+            >
+              <span>
+                {sorte == A_MOI ? x : tr(x)}
+                <small>{tr(sorte)}</small>
+              </span>
+              {mot == x && <b>{tr("choisie")}</b>}
+            </button>
+            {sorte == A_MOI && filtre == A_MOI && (
+              <Bouton
+                classe="chip"
+                onClick={() =>
+                  planifier(p => {
+                    p.mots = p.mots?.filter(m => m != x);
+                    if (p.mot == x) delete p.mot;
+                  })
+                }
+              >
+                {tr("Supprimer")}
+              </Bouton>
+            )}
+          </div>
+        ))}
+        {!visibles.length && <p>{tr("Rien ici. Écris la première.")}</p>}
+      </div>
+      <div className="g panel">
+        <h3>{tr("En écrire une")}</h3>
+        <p>
+          <small>
+            {tr("Au présent, et que tu peux croire. Si « je réussis tout » sonne faux, essaie « j'apprends à finir ».")}
+          </small>
+        </p>
+        <div className="ajout">
+          <Saisie
+            valeur={neuve}
+            saisir={setNeuve}
+            placeholder={tr("Je…")}
+            aria-label={tr("Une nouvelle affirmation")}
+          />
+          <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** L'adage, ou mon affirmation : ce qui s'affiche après « Commencer la journée ». Sert aussi aux réglages. */
+export function AuReveil() {
+  const { reveil, mot } = useJournal().plan ?? {};
+  return (
+    <>
+      <Choix
+        options={[
+          [false, tr("Un adage japonais")],
+          [true, tr("Mon affirmation")],
+        ]}
+        valeur={!!reveil}
+        choisir={oui =>
+          planifier(p => {
+            if (oui) p.reveil = true;
+            else delete p.reveil;
+          })
+        }
+      />
+      <p>
+        <small>
+          {tr(
+            reveil && !mot
+              ? "Aucune affirmation choisie : l'adage s'affiche en attendant."
+              : "Une fois par jour, après « Commencer la journée ».",
+          )}
+        </small>
+      </p>
+    </>
+  );
+}
