@@ -75,7 +75,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
    une montre les y envoie. Les heures debout n'y existent pas. À prouver sur un vrai téléphone, hors du Play Store.
 4. **IA dans le téléphone** (ML Kit GenAI, Gemini Nano) : gratuite, sans rien envoyer, seulement si `checkStatus` dit oui, sinon
    le bouton n'existe pas. Elle lit environ 4 000 jetons : l'app cherche et calcule, l'IA rédige, et l'app montre les jours
-   utilisés. Elle ne parle que si on l'appelle. Français non garanti : faire d'abord un petit essai jetable.
+   utilisés. Elle ne parle que si on l'appelle. Français non garanti : faire d'abord un petit essai jetable. Autres usages : mieux ranger ce qui est dicté, regrouper les rêves (« wagon » avec « train »).
 5. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
    vertical, carré ou horizontal), un aperçu, et garder ou recommencer. Plusieurs photos d'une même période à l'écran.
    Maquette appréciée : `essais/maquettes/film.tsx`. À faire quand une saison de photos existe.
@@ -90,4 +90,10 @@ goûts ; export en texte.
 illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social (la carte postale
-suffit, même si l'app devient publique).
+suffit, même si l'app devient publique) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
+
+**Jamais vérifié** : les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
+d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
+
+**Le cap** : le vrai risque est l'abandon, pas le manque de fonctions. Baisser l'effort des soirs chargés passe avant toute
+nouveauté. Ce qui distingue l'app : elle est privée, et transforme les journées en œuvres (livre, film, tableau).
