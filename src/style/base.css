@@ -134,8 +134,9 @@ svg text {
     inset 0 1px 1px var(--edge),
     0 10px 24px -12px #000d;
 }
-/* Ce qui défile s'estompe sous l'heure et la batterie. En haut de page il n'y a rien à flouter : on ne voit que le fond. */
-#racine::before {
+/* Ce qui défile s'estompe derrière les barres du téléphone. Sans rien à flouter, on ne voit que le fond. */
+#racine::before,
+#racine::after {
   content: "";
   position: fixed;
   inset: 0 0 auto;
@@ -144,6 +145,16 @@ svg text {
   pointer-events: none;
   backdrop-filter: blur(12px);
   mask-image: linear-gradient(#000 70%, transparent);
+}
+/* En bas, le menu reste devant. */
+#racine:has(nav)::after {
+  inset: auto 0 0;
+  z-index: 4;
+  height: calc(var(--bas) * 1.6);
+  mask-image: linear-gradient(transparent, #000 40%);
+}
+#racine:not(:has(nav))::after {
+  content: none;
 }
 body:after {
   content: "";
