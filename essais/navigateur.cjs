@@ -578,6 +578,10 @@ function faireUnZip(fichiers) {
     await page.click('text="Art"');
     await page.locator(".mur button").first().click();
     await page.locator(".accrochee img").waitFor();
+    // Le tableau s'agrandit de deux petits coups ; la page, elle, ne zoome jamais.
+    await page.dblclick(".loupe");
+    await page.waitForFunction(() => /scale\(2.5\)/.test(document.querySelector(".loupe > div").style.transform));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).touchAction), "pan-x pan-y");
     await page.evaluate(() => document.getElementById("back").click());
     assert.equal(await page.locator(".accrochee").count(), 0);
     assert.ok((await page.locator(".mur button").count()) >= 1);
@@ -788,6 +792,9 @@ function faireUnZip(fichiers) {
         toucher("touchend", "changedTouches", 260);
       });
     assert.notEqual(await page.locator("h1").innerText(), titreDeLaCourbe);
+    // La flèche fait le chemin inverse.
+    await page.click('[aria-label="Après"]');
+    assert.equal(await page.locator("h1").innerText(), titreDeLaCourbe);
     await page.locator("svg.stats").first().waitFor();
     await page.click("#back");
     await page.locator('.segment .on:text-is("Tendances")').waitFor();

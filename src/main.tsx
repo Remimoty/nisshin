@@ -58,6 +58,8 @@ addEventListener("visibilitychange", () => {
 });
 
 suivreLaTaille();
+// Safari sur iPhone ignore l'interdiction de zoomer écrite dans la page : il faut refuser le geste lui-même.
+addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 createRoot(document.getElementById("racine")!).render(<App />);
 reprendreLaCopie();
 if (!telephone) void import("./horsLigne");

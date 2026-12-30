@@ -13,8 +13,8 @@ import { tuileDeLaQuestion } from "../outils/duJour";
 import { champsReplies, modifier, reponses, sommeil, useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
-import { allerAEtape, basculerCourbe, estEnSaisie, useNavigation } from "../outils/navigation";
-import { champsDe, etapesDe, montre, type TuileVisible } from "../outils/panneaux";
+import { allerAEtape, basculerCourbe, estEnSaisie, glisserVers, useNavigation } from "../outils/navigation";
+import { champsDe, etapesDe, montre, tuilesDe, type TuileVisible } from "../outils/panneaux";
 import { EnCours } from "./Fiches";
 import { Question } from "./Question";
 import { Statistiques } from "./Statistiques";
@@ -33,6 +33,7 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
           onClick={basculerCourbe}
         />
       </EnTete>
+      {courbe && <Voisines nom={tuile.nom} />}
       {tuile.nom == "Découvertes" && !courbe && montre(j, "biblio") && <EnCours />}
       {tuile.themes.map(id => (
         <Panneau key={id} couleur={couleurDeTheme(j, id)} marge>
@@ -49,6 +50,23 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
       )}
       {etape != null && <Parcours key={etape} tuile={tuile} etape={etape} />}
     </>
+  );
+}
+
+/** Les flèches pour passer d'une tendance à l'autre, comme en glissant ; après la dernière, on revient à la première. */
+function Voisines({ nom }: { nom: string }) {
+  const tuiles = tuilesDe(useJournal()),
+    place = tuiles.findIndex(t => t.nom == nom),
+    aller = (sens: number) => glisserVers(tuiles[(place + sens + tuiles.length) % tuiles.length].nom);
+  if (tuiles.length < 2) return null;
+  return (
+    <div className="entre">
+      <BoutonIcone icone="Retour" nom={tr("Avant")} onClick={() => aller(-1)} />
+      <small>
+        {place + 1} / {tuiles.length}
+      </small>
+      <BoutonIcone icone="Avancer" nom={tr("Après")} onClick={() => aller(1)} />
+    </div>
   );
 }
 
