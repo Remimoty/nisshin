@@ -275,3 +275,23 @@ main:has(.vitrine) > header {
   color: #1a1405;
   font-weight: 600;
 }
+
+/* Une œuvre trouvée en ligne : à ranger dans vu ou à voir. */
+.proposition > span:not(.affiche) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.proposition > span:not(.affiche) > small {
+  display: block;
+}
+.proposition .affiche {
+  width: 44px;
+}
+/* Pendant qu'on tape, l'ancienne liste reste, pâlie : elle ne clignote pas. */
+.ancienne {
+  opacity: 0.5;
+}
+/* Seul menu de son panneau : il n'y a rien à séparer. */
+.panel > details:first-child {
+  border-top: 0;
+}

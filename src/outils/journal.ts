@@ -46,6 +46,8 @@ export interface Oeuvre {
   note?: number;
   /** Qui l'a fait, quand la personne ou nos listes l'ont dit. */
   par?: string;
+  /** Son numéro chez TMDB, quand elle a été choisie dans la recherche en ligne. */
+  ref?: string;
   /** Sa place dans le top 5 de son rayon. */
   top?: number;
   /** Ce qui m'a marqué : des noms de ressentis séparés par des virgules, et quelques mots. */

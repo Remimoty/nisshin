@@ -140,9 +140,10 @@ const nomDOrigine = ({ type, title }: Oeuvre) =>
 function pourLetterboxd(films: Oeuvre[], details: Parameters<typeof detailsDe>[0]) {
   const champ = (texte: string) => (/[",\n]/.test(texte) ? `"${texte.replaceAll('"', '""')}"` : texte);
   return [
-    "Title,Year,Rating",
+    // Le numéro TMDB, quand on l'a, évite toute confusion entre deux films du même nom.
+    "tmdbID,Title,Year,Rating",
     ...films.map(o =>
-      [nomDOrigine(o), o.an ?? detailsDe(details, o)?.an ?? "", String(o.note ?? "")].map(champ).join(),
+      [o.ref ?? "", nomDOrigine(o), o.an ?? detailsDe(details, o)?.an ?? "", String(o.note ?? "")].map(champ).join(),
     ),
   ].join("\n");
 }

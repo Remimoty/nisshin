@@ -7,7 +7,9 @@ import { simplifier } from "./recit";
    Open Library pour les livres, et Wikipédia en dernier recours pour l'image. Toute nouvelle adresse doit aussi entrer dans la CSP d'index.html et dans MainActivity.java. */
 
 /** Clé de lecture de TMDB, ajoutée à la fabrication. Sans elle, les films passent par Wikipédia. */
-const CLE_TMDB: string | undefined = import.meta.env.VITE_TMDB_CLE;
+export const CLE_TMDB: string | undefined = import.meta.env.VITE_TMDB_CLE;
+
+export const TMDB = "https://api.themoviedb.org/3/";
 
 /** La bibliothèque demande d'attendre. */
 export class Patience extends Error {
@@ -17,7 +19,7 @@ export class Patience extends Error {
 }
 
 /** Le contenu de la réponse, ou null si la bibliothèque ne connaît pas l'œuvre. */
-async function demander<T>(adresse: string, options: Record<string, string>): Promise<T | null> {
+export async function demander<T>(adresse: string, options: Record<string, string>): Promise<T | null> {
   const reponse = await fetch(adresse + "?" + new URLSearchParams(options), { signal: AbortSignal.timeout(15_000) });
   if (reponse.status == 404) return null;
   if (reponse.status == 429) throw new Patience(+(reponse.headers.get("retry-after") ?? 30) || 30);
@@ -45,12 +47,12 @@ interface Source {
   ensemble?: number;
 }
 
-async function chezTmdb({ type, title, an }: Oeuvre): Promise<Trouvaille> {
+async function chezTmdb({ type, title, an, ref }: Oeuvre): Promise<Trouvaille> {
   type Trouve = { id: number; poster_path?: string | null; genre_ids?: number[] } & Dates;
   type Dates = { release_date?: string; first_air_date?: string };
   type Personne = { name: string; job?: string };
   const film = type == "Film",
-    adresse = "https://api.themoviedb.org/3/",
+    adresse = TMDB,
     commun = { api_key: CLE_TMDB!, language: "fr-FR" };
   const chercher = async (annee?: string) => {
     const lu = await demander<{ results?: Trouve[] }>(adresse + (film ? "search/movie" : "search/tv"), {
@@ -59,8 +61,16 @@ async function chezTmdb({ type, title, an }: Oeuvre): Promise<Trouvaille> {
     });
     return lu?.results?.find(r => r.poster_path);
   };
+  /** Choisi dans la recherche en ligne : on sait exactement lequel c'est. */
+  const parSonNumero = async (numero: string) => {
+    const lu = await demander<Trouve & { genres?: { id: number }[] }>(
+      adresse + (film ? "movie/" : "tv/") + encodeURIComponent(numero),
+      commun,
+    );
+    return lu ? { ...lu, genre_ids: lu.genres?.map(g => g.id) } : undefined;
+  };
   // L'année de Letterboxd et celle de TMDB diffèrent parfois d'une année.
-  const trouve = (await chercher(an)) ?? (an ? await chercher() : undefined);
+  const trouve = ref ? await parSonNumero(ref) : ((await chercher(an)) ?? (an ? await chercher() : undefined));
   if (!trouve) return film ? RIEN : chezTvmaze(title);
   // Qui l'a fait : la réalisation d'un film, la création d'une série.
   const fiche = await demander<{ crew?: Personne[]; created_by?: Personne[] }>(
@@ -69,7 +79,7 @@ async function chezTmdb({ type, title, an }: Oeuvre): Promise<Trouvaille> {
     ),
     auteurs = film ? fiche?.crew?.filter(p => p.job == "Director") : fiche?.created_by;
   return {
-    img: "https://image.tmdb.org/t/p/w342" + trouve.poster_path,
+    img: trouve.poster_path ? "https://image.tmdb.org/t/p/w342" + trouve.poster_path : "",
     genres: GENRES.filter(([, numeros]) => numeros.some(n => trouve.genre_ids?.includes(n))).map(([nom]) => nom),
     par: auteurs?.map(p => p.name) ?? [],
     an: (trouve.release_date ?? trouve.first_air_date ?? "").slice(0, 4),
@@ -164,40 +174,40 @@ async function chezWikipedia(oeuvre: Oeuvre) {
   return image?.startsWith("https://upload.wikimedia.org/") ? image : "";
 }
 
-/** Un album : la recherche de Wikipédia, dont la description dit « 1971 studio album by Led Zeppelin ». */
-async function chercherLAlbum({ title, par, an }: Oeuvre): Promise<Trouvaille> {
+/** Des albums par la recherche de Wikipédia, dont la description dit « 1971 studio album by Led Zeppelin ». */
+export async function albumsDeWikipedia(voulu: string): Promise<(Trouvaille & { nom: string })[]> {
   type Page = { index: number; title: string; description?: string; thumbnail?: { source: string } };
-  const lu = await demander<{ query?: { pages?: Page[] }; batchcomplete?: boolean }>(
-    "https://en.wikipedia.org/w/api.php",
-    {
-      ...{ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrlimit: "8" },
-      ...{ prop: "pageimages|description", piprop: "thumbnail", pilicense: "any", pithumbsize: "320", pilimit: "8" },
-      gsrsearch: [title, par, an, "album"].filter(Boolean).join(" "),
-    },
-  );
-  if (!lu || (!lu.query && !lu.batchcomplete)) throw new Patience(45);
-  const albums = (lu.query?.pages ?? [])
-      .filter(p => /\b(album|EP|soundtrack|mixtape)\b/i.test(p.description ?? ""))
-      .sort((a, b) => a.index - b.index),
-    nom = (p: Page) => simplifier(p.title.replace(/ \(.*\)$/, "")).trim(),
-    album = albums.find(p => nom(p) == simplifier(title).trim()) ?? albums[0];
-  if (!album) return RIEN;
-  const image = album.thumbnail?.source,
-    dit = album.description!;
-  return {
-    img: image?.startsWith("https://upload.wikimedia.org/") ? image : "",
-    genres: [],
-    par: [/ by (.+)$/.exec(dit)?.[1] ?? ""].filter(Boolean),
-    an: /\b(19|20)\d\d\b/.exec(dit)?.[0] ?? "",
-  };
+  type Reponse = { query?: { pages?: Page[] }; error?: unknown };
+  const lu = await demander<Reponse>("https://en.wikipedia.org/w/api.php", {
+    ...{ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrlimit: "20" },
+    ...{ prop: "pageimages|description", piprop: "thumbnail", pilicense: "any", pithumbsize: "320", pilimit: "20" },
+    // L'étoile accepte un dernier mot pas encore fini.
+    gsrsearch: voulu.trim() + "* album",
+  });
+  if (!lu || lu.error) throw new Patience(45);
+  return (lu.query?.pages ?? [])
+    .filter(p => /\b(album|EP|soundtrack|mixtape)\b/i.test(p.description ?? ""))
+    .sort((a, b) => a.index - b.index)
+    .map(p => ({
+      nom: p.title.replace(/ \(.*\)$/, ""),
+      img: p.thumbnail?.source.startsWith("https://upload.wikimedia.org/") ? p.thumbnail.source : "",
+      genres: [],
+      par: [/ by (.+)$/.exec(p.description!)?.[1] ?? ""].filter(Boolean),
+      an: /\b(19|20)\d\d\b/.exec(p.description!)?.[0] ?? "",
+    }));
+}
+async function chercherLAlbum({ title, par }: Oeuvre): Promise<Trouvaille> {
+  const albums = await albumsDeWikipedia([title, par].filter(Boolean).join(" ")),
+    trouve = albums.find(a => simplifier(a.nom).trim() == simplifier(title).trim()) ?? albums[0];
+  return trouve ?? RIEN;
 }
 
 const WIKIPEDIA: Source = { chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }), pas: 1500 };
 /** TMDB accepte une quarantaine de demandes par seconde ; il en faut deux par œuvre. */
-const TMDB: Source = { chercher: chezTmdb, pas: 80, ensemble: 4 };
+const PAR_TMDB: Source = { chercher: chezTmdb, pas: 80, ensemble: 4 };
 export const SOURCES: Record<string, Source> = {
-  Film: CLE_TMDB ? TMDB : WIKIPEDIA,
-  Série: CLE_TMDB ? TMDB : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
+  Film: CLE_TMDB ? PAR_TMDB : WIKIPEDIA,
+  Série: CLE_TMDB ? PAR_TMDB : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
   Livre: { chercher: chezOpenLibrary, pas: 1100 },
   Album: { chercher: chercherLAlbum, pas: 1500 },
 };
@@ -215,10 +225,11 @@ export async function imageChezLesAutres(oeuvre: Oeuvre) {
 /** Un plan de film, en large. Vide si TMDB ne le connaît pas. */
 export async function imageDuFilm(titre: string, an: string) {
   if (!CLE_TMDB) return "";
-  const lu = await demander<{ results?: { backdrop_path?: string | null }[] }>(
-      "https://api.themoviedb.org/3/search/movie",
-      { api_key: CLE_TMDB, query: titre, year: an },
-    ),
+  const lu = await demander<{ results?: { backdrop_path?: string | null }[] }>(TMDB + "search/movie", {
+      api_key: CLE_TMDB,
+      query: titre,
+      year: an,
+    }),
     plan = lu?.results?.find(film => film.backdrop_path)?.backdrop_path;
   return plan ? "https://image.tmdb.org/t/p/w780" + plan : "";
 }
