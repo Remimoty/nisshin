@@ -26,6 +26,8 @@ export interface Recit {
   phrases: Phrase[];
   trouvailles: Trouvaille[];
   personnes: Evoquee[];
+  /** Découpé et rangé par l'IA du téléphone : voir ia.ts. */
+  ia?: boolean;
 }
 
 /** Minuscules, sans accents ni apostrophes, pour comparer des mots. */

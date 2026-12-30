@@ -1166,6 +1166,115 @@ function faireUnZip(fichiers) {
     await page.context().close();
   }
 
+  /** L'IA du téléphone : elle range, et le tri par mots-clés la remplace dès qu'elle invente, oublie, échoue ou se tait. */
+  async function ia() {
+    const depart = { ...journal, people: [{ name: "Léa", rel: "Amis" }] };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart, () => {
+      window.demandes = [];
+      window.etatIa ??= "a-telecharger";
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+        iaVerifier: () => setTimeout(() => window.ia("etat", window.etatIa)),
+        iaTelecharger() {
+          setTimeout(() => window.ia("recu", "1500000000"));
+          setTimeout(() => window.ia("etat", (window.etatIa = "prete")), 800);
+        },
+        iaDemander: (n, demande) => window.demandes.push([n, demande]),
+      };
+    });
+    const dictee =
+      "alors euh ce matin j'étais claqué j'ai dû dormir cinq heures le boulot c'était long mais tranquille après j'ai mangé avec Léa on a bien rigolé j'en ai eu pour 24 euros et le soir j'ai gratté un peu du Metallica ça m'a vidé la tête";
+    const zone = '[aria-label="Raconte-moi ta journée"]';
+    const demandes = () => page.evaluate(() => window.demandes.length);
+    /** Range la dictée ; l'IA répond ceci, ou échoue. */
+    const ranger = async (reponse, echec) => {
+      const avant = await demandes();
+      await page.fill(zone, dictee);
+      await page.click('.ranger >> text="Ranger"');
+      await page.waitForFunction(n => window.demandes.length > n, avant);
+      await page.locator('text="Je range…"').waitFor();
+      await page.evaluate(
+        ([reponse, echec]) => {
+          const [n] = window.demandes.at(-1);
+          window.ia((echec ? "rate:" : "reponse:") + n, reponse);
+        },
+        [reponse, echec],
+      );
+      await page.locator('text="Vérifie, puis enregistre"').waitFor();
+      const lignes = await page
+        .locator("main div.told:has(select)")
+        .evaluateAll(l => l.map(d => d.querySelector("select").value + ":" + d.firstElementChild.textContent));
+      const parIa = await page.locator("text=Rangé par l'IA").count();
+      return { lignes, parIa };
+    };
+    const annuler = () => page.click('text="Annuler"');
+    await page.click(".start");
+    // Rien ne se télécharge sans qu'on le demande ; en attendant, le tri d'avant.
+    await page.click('[aria-label="Raconte"]');
+    await page.fill(zone, dictee);
+    await page.click('.ranger >> text="Ranger"');
+    await page.locator('text="Vérifie, puis enregistre"').waitFor();
+    assert.equal(await demandes(), 0);
+    await annuler();
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Contenu")');
+    await page.click('text="Télécharger le modèle"');
+    await page.locator("text=/1.500 Mo/").waitFor();
+    await page.locator('[role="status"]').waitFor({ state: "detached" });
+    await page.click('[aria-label="Raconte"]');
+    // La réponse d'un vrai téléphone, avec ses petits écarts de forme.
+    const vraie = [
+      "Sommeil : j'étais claqué, j'ai dû dormir cinq heures",
+      "**Travail** : le boulot c'était long mais tranquille",
+      "- Relations (les gens vus ou appelés) : j'ai mangé avec Léa, on a bien rigolé",
+      "Argent : j'en ai eu pour 24 euros",
+      "Loisirs : j'ai gratté un peu, du Metallica, ça m'a vidé la tête",
+    ];
+    let { lignes, parIa } = await ranger(vraie.join("\n"));
+    assert.deepEqual([lignes.map(l => l.slice(0, 3)), parIa], [["som", "tra", "soc", "fin", "loi"], 1]);
+    await page.click('text="Enregistrer dans ma journée"');
+    const jour = Object.keys((await garde(page)).told)[0];
+    assert.equal((await garde(page)).told[jour].length, 5);
+    assert.equal((await garde(page)).meet[jour][0].name, "Léa");
+    // Une ligne inventée s'écarte ; un oubli, une panne ou un bavardage rendent la main.
+    await page.click('[aria-label="Raconte"]');
+    ({ lignes, parIa } = await ranger([...vraie, "Santé : tu devrais consulter un médecin rapidement"].join("\n")));
+    assert.deepEqual([lignes.length, parIa], [5, 1]);
+    await annuler();
+    for (const [reponse, echec] of [
+      [vraie.slice(0, 2).join("\n")],
+      ["Bien sûr ! Voici ton récit rangé."],
+      [""],
+      ["", true],
+    ]) {
+      ({ lignes, parIa } = await ranger(reponse, echec));
+      assert.deepEqual([lignes.length, parIa], [1, 0]);
+      await annuler();
+    }
+    // Quitter la page pendant qu'elle réfléchit : rien ne s'ouvre, et le texte est toujours là.
+    const avant = await demandes();
+    await page.fill(zone, dictee);
+    await page.click('.ranger >> text="Ranger"');
+    await page.waitForFunction(n => window.demandes.length > n, avant);
+    await page.click('[aria-label="Accueil"]');
+    await page.evaluate(r => window.ia("reponse:" + window.demandes.at(-1)[0], r), vraie.join("\n"));
+    await page.click('[aria-label="Raconte"]');
+    assert.equal(await page.inputValue(zone), dictee);
+    // Coupée dans les réglages : on ne lui demande plus rien.
+    await page.click('[aria-label="Réglages"]');
+    await page.click('[role="switch"]:has-text("Mieux ranger")');
+    await page.click('[aria-label="Raconte"]');
+    const total = await demandes();
+    await page.click('.ranger >> text="Ranger"');
+    await page.locator('text="Vérifie, puis enregistre"').waitFor();
+    assert.equal(await demandes(), total);
+    await page.context().close();
+  }
+
   /** Le carnet : chercher, semer une idée, une photo par jour, le livre, et de quoi ne rien perdre. */
   async function carnet() {
     const ilYA = n => {
@@ -1646,7 +1755,7 @@ function faireUnZip(fichiers) {
   }
 
   const SEULS = {
-    ...{ cercle, empreinte, bibliotheque, carnet, travail, sante, projets, monNisshin, sons, usage, cadres },
+    ...{ cercle, empreinte, bibliotheque, carnet, travail, sante, projets, ia, monNisshin, sons, usage, cadres },
     versions1: async () => {
       await reprendreLaVersion1();
       await copieDeLaVersion1();
@@ -1670,6 +1779,7 @@ function faireUnZip(fichiers) {
     await travail();
     await sante();
     await projets();
+    await ia();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();

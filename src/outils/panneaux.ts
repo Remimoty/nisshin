@@ -17,6 +17,7 @@ export type Morceau =
   | "question"
   | "jours"
   | "sante"
+  | "ia"
   | "capsule"
   | "essai"
   | "voyages";
@@ -81,15 +82,16 @@ const ESSENTIEL: Record<string, Niveau> = {
 export type Formule = "essentiel" | "complet" | "carte";
 
 export function appliquerFormule(j: Journal, formule: Formule) {
-  // Les jours de travail et la montre se règlent à part : aucune formule n'y touche.
-  const { jours, sante } = j.pan ?? {};
+  // Les jours de travail, la montre et l'IA se règlent à part : aucune formule n'y touche.
+  const { jours, sante, ia } = j.pan ?? {};
   if (formule == "essentiel") j.pan = { ...ESSENTIEL };
   else delete j.pan;
   if (jours) (j.pan ??= {}).jours = jours;
   if (sante) (j.pan ??= {}).sante = sante;
+  if (ia) (j.pan ??= {}).ia = ia;
 }
 
 const pareil = (a: Record<string, string>, b: Record<string, string>) =>
   [...new Set([...Object.keys(a), ...Object.keys(b)])].every(cle => (a[cle] ?? "2") == (b[cle] ?? "2"));
-export const formuleActive = ({ pan: { jours: _, sante: __, ...pan } = {} }: Journal): Formule =>
+export const formuleActive = ({ pan: { jours: _, sante: __, ia: ___, ...pan } = {} }: Journal): Formule =>
   pareil(pan, {}) ? "complet" : pareil(pan, ESSENTIEL) ? "essentiel" : "carte";

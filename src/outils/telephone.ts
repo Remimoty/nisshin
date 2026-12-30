@@ -13,6 +13,10 @@ interface Telephone {
   santeEtat?(): string;
   santeLire?(): void;
   santeAutoriser?(): void;
+  /** L'IA du téléphone. Elle répond plus tard, par ia(). */
+  iaVerifier?(): void;
+  iaTelecharger?(): void;
+  iaDemander?(numero: string, demande: string): void;
   ecouter(langue: string): void;
   arreter(annuler: boolean): void;
   copieLieu(): string | null;
@@ -52,6 +56,7 @@ interface AppelsDuTelephone {
   mediaState: (joue: boolean) => void;
   revenir: () => void;
   sante: (releve: string) => void;
+  ia: (type: string, valeur: string) => void;
   ouvrirPage: (page: string) => void;
 }
 

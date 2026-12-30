@@ -1184,3 +1184,11 @@ Tout, réglages compris|Everything, settings included
 Ta copie automatique reste intacte : l'app s'en déconnecte, pour ne pas l'écraser avec un journal vide.|Your automatic copy stays intact: the app disconnects from it, so an empty journal can't overwrite it.
 Tu n'as pas de copie automatique : ce sera définitif, sauf si tu en as une par mail ou dans un fichier.|You have no automatic copy: this will be final, unless you have one by email or in a file.
 Effacer pour de bon|Erase for good
+Je range…|Sorting…
+Rangé par l'IA de ton téléphone : elle peut se tromper.|Sorted by your phone's AI: it can make mistakes.
+IA du téléphone|Phone AI
+Mieux ranger mes récits|Sort my stories better
+Dans Raconte. Ton récit ne quitte pas ton téléphone, et tu vérifies toujours avant d'enregistrer.|In Tell. Your story never leaves your phone, and you always check before saving.
+Android doit d'abord télécharger le modèle. Il est lourd : fais-le en wifi.|Android must download the model first. It's heavy: use wifi.
+Télécharger le modèle|Download the model
+Téléchargement en cours…|Downloading…

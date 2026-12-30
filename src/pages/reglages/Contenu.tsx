@@ -14,6 +14,7 @@ import {
   type Morceau,
   type Niveau,
 } from "../../outils/panneaux";
+import { Ia } from "./Ia";
 import { Bascule, Famille, Rangee, Segment } from "./Menu";
 
 const PAGES: [Morceau, string][] = [
@@ -77,6 +78,7 @@ export function Contenu() {
           </Rangee>
         )}
       </Famille>
+      <Ia />
       <Famille nom="Page d’accueil">
         <Morceaux liste={ACCUEIL} />
         {montre(j, "oeuvre") && <AuMur />}

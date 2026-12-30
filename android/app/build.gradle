@@ -42,4 +42,22 @@ android {
     sourceSets.main.assets.srcDirs = [page]
 }
 
-dependencies { implementation project(':widget') }
+dependencies {
+    implementation project(':widget')
+    // L'IA du téléphone, pour ranger les récits. Ses statistiques sont coupées dans AndroidManifest.xml.
+    implementation 'com.google.mlkit:genai-prompt:1.0.0'
+    // Les réponses qu'on attend : la bibliothèque les rend sous cette forme.
+    implementation 'com.google.guava:guava:33.3.1-android'
+}
+
+// Si une mise à jour ramène l'envoi de statistiques, la fabrication s'arrête.
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def merged = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST.INSTANCE)
+    def check = tasks.register("sansStatistiques${variant.name.capitalize()}") {
+        inputs.file(merged)
+        doLast {
+            if (merged.get().asFile.text.contains('CctBackendFactory')) throw new GradleException("L'IA enverrait des statistiques à Google.")
+        }
+    }
+    tasks.matching { it.name == "assemble${variant.name.capitalize()}" }.configureEach { dependsOn check }
+}
