@@ -33,6 +33,8 @@ personne, ici comme dans les messages d'enregistrement.
   questions, noms des dessins de `pictos.ts`, nom de `.github/workflows/v2.yml` (il donne le numéro de version).
 - Un champ nouveau du journal entre aussi dans `src/outils/nettoyage.ts`, sinon une copie restaurée le perd.
 - Ce qui pèse (photos, archives) va dans `src/outils/base.ts`, pas dans le journal : sa mémoire est petite.
+- L'APK a sa propre règle de sécurité (`CSP` de `MainActivity.java`), plus stricte que celle d'`index.html` : la carte et le pinceau y ont été
+  bloqués une version entière. `essais/navigateur.cjs` applique maintenant les deux ; ne pas l'enlever.
 - Une adresse nouvelle s'ajoute à trois endroits : CSP d'`index.html`, puis `REACHABLE` et `CSP` de `MainActivity.java`.
 - Aucun texte sans sa ligne dans `src/donnees/anglais.txt` (`français|anglais`, sans doublon).
 - Les polices Fontshare ne se déposent pas ici. Les images de films et de pochettes non plus : elles se cherchent en ligne.

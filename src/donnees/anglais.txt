@@ -480,7 +480,6 @@ Marquer comme terminée|Mark as done
 Précédent|Previous
 Suivant|Next
 Terminer|Finish
-Essentiel rempli, la suite arrive. Touche l'écran pour rester.|Essentials filled in, moving on. Tap the screen to stay.
 Neutre|Neutral
 État au réveil|How I woke up
 Énergie débordante|Bursting with energy
@@ -1055,8 +1054,6 @@ Rien à choisir pour l'instant : ce rayon se remplira peu à peu.|Nothing to pic
 Chercher un titre, un peintre, un style|Search a title, a painter, a style
 Tous les styles|All styles
 Aucun tableau déjà vu ne correspond.|No painting seen so far matches.
-journée bien remplie|a full day
-on commence ?|shall we start?
 tout est fait|all done
 Garde une copie de ton journal sur ton compte Google, mise à jour toute seule.|Keep a copy of your journal in your Google account, updated on its own.
 Android ouvre sa fenêtre, souvent sur les téléchargements.|Android opens its window, often on Downloads.
@@ -1121,7 +1118,6 @@ J'ai de l'énergie : tout montrer|I have energy: show everything
 Ta journée est gardée|Your day is saved
 Le reste peut attendre.|The rest can wait.
 Revoir mes réponses|See my answers
-c'est fait|all done for today
 Montre et santé|Watch and health
 Connecter Health Connect|Connect Health Connect
 Ton sommeil et tes pas rempliront leurs cases tout seuls. Lus sur ton téléphone, jamais envoyés ailleurs que dans ta copie.|Your sleep and steps will fill in by themselves. Read on your phone, never sent anywhere but your own backup.
@@ -1318,7 +1314,6 @@ ajoute ton heure pour savoir|add your time of birth to find out
 il faut l'heure et la ville|needs the time and the city
 Ma naissance|My birth
 Heure (facultatif)|Time (optional)
-Près de quelle ville ? Sert seulement à l'ascendant.|Near which city? Only used for the rising sign.
 Ce que je veux voir|What I want to see
 Le ciel ce soir|Tonight's sky
 Thème du mois|Theme of the month
@@ -1425,3 +1420,7 @@ Noter|Save
 Touche l'enveloppe si je me suis trompé. La croix laisse la ligne de côté.|Tap the envelope if I got it wrong. The cross leaves the line out.
 Laisser de côté|Leave out
 Ajouter à mon budget|Add to my budget
+Seul le nom cherché est envoyé. Données : |Only the name you search is sent. Data: 
+Ensuite, la météo reçoit seulement la position arrondie de cette ville.|After that, the weather service only gets this city's rounded position.
+Ville de naissance, pour l'ascendant|Birthplace, for the rising sign
+Filtrer|Filter

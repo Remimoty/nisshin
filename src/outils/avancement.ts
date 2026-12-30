@@ -11,15 +11,6 @@ export const essentielRempli = (j: Journal, jour: string, tuile: Tuile) =>
     champsDe(j, id).principaux.every(champ => facultatif(champ) || reponses(j, jour, id)[champ.nom] != null),
   );
 
-/** Tout est rempli, même les détails. */
-export const toutRempli = (j: Journal, jour: string, tuile: Tuile) =>
-  tuile.themes.every(id => {
-    const { principaux, autres } = champsDe(j, id);
-    return [...principaux, ...autres].every(
-      ({ type, nom }) => type == "case" || type == "poids" || reponses(j, jour, id)[nom] != null,
-    );
-  });
-
 /** Terminée : marquée à la main, ou remplie. */
 export const terminee = (j: Journal, jour: string, tuile: Tuile) =>
   j.end?.[jour]?.[tuile.nom] ??

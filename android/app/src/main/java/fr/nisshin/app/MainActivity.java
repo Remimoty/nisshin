@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
             + "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org "
             // Open Library et MusicBrainz rangent leurs images chez Internet Archive.
             + "https://image.tmdb.org https://static.tvmaze.com https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; "
-            + "connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://en.wikipedia.org "
+            + "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://en.wikipedia.org "
             + "https://api.themoviedb.org https://api.tvmaze.com https://openlibrary.org https://musicbrainz.org; "
             + "base-uri 'none'; form-action 'none'";
     private static final int PICK_FILE = 1;

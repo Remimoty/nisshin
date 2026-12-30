@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Bouton, Choix, teinte } from "../../composants/Base";
+import { Bouton, teinte } from "../../composants/Base";
+import { ChercherVille } from "../../composants/ChercherVille";
 import { Dessin } from "../../composants/Picto";
 import * as astres from "../../outils/astres";
 import { couleurUnique } from "../../outils/couleurs";
@@ -9,22 +10,6 @@ import { frEn, tr } from "../../outils/langue";
 import { planifier } from "../../outils/planner";
 import { EnTeteDePartie } from "./Planner";
 
-/** Des repères pour l'ascendant : une ville proche suffit. */
-const VILLES: Record<string, [number, number]> = {
-  Toulouse: [43.6, 1.44],
-  Bordeaux: [44.84, -0.58],
-  Pau: [43.3, -0.37],
-  Montpellier: [43.61, 3.88],
-  Marseille: [43.3, 5.37],
-  Nice: [43.7, 7.27],
-  Lyon: [45.76, 4.84],
-  Limoges: [45.83, 1.26],
-  Nantes: [47.22, -1.55],
-  Rennes: [48.11, -1.68],
-  Paris: [48.86, 2.35],
-  Lille: [50.63, 3.06],
-  Strasbourg: [48.58, 7.75],
-};
 const CARTES = [
   ["ce", "Le ciel ce soir"],
   ["mois", "Thème du mois"],
@@ -148,17 +133,12 @@ function Cartes({
 }
 
 function Reglages({ ne, sans }: { ne: Planner["ne"]; sans: string[] }) {
-  const { city } = useJournal(),
-    // La ville de la météo, si elle n'est pas déjà dans la liste.
-    villes = {
-      ...VILLES,
-      ...(city && !VILLES[city.name] ? { [city.name]: [city.lat, city.lon] as [number, number] } : {}),
-    },
+  const [cherche, setCherche] = useState(false),
     changer = (partie: Partial<NonNullable<Planner["ne"]>>) =>
       planifier(p => {
         if (partie.j) p.ne = { ...p.ne, ...partie, j: partie.j };
         else if (p.ne) Object.assign(p.ne, partie);
-        // Une naissance est à l'heure de son pays, même si l'on voyage ensuite.
+        // Une naissance est à l'heure de son pays : celle de la ville, dès qu'on la connaît.
         if (p.ne) p.ne.f ??= Intl.DateTimeFormat().resolvedOptions().timeZone;
       });
   return (
@@ -187,12 +167,25 @@ function Reglages({ ne, sans }: { ne: Planner["ne"]; sans: string[] }) {
       </div>
       {ne?.h && (
         <>
-          <span className="lab">{tr("Près de quelle ville ? Sert seulement à l'ascendant.")}</span>
-          <Choix
-            options={Object.keys(villes).map(v => [v, v] as const)}
-            valeur={ne.v}
-            choisir={v => changer({ v, la: villes[v][0], lo: villes[v][1] })}
-          />
+          <span className="lab">{tr("Ville de naissance, pour l'ascendant")}</span>
+          {ne.v && !cherche ? (
+            <div className="ajout">
+              <span>{ne.v}</span>
+              <Bouton classe="chip" onClick={() => setCherche(true)}>
+                {tr("Changer")}
+              </Bouton>
+            </div>
+          ) : (
+            <ChercherVille
+              choisir={({ name, latitude, longitude, timezone }) => {
+                changer({
+                  ...{ v: name, la: +latitude.toFixed(2), lo: +longitude.toFixed(2) },
+                  ...(timezone && { f: timezone }),
+                });
+                setCherche(false);
+              }}
+            />
+          )}
         </>
       )}
       <span className="lab">{tr("Ce que je veux voir")}</span>

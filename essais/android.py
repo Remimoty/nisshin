@@ -726,6 +726,11 @@ def sounds():
     adb("shell", "cmd", "audio", "set-ringer-mode", "NORMAL")
     pid = lambda: adb("shell", "pidof", APP, check=False).split()[:1]
     before = pid()
+    # La carte du monde se lit dans l'APK : la règle de sécurité d'Android doit le permettre.
+    tap(find("Planner"))
+    tap(find("Carte du monde"))
+    find("Touche un pays")
+    shot("carte-du-monde")
     for name in ("Cercle", "Bibliothèque", "Raconte", "Réglages", "Accueil") * 3:
         tap(find(name))
     find("Sommeil et rêves")
