@@ -783,7 +783,12 @@ def sante():
         sys.exit("L'accès à la santé n'a pas été donné")
     find("Dernière nuit : 23:10 → 06:25")
     shot("s2-recu")
-    found = [label(n) for n in screen() if "Dernière nuit" in label(n)]
+    # Les pas arrivent après une seconde lecture, quand Android ne sait pas en faire le total.
+    for _ in range(15):
+        found = [label(n) for n in screen() if "Dernière nuit" in label(n)]
+        if found and "8" in found[0].split("Pas")[-1]:
+            break
+        time.sleep(2)
     assert re.search(r"8\D?431", found[0]), found
     print("Reçu :", found, flush=True)
 

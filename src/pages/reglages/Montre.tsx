@@ -43,18 +43,16 @@ export function Montre() {
       />
       {actif && lu && (
         <Message>
-          {lu.erreur && !nuit && !pas
-            ? tr("Health Connect ne répond pas.") + " (" + lu.erreur + ")"
-            : [
-                nuit
-                  ? frEn("Dernière nuit : ", "Last night: ") +
-                    `${heureDite(nuit.d)} → ${heureDite(nuit.f)} (${jourEtMois(nuit.jour)})`
-                  : tr("Aucune nuit reçue"),
-                pas
-                  ? frEn("Pas\u00a0:\u00a0", "Steps:\u00a0") +
-                    `${pas.n.toLocaleString(langue())} (${jourEtMois(pas.jour)})`
-                  : tr("Aucun pas reçu"),
-              ].join(" · ")}
+          {[
+            nuit
+              ? frEn("Dernière nuit : ", "Last night: ") +
+                `${heureDite(nuit.d)} → ${heureDite(nuit.f)} (${jourEtMois(nuit.jour)})`
+              : tr("Aucune nuit reçue"),
+            pas
+              ? frEn("Pas\u00a0:\u00a0", "Steps:\u00a0") + `${pas.n.toLocaleString(langue())} (${jourEtMois(pas.jour)})`
+              : tr("Aucun pas reçu"),
+            ...(lu.erreur && !(nuit && pas) ? [tr("Health Connect ne répond pas.") + " (" + lu.erreur + ")"] : []),
+          ].join(" · ")}
         </Message>
       )}
     </>

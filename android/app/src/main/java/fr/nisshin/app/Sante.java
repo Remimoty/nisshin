@@ -25,8 +25,12 @@ import org.json.JSONObject;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -34,6 +38,7 @@ import java.util.function.Consumer;
 /** Le sommeil et les pas gardés par Health Connect, quelle que soit la montre. Lus sur le téléphone, jamais modifiés. */
 class Sante {
     private static final int DAYS = 7;
+    private static final int PAGE = 5000;
 
     private final Activity app;
     private final Consumer<String> answer;
@@ -144,7 +149,50 @@ class Sante {
 
                     @Override
                     void next() {
-                        answer.accept(found.toString());
+                        JSONObject steps = found.optJSONObject("pas");
+                        if (steps == null || steps.length() == 0) records(found, new HashMap<>(), 0);
+                        else answer.accept(found.toString());
+                    }
+                });
+    }
+
+    /**
+     * Sans total : Android ne compte que les applis de sa liste de priorité, et la montre peut ne pas y être. On relit alors
+     * chaque relevé. Entre plusieurs applis, on garde la plus complète : les additionner compterait deux fois les mêmes pas.
+     */
+    @TargetApi(34)
+    private void records(JSONObject found, Map<String, Map<String, Long>> byDay, long page) {
+        Instant now = Instant.now();
+        ReadRecordsRequestUsingFilters.Builder<StepsRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
+                        .setTimeRangeFilter(new TimeInstantRangeFilter.Builder()
+                                .setStartTime(LocalDate.now().minusDays(DAYS - 1).atStartOfDay(ZoneId.systemDefault()).toInstant())
+                                .setEndTime(now).build())
+                        .setPageSize(PAGE);
+        // Android refuse l'ordre et la page à la fois : la page suivante garde l'ordre de la première.
+        if (page > 0) request.setPageToken(page);
+        long[] following = {-1};
+        app.getSystemService(HealthConnectManager.class).readRecords(request.build(), worker,
+                new Then<ReadRecordsResponse<StepsRecord>>(found) {
+                    @Override
+                    void add(ReadRecordsResponse<StepsRecord> response) throws JSONException {
+                        for (StepsRecord walk : response.getRecords()) {
+                            String day = walk.getStartTime().atZone(ZoneId.systemDefault()).toLocalDate().toString();
+                            byDay.computeIfAbsent(day, d -> new HashMap<>())
+                                    .merge(String.valueOf(walk.getMetadata().getDataOrigin().getPackageName()), walk.getCount(), Long::sum);
+                        }
+                        following[0] = response.getNextPageToken();
+                        JSONObject steps = new JSONObject();
+                        for (Map.Entry<String, Map<String, Long>> day : byDay.entrySet()) {
+                            steps.put(day.getKey(), (long) Collections.max(day.getValue().values()));
+                        }
+                        found.put("pas", steps);
+                    }
+
+                    @Override
+                    void next() {
+                        if (following[0] > 0) records(found, byDay, following[0]);
+                        else answer.accept(found.toString());
                     }
                 });
     }
