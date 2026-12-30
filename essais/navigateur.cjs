@@ -1,6 +1,7 @@
 // Essai de la version web au format iPhone.
-// Usage : navigateur.cjs dossier-du-site chromium|webkit dossier-des-captures [styles|usage]
-// Sans dernier mot, tout est essayé ; avec, seulement cette moitié (deux petites machines en parallèle vont plus vite).
+// Usage : navigateur.cjs dossier-du-site chromium|webkit dossier-des-captures [styles|usage|un seul essai]
+// Sans dernier mot, tout est essayé ; avec, seulement cette moitié (deux petites machines en parallèle vont plus vite), ou
+// un seul essai par son nom : voir SEULS, tout en bas. PORT change de port, pour en lancer plusieurs à la fois.
 const [, , SITE, MOTEUR, CAPTURES, MOITIE] = process.argv;
 const playwright = require("playwright"),
   assert = require("assert"),
@@ -17,7 +18,8 @@ const TYPES = {
   woff2: "font/woff2",
   webmanifest: "application/manifest+json",
 };
-const ADRESSE = "http://localhost:8124/nisshin/";
+const PORT = +(process.env.PORT || 8124),
+  ADRESSE = `http://localhost:${PORT}/nisshin/`;
 const serveur = http
   .createServer((question, reponse) => {
     const fichier = question.url.split("?")[0].replace("/nisshin/", "") || "index.html";
@@ -26,7 +28,7 @@ const serveur = http
       reponse.end(contenu);
     });
   })
-  .listen(8124);
+  .listen(PORT);
 setTimeout(() => {
   console.error("trop long");
   process.exit(1);
@@ -1134,11 +1136,22 @@ function faireUnZip(fichiers) {
     await page.context().close();
   }
 
-  if (MOITIE != "usage") {
+  const SEULS = {
+    ...{ cercle, empreinte, bibliotheque, carnet, monNisshin, sons, usage, cadres },
+    versions1: async () => {
+      await reprendreLaVersion1();
+      await copieDeLaVersion1();
+    },
+    styles1: () => styles(STYLES.slice(0, 8)),
+    styles2: () => styles(STYLES.slice(8)),
+    mouvements: () => mouvements("encre"),
+  };
+  if (SEULS[MOITIE]) await SEULS[MOITIE]();
+  else if (MOITIE != "usage") {
     await Promise.all([styles(STYLES.slice(0, 8)), styles(STYLES.slice(8))]);
     await cadres();
   }
-  if (MOITIE != "styles") {
+  if (MOITIE != "styles" && !SEULS[MOITIE]) {
     // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
     for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
     await cercle();

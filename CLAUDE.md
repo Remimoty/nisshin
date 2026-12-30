@@ -1,0 +1,59 @@
+# Carnet de bord de Nisshin
+
+Pour Claude : ce que des dizaines de versions ont appris. `LISEZMOI.md` dit où se trouve quoi ; ici, comment travailler.
+**Ce dépôt est parfois public** : jamais d'adresse mail, d'adresse secrète de l'app, de clé, ni de détail sur la vie de la
+personne, ici comme dans les messages d'enregistrement.
+
+## Travailler avec la personne
+
+- Elle ne code pas. Répondre en français, en la tutoyant, court et franc. Dire ce qui n'a pas été vérifié.
+- Pas de messages pendant le travail, sauf besoin d'aide. À la fin : les deux liens, ce qui change, quoi vérifier.
+- « Ne code rien pour l'instant » se respecte à la lettre : répondre, proposer, attendre.
+- Regrouper toutes les demandes d'un message dans une seule publication : chacune prend environ une demi-heure d'essais.
+- Un essai complet se demande avant de le lancer. Il vaut la peine quand on touche à la copie, au chiffrement, au verrou ou
+  au Java ; une fois par mois au plus si le dépôt est privé.
+- Pour un nouvel écran, montrer une maquette en image avant de coder.
+- Contredire quand une idée alourdit l'app. Le but est qu'elle serve chaque jour, pas qu'elle grossisse.
+
+## Goûts et ergonomie
+
+- Peu de pictogrammes et de cadres : ranger dans les filtres ou les réglages plutôt qu'ajouter un bouton.
+- Rien ne doit bouger, scintiller, déborder ni se coller. Laisser respirer entre un champ et ce qui le suit.
+- Retour enlève une seule couche à la fois et ramène là d'où l'on vient (`id="back"`, que le geste d'Android touche).
+- Toute nouveauté importante se coupe dans les réglages. Sérieux et sobre, jamais mignon.
+- Les rappels ne citent que du positif.
+
+## À ne jamais casser
+
+- Clé `nisshin2.journal`, identifiant `fr.nisshin.app2`, adresse de la page dans `MainActivity.java`, intitulés français des
+  questions, noms des dessins de `pictos.ts`, nom de `.github/workflows/v2.yml` (il donne le numéro de version).
+- Un champ nouveau du journal entre aussi dans `src/outils/nettoyage.ts`, sinon une copie restaurée le perd.
+- Ce qui pèse (photos, archives) va dans `src/outils/base.ts`, pas dans le journal : sa mémoire est petite.
+- Une adresse nouvelle s'ajoute à trois endroits : CSP d'`index.html`, puis `REACHABLE` et `CSP` de `MainActivity.java`.
+- Aucun texte sans sa ligne dans `src/donnees/anglais.txt` (`français|anglais`, sans doublon).
+- Les polices Fontshare ne se déposent pas ici. Les images de films et de pochettes non plus : elles se cherchent en ligne.
+
+## Faire et vérifier
+
+1. Coder : TypeScript et React, noms et commentaires en français, petits fichiers. Pas de dépendance de plus sans raison.
+2. Mettre en forme : `prettier --print-width 120 --arrow-parens avoid --write src essais`.
+3. `essais/outils/essayer.sh` avec les essais touchés. Ajouter un essai pour tout bug corrigé.
+4. `node essais/outils/regarder.cjs` : **regarder vraiment les images**, en sombre, en clair, et en 360x640.
+   `entetes.cjs` si le haut des pages a changé.
+5. `essais/outils/publier.sh "Ce qui change"` en tâche de fond. `[skip ci]` évite un passage inutile sur la branche.
+6. Vérifier que la version publiée est la nouvelle avant de donner les liens. L'adresse n'est pas ici : elle est dans la
+   conversation, ou à demander.
+
+## Pièges déjà rencontrés
+
+- Le quota de GitHub Actions d'un dépôt privé part vite (2 000 minutes par mois). Un dépôt public n'en a pas.
+- Un sélecteur `main > .panel` cesse de marcher dès qu'on emballe le panneau dans autre chose.
+- `position: fixed` accroché en bas remonte avec le clavier : placer depuis le haut avec `--H`.
+- Le minificateur retire `backdrop-filter` si l'on écrit aussi la version `-webkit-` : n'écrire que la normale.
+- Les unités `cqw` et `cqh` se lisent sur l'ancêtre, jamais sur le conteneur lui-même.
+- Un volet s'affiche hors de `#racine` ; deux volets à la fois se voient l'un à travers l'autre.
+- Safari ne laisse pas créer de vrais touchers dans un essai, et finit ses textes par un retour à la ligne.
+- Dans les essais Android, `adb` est administrateur : pour prouver qu'un accès est refusé, passer par `su 2000`.
+- Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
+- Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
+- `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.
