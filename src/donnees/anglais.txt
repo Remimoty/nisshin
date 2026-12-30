@@ -845,7 +845,7 @@ Une curiosité|A curiosity
 Trois par jour au plus. Journée déjà remplie : seuls un anniversaire ou le bilan du dimanche passent.|Three a day at most. Once the day is filled in, only a birthday or the Sunday review gets through.
 Et de quoi filtrer par genre ou par nom. Les titres sont envoyés à des bibliothèques publiques, rien d'autre.|Plus filters by genre or name. Titles are sent to public libraries, nothing else.
 Une bibliothèque demande une petite pause. Je réessaie tout seul.|A library asks for a short break. I will try again on my own.
-Images : TMDB, TVmaze, Open Library et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.|Images: TMDB, TVmaze, Open Library and Wikipedia. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Images : TMDB, TVmaze, Open Library, MusicBrainz et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.|Images: TMDB, TVmaze, Open Library, MusicBrainz and Wikipedia. This product uses the TMDB API but is not endorsed or certified by TMDB.
 Anniversaires|Birthdays
 Anniversaire|Birthday
 Où j'étais|Where I was
@@ -1086,3 +1086,28 @@ Chercher en ligne|Search online
 Je cherche…|Searching…
 La recherche en ligne ne répond pas. « Ajouter » marche toujours.|The online search is not answering. “Add” still works.
 Rien trouvé en ligne. « Ajouter » marche toujours.|Nothing found online. “Add” still works.
+reste appuyé dessus pour le ranger|press and hold to file it
+✓ Dans ta bibliothèque|✓ In your library
+Black metal|Black metal
+Death metal|Death metal
+Thrash metal|Thrash metal
+Doom et stoner|Doom and stoner
+Metal progressif|Progressive metal
+Metal|Metal
+Hard rock|Hard rock
+Punk et hardcore|Punk and hardcore
+Grunge|Grunge
+Rock progressif|Progressive rock
+Rock alternatif|Alternative rock
+Rock|Rock
+Pop|Pop
+Électro|Electronic
+Hip-hop|Hip-hop
+Soul et funk|Soul and funk
+Jazz|Jazz
+Blues|Blues
+Folk|Folk
+Chanson|Chanson
+Musique classique|Classical
+Reggae|Reggae
+Bande originale|Soundtrack

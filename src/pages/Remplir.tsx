@@ -9,6 +9,7 @@ import { lireCsv } from "../outils/csv";
 import { donnerUnFichier } from "../outils/fichiers";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { anglais, frEn, tr } from "../outils/langue";
+import { nomAnglaisDuPlan } from "../outils/mur";
 import { sortirDuZip } from "../outils/zip";
 
 /* Remplir la bibliothèque d'un coup : cocher les plus connus, ou importer ce qu'une autre appli sait déjà. */
@@ -134,7 +135,7 @@ async function lireLExport(fichier: File) {
 
 /** Letterboxd ne connaît que le nom d'origine ; nos listes, elles, sont en français. */
 const nomDOrigine = ({ type, title }: Oeuvre) =>
-  (type == "Film" && FILMS.find(f => f.titre == title)?.anglais) || title;
+  (type == "Film" && (FILMS.find(f => f.titre == title)?.anglais ?? nomAnglaisDuPlan(title))) || title;
 
 /** Les films au format que Letterboxd sait relire (letterboxd.com/about/importing-data). */
 function pourLetterboxd(films: Oeuvre[], details: Parameters<typeof detailsDe>[0]) {

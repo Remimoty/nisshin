@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bouton, Icone, LienExterne, teinte } from "../composants/Base";
 import { LivreTermine } from "../composants/Invitations";
 import { Logo } from "../composants/Logo";
+import { Volet } from "../composants/Volet";
 import { Picto } from "../composants/Picto";
 import { Musique } from "../composants/Musique";
 import { bientot, direLAnniversaire } from "../outils/anniversaires";
@@ -15,6 +16,8 @@ import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
 import { auMur, preparerLeMur, tirerUneAutre, useMur } from "../outils/mur";
 import { montre } from "../outils/panneaux";
 import { CERCLE, commencer, ouvrirPage, ouvrirReglage } from "../outils/navigation";
+import { ActionsDuJour } from "./ActionsDuJour";
+import { Appui } from "./Etagere";
 import { protection, telephone } from "../outils/telephone";
 
 /** Page de bienvenue : météo, agenda, œuvre et mot du jour. */
@@ -150,6 +153,7 @@ const NOMS_DU_JOUR: Record<string, [string, string]> = {
 function OeuvreEncadree() {
   const [hier, setHier] = useState(false),
     [agrandie, setAgrandie] = useState(false),
+    [tenue, setTenue] = useState(false),
     /** Les images en ligne qui n'ont pas voulu se charger. */
     [ratees, setRatees] = useState<string[]>([]),
     { mur, autre } = useJournal(),
@@ -178,15 +182,27 @@ function OeuvreEncadree() {
           <Picto nom="des" />
         </button>
       )}
-      <Bouton
+      <Appui
         classe="frame"
         disabled={enAttente}
         aria-label={frEn("Agrandir : ", "Enlarge: ") + titre}
-        onClick={() => setAgrandie(true)}
+        toucher={() => setAgrandie(true)}
+        tenir={() => setTenue(true)}
         onErrorCapture={() => image && setRatees([...ratees, image])}
       >
         {enAttente ? <span className="en-attente" /> : <Tableau oeuvre={oeuvre} image={image} />}
-      </Bouton>
+      </Appui>
+      {tenue && (
+        <Volet fermer={() => setTenue(false)} style={teinte("#ee5a3f")}>
+          <ActionsDuJour oeuvre={oeuvre} image={image} />
+          <div className="chips fin">
+            {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
+            <Bouton id="back" onClick={() => setTenue(false)}>
+              {tr("Fermer")}
+            </Bouton>
+          </div>
+        </Volet>
+      )}
       {agrandie && <PleinEcran oeuvre={oeuvre} image={image} fermer={() => setAgrandie(false)} />}
       <div style={{ fontWeight: 500 }}>{titre}</div>
       <small>
@@ -210,7 +226,11 @@ function OeuvreEncadree() {
         </Bouton>
       </div>
       {genre && (
-        <small className="credits">{tr(genre == "film" ? "Image : TMDB ou Wikipédia" : "Image : Wikipédia")}</small>
+        <small className="credits">
+          {tr(genre == "film" ? "Image : TMDB ou Wikipédia" : "Image : Wikipédia")}
+          {" · "}
+          {tr("reste appuyé dessus pour le ranger")}
+        </small>
       )}
     </div>
   );

@@ -612,9 +612,36 @@ function faireUnZip(fichiers) {
         },
       }),
     );
+    // MusicBrainz donne les genres et les albums que Wikipédia n'a pas ; les doublons n'en font qu'un.
+    await page.route("https://musicbrainz.org/**", route =>
+      route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json: {
+          "release-groups": [
+            {
+              id: "b",
+              score: 90,
+              title: "Rust in Peace Live",
+              "artist-credit": [{ name: "Megadeth" }],
+              "secondary-types": ["Live"],
+            },
+            {
+              ...{ id: "a", score: 90, title: "Rust in Peace", "first-release-date": "1990-09-24" },
+              ...{ "artist-credit": [{ name: "Megadeth" }], tags: [{ name: "thrash metal", count: 9 }] },
+            },
+          ],
+        },
+      }),
+    );
+    await page.route("https://coverartarchive.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
     await page.click('text="Albums"');
     // Choisi dans ce que la recherche en ligne propose ; ce qui est déjà là ne se propose plus.
     await page.fill('[aria-label="Chercher ou ajouter"]', "rust in pea");
+    await page.locator(".proposition").nth(1).waitFor();
+    assert.deepEqual(await page.locator(".proposition > span:not(.affiche)").allInnerTexts(), [
+      "Rust in Peace\n1990 · Megadeth",
+      "Rust in Peace Live\nMegadeth",
+    ]);
     await page.click('[aria-label="Écouté : Rust in Peace"]');
     await page.locator('.proposition small:text-is("Écouté")').waitFor();
     await page.fill('[aria-label="Chercher ou ajouter"]', "");
@@ -630,6 +657,14 @@ function faireUnZip(fichiers) {
     await page.evaluate(() => document.getElementById("back").click());
     assert.equal(await page.locator(".accrochee").count(), 0);
     assert.ok((await page.locator(".mur button").count()) >= 1);
+    // Un appui long donne sa place à un tableau, sans l'ouvrir.
+    await page.locator(".mur button").first().hover();
+    await page.mouse.down();
+    await page.locator(".card .rangs").waitFor();
+    await page.mouse.up();
+    await page.waitForTimeout(120);
+    assert.equal(await page.locator(".accrochee").count(), 0);
+    await page.click('.card >> text="Fermer"');
     // On y cherche un peintre ; un tableau monte au Hall of Fame depuis sa fiche.
     await page.fill('[aria-label="Chercher un titre, un peintre, un style"]', "zzz");
     assert.equal(await page.locator(".mur button").count(), 0);
@@ -835,6 +870,19 @@ function faireUnZip(fichiers) {
     await auMur("Tableaux", "Albums");
     await page.locator('text="L’album du jour"').waitFor();
     await page.locator('.frame img[src$="pochette.png"]').waitFor();
+    // Un appui long range l'album du jour dans la bibliothèque.
+    await page.locator(".frame").hover();
+    await page.mouse.down();
+    await page.locator(".card").waitFor();
+    await page.mouse.up();
+    await page.waitForTimeout(120);
+    await page.click('.card >> text="À écouter"');
+    await page.click('.card >> text="Écouté"');
+    await page.locator("text=✓ Dans ta bibliothèque").waitFor();
+    await page.click('.card >> text="Fermer"');
+    const rangees = (await garde(page)).lib.filter(o => o.type == "Album");
+    assert.equal(rangees.length, 1);
+    assert.equal(rangees[0].status, "Terminé");
     await page.click(".start");
     reponse = false;
     await auMur("Albums", "Films");

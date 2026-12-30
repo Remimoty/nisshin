@@ -22,6 +22,9 @@ export const mursChoisis = (mur = "") => MURS.map(([cle]) => cle).filter(cle => 
 const FILMS = lignes(films),
   ALBUMS = lignes(albums);
 
+/** Le nom d'origine d'un film de l'accueil. */
+export const nomAnglaisDuPlan = (titre: string) => FILMS.find(f => f[0] == titre)?.[1];
+
 function decrireLeFilm([titre, anglais, auteur, annee, anecdote, enAnglais, page]: string[]): OeuvreDuJour {
   return {
     ...{

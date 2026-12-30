@@ -15,7 +15,7 @@ import { EnLigne } from "./EnLigne";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
 import { aFaire, FAITE, Fiche, Note, noter } from "./Fiches";
 import { Finies } from "./Finies";
-import { Galerie, TableauOuvert } from "./Galerie";
+import { ActionsDuTableau, Galerie, TableauOuvert } from "./Galerie";
 import { HallOfFame } from "./HallOfFame";
 import { ART, ChoixDuRang, Podium, type Candidat } from "./Podium";
 import { Ressenti } from "./Ressenti";
@@ -60,7 +60,9 @@ export function Bibliotheque() {
     [direct, setDirect] = useState(false),
     [vitrine, setVitrine] = useState(false),
     /** Le tableau décroché du mur. */
-    [tableau, setTableau] = useState<string | null>(null);
+    [tableau, setTableau] = useState<string | null>(null),
+    /** Celui qu'on tient d'un appui long. */
+    [tableauTenu, setTableauTenu] = useState<string | null>(null);
   const aVoir = rayon == "envie";
   const ajouter = () => {
     if (!titre.trim()) return;
@@ -110,17 +112,21 @@ export function Bibliotheque() {
     // Venu d'une place vide de la vitrine, on y retourne aussitôt le titre choisi.
     choisirLaMarche = (rang: number | null) => (rang == null && direct ? fermerLeVolet() : setMarche(rang));
   /** Retour enlève une couche à la fois, et ne quitte la bibliothèque qu'à la dernière. */
-  const reculer = tableau
-    ? () => setTableau(null)
-    : choisie || prise
-      ? fermer
-      : marche
-        ? () => choisirLaMarche(null)
-        : volet
-          ? fermerLeVolet
-          : vitrine
-            ? () => setVitrine(false)
-            : undefined;
+  const reculer =
+    tableau || tableauTenu
+      ? () => {
+          setTableau(null);
+          setTableauTenu(null);
+        }
+      : choisie || prise
+        ? fermer
+        : marche
+          ? () => choisirLaMarche(null)
+          : volet
+            ? fermerLeVolet
+            : vitrine
+              ? () => setVitrine(false)
+              : undefined;
   return (
     <>
       <EnTete page={BIBLIOTHEQUE} titre={vitrine ? "Hall of Fame" : BIBLIOTHEQUE} retour={reculer}>
@@ -183,7 +189,7 @@ export function Bibliotheque() {
               onKeyDown={e => e.key == "Enter" && e.currentTarget.blur()}
             />
           </div>
-          <Galerie voulu={titre} ouvrir={setTableau} />
+          <Galerie voulu={titre} ouvrir={setTableau} tenir={setTableauTenu} />
         </>
       ) : (
         <>
@@ -257,6 +263,11 @@ export function Bibliotheque() {
               <Bouton onClick={fermerLeVolet}>{volet == "podium" ? tr("Fermer") : frEn("Valider", "Done")}</Bouton>
             )}
           </div>
+        </Volet>
+      )}
+      {tableauTenu && (
+        <Volet fermer={() => setTableauTenu(null)} style={teinte("#ee5a3f")}>
+          <ActionsDuTableau fichier={tableauTenu} fermer={() => setTableauTenu(null)} />
         </Volet>
       )}
       {tableau && (

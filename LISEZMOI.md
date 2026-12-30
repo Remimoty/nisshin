@@ -59,7 +59,7 @@ Pour changer…
 ## Sécurité
 
 - La page ne peut joindre que la météo (Open-Meteo), qui reçoit la position arrondie de la ville choisie, et des
-  bibliothèques d'affiches (TMDB, TVmaze, Open Library, Wikipédia), qui reçoivent les titres seulement si on a demandé les
+  bibliothèques d'affiches (TMDB, TVmaze, Open Library, MusicBrainz, Wikipédia), qui reçoivent les titres seulement si on a demandé les
   affiches, ou des films et des albums à l’accueil. Android et la règle de sécurité de la page (CSP) le vérifient chacun de leur côté.
 - La dictée passe par le service vocal du téléphone, souvent celui de Google.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.

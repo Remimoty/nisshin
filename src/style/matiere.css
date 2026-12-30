@@ -97,19 +97,21 @@ body[data-a="organique"][data-r=""]:where([data-s=""]) :is(.tile, .panel) {
 }
 .encre-pale {
   z-index: -1;
-  width: 130vw;
-  max-width: 620px;
+  --cote: min(130vw, 620px);
+  width: var(--cote);
+  height: var(--cote);
   right: -45vw;
-  bottom: -14vh;
+  /* Placé depuis le haut : accroché en bas, il remontait avec le clavier. */
+  top: calc(var(--H, 100vh) * 1.14 - var(--cote));
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.8;
   opacity: 0.07;
 }
 .grains {
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 4;
-  height: 100%;
+  height: var(--H, 100vh);
   fill: none;
   stroke: var(--ink);
   stroke-linecap: square;
