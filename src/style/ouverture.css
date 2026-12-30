@@ -179,3 +179,68 @@
   font-family: ui-monospace, monospace;
   font-size: 20px;
 }
+/* Les emblèmes : dans l'ouverture, dans le titre, et au choix dans les réglages. */
+.dawn .embleme {
+  width: 230px;
+  height: 230px;
+  overflow: visible;
+}
+.dawn .nom {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.dawn .nom b {
+  letter-spacing: 0.12em;
+  margin: 0;
+  font-size: 30px;
+}
+.dawn .nom span {
+  opacity: 0.6;
+}
+.logo .embleme {
+  width: 38px;
+  height: 38px;
+  margin-right: 8px;
+  vertical-align: -12px;
+}
+.logos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.logos button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 4px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: none;
+}
+.logos button.on {
+  border-color: var(--sun);
+  background: color-mix(in srgb, var(--sun) 14%, transparent);
+}
+.logos .embleme {
+  width: 66px;
+  height: 66px;
+}
+.teintes-de-daruma {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 6px;
+}
+.teintes-de-daruma button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+.teintes-de-daruma .on {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

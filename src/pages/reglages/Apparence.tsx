@@ -1,8 +1,10 @@
 import { Fragment, type CSSProperties } from "react";
 import { animationChoisie, animerLaPage } from "../../animations/pages";
+import { Embleme } from "../../animations/logos/Embleme";
 import { useMouvement, useOuverture } from "../../animations/reglage";
 import { Bouton, Choix, Icone } from "../../composants/Base";
 import { Curseur } from "../../composants/Curseur";
+import { DARUMAS } from "../../donnees/darumas";
 import { CHOIX_DE_STYLE, FINESSES, MESURES_DE_STYLE, TEINTES } from "../../donnees/reglages";
 import { apercuDePalette, couleurDeTeinte, encreSur, estClair, TEINTE_DE_DEPART } from "../../outils/couleurs";
 import { arrondi } from "../../outils/dates";
@@ -54,6 +56,9 @@ export function Apparence() {
           <ChoixDeStyle titre="Mouvements" />
         </Rangee>
       </Famille>
+      <Famille nom="Logo et ouverture">
+        <ChoixDuLogo />
+      </Famille>
       <Famille nom="Couleurs">
         <Segment
           options={[
@@ -96,6 +101,53 @@ export function Apparence() {
           <MonStyle />
         </Menu>
       </Famille>
+    </>
+  );
+}
+
+const LOGOS = [
+  ["", "L'éveil"],
+  ["daruma", "Daruma"],
+  ["origine", "D'origine"],
+];
+
+/** L'emblème de l'app, qui décide aussi de l'animation d'ouverture. */
+function ChoixDuLogo() {
+  const { logo = "", dar = "" } = useJournal(),
+    { rejouer } = useOuverture(),
+    choisi = DARUMAS.find(d => d.cle == dar) ?? DARUMAS[0];
+  return (
+    <>
+      <div className="logos">
+        {LOGOS.map(([cle, nom]) => (
+          <Bouton key={cle} classe="" actif={logo == cle} onClick={() => changerStyle({ logo: cle })}>
+            <Embleme logo={cle} dar={dar} />
+            {tr(nom)}
+          </Bouton>
+        ))}
+      </div>
+      {logo == "daruma" && (
+        <>
+          <div className="teintes-de-daruma">
+            {DARUMAS.map(d => (
+              <Bouton
+                key={d.cle}
+                classe=""
+                actif={d == choisi}
+                aria-label={tr(d.nom)}
+                style={{ background: d.teintes[0] }}
+                onClick={() => changerStyle({ dar: d.cle })}
+              />
+            ))}
+          </div>
+          <p>
+            {tr(choisi.nom)} · {tr(choisi.sens)}
+          </p>
+        </>
+      )}
+      <Bouton style={{ marginTop: 12 }} onClick={rejouer}>
+        {tr("Revoir l'ouverture")}
+      </Bouton>
     </>
   );
 }
@@ -235,8 +287,7 @@ function CouleurUnique() {
 
 /** Quantité, taille, vitesse : les noms dépendent du mouvement choisi. */
 function Finesses() {
-  const { rejouer } = useOuverture(),
-    mouvement = useMouvement(),
+  const mouvement = useMouvement(),
     j = useJournal(),
     regles = FINESSES.filter(({ cle }) => (j[cle] ?? 100) != 100);
   return (
@@ -261,8 +312,7 @@ function Finesses() {
           {tr("Revenir aux réglages de départ")}
         </Bouton>
       )}
-      <p>{tr("Pour l'ouverture, le Cercle et l'orbe de Raconte.")}</p>
-      <Bouton onClick={rejouer}>{tr("Revoir l'ouverture")}</Bouton>
+      <p>{tr("Pour le Cercle, l'orbe de Raconte, et l'ouverture du logo d'origine.")}</p>
     </>
   );
 }

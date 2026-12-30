@@ -1,8 +1,10 @@
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useEffect, type ReactNode } from "react";
+import { useJournal } from "../outils/journal";
 import { ANNEAU, TRAITS } from "./kanji";
 import { Encre } from "./OuvertureEncre";
 import { Jarvis } from "./OuvertureJarvis";
+import { OuvertureEmbleme } from "./logos/OuvertureEmbleme";
 import { useMouvement, useOuverture } from "./reglage";
 
 /* Ouverture : le soleil se lève dans son anneau, les kanji 日新 s'écrivent trait par trait, puis tout s'efface. */
@@ -14,14 +16,18 @@ const DUREES = { classique: 2900, organique: 2700, encre: 3700, jarvis: 3000 };
 
 export function Ouverture() {
   const { numero, visible, fermer } = useOuverture(),
-    mouvement = useMouvement();
+    mouvement = useMouvement(),
+    // Le logo d'origine s'ouvre selon les mouvements choisis ; les autres ont leur propre animation.
+    dOrigine = useJournal().logo == "origine";
   useEffect(() => {
     if (!visible) return;
-    const minuterie = setTimeout(fermer, DUREES[mouvement]);
+    const minuterie = setTimeout(fermer, dOrigine ? DUREES[mouvement] : 3300);
     return () => clearTimeout(minuterie);
     // fermer ne change jamais de rôle ; seul un nouveau départ relance la minuterie.
-  }, [numero, visible, mouvement]);
-  const Dessin = { classique: Classique, organique: Organique, encre: Encre, jarvis: Jarvis }[mouvement];
+  }, [numero, visible, mouvement, dOrigine]);
+  const Dessin = !dOrigine
+    ? OuvertureEmbleme
+    : { classique: Classique, organique: Organique, encre: Encre, jarvis: Jarvis }[mouvement];
   return <AnimatePresence>{visible && <Dessin key={numero} fermer={fermer} />}</AnimatePresence>;
 }
 

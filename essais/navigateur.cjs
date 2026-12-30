@@ -660,7 +660,8 @@ function faireUnZip(fichiers) {
 
   /** Les façons de bouger : l'ouverture se termine, la carte et l'orbe répondent. */
   async function mouvements(mouv) {
-    const page = await ouvrir({}, { ...journal, mouv });
+    // Le logo d'origine s'ouvre selon le mouvement ; les autres emblèmes ont leur animation, la même partout.
+    const page = await ouvrir({}, { ...journal, mouv, logo: "origine" });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${CAPTURES}/ouverture-${mouv || "organique"}.png` });
     await page.locator(".dawn").waitFor({ state: "detached" });
@@ -679,10 +680,22 @@ function faireUnZip(fichiers) {
     await page.click('[aria-label="Réglages"]');
     await page.click('.onglet:has-text("Style")');
     await page.click('summary:has-text("Particules et vitesse")');
-    await page.click("text=Revoir l'ouverture");
-    await page.locator(".dawn").waitFor();
-    await page.click(".dawn");
-    await page.locator(".dawn").waitFor({ state: "detached" });
+    for (const [nom, traits] of [
+      ["Daruma", 6],
+      ["L'éveil", 6],
+    ]) {
+      await page.click(`.logos button:has-text("${nom}")`);
+      if (nom == "Daruma") {
+        await page.click('[aria-label="Noir"]');
+        assert.equal((await garde(page)).dar, "noir");
+      }
+      await page.click("text=Revoir l'ouverture");
+      await page
+        .locator(".dawn .embleme path")
+        .nth(traits - 1)
+        .waitFor({ state: "attached" });
+      await page.locator(".dawn").waitFor({ state: "detached" });
+    }
     // Rejouer l'ouverture ne touche pas au journal.
     assert.equal((await garde(page)).people.length, 6);
     await page.context().close();
