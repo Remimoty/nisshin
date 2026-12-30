@@ -516,7 +516,8 @@ public class MainActivity extends Activity {
             moveTaskToBack(true);
             return;
         }
-        web.evaluateJavascript("(()=>{const b=document.getElementById('back');"
+        // Le dernier : une fenêtre ouverte vient après la page, dont le bouton Retour existe aussi.
+        web.evaluateJavascript("(()=>{const b=[...document.querySelectorAll('#back')].pop();"
                 + "if(b)b.click();return !!b})()", handled -> {
             if (!"true".equals(handled)) moveTaskToBack(true);
         });

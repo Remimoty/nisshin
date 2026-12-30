@@ -22,7 +22,8 @@ personne, ici comme dans les messages d'enregistrement.
 
 - Peu de pictogrammes et de cadres : ranger dans les filtres ou les réglages plutôt qu'ajouter un bouton.
 - Rien ne doit bouger, scintiller, déborder ni se coller. Laisser respirer entre un champ et ce qui le suit.
-- Retour enlève une seule couche à la fois et ramène là d'où l'on vient (`id="back"`, que le geste d'Android touche).
+- Retour enlève une seule couche à la fois et ramène là d'où l'on vient (`id="back"`, que le geste d'Android touche ;
+  le dernier de la page gagne, donc une fenêtre ouverte passe avant l'en-tête). Toute fenêtre nouvelle s'essaie avec ce geste.
 - Toute nouveauté importante se coupe dans les réglages. Sérieux et sobre, jamais mignon.
 - Les rappels ne citent que du positif.
 

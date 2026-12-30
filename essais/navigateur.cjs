@@ -1026,6 +1026,26 @@ function faireUnZip(fichiers) {
       assert(Math.abs(proportion - largeur / hauteur) < 0.02, "photo déformée");
       await page.click('[role="dialog"] >> text="Fermer"');
     }
+    // Le geste Retour d'Android referme la photo, et elle seule : ni l'app, ni la page du dessous.
+    const geste = () =>
+      page.evaluate(() => {
+        const b = [...document.querySelectorAll("#back")].pop();
+        b?.click();
+        return !!b;
+      });
+    await page.click("button.photo-du-jour");
+    await page.locator('[role="dialog"]').waitFor();
+    assert(await geste(), "Retour quitterait l'app");
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    assert.equal(await page.locator(".tile").count(), 8);
+    await page.click('[aria-label="Calendrier"]');
+    await page.click("button.photo-du-jour");
+    await page.locator('[role="dialog"]').waitFor();
+    await geste();
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    await page.locator(".mois").first().waitFor();
+    await geste();
+    await page.locator(".tile").first().waitFor();
     const lireLaBase = () =>
       page.evaluate(
         () =>
