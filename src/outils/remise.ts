@@ -7,7 +7,7 @@ import { telephone } from "./telephone";
 const REGLAGES: (keyof Journal)[] = [
     ...CLES_DE_STYLE,
     ...(["name", "city", "lang", "hr", "noms", "mus", "air", "clic", "playlist"] as const),
-    ...(["pan", "mur", "cases", "preset", "boulot"] as const),
+    ...(["pan", "mur", "cases", "preset", "boulot", "sortes"] as const),
   ],
   SOUVENIRS = ["bienvenue", "rappels", "avecAffiches", "vueBibliotheque", "verrouChoisi", "joursExpliques", "style"];
 

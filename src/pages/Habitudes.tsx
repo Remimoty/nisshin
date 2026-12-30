@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { noterLaDecouverteVue } from "../composants/PastilleDeDecouverte";
 import { TableauDuMois } from "../animations/TableauDuMois";
 import { Bouton, Choix, Message, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
@@ -9,16 +10,7 @@ import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { couleurDHabitude } from "../outils/couleurs";
 import { aujourdhui, decaler, jourEtMois, moisDe, nomDuMois } from "../outils/dates";
-import {
-  decouverte,
-  faite,
-  habitudesDe,
-  MODELES,
-  moisPeints,
-  routineFinie,
-  tableauDuMois,
-  type Modele,
-} from "../outils/habitudes";
+import { decouverte, faite, habitudesDe, MODELES, moisPeints, tableauDuMois, type Modele } from "../outils/habitudes";
 import { modifier, useJournal, type Habitude } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { HABITUDES, useNavigation } from "../outils/navigation";
@@ -54,7 +46,7 @@ export function Habitudes() {
           </Bouton>
         </div>
       </div>
-      <Decouverte jour={jour} finie={routineFinie(j, jour)} />
+      <Decouverte jour={jour} />
       <div className="g panel" style={teinte("#ee5a3f", { marginBottom: 12 })}>
         <h3>{nomDuMois(vu)}</h3>
         <TableauDuMois key={vu} traits={traits} poses={poses} nom={tr("Le tableau du mois")} />
@@ -87,10 +79,14 @@ export function Habitudes() {
   );
 }
 
-function Decouverte({ jour, finie }: { jour: string; finie: boolean }) {
+function Decouverte({ jour }: { jour: string }) {
   const { dec, hab } = useJournal(),
-    gagnee = decouverte(dec?.[jour] ?? "");
-  if (gagnee && finie)
+    numero = dec?.[jour] ?? "",
+    gagnee = decouverte(numero);
+  useEffect(() => {
+    if (numero) noterLaDecouverteVue(jour);
+  }, [numero, jour]);
+  if (gagnee)
     return (
       <div className="g panel decouverte" style={teinte("#f2a541", { marginBottom: 12 })}>
         <h3>{tr("Ta découverte du jour")}</h3>
@@ -99,7 +95,7 @@ function Decouverte({ jour, finie }: { jour: string; finie: boolean }) {
       </div>
     );
   if (!hab?.length || jour != aujourdhui()) return null;
-  return <p className="indice">{tr("Tes habitudes de tous les jours faites, une découverte s'ouvre ici.")}</p>;
+  return <p className="indice">{tr("La moitié de tes habitudes faites, une découverte s'ouvre ici.")}</p>;
 }
 
 function MesDecouvertes() {

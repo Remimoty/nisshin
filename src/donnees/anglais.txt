@@ -773,7 +773,7 @@ Par jour|Per day
 Rythme|Rhythm
 Se compte en quantité ?|Measured in amounts?
 Ta découverte du jour|Today's discovery
-Tes habitudes de tous les jours faites, une découverte s'ouvre ici.|Once your daily habits are done, a discovery opens here.
+La moitié de tes habitudes faites, une découverte s'ouvre ici.|Once half of your habits are done, a discovery opens here.
 Tous les jours|Every day
 Unité|Unit
 À chaque appui|Per tap
@@ -976,7 +976,7 @@ Chercher dans ton carnet|Search your journal
 Rien de tel dans ton carnet.|Nothing like that in your journal.
 Voir la suite|Show more
 Vu ou contacté|Seen or contacted
-Mes graines de films|My film seeds
+Mes graines|My seeds
 Graines de films|Film seeds
 Une image, une phrase, un visage, une lumière…|An image, a line, a face, a light…
 Une nouvelle idée|A new idea
@@ -989,7 +989,7 @@ Tournée|Shot
 Changer l'image|Change the image
 + Une image|+ An image
 En faire une graine de film|Turn it into a film seed
-Semé dans tes graines de films|Planted in your film seeds
+Semé dans tes graines|Planted in your seeds
 Ma photo du jour|My photo of the day
 Choisir ma photo du jour|Choose my photo of the day
 Changer|Change
@@ -1196,3 +1196,9 @@ Effacer|Erase
 Effacer tout le texte|Erase all the text
 Remettre le texte|Restore the text
 Remettre|Undo
+En faire une graine|Turn it into a seed
+Personnel|Personal
+Aboutie|Achieved
+Changer ce que je fais pousser|Change what I grow
+Qu'est-ce que tu veux faire pousser ?|What do you want to grow?
+Une ou plusieurs. Tu pourras changer plus tard : tes graines déjà semées ne bougent pas.|One or several. You can change later: seeds already planted stay as they are.

@@ -1067,6 +1067,63 @@ function faireUnZip(fichiers) {
     assert.deepEqual((await garde(page)).voyages, []);
     assert.equal(Object.keys((await garde(page)).d).length, 31);
 
+    // Les graines : plusieurs sortes, chacune avec ses étapes. Une vieille graine sans sorte est un film.
+    await plusTard(j => (j.graines = [{ id: "v", x: "Un phare", e: 1 }]));
+    await page.click(".start");
+    await page.click('[aria-label="Raconte"]');
+    await page.click('[aria-label="Mes graines"]');
+    await volet.locator('.chip:text-is("Personnel")').click();
+    await volet.locator('.chip:text-is("Film")').click();
+    await page.click('text="C\'est parti"');
+    await volet.locator('.sortes .chip:text-is("Personnel")').click();
+    await page.fill('[aria-label="Une nouvelle idée"]', "Apprendre un solo");
+    await page.click('text="Semer"');
+    assert.deepEqual(await volet.locator(".graine small").allTextContents(), ["Personnel", "Film"]);
+    await page.click(".graine > button >> nth=0");
+    await volet.locator('.graine .chip:text-is("Aboutie")').click();
+    await volet.locator('.graine .chip:text-is("Film")').click();
+    await volet.locator('.graine .chip.on:text-is("Tournée")').waitFor();
+    assert.deepEqual(
+      [(await garde(page)).sortes, (await garde(page)).graines.map(g => [g.k, g.e])],
+      [
+        ["film", "perso"],
+        [
+          ["film", 2],
+          [undefined, 1],
+        ],
+      ],
+    );
+    // Retour depuis le choix ramène aux graines ; encore une fois, il ferme.
+    await page.click('text="Changer ce que je fais pousser"');
+    await geste();
+    await volet.locator('[aria-label="Une nouvelle idée"]').waitFor();
+    await geste();
+    await volet.waitFor({ state: "detached" });
+
+    // La découverte : rien avant la moitié des habitudes, puis une pastille, avec un point tant qu'elle n'est pas lue.
+    await plusTard(j => {
+      j.hab.push(
+        { id: "l", nom: "Lire", ico: "lecture", fois: 3 },
+        { id: "m", nom: "Marcher", ico: "marche", fois: 7 },
+      );
+      j.hd[jourDans(0)] = {};
+      delete j.dec;
+    });
+    await page.click(".start");
+    const pastille = page.locator(".pastille-de-decouverte");
+    await page.click('.rond-habitude[aria-label="Lire"]');
+    assert.equal(await pastille.count(), 0);
+    await page.click('.rond-habitude[aria-label="Guitare"]');
+    await pastille.locator(".pastille").waitFor();
+    await pastille.click();
+    await volet.locator('text="Ta découverte du jour"').waitFor();
+    await geste();
+    await volet.waitFor({ state: "detached" });
+    assert.deepEqual([await pastille.count(), await pastille.locator(".pastille").count()], [1, 0]);
+    await page.click('.rond-habitude[aria-label="Marcher"]');
+    await page.locator(".tout-fait").waitFor();
+    assert.equal(await pastille.count(), 1);
+
     // La capsule : une seule, qu'on ne relit pas ; l'effacer demande le mot.
     await page.click('[aria-label="Raconte"]');
     const zone = '[aria-label="Raconte-moi ta journée"]';
@@ -1421,7 +1478,12 @@ function faireUnZip(fichiers) {
     assert.equal(await page.locator(".jour-trouve").count(), 1);
     await page.fill(champ, "");
     // Une graine, puis un rêve qui en devient une.
-    await page.click('[aria-label="Mes graines de films"]');
+    await page.click('[aria-label="Mes graines"]');
+    // La première fois, l'app demande quoi faire pousser. Une seule sorte : elle ne s'écrit nulle part.
+    assert(await page.locator('[role="dialog"] .btn:text-is("C\'est parti")').isDisabled());
+    await page.click('[role="dialog"] .chip:text-is("Film")');
+    await page.click('text="C\'est parti"');
+    assert.equal(await page.locator('[role="dialog"] .sortes').count(), 0);
     await page.fill('[aria-label="Une nouvelle idée"]', "Un phare la nuit");
     await page.click('text="Semer"');
     await page.click(".graine > button");
@@ -1563,12 +1625,13 @@ function faireUnZip(fichiers) {
     await page.click('.card >> text="Ajouter"');
     await page.click("text=Boire de l'eau");
     await page.click('.card >> text="Ajouter"');
+    assert.equal((await garde(page)).dec, undefined);
     await page.click('.habitude [aria-label="Méditer"]');
     await page.locator("text=1 sur 7 cette semaine").first().waitFor();
-    assert.equal((await garde(page)).dec, undefined);
-    for (let i = 0; i < 8; i++) await page.click('.habitude [aria-label^="Boire de l\'eau"]');
-    // Toutes faites : une découverte, et des traits sur le tableau.
+    // Une sur deux : la découverte s'ouvre, et reste.
     await page.locator("text=Ta découverte du jour").waitFor();
+    for (let i = 0; i < 8; i++) await page.click('.habitude [aria-label^="Boire de l\'eau"]');
+    // Des traits sur le tableau.
     assert.ok((await page.locator(".tableau path").count()) >= 3);
     const jour = Object.keys((await garde(page)).hd)[0];
     assert.deepEqual(Object.values((await garde(page)).hd[jour]), [1, 2]);

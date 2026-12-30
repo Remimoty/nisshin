@@ -63,6 +63,8 @@ export interface Graine {
   /** Le jour où elle a été semée. */
   j?: string;
   img?: string;
+  /** Sa sorte ; sans rien, un film : voir outils/graines.ts. */
+  k?: string;
 }
 export interface Habitude {
   id: string;
@@ -170,6 +172,8 @@ export interface Journal extends Style {
   /** Mes habitudes, ce qui en a été fait jour par jour, et la découverte gagnée chaque jour. */
   hab?: Habitude[];
   graines?: Graine[];
+  /** Les sortes de graines que la personne fait pousser. */
+  sortes?: string[];
   /** L'œuvre tirée au sort à la place de celle prévue ce jour-là, par son nom de rangement. */
   autre?: ParJour<string>;
   /** Mon top 5 des tableaux : le rang de chacun. */

@@ -2,34 +2,36 @@ import { useState, type ChangeEvent } from "react";
 import { Bouton, Choix } from "../composants/Base";
 import { Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
-import { aujourdhui, jourEcrit } from "../outils/dates";
+import { jourEcrit } from "../outils/dates";
+import { choisirLesSortes, semer, sorteDe, SORTES, sortesChoisies } from "../outils/graines";
 import { modifier, useJournal, type Graine } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { enVignette } from "../outils/vignette";
 
-/** Où en est une idée : son dessin grandit avec elle. */
-const ETATS = [
-  ["graine", "Graine"],
-  ["plante", "En écriture"],
-  ["arbre", "Tournée"],
-] as const;
+/** Le dessin d'une idée grandit avec elle. */
+const DESSINS = ["graine", "plante", "arbre"];
 
-export const semer = (x: string) =>
-  modifier(j => void (j.graines ??= []).unshift({ id: crypto.randomUUID(), x, j: aujourdhui() }));
-
-/** Les idées de films, de la plus fraîche à la plus ancienne. */
+/** Mes idées, de la plus fraîche à la plus ancienne. La première fois, l'app demande ce qu'on veut faire pousser. */
 export function Graines() {
-  const { graines = [] } = useJournal(),
+  const j = useJournal(),
+    { graines = [] } = j,
+    choisies = sortesChoisies(j),
     [idee, setIdee] = useState(""),
-    [ouverte, setOuverte] = useState("");
+    [ouverte, setOuverte] = useState(""),
+    [voulue, setVoulue] = useState(""),
+    [choix, setChoix] = useState(false),
+    sorte = choisies.includes(voulue) ? voulue : choisies[0],
+    // Une seule sorte partout : inutile de l'écrire.
+    plusieurs = new Set([...choisies, ...graines.map(sorteDe)]).size > 1;
+  if (!choisies.length || choix) return <ChoixDesSortes finir={() => setChoix(false)} deja={choisies} />;
   const planter = () => {
     if (!idee.trim()) return;
-    semer(idee.trim());
+    semer(idee.trim(), sorte);
     setIdee("");
   };
   return (
     <>
-      <h3>{tr("Mes graines de films")}</h3>
+      <h3>{tr("Mes graines")}</h3>
       <Saisie
         type="zone"
         lignes={2}
@@ -38,6 +40,11 @@ export function Graines() {
         placeholder={tr("Une image, une phrase, un visage, une lumière…")}
         aria-label={tr("Une nouvelle idée")}
       />
+      {choisies.length > 1 && (
+        <div className="sortes">
+          <Choix options={choisies.map(s => [s, tr(SORTES[s].nom)] as const)} valeur={sorte} choisir={setVoulue} />
+        </div>
+      )}
       <Bouton classe="btn wide" onClick={planter}>
         {tr("Semer")}
       </Bouton>
@@ -45,18 +52,63 @@ export function Graines() {
       {graines.map(g => (
         <div key={g.id} className="graine">
           <button type="button" aria-expanded={ouverte == g.id} onClick={() => setOuverte(ouverte == g.id ? "" : g.id)}>
-            <Picto nom={(ETATS[g.e ?? 0] ?? ETATS[0])[0]} />
+            <Picto nom={DESSINS[g.e ?? 0] ?? DESSINS[0]} />
             <span>{g.x}</span>
+            {plusieurs && <small>{tr(SORTES[sorteDe(g)].nom)}</small>}
             {g.img && <img src={g.img} alt="" />}
           </button>
-          {ouverte == g.id && <Fiche graine={g} fermer={() => setOuverte("")} />}
+          {ouverte == g.id && <Fiche graine={g} sortes={plusieurs ? choisies : []} fermer={() => setOuverte("")} />}
         </div>
       ))}
+      <button type="button" className="lien-discret" onClick={() => setChoix(true)}>
+        {tr("Changer ce que je fais pousser")}
+      </button>
     </>
   );
 }
 
-function Fiche({ graine, fermer }: { graine: Graine; fermer: () => void }) {
+function ChoixDesSortes({ deja, finir }: { deja: string[]; finir: () => void }) {
+  const [choisies, setChoisies] = useState(deja);
+  return (
+    <>
+      <h3>{tr("Qu'est-ce que tu veux faire pousser ?")}</h3>
+      <div className="chips">
+        {Object.entries(SORTES).map(([cle, { nom }]) => (
+          <Bouton
+            key={cle}
+            classe="chip"
+            actif={choisies.includes(cle)}
+            onClick={() => setChoisies(choisies.includes(cle) ? choisies.filter(s => s != cle) : [...choisies, cle])}
+          >
+            {tr(nom)}
+          </Bouton>
+        ))}
+      </div>
+      <p>
+        <small>{tr("Une ou plusieurs. Tu pourras changer plus tard : tes graines déjà semées ne bougent pas.")}</small>
+      </p>
+      <div className="chips">
+        <Bouton
+          disabled={!choisies.length}
+          onClick={() => {
+            choisirLesSortes(choisies);
+            finir();
+          }}
+        >
+          {tr("C'est parti")}
+        </Bouton>
+        {/* id="back" : Retour ramène aux graines, sans fermer le volet. */}
+        {deja.length > 0 && (
+          <Bouton id="back" onClick={finir}>
+            {tr("Annuler")}
+          </Bouton>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Fiche({ graine, sortes, fermer }: { graine: Graine; sortes: string[]; fermer: () => void }) {
   const [sur, setSur] = useState(false),
     changer = (partie: Partial<Graine>) =>
       modifier(
@@ -74,10 +126,17 @@ function Fiche({ graine, fermer }: { graine: Graine; fermer: () => void }) {
     <div>
       {graine.j && <small>{jourEcrit(graine.j)}</small>}
       <Choix
-        options={ETATS.map(([, nom], i) => [i, tr(nom)] as const)}
+        options={SORTES[sorteDe(graine)].etapes.map((nom, i) => [i, tr(nom)] as const)}
         valeur={graine.e ?? 0}
         choisir={e => changer({ e })}
       />
+      {sortes.length > 0 && (
+        <Choix
+          options={[...new Set([...sortes, sorteDe(graine)])].map(s => [s, tr(SORTES[s].nom)] as const)}
+          valeur={sorteDe(graine)}
+          choisir={k => changer({ k })}
+        />
+      )}
       <Saisie
         type="zone"
         lignes={3}

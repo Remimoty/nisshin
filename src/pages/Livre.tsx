@@ -9,6 +9,7 @@ import { frEn, langue, tr } from "../outils/langue";
 import { composer, editions, type Edition } from "../outils/livre";
 import { useGarde } from "../outils/magasin";
 import { LIVRE } from "../outils/navigation";
+import { sorteDe } from "../outils/graines";
 import { usePhotos } from "../outils/photos";
 import { telephone } from "../outils/telephone";
 import { dureeDuVoyage } from "../outils/voyages";
@@ -189,7 +190,7 @@ function Pages({ edition }: { edition: Edition }) {
         );
       })}
       {livre.graines.length > 0 && (
-        <Chapitre titre={tr("Graines de films")}>
+        <Chapitre titre={tr(livre.graines.every(g => sorteDe(g) == "film") ? "Graines de films" : "Mes graines")}>
           {livre.graines.map(g => (
             <p key={g.id}>{g.x}</p>
           ))}

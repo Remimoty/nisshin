@@ -33,7 +33,7 @@ export function Raconte({ recit, setRecit }: { recit: Recit | null; setRecit: (r
   return (
     <>
       <EnTete page={RACONTE} retour={graines ? () => setGraines(false) : undefined}>
-        <Bouton classe="btn semis" aria-label={tr("Mes graines de films")} onClick={() => setGraines(true)}>
+        <Bouton classe="btn semis" aria-label={tr("Mes graines")} onClick={() => setGraines(true)}>
           <Picto nom="plante" />
         </Bouton>
       </EnTete>
