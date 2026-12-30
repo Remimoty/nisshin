@@ -7,13 +7,16 @@ personne, ici comme dans les messages d'enregistrement.
 ## Travailler avec la personne
 
 - Elle ne code pas. Répondre en français, en la tutoyant, court et franc. Dire ce qui n'a pas été vérifié.
-- Pas de messages pendant le travail, sauf besoin d'aide. À la fin : les deux liens, ce qui change, quoi vérifier.
+- Correction ou petit réglage : coder directement. Nouvel écran ou nouvelle fonction : donner son avis, montrer une maquette en
+  image, et attendre l'accord.
+- Pendant le travail, une phrase quand une étape importante est franchie, pas plus. À la fin : les deux liens, ce qui change, quoi vérifier.
 - « Ne code rien pour l'instant » se respecte à la lettre : répondre, proposer, attendre.
 - Regrouper toutes les demandes d'un message dans une seule publication : chacune prend environ une demi-heure d'essais.
 - Un essai complet se demande avant de le lancer. Il vaut la peine quand on touche à la copie, au chiffrement, au verrou ou
   au Java ; une fois par mois au plus si le dépôt est privé.
-- Pour un nouvel écran, montrer une maquette en image avant de coder.
-- Contredire quand une idée alourdit l'app. Le but est qu'elle serve chaque jour, pas qu'elle grossisse.
+- Une idée paraît mauvaise ou de trop : le dire en deux phrases et attendre qu'elle tranche, sans coder cette partie. Le but
+  est que l'app serve chaque jour, pas qu'elle grossisse.
+- Elle veut une version dès qu'elle a une idée. Si le dépôt est privé, prévenir quand le quota de GitHub s'épuise.
 
 ## Goûts et ergonomie
 
