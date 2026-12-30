@@ -41,6 +41,7 @@ Pour changer…
 | les questions de la version rapide | `src/outils/panneaux.ts` |
 | les trois questions d'un jour de travail, et ce que l'agenda fait deviner | `src/outils/journee.ts` |
 | ce que la montre remplit, par Health Connect | `src/outils/sante.ts`, et `Sante.java` pour la lecture |
+| la capsule, les expériences, les voyages, la remise à zéro | `capsule.ts`, `essai.ts`, `voyages.ts` et `remise.ts`, dans `src/outils` |
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
 | les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |

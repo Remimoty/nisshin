@@ -1130,3 +1130,57 @@ Ce que tu écris toi-même n'est jamais remplacé.|What you write yourself is ne
 Health Connect ne répond pas.|Health Connect is not responding.
 Aucune nuit reçue|No night received
 Aucun pas reçu|No steps received
+Écris « nisshin » pour confirmer|Type “nisshin” to confirm
+À ouvrir dans|Open in
+6 mois|6 months
+D'ici là, tu ne pourras pas la relire. Pour l'effacer et en écrire une autre : Réglages, Données.|Until then, you can't read it. To erase it and write another: Settings, Data.
+Sceller|Seal
+Ta capsule temporelle s'ouvre|Your time capsule is opening
+Ta capsule temporelle|Your time capsule
+Ranger dans mon journal|Keep in my journal
+Capsule temporelle|Time capsule
+Effacer la capsule|Erase the capsule
+Elle disparaîtra sans que tu puisses la lire. Tu pourras ensuite en écrire une autre.|It will disappear without you reading it. You can then write another one.
+Mon sommeil|My sleep
+Mon énergie au réveil|My energy on waking
+Mon anxiété|My anxiety
+Ma note du jour|My rating of the day
+Pas de vraie différence.|No real difference.
+Mon expérience|My experiment
+Mes expériences|My experiments
+Vis normalement, et note tes journées. La réponse viendra à la fin, pour ne pas t'influencer.|Live normally and fill in your days. The answer comes at the end, so it doesn't influence you.
+C'est court : un indice, pas une preuve.|It's short: a hint, not proof.
+Il faut au moins quatre jours avec, et quatre jours sans, pour comparer. Continue un peu.|It takes at least four days with it, and four without, to compare. Keep going a little.
+Continuer trois semaines|Three more weeks
+Terminer l'expérience|End the experiment
+Essayer quelque chose trois semaines|Try something for three weeks
+Essayer quelque chose|Try something
+Pendant trois semaines, je suis mon habitude|For three weeks, I follow my habit
+Et je regarde|And I watch
+Rien de plus à remplir. Ne la fais pas tous les jours : sans jours sans, il n'y a rien à comparer.|Nothing more to fill in. Don't do it every day: without days off, there is nothing to compare.
+Mes voyages|My trips
+Ajouter un voyage|Add a trip
+Un voyage|A trip
+Où ?|Where?
+Nom du voyage|Name of the trip
+Du|From
+Au|To
+Rien d'autre à faire : ce que tu notes entre ces deux dates forme le carnet.|Nothing else to do: whatever you write between these dates makes the travel book.
+Ouvrir le carnet|Open the travel book
+jour|day
+jours|days
+photos|photos
+personnes vues|people seen
+Jour après jour|Day after day
+Rien encore. Ce carnet se remplira avec tes journées.|Nothing yet. This book will fill up with your days.
+Ce que j'ai gardé|What I kept
+Ce que je garde de cette semaine|What I keep from this week
+Repartir de zéro|Start from scratch
+Efface ton journal de ce téléphone, comme au premier jour.|Erases your journal from this phone, like on the first day.
+Tout effacer…|Erase everything…
+J'efface|I erase
+Mes données, pas mes réglages|My data, not my settings
+Tout, réglages compris|Everything, settings included
+Ta copie automatique reste intacte : l'app s'en déconnecte, pour ne pas l'écraser avec un journal vide.|Your automatic copy stays intact: the app disconnects from it, so an empty journal can't overwrite it.
+Tu n'as pas de copie automatique : ce sera définitif, sauf si tu en as une par mail ou dans un fichier.|You have no automatic copy: this will be final, unless you have one by email or in a file.
+Effacer pour de bon|Erase for good

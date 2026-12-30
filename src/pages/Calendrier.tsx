@@ -17,8 +17,11 @@ import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { garder, useGarde } from "../outils/magasin";
 import { allerVoir, CALENDRIER, choisirJour, LIVRE, ouvrir, useNavigation } from "../outils/navigation";
+import { montre } from "../outils/panneaux";
+import { enVoyage } from "../outils/voyages";
 import { Segment } from "./reglages/Menu";
 import { Tendances } from "./Tendances";
+import { Voyages } from "./Voyages";
 
 type Partie = "mois" | "annee" | "tendances";
 
@@ -84,6 +87,7 @@ export function Calendrier() {
         </div>
       )}
       {partie == "mois" && <Jour />}
+      {partie == "annee" && <Voyages annee={mois.slice(0, 4)} />}
     </>
   );
 }
@@ -197,7 +201,9 @@ function Annee({
   choisir: (mois: string) => void;
 }) {
   const balayage = useBalayage(sens => changer(annee + sens)),
-    j = useJournal();
+    j = useJournal(),
+    // Seulement sur la vue générale : ailleurs, la couleur dit une mesure.
+    voyages = !vue.cle && montre(j, "voyages");
   return (
     <>
       <Entre
@@ -214,9 +220,14 @@ function Annee({
               <small>{nomDuMois(mois, true)}</small>
               <span>
                 {casesDuMois(mois).map((d, i) => {
-                  const part = d && vue.part(d);
+                  const part = d && vue.part(d),
+                    parti = d && voyages && enVoyage(j, d);
                   return (
-                    <i key={i} className={d ? "" : "vide"} style={part ? { background: nuance(part) } : undefined} />
+                    <i
+                      key={i}
+                      className={!d ? "vide" : parti ? "parti" : ""}
+                      style={part && !parti ? { background: nuance(part) } : undefined}
+                    />
                   );
                 })}
               </span>

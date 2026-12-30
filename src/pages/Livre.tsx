@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import { TableauDuMois } from "../animations/TableauDuMois";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
-import { arrondi, enDuree, jourEcrit, nomDuMois } from "../outils/dates";
+import { arrondi, dateEntiere, enDuree, periode, jourEcrit, nomDuMois } from "../outils/dates";
 import { tableauDuMois } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
@@ -11,6 +11,7 @@ import { useGarde } from "../outils/magasin";
 import { LIVRE } from "../outils/navigation";
 import { usePhotos } from "../outils/photos";
 import { telephone } from "../outils/telephone";
+import { dureeDuVoyage } from "../outils/voyages";
 
 const COULEUR = "#2a9d8f",
   PODIUMS = [
@@ -74,19 +75,27 @@ function Pages({ edition }: { edition: Edition }) {
   const j = useJournal(),
     photos = usePhotos(),
     livre = useMemo(() => composer(j, edition, photos), [j, edition, photos]),
-    chiffres: [string, string][] = [
+    n = dureeDuVoyage({ du: edition.debut, au: edition.fin }),
+    duVoyage: [string, string][] = [
+      [String(n), tr(n > 1 ? "jours" : "jour")],
+      ...(livre.combienDePhotos ? [[String(livre.combienDePhotos), tr("photos")] as [string, string]] : []),
+      ...(livre.rencontres ? [[String(livre.rencontres), tr("personnes vues")] as [string, string]] : []),
+    ],
+    deLaSaison: [string, string][] = [
       [String(livre.jours), tr("jours écrits")],
       ...(livre.habitudes ? [[String(livre.habitudes), tr("habitudes faites")] as [string, string]] : []),
       ...(livre.sommeil ? [[enDuree(Math.round(livre.sommeil)), tr("de sommeil par nuit")] as [string, string]] : []),
       ...(livre.note
         ? [[arrondi(livre.note).toLocaleString(langue()) + "/10", tr("en moyenne")] as [string, string]]
         : []),
-    ];
+    ],
+    chiffres = edition.voyage ? duVoyage : deLaSaison;
   return (
     <article className="livre" style={teinte(COULEUR)}>
       <header>
         <small>日新</small>
         <h1>{edition.nom}</h1>
+        {edition.voyage && <p>{periode(edition.debut, edition.fin)}</p>}
         {j.name && <p>{j.name}</p>}
       </header>
       <div className="chiffres-du-livre">
@@ -106,7 +115,17 @@ function Pages({ edition }: { edition: Edition }) {
           </div>
         </Chapitre>
       )}
-      {livre.mois.map(({ mois, peint, moments }) => (
+      {livre.recits.length > 0 && (
+        <Chapitre titre={tr("Jour après jour")}>
+          {livre.recits.map((r, i) => (
+            <Citation key={i} {...r} />
+          ))}
+        </Chapitre>
+      )}
+      {edition.voyage && !livre.recits.length && !livre.photos.length && (
+        <p>{tr("Rien encore. Ce carnet se remplira avec tes journées.")}</p>
+      )}
+      {(edition.voyage ? [] : livre.mois).map(({ mois, peint, moments }) => (
         <Chapitre key={mois} titre={nomDuMois(mois)}>
           {peint && <TableauDuMois {...tableauDuMois(j, mois)} nom={nomDuMois(mois)} />}
           {moments.map(m => (
@@ -115,6 +134,16 @@ function Pages({ edition }: { edition: Edition }) {
           {!peint && !moments.length && <p>{tr("Un mois discret.")}</p>}
         </Chapitre>
       ))}
+      {!edition.voyage && livre.semaines.length > 0 && (
+        <Chapitre titre={tr("Ce que j'ai gardé")}>
+          {livre.semaines.map(s => (
+            <blockquote key={s.jour}>
+              {s.texte}
+              <small>{frEn("Semaine du ", "Week of ") + dateEntiere(s.jour)}</small>
+            </blockquote>
+          ))}
+        </Chapitre>
+      )}
       {livre.gens.length > 0 && (
         <Chapitre titre={tr("Avec")}>
           <p className="gens">

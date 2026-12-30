@@ -16,7 +16,10 @@ export type Morceau =
   | "mot"
   | "question"
   | "jours"
-  | "sante";
+  | "sante"
+  | "capsule"
+  | "essai"
+  | "voyages";
 
 /** Les questions gardées en version rapide. */
 const RAPIDES: Record<string, string[]> = {

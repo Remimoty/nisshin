@@ -77,6 +77,13 @@ export interface Habitude {
   /** Jour où elle a été arrêtée ; ce qui était fait reste compté. */
   fin?: string;
 }
+/** Un nom et deux dates, « AAAA-MM-JJ » : voir outils/voyages.ts. */
+export interface Voyage {
+  id: string;
+  nom: string;
+  du: string;
+  au: string;
+}
 export interface Ville {
   name: string;
   lat: number;
@@ -172,6 +179,13 @@ export interface Journal extends Style {
   /** Jours de travail ou libres, et les événements d'agenda qui veulent dire « travail » : voir outils/journee.ts. */
   jours?: ParJour<"t" | "e" | "l">;
   boulot?: string[];
+  /** Ce que je garde d'une semaine, rangé à son lundi. */
+  sem?: ParJour<string>;
+  /** Écrite « le », lisible à partir de « ouvre » : voir outils/capsule.ts. */
+  capsule?: { x: string; le: string; ouvre: string };
+  /** L'expérience en cours : l'habitude, ce qu'on regarde, le début, le nombre de jours. Voir outils/essai.ts. */
+  essai?: { h: string; m: string; debut: string; n: number };
+  voyages?: Voyage[];
   /** Ce que la montre a rempli, par jour et par champ : voir outils/sante.ts. */
   montre?: ParJour<Record<string, string | number>>;
   /** Ce qui est caché ou raccourci : voir outils/panneaux.ts. */

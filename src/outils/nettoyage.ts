@@ -141,6 +141,24 @@ const FORME: Record<string, Convertisseur> = {
   dec: parJour(texte),
   jours: parJour(siBon(x => x == "t" || x == "e" || x == "l")),
   boulot: textes,
+  sem: parJour(texte),
+  capsule: siBon(x => estObjet(x) && estTexte(x.x) && [x.le, x.ouvre].every(d => estTexte(d) && estJour(d as string))),
+  essai: siBon(
+    x =>
+      estObjet(x) &&
+      [x.h, x.m].every(estTexte) &&
+      estTexte(x.debut) &&
+      estJour(x.debut as string) &&
+      (x.n as number) > 0 &&
+      (x.n as number) < 400,
+  ),
+  voyages: x =>
+    Array.isArray(x)
+      ? x
+          .filter(v => estObjet(v) && [v.id, v.nom, v.du, v.au].every(estTexte) && estJour(v.du as string))
+          .filter(v => estJour(v.au) && v.du <= v.au)
+          .map(({ id, nom, du, au }) => ({ id, nom, du, au }))
+      : undefined,
   montre: parJour(objet(siBon(x => estTexte(x) || estNombre(x)))),
   pan: objet(siBon(x => x == "0" || x == "1" || x == "2")),
   city: ville,

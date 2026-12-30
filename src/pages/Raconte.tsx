@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { Orbe } from "../animations/Orbe";
 import { Bouton, Message, Panneau, teinte } from "../composants/Base";
+import { Sceller } from "../composants/Capsule";
 import { EnTete } from "../composants/EnTete";
 import { Extraits } from "../composants/Extraits";
 import { Picto } from "../composants/Picto";
@@ -12,6 +13,7 @@ import { modifier, useJournal } from "../outils/journal";
 import { tr, frEn } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { RACONTE, useNavigation } from "../outils/navigation";
+import { montre } from "../outils/panneaux";
 import { trierLeRecit, type Recit, type Trouvaille } from "../outils/recit";
 import { telephone } from "../outils/telephone";
 import { Graines } from "./Graines";
@@ -60,7 +62,10 @@ export function Raconte({ recit, setRecit }: { recit: Recit | null; setRecit: (r
 export const useRecit = () => useGarde<Recit | null>("recit", null);
 
 function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
-  const { draft = "", people = [] } = useJournal(),
+  const j = useJournal(),
+    { draft = "", people = [], capsule } = j,
+    /** Le texte promis à la capsule, tant qu'on choisit sa date. */
+    [aSceller, setASceller] = useState(""),
     { ecoute, enCours, message } = useVoix(),
     zone = useRef<HTMLTextAreaElement>(null);
   // On quitte la page : le micro se ferme, la phrase en cours est gardée.
@@ -71,10 +76,15 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
     if (ecoute && zone.current) zone.current.scrollTop = zone.current.scrollHeight;
   }, [ecoute, enCours]);
 
-  const ranger = () => {
+  /** Ferme le micro, et rend tout ce qui est écrit ou dit. */
+  const ecouter = () => {
     const texte = assembler(draft, enCours);
     arreterEcoute(true);
     direMessage(texte ? "" : "Raconte d'abord quelques mots.");
+    return texte;
+  };
+  const ranger = () => {
+    const texte = ecouter();
     if (!texte) return;
     trier(
       trierLeRecit(
@@ -111,9 +121,18 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
         placeholder={tr("Ce qui t'est arrivé, ressenti, lu, vu…")}
         aria-label={tr("Raconte-moi ta journée")}
       />
-      <Bouton classe="btn wide" onClick={ranger}>
-        {tr("Ranger")}
-      </Bouton>
+      <div className="ranger">
+        <Bouton classe="btn wide" onClick={ranger}>
+          {tr("Ranger")}
+        </Bouton>
+        {/* Une seule capsule à la fois : le bouton revient quand elle a été lue, ou effacée. */}
+        {!capsule && montre(j, "capsule") && (
+          <Bouton classe="btn wide avec-dessin" onClick={() => setASceller(ecouter())}>
+            <Picto nom="sablier" /> {tr("Sceller")}
+          </Bouton>
+        )}
+      </div>
+      {aSceller && <Sceller texte={aSceller} fermer={() => setASceller("")} />}
       <Message>{tr(message)}</Message>
       <small>
         {tr(

@@ -25,6 +25,7 @@ export const lireDeLaBase = <T>(cle: string) =>
   demander<T | undefined>("readonly", rayon => rayon.get(cle) as IDBRequest<T | undefined>);
 export const mettreDansLaBase = (cle: string, valeur: unknown) =>
   demander("readwrite", rayon => rayon.put(valeur, cle));
+export const viderLaBase = () => demander("readwrite", rayon => rayon.clear());
 export const oterDeLaBase = (cle: string) => demander("readwrite", rayon => rayon.delete(cle));
 
 /** Tout ce dont la clé commence ainsi, sans ce début. */
