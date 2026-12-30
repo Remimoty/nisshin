@@ -5,6 +5,7 @@ import { Logo } from "../composants/Logo";
 import { Volet } from "../composants/Volet";
 import { Picto } from "../composants/Picto";
 import { Musique } from "../composants/Musique";
+import { SorteDeJour } from "../composants/SorteDeJour";
 import { bientot, direLAnniversaire } from "../outils/anniversaires";
 import { relireAgenda, useAgenda, type Evenement } from "../outils/agenda";
 import { aujourdhui, decaler, enJour } from "../outils/dates";
@@ -29,6 +30,7 @@ export function Accueil() {
     <div className="home">
       <Logo />
       <div className="tools">
+        <SorteDeJour jour={aujourdhui()} />
         <Musique />
       </div>
       {/* L'agenda n'est lisible que dans l'app Android ; ailleurs, sa place revient à la météo. */}

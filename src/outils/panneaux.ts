@@ -6,7 +6,7 @@ import type { Journal } from "./journal";
 
 export type Niveau = "0" | "1" | "2";
 export type Morceau =
-  "raconte" | "cercle" | "biblio" | "habitudes" | "meteo" | "agenda" | "oeuvre" | "mot" | "question";
+  "raconte" | "cercle" | "biblio" | "habitudes" | "meteo" | "agenda" | "oeuvre" | "mot" | "question" | "jours";
 
 /** Les questions gardées en version rapide. */
 const RAPIDES: Record<string, string[]> = {
@@ -68,11 +68,14 @@ const ESSENTIEL: Record<string, Niveau> = {
 export type Formule = "essentiel" | "complet" | "carte";
 
 export function appliquerFormule(j: Journal, formule: Formule) {
+  // Les jours de travail se règlent à part : aucune formule n'y touche.
+  const jours = j.pan?.jours;
   if (formule == "essentiel") j.pan = { ...ESSENTIEL };
   else delete j.pan;
+  if (jours) (j.pan ??= {}).jours = jours;
 }
 
 const pareil = (a: Record<string, string>, b: Record<string, string>) =>
   [...new Set([...Object.keys(a), ...Object.keys(b)])].every(cle => (a[cle] ?? "2") == (b[cle] ?? "2"));
-export const formuleActive = ({ pan = {} }: Journal): Formule =>
+export const formuleActive = ({ pan: { jours: _, ...pan } = {} }: Journal): Formule =>
   pareil(pan, {}) ? "complet" : pareil(pan, ESSENTIEL) ? "essentiel" : "carte";

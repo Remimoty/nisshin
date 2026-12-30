@@ -21,6 +21,8 @@ const mesurer = () => {
     boutons = cadres("main header .btn, .tools .btn"),
     milieu = c => c.y + c.height / 2,
     defauts = [];
+  // La page coupe ce qui sort de l'écran : sa largeur seule ne le dit pas toujours.
+  if (boutons.some(b => b.right > innerWidth - 8)) defauts.push("bouton hors de l'écran");
   if (document.documentElement.scrollWidth > innerWidth) defauts.push("déborde");
   if (boutons.some(b => Math.abs(milieu(b) - milieu(boutons[0])) > 1)) defauts.push("désaligné");
   tous.forEach((a, i) =>
@@ -56,6 +58,16 @@ const mesurer = () => {
     await page.click(".start");
     await page.waitForTimeout(150);
     await noter("tuiles");
+    // Le plus chargé : la musique lancée ajoute un bouton, un autre jour ajoute sa date.
+    await page.click('.musique [aria-label="Musique"]');
+    await noter("tuiles, musique");
+    await page.click(".cal");
+    await page.locator(".mois button:enabled").first().click();
+    await page.click("#back");
+    await page.locator(".cal span").waitFor();
+    await noter("tuiles, musique, autre jour");
+    await page.click('.musique [aria-label="Pause"]');
+    await noter("tuiles, autre jour");
     await contexte.close();
   };
   for (let i = 0; i < CAS.length; i += 6) await Promise.all(CAS.slice(i, i + 6).map((cas, k) => essayer(cas, i + k)));

@@ -737,6 +737,120 @@ function faireUnZip(fichiers) {
     await page.context().close();
   }
 
+  /** Jours de travail : trois questions, l'agenda qui apprend, la flamme, et le réglage qui coupe tout. */
+  async function travail() {
+    const jourDans = n => {
+        const d = new Date();
+        d.setDate(d.getDate() + n);
+        return new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+      },
+      jour = jourDans(0),
+      hier = jourDans(-1);
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, journal, () => {
+      // Chaque jour, une longue journée et un rendez-vous court : seule la première est du travail.
+      const du = jour => {
+        const a = heure => +new Date(jour + "T" + heure);
+        return JSON.stringify({
+          etat: "ok",
+          evenements: [
+            { titre: "Dentiste", debut: a("06:00"), fin: a("06:30"), jour: false },
+            { titre: "Usine ", debut: a("07:00"), fin: a("19:00"), jour: false },
+          ],
+        });
+      };
+      window.Telephone = {
+        barres() {},
+        agenda: () => du(new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)),
+        agendaDu: du,
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+        rappels: texte => (window.rappelsRecus = JSON.parse(texte)),
+        rappelsPermis: () => true,
+        widget: texte => (window.widgetRecu = JSON.parse(texte)),
+      };
+    });
+    const mallette = '[aria-label="Jour de travail"]',
+      montagne = '[aria-label="Jour libre"]';
+    // Rien de choisi : jour libre. Le premier toucher explique, une seule fois, et Retour referme.
+    await page.click(montagne);
+    await page.locator('[role="dialog"]').waitFor();
+    await page.click('[role="dialog"] #back');
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    assert.deepEqual((await garde(page)).boulot, ["usine"]);
+    // Changer d'avis fait oublier, choisir de nouveau rapprend.
+    await page.click(mallette);
+    assert.equal(await page.locator('[role="dialog"]').count(), 0);
+    assert.deepEqual((await garde(page)).boulot, []);
+    await page.click(montagne);
+    await page.click(".start");
+    await page.locator("header " + mallette).waitFor();
+    assert.equal(await page.locator(".tile").count(), 0);
+    assert.equal(await page.locator("main .row").count(), 3);
+    assert.equal(await page.locator('text="Pas travaillé"').count(), 0);
+    await page.locator('.avancement:has-text("3 questions")').waitFor();
+    await page.click('.chip:text-is("En forme")');
+    await page.click('.chip:text-is("Bonne journée")');
+    await page.locator('.avancement:has-text("1 question")').waitFor();
+    await page.locator('input[type="range"]').focus();
+    await page.keyboard.press("ArrowRight");
+    // Rien ne se referme sous le doigt ; « Terminer » le fait, et un retour plus tard aussi.
+    await page.locator('.avancement:has-text("c\'est fait")').waitFor();
+    assert.equal(await page.locator("main .row").count(), 3);
+    await page.click('main .btn:text-is("Terminer")');
+    await page.locator('text="Ta journée est gardée"').waitFor();
+    await page.waitForFunction(() => /3 réponses|bouclée/.test(window.widgetRecu?.etat));
+    await page.waitForFunction(jour => window.rappelsRecus.faite == jour, jour);
+    await page.click('text="Revoir mes réponses"');
+    await page.locator('.chip.on:text-is("Bonne journée")').waitFor();
+    // De l'énergie : toutes les tuiles, et c'est toujours un jour de travail.
+    await page.click('main .btn:text-is("Terminer")');
+    await page.click(".energie");
+    assert.equal(await page.locator(".tile").count(), 8);
+    await page.locator("header " + mallette).waitFor();
+    // Hier, l'agenda le devine. Une réponse suffit pour que ce jour le reste.
+    await page.click('[aria-label="Calendrier"]');
+    assert.equal((await garde(page)).jours[hier], undefined);
+    await page.evaluate(() => (localStorage["nisshin2.essai"] = 1));
+    const j = await garde(page);
+    delete j.jours[jour];
+    await page.addInitScript(j => {
+      if (localStorage["nisshin2.essai"]) localStorage["nisshin2.journal"] = JSON.stringify(j);
+      delete localStorage["nisshin2.essai"];
+    }, j);
+    await page.reload();
+    await page.locator(mallette).waitFor();
+    // Une copie restaurée garde tout ça, et rien de trafiqué.
+    await page.evaluate(jour => {
+      window.copie(
+        "lu",
+        JSON.stringify({
+          d: { [jour]: { men: { Joie: true } } },
+          jours: { [jour]: "e", x: "t" },
+          boulot: ["usine", 3],
+        }),
+      );
+    }, jour);
+    await page.click(".start");
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Données")');
+    await page.click('summary:has-text("Google Drive")');
+    await page.click('text="Remplacer par la sauvegarde"');
+    const reprise = await garde(page);
+    assert.deepEqual([reprise.jours, reprise.boulot], [{ [jour]: "e" }, ["usine"]]);
+    // Coupé dans les réglages : plus de dessin, toutes les tuiles, et la formule reste « Complet ».
+    await page.click('.onglet:has-text("Contenu")');
+    await page.click('[role="switch"]:has-text("Jours de travail")');
+    await page.locator('.formules .on:has-text("Complet")').waitFor();
+    await page.click('.formules button:has-text("Essentiel")');
+    await page.click('.formules button:has-text("Complet")');
+    assert.equal((await garde(page)).pan.jours, "0");
+    await page.click('[aria-label="Accueil"]');
+    assert.equal(await page.locator(mallette + "," + montagne).count(), 0);
+    assert.equal(await page.locator(".tile").count(), 8);
+    await page.context().close();
+  }
+
   /** Le carnet : chercher, semer une idée, une photo par jour, le livre, et de quoi ne rien perdre. */
   async function carnet() {
     const ilYA = n => {
@@ -1197,7 +1311,7 @@ function faireUnZip(fichiers) {
   }
 
   const SEULS = {
-    ...{ cercle, empreinte, bibliotheque, carnet, monNisshin, sons, usage, cadres },
+    ...{ cercle, empreinte, bibliotheque, carnet, travail, monNisshin, sons, usage, cadres },
     versions1: async () => {
       await reprendreLaVersion1();
       await copieDeLaVersion1();
@@ -1218,6 +1332,7 @@ function faireUnZip(fichiers) {
     await empreinte();
     await bibliotheque();
     await carnet();
+    await travail();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();

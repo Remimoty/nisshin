@@ -369,3 +369,22 @@ nav button,
 .des:active {
   transform: rotate(40deg);
 }
+
+/* Un jour de travail. */
+.avancement:disabled {
+  opacity: 1;
+  color: inherit;
+}
+.energie .picto {
+  color: var(--dawn);
+}
+.journee-gardee {
+  text-align: center;
+}
+.journee-gardee .panel {
+  padding: 22px 14px;
+}
+.journee-gardee .chips {
+  justify-content: center;
+  margin-top: 16px;
+}
