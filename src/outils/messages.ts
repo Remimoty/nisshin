@@ -6,7 +6,8 @@ import { reponses, type Journal } from "./journal";
 import { frEn, tr } from "./langue";
 import { anniversairesDu, direLAnniversaire } from "./anniversaires";
 import { lienDe } from "./liens";
-import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES } from "./pages";
+import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES, LIVRE } from "./pages";
+import { saisonDe } from "./livre";
 import { montre } from "./panneaux";
 
 /* Les phrases des rappels personnels, puisées dans le journal. Que du positif : on ne ressort ni une mauvaise journée ni
@@ -23,6 +24,7 @@ const DEFINITIONS = {
   projets: ["Mes projets", "cible", "Tuiles"],
   biblio: ["Mes films et mes lectures", "film", BIBLIOTHEQUE],
   bilan: ["Le bilan du dimanche", "bilan", BILAN],
+  livre: ["Mon livre de saison", "lecture", LIVRE],
   curiosites: ["Une curiosité", "idee", "Accueil"],
 } as const;
 export type Famille = keyof typeof DEFINITIONS;
@@ -187,7 +189,7 @@ const curiosites = (_: Journal, jour: string) => {
 };
 
 /** Ceux qui ont leur jour à eux ne se tirent pas au sort. */
-type AuHasard = Exclude<Famille, "anniversaires" | "bilan">;
+type AuHasard = Exclude<Famille, "anniversaires" | "bilan" | "livre">;
 const PUISER: Record<AuHasard, (j: Journal, jour: string) => string[]> = {
   souvenirs,
   proches,
@@ -246,6 +248,16 @@ export function messagesAVenir(j: Journal, familles: Famille[], heures: string[]
       }
       if (familles.includes("bilan") && rang == dernier && new Date(jour + "T12:00").getDay() == 0)
         return dire("bilan", tr("C'est dimanche : ta semaine tient en une page. On la regarde ?"), { toujours: true });
+      // La saison finit ce soir : son livre est complet.
+      if (familles.includes("livre") && rang == dernier && saisonDe(jour).fin == jour)
+        return dire(
+          "livre",
+          frEn(
+            `La saison se termine. Ton livre « ${saisonDe(jour).nom} » est prêt.`,
+            `The season is ending. Your “${saisonDe(jour).nom}” book is ready.`,
+          ),
+          { toujours: true },
+        );
       if (hasard("neutre" + jour + rang) % 4 == 0) return neutre;
       for (const famille of ordre.splice(0)) {
         const neuves = PUISER[famille](j, jour).filter(t => n - (dites.get(sansChiffres(t)) ?? -99) > repos(famille));

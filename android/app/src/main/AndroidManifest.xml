@@ -46,6 +46,13 @@
             </intent-filter>
         </activity>
 
+        <!-- La copie jointe à un mail : fermée à toutes les applis, sauf celle à qui on la confie. -->
+        <provider
+            android:name=".PieceJointe"
+            android:authorities="${applicationId}.piecejointe"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <!-- Android oublie les alarmes au redémarrage et à la mise à jour : on les repose. -->
         <receiver android:name=".Rappel" android:exported="false">
             <intent-filter>

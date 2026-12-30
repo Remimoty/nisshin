@@ -1,0 +1,93 @@
+import albums from "../donnees/pochettes.txt?raw";
+import films from "../donnees/plans.txt?raw";
+import { decaler } from "./dates";
+import { duJour, lignes, oeuvreDuJour, type OeuvreDuJour } from "./duJour";
+import { journal } from "./journal";
+import { frEn } from "./langue";
+import { creerMagasin } from "./magasin";
+import { retenir, seRappeler } from "./memoire";
+import { imageDuFilm, imagesDeWikipedia } from "./sources";
+
+/* Ce que l'accueil accroche au mur chaque jour. Les tableaux sont dans l'app ; les plans de films et les pochettes, protégés,
+   se cherchent en ligne et se préparent une semaine à l'avance. Rien de personnel ne part : seulement le nom de l'œuvre. */
+
+export const MURS = [
+  ["t", "Tableaux"],
+  ["f", "Films"],
+  ["a", "Albums"],
+] as const;
+/** Les sortes d'œuvres choisies, dans l'ordre ; à défaut, les tableaux. */
+export const mursChoisis = (mur = "") => MURS.map(([cle]) => cle).filter(cle => mur.includes(cle));
+
+const FILMS = lignes(films),
+  ALBUMS = lignes(albums);
+
+function filmDuJour(jour: string): OeuvreDuJour {
+  const [titre, anglais, auteur, annee, anecdote, enAnglais, page] = duJour(FILMS, jour);
+  return {
+    ...{
+      genre: "film",
+      fichier: "film/" + anglais,
+      titre: frEn(titre, anglais),
+      peintre: frEn(auteur, auteur.replace(" et ", " and ")),
+    },
+    ...{ annee, anecdote: frEn(anecdote, enAnglais), page },
+  };
+}
+function albumDuJour(jour: string): OeuvreDuJour {
+  const [titre, peintre, annee, anecdote, enAnglais, page] = duJour(ALBUMS, jour);
+  return {
+    ...{ genre: "album", fichier: `album/${peintre}/${titre}`, titre, peintre, annee },
+    ...{ anecdote: frEn(anecdote, enAnglais), page },
+  };
+}
+
+/** L'œuvre à montrer ce jour-là ; les sortes choisies alternent d'un jour à l'autre. */
+export function auMur(jour: string): OeuvreDuJour {
+  const murs = mursChoisis(journal().mur),
+    sorte = murs[Math.round(Date.parse(jour) / 86_400_000) % (murs.length || 1)];
+  return sorte == "f" ? filmDuJour(jour) : sorte == "a" ? albumDuJour(jour) : oeuvreDuJour(jour);
+}
+
+/** L'adresse de chaque image trouvée ; "" quand il n'y en a pas. */
+type Adresses = Record<string, string>;
+function charger(): Adresses {
+  try {
+    return JSON.parse(seRappeler("mur") ?? "{}");
+  } catch {
+    return {};
+  }
+}
+const images = creerMagasin({ adresses: charger(), echec: false });
+export const useMur = images.utiliser;
+
+const SEMAINE = 7;
+let enCours = false;
+/** Cherche les images des jours qui viennent et les charge d'avance, pour les avoir même sans réseau. */
+export async function preparerLeMur(jour: string) {
+  if (enCours) return;
+  const aVenir = Array.from({ length: SEMAINE + 1 }, (_, n) => auMur(decaler(jour, n - 1))).filter(o => o.genre),
+    manquantes = aVenir.filter(o => images.lire().adresses[o.fichier] == null);
+  enCours = true;
+  try {
+    if (manquantes.length) {
+      const deWikipedia = await imagesDeWikipedia(manquantes.map(o => o.page!)).catch(() => null),
+        trouvees: Adresses = {};
+      for (const o of manquantes) {
+        const plan = o.genre == "film" ? await imageDuFilm(o.fichier.slice(5), o.annee).catch(() => "") : "",
+          adresse = plan || deWikipedia?.[o.page!];
+        // Rien trouvé faute de réseau : on réessaiera.
+        if (adresse || deWikipedia) trouvees[o.fichier] = adresse ?? "";
+      }
+      const adresses = { ...images.lire().adresses, ...trouvees };
+      retenir("mur", JSON.stringify(adresses));
+      images.changer({ adresses, echec: !Object.keys(trouvees).length });
+    }
+  } finally {
+    enCours = false;
+  }
+  for (const { fichier } of aVenir) {
+    const adresse = images.lire().adresses[fichier];
+    if (adresse) new Image().src = adresse;
+  }
+}

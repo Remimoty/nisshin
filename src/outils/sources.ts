@@ -132,28 +132,35 @@ const BONNE_PAGE: Record<string, RegExp> = {
   Livre: /novel|book|manga|essay|memoir|play|poem/i,
 };
 
-async function chezWikipedia(oeuvre: Oeuvre) {
+async function pagesDeWikipedia(titres: string[], largeur: string) {
   type Page = { title: string; description?: string; thumbnail?: { source: string } };
   type Renvoi = { from: string; to: string };
   type Reponse = { query?: { pages?: Page[]; redirects?: Renvoi[]; normalized?: Renvoi[] } };
-  const possibles = pagesPossibles(oeuvre),
-    lu = await demander<Reponse>("https://en.wikipedia.org/w/api.php", {
-      ...{ action: "query", format: "json", formatversion: "2", origin: "*", redirects: "1" },
-      ...{ prop: "pageimages|description", piprop: "thumbnail", pilicense: "any", pithumbsize: "250", pilimit: "50" },
-      titles: possibles.join("|"),
-    });
-  // Trop de demandes, Wikipédia peut aussi répondre « 200 » avec une erreur dedans : ce n'est pas « aucune affiche ».
+  const lu = await demander<Reponse>("https://en.wikipedia.org/w/api.php", {
+    ...{ action: "query", format: "json", formatversion: "2", origin: "*", redirects: "1" },
+    ...{ prop: "pageimages|description", piprop: "thumbnail", pilicense: "any", pithumbsize: largeur, pilimit: "50" },
+    titles: titres.join("|"),
+  });
+  // Trop de demandes, Wikipédia peut aussi répondre « 200 » avec une erreur dedans : ce n'est pas « aucune image ».
   if (!lu?.query?.pages) throw new Patience(45);
   const { query } = lu,
     pages = new Map(query.pages!.map(p => [p.title, p])),
     renvois = new Map([...(query.normalized ?? []), ...(query.redirects ?? [])].map(r => [r.from, r.to]));
-  const suivre = (nom: string) => {
+  /** La page de ce nom, en suivant les renvois. */
+  const trouver = (nom: string) => {
     for (let n = 0; n < 4 && renvois.has(nom); n++) nom = renvois.get(nom)!;
     return pages.get(nom);
   };
-  const image = possibles
-    .map(suivre)
-    .find(p => p?.thumbnail && BONNE_PAGE[oeuvre.type].test(p.title + " " + (p.description ?? "")))?.thumbnail?.source;
+  return { trouver };
+}
+
+async function chezWikipedia(oeuvre: Oeuvre) {
+  const possibles = pagesPossibles(oeuvre),
+    { trouver } = await pagesDeWikipedia(possibles, "250"),
+    image = possibles
+      .map(trouver)
+      .find(p => p?.thumbnail && BONNE_PAGE[oeuvre.type].test(p.title + " " + (p.description ?? "")))
+      ?.thumbnail?.source;
   return image?.startsWith("https://upload.wikimedia.org/") ? image : "";
 }
 
@@ -174,4 +181,26 @@ export async function imageChezLesAutres(oeuvre: Oeuvre) {
   } catch {
     return "";
   }
+}
+
+/** Un plan de film, en large. Vide si TMDB ne le connaît pas. */
+export async function imageDuFilm(titre: string, an: string) {
+  if (!CLE_TMDB) return "";
+  const lu = await demander<{ results?: { backdrop_path?: string | null }[] }>(
+      "https://api.themoviedb.org/3/search/movie",
+      { api_key: CLE_TMDB, query: titre, year: an },
+    ),
+    plan = lu?.results?.find(film => film.backdrop_path)?.backdrop_path;
+  return plan ? "https://image.tmdb.org/t/p/w780" + plan : "";
+}
+
+/** L'image principale de plusieurs pages de Wikipédia, en une seule demande. */
+export async function imagesDeWikipedia(pages: string[]): Promise<Record<string, string>> {
+  const { trouver } = await pagesDeWikipedia(pages, "500");
+  return Object.fromEntries(
+    pages.map(page => {
+      const image = trouver(page)?.thumbnail?.source;
+      return [page, image?.startsWith("https://upload.wikimedia.org/") ? image : ""];
+    }),
+  );
 }

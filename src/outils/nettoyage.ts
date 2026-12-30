@@ -68,7 +68,7 @@ const reglageDeStyle: Convertisseur = (valeur, cle) => {
 };
 
 /** Une image contenue dans la sauvegarde, jamais une adresse. */
-const estImage = (x: unknown) => /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(String(x));
+export const estImage = (x: unknown) => /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(String(x));
 
 const personnes: Convertisseur = x =>
   Array.isArray(x)
@@ -134,13 +134,16 @@ const FORME: Record<string, Convertisseur> = {
   people: personnes,
   lib: bibliotheque,
   hab: habitudes,
+  graines: liste("id", "x"),
   hd: parJour(objet(nombre)),
   dec: parJour(texte),
   pan: objet(siBon(x => x == "0" || x == "1" || x == "2")),
   city: ville,
   lang: siBon(x => x == "fr" || x == "en"),
   preset: objet(reglageDeStyle, cle => (CLES_DE_STYLE as string[]).includes(cle)),
-  ...Object.fromEntries(["name", "draft", "playlist", "mus", "air", "clic", "hr", "noms"].map(cle => [cle, texte])),
+  ...Object.fromEntries(
+    ["name", "draft", "mur", "cases", "playlist", "mus", "air", "clic", "hr", "noms"].map(cle => [cle, texte]),
+  ),
   ...Object.fromEntries(CLES_DE_STYLE.map(cle => [cle, reglageDeStyle])),
 };
 

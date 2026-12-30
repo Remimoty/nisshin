@@ -7,7 +7,7 @@ import { anglais, frEn } from "./langue";
 import { etapesDe, montre } from "./panneaux";
 
 /* Œuvre du jour, mot du jour et petite question. Tout dépend seulement de la date : chaque jour a les siens, même hors connexion. */
-const lignes = (texte: string) =>
+export const lignes = (texte: string) =>
   texte
     .trim()
     .split("\n")
@@ -21,7 +21,7 @@ const JOUR = 86_400_000;
 const pgcd = (a: number, b: number): number => (b ? pgcd(b, a % b) : a);
 
 /** Avance par grands pas pour que deux jours de suite ne se ressemblent pas, sans répétition avant la fin de la liste. */
-function duJour<T>(liste: T[], jour: string): T {
+export function duJour<T>(liste: T[], jour: string): T {
   let pas = Math.floor(liste.length * 0.38);
   while (pgcd(pas, liste.length) > 1) pas++;
   return liste[(Math.round(Date.parse(jour) / JOUR) * pas) % liste.length];
@@ -44,6 +44,10 @@ export interface OeuvreDuJour {
   peintre: string;
   annee: string;
   anecdote: string;
+  /** Absent pour un tableau, qui est dans l'app. Sinon son image se cherche en ligne : voir mur.ts. */
+  genre?: "film" | "album";
+  /** Sa page sur Wikipédia en anglais. */
+  page?: string;
 }
 export function oeuvreDuJour(jour: string): OeuvreDuJour {
   const [fichier, titre, titreAnglais, peintre, annee, anecdote, anecdoteAnglaise] = duJour(OEUVRES, jour);

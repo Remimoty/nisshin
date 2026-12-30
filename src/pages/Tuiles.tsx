@@ -1,16 +1,16 @@
 import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
+import { InviteALaCopie } from "../composants/Invitations";
 import { Logo } from "../composants/Logo";
 import { Musique } from "../composants/Musique";
+import { PhotoDuJour } from "../composants/PhotoDuJour";
 import { BandeDHabitudes, HabitudesDuJour } from "../composants/HabitudesDuJour";
 import { terminee } from "../outils/avancement";
 import { couleurDeTuile } from "../outils/couleurs";
 import { aujourdhui, jourEtMois } from "../outils/dates";
-import { FICTIF, useJournal } from "../outils/journal";
+import { useJournal } from "../outils/journal";
 import { frEn, saluer, tr } from "../outils/langue";
-import { seRappeler } from "../outils/memoire";
 import { allerAEtape, CALENDRIER, ouvrir, retourAccueil, useNavigation } from "../outils/navigation";
 import { etapesDe, montre, tuilesDe } from "../outils/panneaux";
-import { telephone } from "../outils/telephone";
 
 /** La grille des tuiles, avec l'avancement de la journée. */
 export function Tuiles() {
@@ -35,7 +35,11 @@ export function Tuiles() {
         />
         <Musique />
       </header>
-      <Avancement />
+      <InviteALaCopie />
+      <div className="tete-du-jour">
+        <Avancement />
+        <PhotoDuJour jour={jour} />
+      </div>
       {montre(j, "habitudes") && (peu ? <HabitudesDuJour /> : <BandeDHabitudes />)}
       <div className={"grid" + (peu ? " peu" : "")}>
         {tuiles.map(tuile => (
@@ -54,8 +58,6 @@ export function Tuiles() {
   );
 }
 
-const QUATORZE_JOURS = 14 * 86_400_000;
-
 /** Salut et avancement ; toucher ouvre la première tuile à remplir. */
 function Avancement() {
   const j = useJournal(),
@@ -64,12 +66,7 @@ function Avancement() {
     faites = etapes.map(tuile => terminee(j, jour, tuile)),
     reste = faites.filter(faite => !faite).length,
     heure = new Date().getHours(),
-    bonjour = heure < 18 && heure > 4 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening"),
-    copieARefaire =
-      !telephone &&
-      !FICTIF &&
-      Object.keys(j.d).length > 6 &&
-      Date.now() - +(seRappeler("copieLe") ?? 0) > QUATORZE_JOURS;
+    bonjour = heure < 18 && heure > 4 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening");
   if (!etapes.length) return null;
   return (
     <Bouton
@@ -89,8 +86,6 @@ function Avancement() {
             : tr("Une journée non notée s'oublie. On commence ?")}
       </div>
       <progress max={etapes.length || 1} value={etapes.length - reste} style={{ width: "100%" }} />
-      {copieARefaire && <small>{tr("Pense à enregistrer une copie : Réglages, Sauvegarde.")}</small>}
-      {seRappeler("copieRatee") && <small>{tr("⚠︎ La copie sur Google Drive ne passe plus. Voir Réglages.")}</small>}
     </Bouton>
   );
 }

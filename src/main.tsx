@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
+import { archiverLaSemaine } from "./outils/archives";
+import { chargerLesPhotos } from "./outils/photos";
 import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
@@ -28,6 +30,7 @@ import "./style/statistiques.css";
 import "./style/web.css";
 import "./style/reglages.css";
 import "./style/bibliotheque.css";
+import "./style/carnet.css";
 import "./style/matiere.css";
 
 const ouvertLe = aujourdhui();
@@ -62,5 +65,9 @@ suivreLesBarres();
 // Safari sur iPhone ignore l'interdiction de zoomer écrite dans la page : il faut refuser le geste lui-même.
 addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 createRoot(document.getElementById("racine")!).render(<App />);
-reprendreLaCopie();
+// Les photos et les archives partent avec la copie : on les relit d'abord, sans jamais l'attendre plus de cinq secondes.
+void Promise.race([
+  Promise.all([chargerLesPhotos(), archiverLaSemaine()]),
+  new Promise(fin => setTimeout(fin, 5_000)),
+]).then(reprendreLaCopie);
 if (!telephone) void import("./horsLigne");

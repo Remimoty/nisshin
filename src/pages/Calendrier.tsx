@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bouton, BoutonIcone, Choix, Icone, teinte } from "../composants/Base";
+import { PhotoDuJour } from "../composants/PhotoDuJour";
 import { Picto } from "../composants/Picto";
 import { EnTete } from "../composants/EnTete";
 import { joursNotes, resumeDuJour, vuesDuCalendrier, type Vue } from "../outils/bilan";
@@ -8,12 +9,14 @@ import { evenementsDu } from "../outils/agenda";
 import { couleurDeTheme, couleurDHabitude } from "../outils/couleurs";
 import { aujourdhui, decaler, jourEcrit, moisDe, nomDuMois } from "../outils/dates";
 import { heureDite } from "../outils/heures";
+import { oeuvreDuJour } from "../outils/duJour";
+import { usePhotos } from "../outils/photos";
 import { useBalayage } from "../outils/balayage";
 import { faite } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
-import { useGarde } from "../outils/magasin";
-import { CALENDRIER, choisirJour, ouvrir, useNavigation } from "../outils/navigation";
+import { garder, useGarde } from "../outils/magasin";
+import { allerVoir, CALENDRIER, choisirJour, LIVRE, ouvrir, useNavigation } from "../outils/navigation";
 import { Segment } from "./reglages/Menu";
 import { Tendances } from "./Tendances";
 
@@ -59,6 +62,17 @@ export function Calendrier() {
                 setPartie("mois");
               }}
             />
+          )}
+          {partie == "annee" && (
+            <Bouton
+              classe="btn wide avec-dessin"
+              onClick={() => {
+                garder("édition du livre", mois.slice(0, 4));
+                allerVoir(LIVRE);
+              }}
+            >
+              <Picto nom="lecture" /> {tr("Ouvrir mon livre")}
+            </Bouton>
           )}
           <div className="echelle" aria-hidden="true">
             <small>{tr("moins")}</small>
@@ -122,6 +136,11 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
     j = useJournal(),
     { jour } = useNavigation(),
     fetes = anniversairesDuMois(j, mois),
+    photos = usePhotos(),
+    /** Ma photo, ou l'œuvre du jour si la journée est écrite, selon le réglage. */
+    imageDuJour = (d: string, ecrit: boolean) =>
+      (j.cases != "art" && j.cases != "couleur" && photos[d]) ||
+      (ecrit && (!j.cases || j.cases == "art") ? `oeuvres/petites/${oeuvreDuJour(d).fichier}.webp` : undefined),
     // Une semaine quelconque commençant un lundi, pour écrire L M M J V S D dans la bonne langue.
     lettres = Array.from({ length: 7 }, (_, i) =>
       new Date(2024, 0, 1 + i).toLocaleDateString(langue(), { weekday: "narrow" }),
@@ -140,15 +159,20 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
         ))}
         {casesDuMois(mois).map((d, i) => {
           if (!d) return <span key={i} />;
-          const part = vue.part(d);
+          const part = vue.part(d),
+            image = vue.cle ? undefined : imageDuJour(d, part != null);
           return (
             <button
               key={d}
               type="button"
-              className={(d == jour ? "choisi" : "") + (d == aujourdhui() ? " ce-jour" : "")}
+              className={
+                (d == jour ? "choisi" : "") + (d == aujourdhui() ? " ce-jour" : "") + (image ? " illustre" : "")
+              }
               aria-label={jourEcrit(d) + (fetes.has(d) ? ", " + tr("Anniversaire") : "")}
               aria-pressed={d == jour}
-              style={part == null ? undefined : { background: nuance(part) }}
+              style={
+                image ? { backgroundImage: `url("${image}")` } : part == null ? undefined : { background: nuance(part) }
+              }
               onClick={() => choisirJour(d)}
             >
               {+d.slice(8)}
@@ -216,7 +240,10 @@ function Jour() {
     recits = j.told?.[jour] ?? [];
   return (
     <div className="g panel" style={teinte("#8b6fc0", { marginTop: 12 })}>
-      <h3>{jourEcrit(jour)}</h3>
+      <div className="tete-du-jour">
+        <h3>{jourEcrit(jour)}</h3>
+        <PhotoDuJour jour={jour} />
+      </div>
       {habitudes.length > 0 && (
         <div className="chips">
           {habitudes.map(h => (

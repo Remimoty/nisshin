@@ -5,6 +5,7 @@ import { EnTete } from "../composants/EnTete";
 import { Evolution } from "../composants/Evolution";
 import { Extraits } from "../composants/Extraits";
 import { Musique } from "../composants/Musique";
+import { Picto } from "../composants/Picto";
 import { themeDe, type Theme, type Tuile } from "../donnees/themes";
 import { essentielRempli, terminee, toutRempli } from "../outils/avancement";
 import { couleurDeTheme } from "../outils/couleurs";
@@ -15,6 +16,7 @@ import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { allerAEtape, basculerCourbe, estEnSaisie, glisserVers, useNavigation } from "../outils/navigation";
 import { champsDe, etapesDe, montre, tuilesDe, type TuileVisible } from "../outils/panneaux";
+import { semer } from "./Graines";
 import { EnCours } from "./Fiches";
 import { Question } from "./Question";
 import { Statistiques } from "./Statistiques";
@@ -99,7 +101,21 @@ function SaisieDuTheme({ theme, jour }: { theme: Theme; jour: string }) {
       {autres.length > 0 && <Bouton onClick={() => setDetails(!details)}>{tr(details ? "Moins" : "Détails")}</Bouton>}
       {details && <ListeDeChamps champs={autres} theme={id} jour={jour} replies={remplis ? [] : replies} />}
       {id == "som" && <DureeDuSommeil jour={jour} />}
+      {id == "som" && <ReveASemer key={jour} jour={jour} />}
     </div>
+  );
+}
+
+/** Un rêve peut devenir une idée de film. */
+function ReveASemer({ jour }: { jour: string }) {
+  const j = useJournal(),
+    reve = reponses(j, jour, "som")["Description du rêve"];
+  if (typeof reve != "string" || reve.trim().length < 4 || !montre(j, "raconte")) return null;
+  const semee = j.graines?.some(g => g.x == reve.trim());
+  return (
+    <Bouton classe="btn wide avec-dessin" disabled={semee} onClick={() => semer(reve.trim())}>
+      <Picto nom="plante" /> {tr(semee ? "Semé dans tes graines de films" : "En faire une graine de film")}
+    </Bouton>
   );
 }
 

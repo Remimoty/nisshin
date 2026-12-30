@@ -1,9 +1,11 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { Orbe } from "../animations/Orbe";
 import { Bouton, Message, Panneau, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
 import { Extraits } from "../composants/Extraits";
+import { Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
+import { Volet } from "../composants/Volet";
 import { THEMES, themeDe } from "../donnees/themes";
 import { enDuree } from "../outils/dates";
 import { modifier, useJournal } from "../outils/journal";
@@ -12,6 +14,8 @@ import { useGarde } from "../outils/magasin";
 import { RACONTE, useNavigation } from "../outils/navigation";
 import { trierLeRecit, type Recit, type Trouvaille } from "../outils/recit";
 import { telephone } from "../outils/telephone";
+import { Graines } from "./Graines";
+import { Recherche } from "./Recherche";
 import { arreterEcoute, assembler, direMessage, parler, useVoix } from "../outils/voix";
 
 const COULEUR = "#3fa9c9";
@@ -19,12 +23,32 @@ const COULEUR = "#3fa9c9";
 /** Raconter sa journée, à la voix ou par écrit ; l'app range le récit dans les bonnes tuiles. */
 export function Raconte({ recit, setRecit }: { recit: Recit | null; setRecit: (r: Recit | null) => void }) {
   const { told } = useJournal(),
-    { jour } = useNavigation();
+    { jour } = useNavigation(),
+    [voulu, setVoulu] = useGarde("recherche", ""),
+    enRecherche = !!voulu.trim(),
+    [graines, setGraines] = useState(false);
   return (
     <>
-      <EnTete page={RACONTE} />
-      {recit ? <Verification recit={recit} setRecit={setRecit} jour={jour} /> : <Ecoute trier={setRecit} />}
-      {!!told?.[jour]?.length && (
+      <EnTete page={RACONTE} retour={graines ? () => setGraines(false) : undefined}>
+        <Bouton classe="btn semis" aria-label={tr("Mes graines de films")} onClick={() => setGraines(true)}>
+          <Picto nom="plante" />
+        </Bouton>
+      </EnTete>
+      {graines && (
+        <Volet fermer={() => setGraines(false)} style={teinte("#5a9e6f")}>
+          <Graines />
+          <div className="chips fin">
+            <Bouton onClick={() => setGraines(false)}>{tr("Fermer")}</Bouton>
+          </div>
+        </Volet>
+      )}
+      {!recit && enRecherche ? null : recit ? (
+        <Verification recit={recit} setRecit={setRecit} jour={jour} />
+      ) : (
+        <Ecoute trier={setRecit} />
+      )}
+      {!recit && <Recherche voulu={voulu} setVoulu={setVoulu} />}
+      {!enRecherche && !!told?.[jour]?.length && (
         <Panneau couleur={COULEUR}>
           <h3>{tr("Raconté ce jour-là")}</h3>
           <Extraits jour={jour} />

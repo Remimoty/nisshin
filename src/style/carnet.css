@@ -1,0 +1,271 @@
+/* Photo du jour, recherche dans le carnet, graines de films et livre. */
+.pastille {
+  position: absolute;
+  top: 8px;
+  right: 50%;
+  width: 9px;
+  height: 9px;
+  margin-right: -16px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+nav button,
+.onglet {
+  position: relative;
+}
+
+/* Le salut, ou le nom du jour, et la photo à côté. */
+.tete-du-jour {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tete-du-jour > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.photo-du-jour {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px dashed var(--edge);
+  border-radius: 18px;
+  background: none;
+  color: var(--soft);
+}
+.photo-du-jour svg {
+  width: 24px;
+  height: 24px;
+}
+.photo-du-jour:has(img) {
+  border-style: solid;
+}
+.photo-du-jour img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-ouverte {
+  display: block;
+  width: min(100%, 300px);
+  margin: 12px auto;
+  border-radius: 14px;
+}
+.mois .illustre {
+  background-position: center;
+  background-size: cover;
+  color: #fff;
+  font-weight: 600;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 4px #000;
+}
+
+.recherche-du-carnet {
+  margin: 14px 0;
+}
+.recherche-du-carnet > input {
+  width: 100%;
+}
+.recherche-du-carnet > p {
+  margin: 10px 2px;
+  color: var(--soft);
+}
+.jour-trouve {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.jour-trouve > span {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.jour-trouve small {
+  display: block;
+  color: var(--soft);
+}
+
+.semis svg {
+  width: 22px;
+  height: 22px;
+}
+.graine {
+  border-bottom: 1px solid var(--edge);
+}
+.graine > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.graine > button > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--c);
+}
+.graine > button > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.graine > button[aria-expanded="false"] > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.graine img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.graine > div {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+
+/* Une image cherchée en ligne n'est pas encore là : son cadre garde la place. */
+.en-attente {
+  display: block;
+  width: min(60vw, 220px);
+  aspect-ratio: 1;
+}
+
+.editions .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.editions .chip {
+  flex: none;
+}
+.livre {
+  margin: 14px 0;
+  padding: 34px 22px;
+  border-radius: 6px;
+  background: #f7f1e3;
+  color: #2b2620;
+  --soft: #7d7263;
+  --ink: #2b2620;
+  box-shadow: 0 14px 34px -18px #000c;
+}
+.livre > header {
+  display: block;
+  margin: 10px 0 30px;
+  text-align: center;
+}
+.livre > header small {
+  color: #c2452d;
+  font-size: calc(20px * var(--fs, 1));
+}
+.livre h1 {
+  margin: 8px 0 0;
+}
+.livre h2 {
+  margin: 0 0 14px;
+  color: #c2452d;
+  font-weight: calc(var(--fw, 300) + 100);
+  font-size: calc(20px * var(--fs, 1));
+}
+.livre section {
+  margin-top: 38px;
+}
+.livre small {
+  color: var(--soft);
+}
+.livre blockquote {
+  margin: 0 0 16px;
+  padding-left: 14px;
+  border-left: 2px solid #c2452d66;
+  overflow-wrap: anywhere;
+}
+.livre blockquote small {
+  display: block;
+  margin-top: 2px;
+}
+.livre .tableau {
+  width: min(62%, 220px);
+  margin: 0 auto 20px;
+  overflow: hidden;
+}
+.chiffres-du-livre {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 26px;
+  text-align: center;
+}
+.chiffres-du-livre b {
+  display: block;
+  font-size: calc(24px * var(--fs, 1));
+  font-weight: calc(var(--fw, 300) + 100);
+}
+.planche {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.planche img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.gens span {
+  display: inline-block;
+  margin: 0 14px 6px 0;
+}
+
+/* À l'impression, il ne reste que le livre. */
+@media print {
+  body > :not(#racine),
+  body::before,
+  body::after,
+  #racine::before,
+  #racine::after,
+  nav,
+  .decor,
+  main > :not(.livre) {
+    display: none !important;
+  }
+  :root,
+  body {
+    padding: 0;
+    background: #fff !important;
+  }
+  main {
+    display: block !important;
+    max-width: none;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  .livre {
+    margin: 0;
+    background: none;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .livre blockquote,
+  .livre .tableau,
+  .planche img,
+  .livre li {
+    break-inside: avoid;
+  }
+  .livre h2 {
+    break-after: avoid;
+  }
+}

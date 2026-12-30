@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bouton, Icone, LienExterne, teinte } from "../composants/Base";
+import { LivreTermine } from "../composants/Invitations";
 import { Logo } from "../composants/Logo";
 import { Picto } from "../composants/Picto";
 import { Musique } from "../composants/Musique";
@@ -11,6 +12,7 @@ import { heureDite } from "../outils/heures";
 import { modifier, useJournal } from "../outils/journal";
 import { anglais, frEn, saluer, tr } from "../outils/langue";
 import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
+import { auMur, preparerLeMur, useMur } from "../outils/mur";
 import { montre } from "../outils/panneaux";
 import { CERCLE, commencer, ouvrirPage, ouvrirReglage } from "../outils/navigation";
 import { protection, telephone } from "../outils/telephone";
@@ -45,6 +47,7 @@ export function Accueil() {
         )}
       </div>
       <Anniversaires />
+      <LivreTermine />
       {montre(j, "oeuvre") && <OeuvreEncadree />}
       {montre(j, "mot") && <MotDuJour />}
       <Bouton classe="btn start" onClick={commencer}>
@@ -134,22 +137,46 @@ function AgendaDuJour() {
 const moment = ({ jour, debut, fin }: Evenement) =>
   jour ? "" : enJour(new Date(debut)) == aujourdhui() ? heureDite(debut) + " " : "→ " + heureDite(fin) + " ";
 
-export const Tableau = ({ oeuvre }: { oeuvre: OeuvreDuJour }) => (
-  <img src={`oeuvres/${oeuvre.fichier}.webp`} alt={oeuvre.titre} draggable={false} />
+export const Tableau = ({ oeuvre, image }: { oeuvre: OeuvreDuJour; image?: string }) => (
+  <img src={image ?? `oeuvres/${oeuvre.fichier}.webp`} alt={oeuvre.titre} draggable={false} />
 );
+
+const NOMS_DU_JOUR: Record<string, [string, string]> = {
+  "": ["L’œuvre du jour", "L’œuvre d’hier"],
+  film: ["Le film du jour", "Le film d’hier"],
+  album: ["L’album du jour", "L’album d’hier"],
+};
 
 function OeuvreEncadree() {
   const [hier, setHier] = useState(false),
     [agrandie, setAgrandie] = useState(false),
-    oeuvre = oeuvreDuJour(decaler(aujourdhui(), hier ? -1 : 0)),
-    { fichier, titre, peintre, annee, anecdote } = oeuvre;
+    /** Les images en ligne qui n'ont pas voulu se charger. */
+    [ratees, setRatees] = useState<string[]>([]),
+    { mur } = useJournal(),
+    { adresses, echec } = useMur(),
+    jour = decaler(aujourdhui(), hier ? -1 : 0),
+    voulue = auMur(jour),
+    adresse = voulue.genre && adresses[voulue.fichier],
+    // Pas de réseau, ou pas d'image : le tableau du jour, qui est dans l'app, prend la place.
+    remplacee = voulue.genre && (adresse == null ? echec : !adresse || ratees.includes(adresse)),
+    oeuvre = remplacee ? oeuvreDuJour(jour) : voulue,
+    { fichier, titre, peintre, annee, anecdote, genre = "" } = oeuvre,
+    image = genre ? adresse : undefined,
+    enAttente = !!genre && !image;
+  useEffect(() => void preparerLeMur(aujourdhui()), [mur]);
   return (
-    <div className="g panel art" style={teinte("#ee5a3f")}>
-      <h3>{tr(hier ? "L’œuvre d’hier" : "L’œuvre du jour")}</h3>
-      <Bouton classe="frame" aria-label={frEn("Agrandir : ", "Enlarge: ") + titre} onClick={() => setAgrandie(true)}>
-        <Tableau oeuvre={oeuvre} />
+    <div className={"g panel art " + genre} style={teinte("#ee5a3f")}>
+      <h3>{tr(NOMS_DU_JOUR[genre][+hier])}</h3>
+      <Bouton
+        classe="frame"
+        disabled={enAttente}
+        aria-label={frEn("Agrandir : ", "Enlarge: ") + titre}
+        onClick={() => setAgrandie(true)}
+        onErrorCapture={() => image && setRatees([...ratees, image])}
+      >
+        {enAttente ? <span className="en-attente" /> : <Tableau oeuvre={oeuvre} image={image} />}
       </Bouton>
-      {agrandie && <PleinEcran oeuvre={oeuvre} fermer={() => setAgrandie(false)} />}
+      {agrandie && <PleinEcran oeuvre={oeuvre} image={image} fermer={() => setAgrandie(false)} />}
       <div style={{ fontWeight: 500 }}>{titre}</div>
       <small>
         {peintre}, {annee}
@@ -171,6 +198,9 @@ function OeuvreEncadree() {
           {tr(hier ? "Aujourd’hui ›" : "‹ Hier")}
         </Bouton>
       </div>
+      {genre && (
+        <small className="credits">{tr(genre == "film" ? "Image : TMDB ou Wikipédia" : "Image : Wikipédia")}</small>
+      )}
     </div>
   );
 }
@@ -197,14 +227,14 @@ export function BoutonsDAvis({ fichier }: { fichier: string }) {
 }
 
 /** L'œuvre en plein écran ; un toucher ou le bouton Retour la referme. */
-function PleinEcran({ oeuvre, fermer }: { oeuvre: OeuvreDuJour; fermer: () => void }) {
+function PleinEcran({ oeuvre, image, fermer }: { oeuvre: OeuvreDuJour; image?: string; fermer: () => void }) {
   const fenetre = useRef<HTMLDialogElement>(null);
   useEffect(() => fenetre.current?.showModal(), []);
   return (
     <dialog ref={fenetre} className="zoom" onClose={fermer}>
       {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
       <button type="button" id="back" aria-label={frEn("Fermer l’image", "Close the image")} onClick={fermer}>
-        <Tableau oeuvre={oeuvre} />
+        <Tableau oeuvre={oeuvre} image={image} />
       </button>
     </dialog>
   );

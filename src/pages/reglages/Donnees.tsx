@@ -9,7 +9,7 @@ import { lireSauvegarde } from "../../outils/nettoyage";
 import { protection, telephone, useTelephone } from "../../outils/telephone";
 import { Famille, Menu } from "./Menu";
 import { AppliRecentes, Verrou } from "./Protection";
-import { CopieDuJournal, MotDePasseDeLaCopie } from "./Sauvegarde";
+import { Archives, CopieDuJournal, CopieParMail, dateDe, MotDePasseDeLaCopie } from "./Sauvegarde";
 
 /** Garder son journal, et le protéger. */
 export function Donnees() {
@@ -38,6 +38,14 @@ export function Donnees() {
             <MotDePasseDeLaCopie />
           </Menu>
         )}
+        {telephone?.copieEnvoyer && (
+          <Menu nom="Envoyer par mail" valeur={dateDe("envoyeLe")}>
+            <CopieParMail />
+          </Menu>
+        )}
+        <Menu nom="Revenir en arrière">
+          <Archives />
+        </Menu>
         <Menu nom="Sauvegarde en texte">
           <CopierColler />
         </Menu>

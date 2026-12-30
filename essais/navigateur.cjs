@@ -641,6 +641,136 @@ function faireUnZip(fichiers) {
     await page.context().close();
   }
 
+  /** Le carnet : chercher, semer une idée, une photo par jour, le livre, et de quoi ne rien perdre. */
+  async function carnet() {
+    const ilYA = n => {
+        const d = new Date();
+        d.setDate(d.getDate() - n);
+        return new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+      },
+      ecrit = bonheur => ({
+        men: { "Petit bonheur du jour": bonheur },
+        som: { "Description du rêve": "Un train dans la neige" },
+      }),
+      depart = {
+        ...journal,
+        d: { [ilYA(0)]: ecrit("Un café"), [ilYA(1)]: ecrit("Le karting à Montauban"), [ilYA(2)]: ecrit("La pluie") },
+      };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart, () => {
+      window.mails = [];
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        copieEnvoyer: texte => {
+          window.mails.push(texte);
+          setTimeout(() => window.copie("envoye"));
+        },
+        protection: () => "{}",
+      };
+    });
+    await page.click(".start");
+    // Trois jours écrits, aucune copie : l'app le dit, puis n'insiste pas. La pastille reste.
+    await page.click('text="Plus tard"');
+    assert.equal(await page.locator('text="Garder une copie"').count(), 0);
+    assert.equal(await page.locator("nav .pastille").count(), 1);
+    // La photo du jour vit à côté du journal, et se retrouve à la réouverture.
+    await page.setInputFiles(".photo-du-jour input", SITE + "/icone-180.png");
+    await page.locator(".photo-du-jour img").waitFor();
+    await page.reload();
+    await page.click(".start");
+    await page.locator(".photo-du-jour img").waitFor();
+    // Chercher : tous les mots, sans se soucier des accents ; Retour ramène à la recherche.
+    await page.click('[aria-label="Raconte"]');
+    const champ = '[aria-label="Chercher dans ton carnet"]';
+    await page.fill(champ, "karting montauban");
+    assert.equal(await page.locator(".jour-trouve").count(), 1);
+    await page.click(".jour-trouve");
+    await page.locator('.mois .choisi[aria-pressed="true"]').waitFor();
+    await page.click("#back");
+    assert.equal(await page.locator(".jour-trouve").count(), 1);
+    await page.fill(champ, "");
+    // Une graine, puis un rêve qui en devient une.
+    await page.click('[aria-label="Mes graines de films"]');
+    await page.fill('[aria-label="Une nouvelle idée"]', "Un phare la nuit");
+    await page.click('text="Semer"');
+    await page.click(".graine > button");
+    await page.click('.graine .chip:text-is("En écriture")');
+    await page.click('text="Fermer"');
+    await page.click('[aria-label="Accueil"]');
+    await page.click('.tile:has-text("Sommeil")');
+    await page.click('text="En faire une graine de film"');
+    await page.click("#back");
+    assert.deepEqual(
+      (await garde(page)).graines.map(g => [g.x, g.e]),
+      [
+        ["Un train dans la neige", undefined],
+        ["Un phare la nuit", 1],
+      ],
+    );
+    // Le mail emporte tout : le journal, la photo et l'état gardé cette semaine.
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Données")');
+    await page.click('summary:has-text("Envoyer par mail")');
+    await page.click('text="Préparer le mail"');
+    await page.locator("details[open] >> text=Choisis à qui l'envoyer").waitFor();
+    assert.equal(await page.locator("nav .pastille").count(), 0);
+    const mail = await page.evaluate(() => JSON.parse(window.mails[0]));
+    assert.equal(Object.keys(mail.photos).length, 1);
+    assert.equal(Object.keys(mail.archives).length, 1);
+    // Tout effacer par erreur, puis revenir en arrière.
+    await page.evaluate(() => {
+      const j = JSON.parse(localStorage["nisshin2.journal"]);
+      window.copie("lu", JSON.stringify({ d: { "2020-01-01": { men: { Joie: true } } }, name: j.name }));
+    });
+    await page.click('summary:has-text("Google Drive")');
+    await page.click('text="Remplacer par la sauvegarde"');
+    assert.deepEqual(Object.keys((await garde(page)).d), ["2020-01-01"]);
+    await page.click('summary:has-text("Revenir en arrière")');
+    await page.locator("details[open] .chip").last().click();
+    await page.click('text="Remplacer par la sauvegarde"');
+    await page.locator("details[open] >> text=C'est fait.").waitFor();
+    assert.equal(Object.keys((await garde(page)).d).length, 3);
+    // Le livre : mes bons moments, et Retour vers le calendrier.
+    await page.click('[aria-label="Accueil"]');
+    await page.click('[aria-label="Calendrier"]');
+    await page.click('text="Année"');
+    await page.click('text="Ouvrir mon livre"');
+    await page.locator('.livre >> text="Un café"').waitFor();
+    assert.equal(await page.locator(".livre .planche img").count(), 1);
+    await page.click("#back");
+    await page.locator('.segment .on:text-is("Année")').waitFor();
+    // Des albums au mur ; sans image en ligne, un tableau prend la place.
+    let reponse = true;
+    await page.route("https://en.wikipedia.org/**", route => {
+      const titres = new URL(route.request().url()).searchParams.get("titles").split("|");
+      const pages = titres.map(title => ({
+        title,
+        ...(reponse && { thumbnail: { source: "https://upload.wikimedia.org/pochette.png" } }),
+      }));
+      route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { query: { pages } } });
+    });
+    await page.route("https://upload.wikimedia.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
+    const auMur = async (oter, mettre) => {
+      await page.click('[aria-label="Réglages"]');
+      await page.click('.onglet:has-text("Contenu")');
+      await page.click(`.rangee .chip:text-is("${mettre}")`);
+      await page.click(`.rangee .chip:text-is("${oter}")`);
+      await page.click('[aria-label="Accueil"]');
+      await page.click('[aria-label="Page d’accueil"]');
+    };
+    await auMur("Tableaux", "Albums");
+    await page.locator('text="L’album du jour"').waitFor();
+    await page.locator('.frame img[src$="pochette.png"]').waitFor();
+    await page.click(".start");
+    reponse = false;
+    await auMur("Albums", "Films");
+    await page.locator('text="L’œuvre du jour"').waitFor();
+    await page.locator('.frame img[src$=".webp"]').waitFor();
+    await page.context().close();
+  }
+
   /** Choisir ce que l'app montre, tenir ses habitudes, et relire sa vie dans le calendrier. */
   async function monNisshin() {
     const cinq = new Date();
@@ -892,6 +1022,7 @@ function faireUnZip(fichiers) {
     await cercle();
     await empreinte();
     await bibliotheque();
+    await carnet();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();

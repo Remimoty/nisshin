@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.NotificationManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -16,6 +17,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.provider.CalendarContract;
 import android.provider.Settings;
 import android.view.KeyEvent;
@@ -309,6 +312,18 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void copieEnvoyer(String journal) {
+            copie.attach(journal, () -> runOnUiThread(MainActivity.this::mail));
+        }
+
+        /** Android propose lui-même « Enregistrer au format PDF ». */
+        @JavascriptInterface
+        public void imprimer(String name) {
+            runOnUiThread(() -> getSystemService(PrintManager.class)
+                    .print(name, web.createPrintDocumentAdapter(name), new PrintAttributes.Builder().build()));
+        }
+
+        @JavascriptInterface
         public void copieChoisir(boolean existing) {
             runOnUiThread(() -> {
                 try {
@@ -492,6 +507,24 @@ public class MainActivity extends Activity {
         if (request != PICK_FILE || fileCallback == null) return;
         fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
         fileCallback = null;
+    }
+
+    /** Un message tout prêt, la copie en pièce jointe. Seules les applis de mail sont proposées ; à défaut, toutes. */
+    private void mail() {
+        Uri file = PieceJointe.uri(this);
+        Intent send = new Intent(Intent.ACTION_SEND).setType("application/json")
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.copie_objet, LocalDate.now().toString()))
+                .putExtra(Intent.EXTRA_STREAM, file)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(ClipData.newRawUri("", file));
+        try {
+            Intent mail = new Intent(send);
+            mail.setSelector(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")));
+            startActivity(mail);
+        } catch (ActivityNotFoundException e) {
+            startActivity(Intent.createChooser(send, null));
+        }
+        tell("copie", "envoye", null);
     }
 
     private void export(Uri uri) {
