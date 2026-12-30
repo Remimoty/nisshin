@@ -242,3 +242,7 @@ dialog.zoom {
 [data-v="h"] main > .panel + .panel {
   margin-bottom: 12px;
 }
+/* Jamais coupé en deux par un retour à la ligne : il se touche d'un bloc. */
+.home p a {
+  white-space: nowrap;
+}

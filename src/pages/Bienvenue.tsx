@@ -47,31 +47,32 @@ export function Bienvenue() {
         <h3>{tr("Comment tu t'appelles ?")}</h3>
         <Prenom />
       </motion.section>
-      <motion.section className="g panel" style={teinte("#ee5a3f")} {...arrivee(2)}>
+      {/* Tôt dans la page : sur un nouveau téléphone, on veut d'abord retrouver son journal. */}
+      <motion.section className="g panel" style={teinte("#8b6fc0")} {...arrivee(2)}>
+        <h3>{tr(telephone ? "Ton journal sur Google Drive" : "Tu as déjà un journal ?")}</h3>
+        <CopieDuJournal reprise />
+      </motion.section>
+      <motion.section className="g panel" style={teinte("#ee5a3f")} {...arrivee(3)}>
         <h3>{tr("Tu veux noter quoi ?")}</h3>
         <ChoixDeLaFormule bienvenue />
       </motion.section>
-      <motion.section className="g panel" style={teinte("#5b9dff")} {...arrivee(2)}>
+      <motion.section className="g panel" style={teinte("#5b9dff")} {...arrivee(4)}>
         <h3>{tr("Ta ville, pour la météo")}</h3>
         <VilleDeLaMeteo />
       </motion.section>
       {telephone && (
-        <motion.section className="g panel" style={teinte("#2a9d8f")} {...arrivee(3)}>
+        <motion.section className="g panel" style={teinte("#2a9d8f")} {...arrivee(5)}>
           <h3>{tr("Ton agenda Google")}</h3>
           <AgendaGoogle />
         </motion.section>
       )}
       {rappelsPossibles && (
-        <motion.section className="g panel" style={teinte("#d0607e")} {...arrivee(4)}>
+        <motion.section className="g panel" style={teinte("#d0607e")} {...arrivee(6)}>
           <h3>{tr("Un rappel le soir ?")}</h3>
           <Rappels />
         </motion.section>
       )}
-      <motion.section className="g panel" style={teinte("#8b6fc0")} {...arrivee(4)}>
-        <h3>{tr(telephone ? "Ton journal sur Google Drive" : "Tu as déjà un journal ?")}</h3>
-        <CopieDuJournal reprise />
-      </motion.section>
-      <motion.div {...arrivee(5)}>
+      <motion.div {...arrivee(7)}>
         <Bouton classe="btn start" onClick={quitterLaBienvenue}>
           {tr("C'est parti")}
         </Bouton>

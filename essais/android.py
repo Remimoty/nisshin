@@ -462,12 +462,18 @@ def protection():
     tap(find(BACKUP, foreign=True))
     back_in_app("Cette sauvegarde est chiffrée")
     for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
-        # Les deux premiers champs sont le prénom et la ville.
-        tap_field(2)
+        # Le premier champ est le prénom.
+        tap_field(1)
         adb("shell", "input", "text", attempt)
         close_keyboard("Cette sauvegarde est chiffrée")
-        tap(find("Ouvrir"))
-        result = find(answer)
+        # La page se remet en place quand le clavier se range : un appui peut tomber à côté.
+        for _ in range(3):
+            tap(find("Ouvrir"))
+            result = find(answer, 30, required=False)
+            if result is not None:
+                break
+        else:
+            sys.exit(f"Pas de réponse au mot de passe : {answer}")
     tap(result)
     leave_welcome()
     tap(find("Commencer la journée"))
@@ -495,7 +501,8 @@ def protection():
             adb("shell", "input", "text", code)
             adb("shell", "input", "keyevent", "ENTER")
         for _ in range(6):
-            time.sleep(3)
+            # Assez long pour que l'écran de code ait fini de se fermer : un Retour de trop quitterait l'app.
+            time.sleep(6)
             if not asked():
                 return
             # Un premier Retour ferme le clavier, le suivant l'écran de code.
@@ -523,6 +530,12 @@ def protection():
     tap(find("Commencer la journée"))
     tap(find("Cercle"))
     identity(None)
+    # Un Retour de trop a pu mettre l'app en arrière-plan : elle redemande alors le code en revenant, et c'est voulu.
+    if not any(n.get("package") == APP for n in screen()):
+        launch()
+        if asked():
+            identity("1234")
+    assert not any(label(n).startswith("+ Ajouter quelqu") for n in screen()), "Le Cercle s'ouvre sans le code"
     find("Sommeil et rêves")
     tap(find("Cercle"))
     identity("1234")
