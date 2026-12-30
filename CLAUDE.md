@@ -78,7 +78,9 @@ personne, ici comme dans les messages d'enregistrement.
 - Une couleur posée par `var(--k)` sur un parent qui n'a pas `--k` ne s'hérite pas : l'écrire sur l'élément qui la porte.
 - Les signes du zodiaque sont dessinés (`signes.ts`) : en texte, Samsung en ferait des emojis.
 - Une dépense qui revient (`fixes`) n'est jamais recopiée de mois en mois : `operationsDu` (`budget.ts`) la calcule.
-- Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
+- Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal. Une page qui s'allonge peut
+  aussi perdre l'essai : ses gestes sont lents exprès, et cherchent dans les deux sens. Une seule partie se relance sur la branche :
+  `gh api -X POST …/dispatches -f ref=<branche> -f 'inputs[partie]=protection' -F 'inputs[complet]=true'`, sans rien publier.
 - Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
 - `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.
 
@@ -95,6 +97,8 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
    trouve à peu près, avec des erreurs.
 
 3. **Carte du monde plus fine** (Planner) : toucher un pays zoome dessus, avec ses régions et ses grandes villes. À peaufiner avec elle.
+
+4. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier) et neuf widgets, le choix lui revient.
 
 **Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
 40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; thème de l'année ; carte postale ; portrait de
