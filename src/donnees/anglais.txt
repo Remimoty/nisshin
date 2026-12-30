@@ -661,7 +661,7 @@ Vitesse (Cercle et Raconte)|Speed (Circle and Tell)
 Revenir aux réglages de départ|Back to the default settings
 Passer l'app en anglais|Switch the app to French
 Revoir l'ouverture|Replay the opening
-Pour l'ouverture, le Cercle et l'orbe de Raconte.|For the opening, the Circle and the Tell orb.
+Pour le Cercle, l'orbe de Raconte, et l'ouverture du logo d'origine.|For the Circle, the Tell orb, and the opening of the original logo.
 heures|hours
 minutes|minutes
 Widget|Widget
@@ -891,3 +891,21 @@ Effacer l'heure|Clear the time
 Prénoms sur la carte du Cercle|Names on the Circle map
 Selon le zoom|Depending on zoom
 Toujours tous|Always all
+Logo et ouverture|Logo and opening
+L'éveil|Awakening
+Daruma|Daruma
+Rouge|Red
+Noir|Black
+Blanc|White
+Doré|Gold
+Vert|Green
+Violet|Purple
+Bleu|Blue
+La chance|Luck
+Le travail, les affaires|Work, business
+La persévérance|Perseverance
+L'argent|Money
+La santé|Health
+L'amour|Love
+La longue vie|Long life
+Les études|Studies

@@ -88,6 +88,9 @@ export interface Style {
   pn?: number;
   pe?: number;
   pv?: number;
+  /** Emblème de l'app : "" l'éveil, « daruma » ou « origine » ; et la couleur du daruma. */
+  logo?: string;
+  dar?: string;
   /** Teinte et vivacité de « Une seule couleur ». */
   hue?: number[];
 }
@@ -107,6 +110,8 @@ export const CLES_DE_STYLE: (keyof Style)[] = [
     "anim",
     "mouv",
     "cad",
+    "logo",
+    "dar",
     "pn",
     "pe",
     "pv",

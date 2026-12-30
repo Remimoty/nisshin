@@ -1,5 +1,5 @@
 import type { Point } from "./formes";
-import { coup, hasard } from "./pinceau";
+import { bezier, coup, hasard } from "./pinceau";
 
 /* Le tableau du mois : chaque habitude faite y pose un ou plusieurs coups de pinceau. La scène dépend du mois.
    Dessin de 300 sur 380. */
@@ -25,13 +25,7 @@ class Scene {
   /** Un coup de pinceau le long d'une courbe de Bézier. */
   trait(p: Point[], epaisseur: number, opacite = 0.9, couleur = ENCRE, balaye = true) {
     const [a, b, c = b, d = c] = p,
-      n = 22,
-      points = Array.from({ length: n + 1 }, (_, i): Point => {
-        const t = i / n,
-          u = 1 - t,
-          sur = (k: 0 | 1) => u ** 3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t ** 3 * d[k];
-        return [sur(0), sur(1)];
-      }),
+      points = bezier([a, b, c, d]),
       graine = this.graine + this.traits.length * 11;
     this.traits.push({ tracer: k => coup(points, k, epaisseur, graine, balaye), couleur, opacite });
   }

@@ -44,6 +44,15 @@ export function coup(points: Point[], k: number, epaisseur: number, graine: numb
   return "M" + [...gauche, ...droite].join("L") + "Z";
 }
 
+/** Une courbe de Bézier en points réguliers, prête pour le pinceau. */
+export const bezier = ([a, b, c, d]: [Point, Point, Point, Point], n = 22): Point[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n,
+      u = 1 - t,
+      sur = (k: 0 | 1) => u ** 3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t ** 3 * d[k];
+    return [sur(0), sur(1)];
+  });
+
 /** Un trait de plume : un délié (fin), un plein au milieu, un délié. Comme avec une vraie plume, sa pente joue aussi. */
 export function plume(points: Point[], delie: number, plein: number) {
   const gauche: string[] = [],

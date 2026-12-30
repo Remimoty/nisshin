@@ -41,6 +41,7 @@ Pour changer…
 | les questions de la version rapide | `src/outils/panneaux.ts` |
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
+| les emblèmes et leur ouverture | `src/animations/logos` ; les couleurs du daruma dans `src/donnees/darumas.ts` |
 | les données fictives | `src/donnees/fictif.ts` |
 | les choix d'un réglage | `src/donnees/reglages.ts` |
 | la façon de trier un récit | `src/donnees/regles.ts` |
