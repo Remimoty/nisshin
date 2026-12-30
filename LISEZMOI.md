@@ -53,6 +53,8 @@ Pour changer…
 - `npm run build` : la version finale, dans `dist`. Quatre polices sont alors téléchargées, car leur licence interdit de
   les redistribuer dans ce dépôt.
 - `npm run build && npm run essai` : tout essayer (demande Playwright).
+- `essais/outils` : essayer un morceau, regarder l'app en images, ajouter un dessin, publier. Le mode d'emploi est en haut de
+  chaque fichier.
 - Chaque envoi sur `main` publie l'APK et la page sur Cloudflare, après un essai court. Écrire `[essai complet]` dans le message
   de l'envoi fait aussi vérifier le verrou, la copie chiffrée, la dictée et l'agenda.
 
