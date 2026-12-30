@@ -80,6 +80,11 @@ p.vide {
 .marche {
   flex: 0 1 30%;
   min-width: 0;
+  text-align: center;
+}
+.marche button {
+  display: block;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -91,21 +96,26 @@ p.vide {
 .marche .vide {
   border: 1.5px dashed var(--edge);
   background: none;
+  color: var(--soft);
 }
-.marche b {
-  display: block;
+.marche .vide svg {
+  width: 28px;
+  height: 28px;
+}
+.marche .socle {
   margin-top: 6px;
+  padding: 5px 0;
   border-radius: 8px 8px 0 0;
   background: color-mix(in srgb, var(--c) 45%, var(--bg));
 }
-.m1 b {
+.m1 .socle {
   padding: 14px 0 34px;
   font-size: calc(24px * var(--fs, 1));
 }
-.m2 b {
+.m2 .socle {
   padding: 8px 0 20px;
 }
-.m3 b {
+.m3 .socle {
   padding: 4px 0 10px;
 }
 .marche small {
@@ -114,4 +124,27 @@ p.vide {
   margin-top: 4px;
   overflow: hidden;
   line-height: 1.3;
+}
+
+/* Ce qui m'a marqué. */
+.avec-dessin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.avec-dessin svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.btn.wide.avec-dessin {
+  display: flex;
+  margin: 14px 0;
+}
+.ressenti {
+  margin: 14px 0;
+}
+.ressenti .chips {
+  margin: 6px 0 10px;
 }

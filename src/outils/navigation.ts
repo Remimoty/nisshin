@@ -80,6 +80,11 @@ export function ouvrirCourbe(tuile: string) {
   navigation.changer({ page: tuile, etape: null, courbe: true, venuDe: { page: lieu().page, hauteur: scrollY } });
   enHaut();
 }
+/** Passe à une tuile voisine. Des courbes on reste dans les courbes, et Retour ramène toujours là d'où l'on venait. */
+export function glisserVers(tuile: string) {
+  navigation.changer({ page: tuile, etape: null });
+  enHaut();
+}
 /** Le bouton Retour : la page d'où l'on vient, là où on l'avait laissée. */
 export function reculer() {
   const { venuDe } = lieu();

@@ -46,6 +46,9 @@ export interface Oeuvre {
   note?: number;
   /** Sa place dans le top 5 de son rayon. */
   top?: number;
+  /** Ce qui m'a marqué : des noms de ressentis séparés par des virgules, et quelques mots. */
+  emo?: string;
+  avis?: string;
 }
 export interface Habitude {
   id: string;

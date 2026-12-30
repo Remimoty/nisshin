@@ -471,6 +471,18 @@ function faireUnZip(fichiers) {
     await page.click('[aria-label="Mon top 5"]');
     await page.locator('.m1:has-text("Le Bon")').waitFor();
     await page.locator('.m2:has-text("Dune")').waitFor();
+    // Une marche se remplit aussi depuis le podium ; Retour quitte la liste, pas le podium.
+    await page.click(".m3 .vide");
+    await page.evaluate(() => document.getElementById("back").click());
+    await page.click(".m3 .socle");
+    await page.fill('[aria-label="Chercher un titre"]', "dun");
+    await page.click('.card .vu:has-text("Dune")');
+    await page.locator('.m3:has-text("Dune")').waitFor();
+    // Ce qui m'a marqué, dans la fiche seulement.
+    await page.click('.m3 [aria-label="Dune"]');
+    await page.click('text="Ce qui m\'a marqué"');
+    await page.click('.ressenti .chip:has-text("Frissons")');
+    await page.fill('[aria-label="Mon avis"]', "Le désert.");
     await page.click('.card >> text="Fermer"');
     // Repartir vers Letterboxd : un titre avec une virgule reste entier.
     await page.click('[aria-label="Remplir avec Letterboxd"]');
@@ -570,6 +582,7 @@ function faireUnZip(fichiers) {
     assert.equal(await page.locator(".accrochee").count(), 0);
     assert.ok((await page.locator(".mur button").count()) >= 1);
     const { lib } = await garde(page);
+    assert.deepEqual([lib[0].top, lib[0].emo, lib[0].avis], [3, "frissons", "Le désert."]);
     assert.deepEqual(
       lib.map(o => o.title),
       ["Dune", "Le Bon, la Brute", "Ran", "Lost : Les Disparus"],
@@ -761,7 +774,21 @@ function faireUnZip(fichiers) {
     await page.locator("text=Ce qui va ensemble").waitFor();
     await page.locator(".cartes .panel").nth(4).click();
     await page.locator("svg.stats").first().waitFor();
-    // Retour ramène aux tendances, pas aux tuiles.
+    // Glisser vers une autre courbe, puis Retour : aux tendances, pas aux tuiles.
+    const titreDeLaCourbe = await page.locator("h1").innerText();
+    await page
+      .locator("svg.stats")
+      .first()
+      .evaluate(e => {
+        const toucher = (type, liste, x) =>
+          e.dispatchEvent(
+            Object.assign(new Event(type, { bubbles: true }), { [liste]: [{ clientX: x, clientY: 300 }] }),
+          );
+        toucher("touchstart", "touches", 80);
+        toucher("touchend", "changedTouches", 260);
+      });
+    assert.notEqual(await page.locator("h1").innerText(), titreDeLaCourbe);
+    await page.locator("svg.stats").first().waitFor();
     await page.click("#back");
     await page.locator('.segment .on:text-is("Tendances")').waitFor();
     // Glisser change de mois.

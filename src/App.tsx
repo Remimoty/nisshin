@@ -17,8 +17,8 @@ import {
   CALENDRIER,
   CERCLE,
   HABITUDES,
+  glisserVers,
   lieu,
-  ouvrir,
   RACONTE,
   rang,
   REGLAGES,
@@ -143,7 +143,7 @@ function finDuGlissement(e: TouchEvent) {
   const voisine = place + (dx < 0 ? 1 : -1);
   if (!tuiles[voisine]) return;
   if (etape != null && voisine < etapesDe(journal()).length) allerAEtape(voisine);
-  else ouvrir(tuiles[voisine].nom);
+  else glisserVers(tuiles[voisine].nom);
 }
 
 /** Un son, et des grains, de l'encre ou des gouttes jaillissent sous le doigt. L'orbe a déjà sa propre réaction. */
