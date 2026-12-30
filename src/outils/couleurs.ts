@@ -77,3 +77,14 @@ export function couleurDHabitude(j: Journal, { id }: Habitude) {
   const place = (j.hab ?? []).findIndex(h => h.id == id);
   return couleurDeTuile(j, TUILES[(place + TUILES.length) % TUILES.length].nom);
 }
+
+/** Des couleurs qui ne se confondent pas d'une voisine à l'autre. */
+const VOISINES = ["#5b7fd6", "#2a9d8f", "#ee5a3f", "#c9973f", "#3fa9c9", "#8b6fc0", "#d0607e", "#7d9a4f"];
+/** La couleur d'une chose d'après son rang : celles de la palette choisie, ou des nuances de la couleur unique. */
+export function couleurDeRang(j: Journal, rang: number) {
+  const unique = couleurUnique(j),
+    couleurs = paletteActive(j) ?? VOISINES;
+  return unique
+    ? `color-mix(in srgb, ${unique} ${100 - (rang % 6) * 14}%, var(--bg))`
+    : couleurs[rang % couleurs.length];
+}

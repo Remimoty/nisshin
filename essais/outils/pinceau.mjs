@@ -6,7 +6,9 @@ const dossier = process.argv[2],
     readFileSync("src/donnees/adages.txt", "utf8")
       .trim()
       .split("\n")
-      .flatMap(ligne => [...ligne.split("|")[2].replace("/", "")]),
+      .flatMap(ligne => [...ligne.split("|")[2].replace("/", "")])
+      // Les douze animaux, pour « Ciel et nombres ».
+      .concat([..."子丑寅卯辰巳午未申酉戌亥"]),
   ),
   traits = {};
 for (const fichier of ["graphicsJa.txt", "graphicsJaKana.txt"])

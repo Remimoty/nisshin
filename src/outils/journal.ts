@@ -107,6 +107,24 @@ export interface Depense {
   c: string;
   /** Vient du relevé de la banque. */
   r?: boolean;
+  /** C'est une rentrée d'argent. */
+  g?: boolean;
+}
+/** Ce qui revient tous les mois, du mois « depuis » au mois « fin » : voir outils/budget.ts. */
+export interface Fixe {
+  id: string;
+  x: string;
+  n: number;
+  c: string;
+  g?: boolean;
+  jour: number;
+  depuis: string;
+  fin?: string;
+}
+export interface Enveloppe {
+  nom: string;
+  max: number;
+  ico?: string;
 }
 /** Tout l'onglet Planner : voir outils/planner.ts. */
 export interface Planner {
@@ -123,7 +141,8 @@ export interface Planner {
   ne?: { j: string; h?: string; v?: string; la?: number; lo?: number; f?: string };
   /** Ce qu'on ne veut pas voir dans « Ciel et nombres ». */
   sans?: string[];
-  env?: { nom: string; max: number }[];
+  env?: Enveloppe[];
+  fixes?: Fixe[];
   ops?: Depense[];
 }
 export interface Ville {

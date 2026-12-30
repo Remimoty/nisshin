@@ -1,18 +1,27 @@
-import { useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent, type CSSProperties } from "react";
 import { Bouton, BoutonIcone, Choix, Message, teinte } from "../../composants/Base";
-import { Dessin } from "../../composants/Picto";
-import { Saisie } from "../../composants/Saisie";
+import { Camembert } from "../../composants/Camembert";
+import { Dessin, Picto } from "../../composants/Picto";
 import { Volet } from "../../composants/Volet";
-import { aujourdhui, jourEtMois, nomDuMois } from "../../outils/dates";
-import { useJournal, type Depense, type Planner } from "../../outils/journal";
+import { avanceeDuMois, bilanDu, moisVoisin, somme, trier, type Operation, type Tri } from "../../outils/budget";
+import { couleurDeRang } from "../../outils/couleurs";
+import { aujourdhui, jourEtMois, moisDe, nomDuMois } from "../../outils/dates";
+import { useJournal, type Planner } from "../../outils/journal";
 import { frEn, langue, tr } from "../../outils/langue";
+import { useGarde } from "../../outils/magasin";
 import { nouvelIdentifiant, planifier } from "../../outils/planner";
-import { decoder, lireLeReleve, lireMontant, type Releve } from "../../outils/releve";
+import { decoder, lireLeReleve, pictoDEnveloppe, type Releve } from "../../outils/releve";
+import { Enveloppes, UneOperation, Verifier } from "./BudgetFiches";
 import { EnTeteDePartie } from "./Planner";
 
 const COULEUR = "#c9973f",
   /** Pour commencer ; chacun change les noms et les montants. */
-  EXEMPLES = ["Courses", "Sorties", "Voyage", "Imprévus"];
+  EXEMPLES = ["Courses", "Sorties", "Voyage", "Imprévus"],
+  TRIS: [Tri, string, [string, string]][] = [
+    ["date", "Date", ["Du plus récent", "Du plus ancien"]],
+    ["montant", "Montant", ["Du plus grand", "Du plus petit"]],
+    ["nom", "Nom", ["De A à Z", "De Z à A"]],
+  ];
 
 export const enEuros = (n: number) =>
   n.toLocaleString(langue(), {
@@ -20,29 +29,25 @@ export const enEuros = (n: number) =>
     currency: "EUR",
     minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
   });
-
-const duMois = (p: Planner, mois: string) => (p.ops ?? []).filter(o => o.j.startsWith(mois)),
-  // En centimes : 0,1 + 0,2 ne tombe pas juste.
-  somme = (ops: Depense[]) => ops.reduce((s, o) => s + Math.round(o.n * 100), 0) / 100,
-  prevu = (p: Planner) => (p.env ?? []).reduce((s, e) => s + e.max, 0);
-export const resteDuMois = (p: Planner, mois: string) => Math.round((prevu(p) - somme(duMois(p, mois))) * 100) / 100;
-
-const voisin = (mois: string, pas: number) => {
-  const [a, m] = mois.split("-").map(Number);
-  return new Date(Date.UTC(a, m - 1 + pas, 1)).toISOString().slice(0, 7);
-};
+const rond = (n: number) => enEuros(Math.round(n)),
+  part = (n: number, sur: number) => (sur ? Math.round((n / sur) * 100) + " %" : "");
 
 /** Des enveloppes par mois, et ce qu'on y a pris. Tout se note à la main ; le relevé de la banque est en option. */
 export function Budget() {
-  const p = useJournal().plan ?? {},
-    ceMois = aujourdhui().slice(0, 7),
+  const j = useJournal(),
+    p = j.plan ?? {},
+    ceMois = moisDe(aujourdhui()),
     [mois, setMois] = useState(ceMois),
+    /** L'enveloppe regardée ; null : toutes. */
+    [une, setUne] = useState<string | null>(null),
+    [filtres, setFiltres] = useState(false),
+    [vue, setVue] = useGarde("tri du budget", { tri: "date" as Tri, inverse: false, fixes: false }),
     [releve, setReleve] = useState<Releve | null>(null),
     [message, setMessage] = useState(""),
-    [volet, setVolet] = useState<"env" | Depense | null>(null),
+    [volet, setVolet] = useState<"env" | Operation | null>(null),
     enveloppes = p.env ?? [],
-    ops = duMois(p, mois),
-    reste = resteDuMois(p, mois),
+    { ops, recu, depense, base, reste } = bilanDu(p, mois),
+    noms = enveloppes.map(e => e.nom),
     fermer = () => setVolet(null);
 
   const importer = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -67,15 +72,17 @@ export function Budget() {
     return (
       <Verifier
         releve={releve}
-        noms={enveloppes.map(e => e.nom)}
+        noms={noms}
         fermer={() => setReleve(null)}
         garder={lignes => {
           planifier(p => void (p.ops ??= []).push(...lignes));
           setMois(
-            lignes
-              .map(o => o.j.slice(0, 7))
-              .sort()
-              .at(-1)!,
+            moisDe(
+              lignes
+                .map(o => o.j)
+                .sort()
+                .at(-1)!,
+            ),
           );
           setReleve(null);
         }}
@@ -87,62 +94,177 @@ export function Budget() {
         <EnTeteDePartie titre="Budget" />
         <div className="g panel">
           <h3>{tr("Combien par mois ?")}</h3>
-          <Enveloppes depart={EXEMPLES.map(nom => ({ nom: tr(nom), max: 0 }))} fermer={() => {}} />
+          <Enveloppes depart={EXEMPLES.map(nom => ({ nom: tr(nom), max: 0 }))} />
         </div>
       </>
     );
+
+  const depenses = ops.filter(o => !o.g),
+    orphelines = depenses.filter(o => !noms.includes(o.c)),
+    /** Chaque enveloppe, puis ce qui n'en a pas : son dessin, sa couleur, et ce qu'on y a pris. */
+    parts = [
+      ...enveloppes.map((e, i) => ({
+        ...{ nom: e.nom, titre: e.nom, max: e.max, ico: pictoDEnveloppe(e), couleur: couleurDeRang(j, i) },
+        pris: somme(depenses.filter(o => o.c == e.nom)),
+      })),
+      ...(orphelines.length
+        ? [
+            {
+              ...{ nom: "", titre: tr("Sans enveloppe"), max: 0, ico: "argent", couleur: "#8a9bb0" },
+              pris: somme(orphelines),
+            },
+          ]
+        : []),
+    ],
+    partDe = (o: Operation) => parts.find(x => x.nom == (noms.includes(o.c) ? o.c : "")),
+    regardee = parts.find(x => x.nom == une),
+    basculer = (nom: string) => setUne(une == nom ? null : nom),
+    visibles = trier(
+      ops.filter(o => (!regardee || (!o.g && partDe(o) == regardee)) && (!vue.fixes || o.fixe)),
+      vue.tri,
+      vue.inverse,
+    ),
+    sens = TRIS.find(([cle]) => cle == vue.tri)![2][+vue.inverse],
+    repere = avanceeDuMois(mois);
   return (
     <>
       <EnTeteDePartie titre="Budget">
+        <Dessin nom={tr("Filtrer et trier")} picto="filtres" actif={filtres} onClick={() => setFiltres(!filtres)}>
+          {(regardee || vue.fixes) && <i>{+!!regardee + +vue.fixes}</i>}
+        </Dessin>
         <Dessin nom={tr("Régler mes enveloppes")} picto="ecrire" onClick={() => setVolet("env")} />
       </EnTeteDePartie>
-      <div className="g panel entre-deux">
-        <BoutonIcone icone="Retour" nom={tr("Mois précédent")} onClick={() => setMois(voisin(mois, -1))} />
-        <div>
-          <b>{enEuros(Math.abs(reste))}</b>
-          <small>
-            {reste >= 0
-              ? frEn(`restent sur ${enEuros(prevu(p))}`, `left of ${enEuros(prevu(p))}`)
-              : frEn(`de plus que les ${enEuros(prevu(p))} prévus`, `over the planned ${enEuros(prevu(p))}`)}
-          </small>
-          <small>{nomDuMois(mois)}</small>
+      {filtres && (
+        <div className="g panel">
+          <span className="lab">{tr("Trier par")}</span>
+          <div className="tri">
+            <Choix
+              options={TRIS.map(([cle, nom]) => [cle, tr(nom)] as const)}
+              valeur={vue.tri}
+              choisir={tri => setVue({ ...vue, tri, inverse: false })}
+            />
+            <Dessin
+              nom={tr(sens)}
+              picto={vue.inverse == (vue.tri == "nom") ? "descend" : "monte"}
+              onClick={() => setVue({ ...vue, inverse: !vue.inverse })}
+            />
+          </div>
+          <span className="lab">{tr("Montrer")}</span>
+          <div className="chips">
+            <Bouton classe="chip" actif={vue.fixes} onClick={() => setVue({ ...vue, fixes: !vue.fixes })}>
+              {tr("Tous les mois")}
+            </Bouton>
+            {parts.map(x => (
+              <Bouton
+                key={x.nom}
+                classe="chip"
+                actif={une == x.nom}
+                style={teinte(x.couleur)}
+                onClick={() => basculer(x.nom)}
+              >
+                {x.titre}
+              </Bouton>
+            ))}
+          </div>
         </div>
-        <BoutonIcone
-          icone="Avancer"
-          nom={tr("Mois suivant")}
-          disabled={mois >= ceMois}
-          onClick={() => setMois(voisin(mois, 1))}
+      )}
+      <div className="g panel">
+        <div className="entre">
+          <BoutonIcone icone="Retour" nom={tr("Mois précédent")} onClick={() => setMois(moisVoisin(mois, -1))} />
+          <span>{nomDuMois(mois)}</span>
+          <BoutonIcone
+            icone="Avancer"
+            nom={tr("Mois suivant")}
+            disabled={mois >= ceMois}
+            onClick={() => setMois(moisVoisin(mois, 1))}
+          />
+        </div>
+        <Camembert
+          parts={parts.map(x => ({ cle: x.nom, nom: x.titre, valeur: x.pris, couleur: x.couleur }))}
+          choisie={regardee ? une : null}
+          choisir={basculer}
+          titre={regardee ? part(regardee.pris, depense) || "0 %" : part(depense, base) || "0 %"}
+          texte={regardee ? regardee.titre : tr(recu ? "de ce que tu as reçu" : "de ce que tu as prévu")}
+          valeur={enEuros(regardee ? regardee.pris : depense)}
+        />
+        <div className="legende-du-budget">
+          {parts.map(x => (
+            <button
+              key={x.nom}
+              type="button"
+              aria-pressed={une == x.nom}
+              className={regardee && regardee != x ? "eteinte" : ""}
+              style={teinte(x.couleur)}
+              onClick={() => basculer(x.nom)}
+            >
+              <Picto nom={x.ico} />
+              <span>{x.titre}</span>
+              <b>{part(x.pris, depense) || "0 %"}</b>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="trois-chiffres">
+        <Chiffre nom={recu ? "Reçu" : "Prévu"} valeur={rond(base)} dessous={tr("ce mois-ci")} couleur="#2a9d8f" />
+        <Chiffre nom="Dépensé" valeur={rond(depense)} dessous={part(depense, base)} couleur="#ee5a3f" />
+        <Chiffre
+          nom={reste < 0 ? "En trop" : "Reste"}
+          valeur={rond(Math.abs(reste))}
+          dessous={part(Math.abs(reste), base)}
+          couleur={COULEUR}
         />
       </div>
       <Bouton
         classe="btn wide"
-        onClick={() => setVolet({ id: nouvelIdentifiant(), j: aujourdhui(), x: "", n: 0, c: enveloppes[0].nom })}
+        onClick={() =>
+          setVolet({
+            ...{ id: nouvelIdentifiant(), x: "", n: 0, c: une || noms[0] },
+            j: mois == ceMois ? aujourdhui() : mois + "-01",
+          })
+        }
       >
-        {tr("Noter une dépense")}
+        {tr("Noter une dépense ou une rentrée")}
       </Bouton>
       <div className="g panel enveloppes">
         <h3>{tr("Mes enveloppes")}</h3>
-        {enveloppes.map(({ nom, max }) => (
-          <Enveloppe key={nom} nom={nom} max={max} pris={somme(ops.filter(o => o.c == nom))} />
+        {mois == ceMois && <small>{tr("Le trait : où en est le mois.")}</small>}
+        {parts.map(x => (
+          <div key={x.nom} style={teinte(x.couleur)}>
+            <span>
+              <Picto nom={x.ico} />
+              {x.titre}
+              <small>{enEuros(x.pris) + (x.max ? frEn(" sur ", " of ") + enEuros(x.max) : "")}</small>
+            </span>
+            {x.max > 0 && (
+              <div className={"jauge" + (x.pris > x.max ? " depasse" : "")}>
+                <i style={{ width: Math.min(100, (x.pris / x.max) * 100) + "%" }} />
+                {mois == ceMois && <u style={{ left: repere * 100 + "%" } as CSSProperties} />}
+              </div>
+            )}
+          </div>
         ))}
-        {ops.some(o => !enveloppes.some(e => e.nom == o.c)) && (
-          <Enveloppe nom={tr("Sans enveloppe")} pris={somme(ops.filter(o => !enveloppes.some(e => e.nom == o.c)))} />
-        )}
       </div>
       {ops.length > 0 && (
         <div className="g panel lignes">
-          <h3>{tr("Les dépenses")}</h3>
-          {ops
-            .toSorted((a, b) => (a.j < b.j ? 1 : -1))
-            .map(o => (
+          <h3>
+            {regardee?.titre ?? tr("Les opérations")} <small>{tr(sens).toLowerCase()}</small>
+          </h3>
+          {visibles.map(o => {
+            const x = partDe(o);
+            return (
               <button key={o.id} type="button" onClick={() => setVolet(o)}>
+                <i style={teinte(o.g ? "#2a9d8f" : (x?.couleur ?? COULEUR))}>
+                  <Picto nom={o.g ? "monte" : (x?.ico ?? "argent")} />
+                </i>
                 <span>
                   {o.x}
-                  <small>{[jourEtMois(o.j), o.c].filter(Boolean).join(" · ")}</small>
+                  <small>{[jourEtMois(o.j), o.fixe && tr("tous les mois")].filter(Boolean).join(" · ")}</small>
                 </span>
-                <small>{enEuros(o.n)}</small>
+                <span className={"montant" + (o.g ? " plus" : "")}>{(o.g ? "+ " : "") + enEuros(o.n)}</span>
               </button>
-            ))}
+            );
+          })}
+          {!visibles.length && <p>{tr("Rien avec ces filtres.")}</p>}
         </div>
       )}
       <div className="g panel">
@@ -165,10 +287,10 @@ export function Budget() {
           {volet == "env" ? (
             <>
               <h3>{tr("Mes enveloppes")}</h3>
-              <Enveloppes depart={enveloppes} fermer={fermer} avecFermer />
+              <Enveloppes depart={enveloppes} fermer={fermer} />
             </>
           ) : (
-            <UneDepense depart={volet} noms={enveloppes.map(e => e.nom)} fermer={fermer} />
+            <UneOperation depart={volet} noms={noms} fermer={fermer} />
           )}
         </Volet>
       )}
@@ -176,201 +298,22 @@ export function Budget() {
   );
 }
 
-const Enveloppe = ({ nom, max, pris }: { nom: string; max?: number; pris: number }) => (
-  <div>
-    <span>
-      {nom}
-      <small>{enEuros(pris) + (max ? frEn(" sur ", " of ") + enEuros(max) : "")}</small>
-    </span>
-    {!!max && <progress className={pris > max ? "depasse" : ""} max={max} value={Math.min(pris, max)} />}
+const Chiffre = ({
+  nom,
+  valeur,
+  dessous,
+  couleur,
+}: {
+  nom: string;
+  valeur: string;
+  dessous: string;
+  couleur: string;
+}) => (
+  <div className="g panel" style={teinte(couleur)}>
+    <small>{tr(nom)}</small>
+    <b>{valeur}</b>
+    <small>{dessous}</small>
   </div>
 );
 
-/** Le nom et le montant de chaque enveloppe. Renommer emmène les dépenses déjà notées. */
-function Enveloppes({
-  depart,
-  fermer,
-  avecFermer,
-}: {
-  depart: { nom: string; max: number }[];
-  fermer: () => void;
-  avecFermer?: boolean;
-}) {
-  const [liste, setListe] = useState(depart.map(e => ({ ...e, avant: e.nom }))),
-    changer = (i: number, partie: Partial<(typeof liste)[0]>) =>
-      setListe(liste.map((e, k) => (k == i ? { ...e, ...partie } : e))),
-    // Un nom vide ou un doublon ne compte pas.
-    bonnes = liste
-      .map(e => ({ ...e, nom: e.nom.trim() }))
-      .filter((e, i, toutes) => e.nom && toutes.findIndex(x => x.nom == e.nom) == i);
-  const enregistrer = () => {
-    planifier(p => {
-      const nouveaux = new Map(bonnes.filter(e => e.avant).map(e => [e.avant, e.nom]));
-      for (const o of p.ops ?? []) o.c = nouveaux.get(o.c) ?? o.c;
-      p.env = bonnes.filter(e => avecFermer || e.max > 0).map(({ nom, max }) => ({ nom, max }));
-    });
-    fermer();
-  };
-  return (
-    <div className="reglage-des-enveloppes">
-      {liste.map((e, i) => (
-        <div key={i}>
-          <Saisie
-            valeur={e.nom}
-            saisir={nom => changer(i, { nom })}
-            placeholder={tr("Nom")}
-            aria-label={tr("Nom de l'enveloppe")}
-          />
-          <Saisie
-            inputMode="decimal"
-            valeur={e.max || ""}
-            saisir={x => changer(i, { max: Math.abs(lireMontant(x) ?? 0) })}
-            placeholder="0 €"
-            aria-label={tr("Montant par mois")}
-          />
-          <Bouton classe="chip" aria-label={tr("Enlever")} onClick={() => setListe(liste.filter((_, k) => k != i))}>
-            ×
-          </Bouton>
-        </div>
-      ))}
-      <Bouton classe="chip" onClick={() => setListe([...liste, { nom: "", max: 0, avant: "" }])}>
-        {tr("+ Une enveloppe")}
-      </Bouton>
-      <div className="chips fin">
-        <Bouton disabled={!bonnes.some(e => e.max > 0)} onClick={enregistrer}>
-          {tr("Enregistrer")}
-        </Bouton>
-        {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
-        {avecFermer && (
-          <Bouton id="back" onClick={fermer}>
-            {tr("Fermer")}
-          </Bouton>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function UneDepense({ depart, noms, fermer }: { depart: Depense; noms: string[]; fermer: () => void }) {
-  const [o, setO] = useState(depart),
-    connue = !!depart.n;
-  const enregistrer = () => {
-    const propre = { ...o, x: o.x.trim() || o.c || tr("Dépense") };
-    planifier(p => {
-      const ops = (p.ops ??= []),
-        place = ops.findIndex(x => x.id == o.id);
-      if (place < 0) ops.push(propre);
-      else ops[place] = propre;
-    });
-    fermer();
-  };
-  return (
-    <>
-      <h3>{tr("Une dépense")}</h3>
-      <div className="deux-dates">
-        <label>
-          <span className="lab">{tr("Combien")}</span>
-          <Saisie
-            inputMode="decimal"
-            valeur={o.n || ""}
-            saisir={x => setO({ ...o, n: Math.abs(lireMontant(x) ?? 0) })}
-            placeholder="12"
-          />
-        </label>
-        <label>
-          <span className="lab">{tr("Quand")}</span>
-          <input
-            type="date"
-            value={o.j}
-            max={aujourdhui()}
-            onChange={e => e.target.value && setO({ ...o, j: e.target.value })}
-          />
-        </label>
-      </div>
-      <label className="question">
-        <span className="lab">{tr("Quoi (facultatif)")}</span>
-        <Saisie valeur={o.x} saisir={x => setO({ ...o, x })} placeholder={tr("Café")} />
-      </label>
-      <Choix options={noms.map(n => [n, n] as const)} valeur={o.c} choisir={c => setO({ ...o, c })} />
-      <div className="chips fin">
-        <Bouton disabled={!o.n} onClick={enregistrer}>
-          {tr("Noter")}
-        </Bouton>
-        {connue && (
-          <Bouton
-            onClick={() => {
-              planifier(p => void (p.ops = p.ops?.filter(x => x.id != o.id)));
-              fermer();
-            }}
-          >
-            {tr("Supprimer")}
-          </Bouton>
-        )}
-        <Bouton id="back" onClick={fermer}>
-          {tr("Fermer")}
-        </Bouton>
-      </div>
-    </>
-  );
-}
-
-/** Avant d'entrer dans le budget, chaque ligne du relevé se corrige d'un toucher. */
-function Verifier({
-  releve,
-  noms,
-  fermer,
-  garder,
-}: {
-  releve: Releve;
-  noms: string[];
-  fermer: () => void;
-  garder: (lignes: Depense[]) => void;
-}) {
-  const [lignes, setLignes] = useState(releve.lignes),
-    choix = [...noms, ""];
-  return (
-    <>
-      <EnTeteDePartie titre="Mon relevé" retour={fermer} />
-      <div className="g panel lignes">
-        <small>{tr("Touche l'enveloppe si je me suis trompé. La croix laisse la ligne de côté.")}</small>
-        {releve.deja > 0 && (
-          <small>
-            {frEn(
-              `${releve.deja} ligne${releve.deja > 1 ? "s" : ""} déjà dans ton budget, laissée${releve.deja > 1 ? "s" : ""} de côté.`,
-              `${releve.deja} line${releve.deja > 1 ? "s" : ""} already in your budget, left out.`,
-            )}
-          </small>
-        )}
-        {lignes.map(o => (
-          <div key={o.id}>
-            <span>
-              {o.x}
-              <small>{jourEtMois(o.j) + " · " + enEuros(o.n)}</small>
-            </span>
-            <Bouton
-              classe="chip"
-              actif={!!o.c}
-              onClick={() =>
-                setLignes(
-                  lignes.map(l => (l.id == o.id ? { ...l, c: choix[(choix.indexOf(l.c) + 1) % choix.length] } : l)),
-                )
-              }
-            >
-              {o.c || tr("Sans enveloppe")}
-            </Bouton>
-            <Bouton
-              classe="chip"
-              aria-label={tr("Laisser de côté")}
-              onClick={() => setLignes(lignes.filter(l => l.id != o.id))}
-            >
-              ×
-            </Bouton>
-          </div>
-        ))}
-      </div>
-      <Bouton classe="btn wide" disabled={!lignes.length} onClick={() => garder(lignes)}>
-        {tr("Ajouter à mon budget")}
-      </Bouton>
-    </>
-  );
-}
+export const resteDuMois = (p: Planner, mois: string) => bilanDu(p, mois).reste;
