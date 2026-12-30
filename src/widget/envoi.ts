@@ -10,6 +10,7 @@ import { etapesDe } from "../outils/panneaux";
 import { photographier } from "../outils/photographier";
 import { telephone } from "../outils/telephone";
 import { anneau, decor } from "./dessin";
+import { embleme } from "./embleme";
 
 /* Le widget de l'écran d'accueil (Android). Tout le monde peut le voir : on n'y met que l'avancement de la journée et le
    mot du jour, jamais ce qui est écrit dans le journal. */
@@ -49,7 +50,10 @@ async function preparer(j: Journal) {
     mouvement = (j.mouv || "organique") as Mouvement,
     couleurs = teintes(j),
     { quantite, taille } = lireFinesse(),
-    dessiner = (part: number) => photographier(anneau({ mouvement, part, quantite, taille, ...couleurs })),
+    dessiner = (part: number) =>
+      photographier(
+        anneau({ mouvement, part, quantite, taille, embleme: embleme(j, part >= 1, couleurs), ...couleurs }),
+      ),
     etat = (n: number) =>
       n && n == etapes.length
         ? frEn("Journée bouclée", "Day complete")

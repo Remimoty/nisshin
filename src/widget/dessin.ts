@@ -17,22 +17,27 @@ interface Demande extends Teintes {
   part: number;
   quantite: number;
   taille: number;
+  /** Emblème à mettre au centre, à la place du soleil. */
+  embleme?: string;
 }
 
 /** Même à zéro, un premier trait invite à continuer. */
 const AMORCE = 0.05;
 
-type Dessin = (d: Demande, k: number) => string;
+/** L'anneau, puis le soleil en son centre. */
+type Dessin = (d: Demande, k: number) => [anneau: string, soleil: string];
 const ANNEAUX: Record<Mouvement, Dessin> = {
   /** L'ensō, brossé jusqu'où en est la journée ; le reste se devine. */
   encre({ encre, accent, taille }, k) {
     const traits = enso(taille)
       .map((d, i) => `<path d="${d}" stroke-width="${1.7 * taille}" opacity="${[0.95, 0.85, 0.7][i]}"/>`)
       .join("");
-    return `<mask id="fait" maskUnits="userSpaceOnUse" x="-130" y="-130" width="260" height="260"><path d="${arc(100, DEPART - 4, TOUR + 6)}"
+    return [
+      `<mask id="fait" maskUnits="userSpaceOnUse" x="-130" y="-130" width="260" height="260"><path d="${arc(100, DEPART - 4, TOUR + 6)}"
       pathLength="1" stroke-dasharray="${k} 3" fill="none" stroke="#fff" stroke-width="${46 * Math.max(1, taille)}"/></mask>
-      <g transform="scale(.8)" fill="none" stroke="${encre}" stroke-linecap="round"><g opacity=".13">${traits}</g><g mask="url(#fait)">${traits}</g></g>
-      <path d="${galet(37, 0.6, 3, 0.05)}" fill="${accent}"/>`;
+      <g transform="scale(.8)" fill="none" stroke="${encre}" stroke-linecap="round"><g opacity=".13">${traits}</g><g mask="url(#fait)">${traits}</g></g>`,
+      `<path d="${galet(37, 0.6, 3, 0.05)}" fill="${accent}"/>`,
+    ];
   },
   /** Des anneaux de grains qui s'allument l'un après l'autre. */
   jarvis({ encre, accent, quantite, taille }, k) {
@@ -60,7 +65,7 @@ const ANNEAUX: Record<Mouvement, Dessin> = {
     }
     const trait = (d: string, couleur: string, epais: number, opacite = 1) =>
       `<path d="${d}" fill="none" stroke="${couleur}" stroke-width="${epais * taille}" stroke-linecap="square" opacity="${opacite}"/>`;
-    return trait(eteints, encre, 1.7, 0.22) + trait(allumes, encre, 2.5) + trait(soleil, accent, 3.4);
+    return [trait(eteints, encre, 1.7, 0.22) + trait(allumes, encre, 2.5), trait(soleil, accent, 3.4)];
   },
   /** Un galet souple entouré d'un trait qui s'épaissit en avançant. */
   organique({ encre, accent, taille }, k) {
@@ -71,23 +76,30 @@ const ANNEAUX: Record<Mouvement, Dessin> = {
         r = 80 + 3 * Math.sin(3 * a);
       trait += `<circle cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r).toFixed(1)}" r="${(epais * (0.28 + 0.24 * (i / 120))).toFixed(1)}"/>`;
     }
-    return `<circle r="80" fill="none" stroke="${encre}" stroke-width="${epais * 0.5}" opacity=".12"/><g fill="${encre}">${trait}</g>
-      <path d="${galet(56, 1, 2, 0.09)}" fill="${accent}" opacity=".22"/><path d="${galet(47, 2, 4, 0.07)}" fill="${accent}" opacity=".35"/><path d="${galet(38, 0, 1, 0.05)}" fill="${accent}"/>`;
+    return [
+      `<circle r="80" fill="none" stroke="${encre}" stroke-width="${epais * 0.5}" opacity=".12"/><g fill="${encre}">${trait}</g>`,
+      `<path d="${galet(56, 1, 2, 0.09)}" fill="${accent}" opacity=".22"/><path d="${galet(47, 2, 4, 0.07)}" fill="${accent}" opacity=".35"/><path d="${galet(38, 0, 1, 0.05)}" fill="${accent}"/>`,
+    ];
   },
   /** Le logo. */
-  classique: ({ encre, accent }, k) =>
+  classique: ({ encre, accent }, k) => [
     `<g fill="none" stroke="${encre}" stroke-width="13" stroke-linecap="round"><circle r="82" opacity=".12"/>
-      <path pathLength="1" stroke-dasharray="${k} 3" d="M0-82A82 82 0 1 1-.1-82"/></g><circle r="46" fill="${accent}"/>`,
+      <path pathLength="1" stroke-dasharray="${k} 3" d="M0-82A82 82 0 1 1-.1-82"/></g>`,
+    `<circle r="46" fill="${accent}"/>`,
+  ],
 };
 
-/** L'anneau du jour. Journée bouclée : 日新 apparaît sur le soleil. */
+/** L'anneau du jour. Journée bouclée : 日新 apparaît sur le soleil, ou l'emblème s'éveille. */
 export function anneau(demande: Demande) {
-  const { mouvement, part, accent, surAccent } = demande,
+  const { mouvement, part, accent, surAccent, embleme } = demande,
+    [tour, soleil] = ANNEAUX[mouvement](demande, Math.max(AMORCE, part)),
     signature = TRAITS.map(d => `<path d="${d}"/>`).join("");
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-104 -104 208 208" width="480" height="480">` +
-    ANNEAUX[mouvement](demande, Math.max(AMORCE, part)) +
-    (part < 1
+    tour +
+    (embleme ?? soleil) +
+    // Un emblème a sa propre façon de dire que la journée est bouclée.
+    (part < 1 || embleme
       ? ""
       : `<circle r="38" fill="${accent}"/><g transform="translate(-30 -15) scale(.3)" fill="none" stroke="${surAccent}" stroke-width="7" stroke-linecap="round">${signature}</g>`) +
     "</svg>"

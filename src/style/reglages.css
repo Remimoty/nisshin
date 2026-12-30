@@ -146,18 +146,11 @@ summary > small {
   gap: 14px;
   padding-top: 36px;
 }
-.bienvenue > svg {
-  width: 116px;
-  height: 116px;
+.bienvenue > .embleme {
+  width: 150px;
+  height: 150px;
   margin: 0 auto;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.8;
-  stroke-linecap: round;
-}
-.bienvenue > svg circle {
-  fill: var(--sun);
-  stroke: none;
+  overflow: visible;
 }
 .bienvenue header {
   display: block;
@@ -407,7 +400,7 @@ summary > small {
   background: var(--sun);
   color: #fff;
 }
-.musique > .btn {
+.panel .musique > .btn {
   margin-top: 12px;
 }
 @media (max-width: 370px) {

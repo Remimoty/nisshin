@@ -9,7 +9,7 @@ const NOIR = "#15120f",
 const BAISSE = 25;
 
 /** Le rond rouge de Nisshin. Un chapeau tombe sur ses yeux, se relève, et l'anneau se peint autour. */
-export function Eveil({ t = FINI }: { t?: number }) {
+export function Eveil({ t = FINI, sansAnneau }: { t?: number; sansAnneau?: boolean }) {
   const id = useId(),
     rond = pose(entre(t, 0.05, 0.45)),
     chute = pose(entre(t, 0.55, 0.95)),
@@ -20,26 +20,28 @@ export function Eveil({ t = FINI }: { t?: number }) {
     // Le chapeau couvre la tête : ce qui est au-dessus de son bord disparaît dessous.
     haut = chute ? bord + 4 : -60;
   return (
-    <svg className="embleme" viewBox="-90 -90 180 180" aria-hidden="true">
-      <g transform="rotate(-107) scale(-.79 .79)" fill="none">
-        {t != FINI && (
-          <mask id={id + "a"} maskUnits="userSpaceOnUse" x="-130" y="-130" width="260" height="260">
-            <path
-              d={arc(100, DEPART - 4, TOUR + 6)}
-              pathLength={1}
-              stroke="#fff"
-              strokeWidth="46"
-              strokeLinecap="butt"
-              strokeDasharray={`${anneau} 2`}
-            />
-          </mask>
-        )}
-        <g mask={t == FINI ? undefined : `url(#${id}a)`} stroke="currentColor" strokeLinecap="round">
-          {enso(1).map((d, i) => (
-            <path key={i} d={d} strokeWidth={2.1 - i * 0.3} opacity={0.95 - i * 0.17} />
-          ))}
+    <svg className="embleme" viewBox={sansAnneau ? "-70 -68 140 140" : "-90 -90 180 180"} aria-hidden="true">
+      {!sansAnneau && (
+        <g transform="rotate(-107) scale(-.79 .79)" fill="none">
+          {t != FINI && (
+            <mask id={id + "a"} maskUnits="userSpaceOnUse" x="-130" y="-130" width="260" height="260">
+              <path
+                d={arc(100, DEPART - 4, TOUR + 6)}
+                pathLength={1}
+                stroke="#fff"
+                strokeWidth="46"
+                strokeLinecap="butt"
+                strokeDasharray={`${anneau} 2`}
+              />
+            </mask>
+          )}
+          <g mask={t == FINI ? undefined : `url(#${id}a)`} stroke="currentColor" strokeLinecap="round">
+            {enso(1).map((d, i) => (
+              <path key={i} d={d} strokeWidth={2.1 - i * 0.3} opacity={0.95 - i * 0.17} />
+            ))}
+          </g>
         </g>
-      </g>
+      )}
       <clipPath id={id + "t"}>
         <path d={`M-80 ${haut}H80V90H-80Z`} />
       </clipPath>
