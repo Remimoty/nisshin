@@ -63,16 +63,31 @@ personne, ici comme dans les messages d'enregistrement.
 
 ## Idées en attente
 
-Évoquées, pas décidées. Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
+Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée. Une ou deux par version, pas plus.
 
-- **À corriger un jour** : le journal entier est réenregistré à chaque lettre (sensible vers trois ans de données) ; un journal
-  illisible est mis de côté (`journalAbime`) sans que l'app le dise.
-- **D'abord** : jours de travail et jours libres, avec trois questions seulement les jours chargés.
-- **Vers mars** : proposer de cacher les questions jamais remplies ; un film d'une minute par saison, fait des photos du jour,
-  des bons moments, des tableaux à l'encre et de la musique de l'app.
-- **Quand il y aura de la matière** : atlas des rêves (ce qui revient, dessiné à l'encre) ; expériences sur soi (deux semaines
-  avec, deux semaines sans, et un verdict honnête) ; portrait de goûts d'après les top 5 et les ressentis.
-- **Petites** : capsule temporelle, thème de l'année, revue du dimanche guidée, carte postale d'un bon moment, export en texte.
-- **À étudier** : sommeil, pas et sport par Health Connect ; IA dans le téléphone pour ranger ce qui est dicté.
-- **Écartées, et pourquoi** : IA qui commente les journées (on écrirait pour elle), séries à ne pas casser, partage social,
-  mise en vente (données intimes, cadre légal lourd).
+**Décidées dans le principe, dans cet ordre**
+
+1. **Photo du jour plus grande** (le plus pressé : ce qui est pris avant restera petit). 800 pixels sur le grand côté, **sans
+   recadrer**, dans `base.ts`, sur le téléphone seulement. Vignette de 220 en plus, pour les cases et la copie Drive.
+2. **Jours de travail et jours libres** : une question le matin, devinée d'après l'agenda ; trois questions seulement les jours
+   chargés ; une petite flamme « j'ai de l'énergie » pour tout montrer quand même. Maquette d'abord.
+3. **Santé par Health Connect** : pas (Android 14 et plus les compte seul dès qu'une app a l'autorisation), sommeil et sport si
+   une montre les y envoie. Les heures debout n'y existent pas. À prouver sur un vrai téléphone, hors du Play Store.
+4. **IA dans le téléphone** (ML Kit GenAI, Gemini Nano) : gratuite, sans rien envoyer, seulement si `checkStatus` dit oui, sinon
+   le bouton n'existe pas. Elle lit environ 4 000 jetons : l'app cherche et calcule, l'IA rédige, et l'app montre les jours
+   utilisés. Elle ne parle que si on l'appelle. Français non garanti : faire d'abord un petit essai jetable.
+5. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
+   vertical, carré ou horizontal), un aperçu, et garder ou recommencer. Plusieurs photos d'une même période à l'écran.
+   Maquette appréciée : `essais/maquettes/film.tsx`. À faire quand une saison de photos existe.
+6. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide.
+
+**Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
+40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; expériences sur soi, par le
+calcul et sans IA ; capsule temporelle ; thème de l'année ; revue du dimanche ; carte postale ; carnets de voyage ; portrait de
+goûts ; export en texte.
+
+**Mises de côté** : la vitesse (journal réenregistré à chaque lettre, sensible vers trois ans) ; prévenir quand un journal
+illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
+
+**Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social (la carte postale
+suffit, même si l'app devient publique).
