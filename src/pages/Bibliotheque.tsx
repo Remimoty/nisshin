@@ -16,6 +16,7 @@ import { aFaire, Fiche, Note, noter } from "./Fiches";
 import { Finies } from "./Finies";
 import { Galerie } from "./Galerie";
 import { ChoixDuRang, Podium } from "./Podium";
+import { Ressenti } from "./Ressenti";
 import { A_COCHER, ACocher, EXPORTS, Importer, LESQUELS, PointsDeLetterboxd } from "./Remplir";
 
 const COULEUR = "#8a6d4b",
@@ -44,6 +45,8 @@ export function Bibliotheque() {
     [ouverte, setOuverte] = useState<number | null>(null),
     /** Place de l'œuvre tenue d'un appui long. */
     [tenue, setTenue] = useState<number | null>(null),
+    /** La marche du podium à remplir. */
+    [marche, setMarche] = useState<number | null>(null),
     { jour } = useNavigation(),
     /** Le petit volet ouvert depuis les dessins du haut. */
     [volet, setVolet] = useState<"import" | "liste" | "podium" | null>(null),
@@ -81,12 +84,16 @@ export function Bibliotheque() {
     fermer = () => {
       setOuverte(null);
       setTenue(null);
+      setMarche(null);
       setVolet(null);
       setAConfirmer(null);
     };
   return (
     <>
-      <EnTete page={BIBLIOTHEQUE} retour={tableau?.fermer ?? (choisie || prise || volet ? fermer : undefined)} />
+      <EnTete
+        page={BIBLIOTHEQUE}
+        retour={tableau?.fermer ?? (marche ? () => setMarche(null) : choisie || prise || volet ? fermer : undefined)}
+      />
       <div className="rayons">
         <Choix
           options={TYPES.map(([t, nom]) => [t, tr(nom)] as const)}
@@ -188,6 +195,8 @@ export function Bibliotheque() {
           {volet == "podium" && (
             <Podium
               rangees={duType}
+              rang={marche}
+              choisir={setMarche}
               ouvrir={place => {
                 setVolet(null);
                 setOuverte(place);
@@ -195,7 +204,11 @@ export function Bibliotheque() {
             />
           )}
           <div className="chips fin">
-            <Bouton onClick={fermer}>{volet == "podium" ? tr("Fermer") : frEn("Valider", "Done")}</Bouton>
+            {marche ? (
+              <Bouton onClick={() => setMarche(null)}>{tr("Retour")}</Bouton>
+            ) : (
+              <Bouton onClick={fermer}>{volet == "podium" ? tr("Fermer") : frEn("Valider", "Done")}</Bouton>
+            )}
           </div>
         </Volet>
       )}
@@ -247,6 +260,7 @@ export function Bibliotheque() {
             <>
               <ChoixDuRang oeuvre={choisie} place={ouverte!} />
               <Note oeuvre={choisie} place={ouverte!} />
+              <Ressenti key={ouverte} oeuvre={choisie} place={ouverte!} />
             </>
           )}
           <div className="chips">

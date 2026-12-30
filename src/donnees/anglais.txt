@@ -959,10 +959,25 @@ Continuer sans verrou|Continue without a lock
 Tu pourras changer d'avis dans Réglages, Données, Protection.|You can change your mind in Settings, Data, Protection.
 Mon top 5|My top 5
 Dans mon top 5|In my top 5
-Pour y mettre un titre : reste appuyé dessus, ou ouvre sa fiche, puis choisis sa place.|To add a title: press and hold it, or open its page, then pick its place.
 rien ici pour l'instant. Ajoute un titre juste au-dessus.|nothing here yet. Add a title just above.
 Voir en liste|View as list
 Voir en grille|View as grid
 Renvoyer vers Letterboxd|Send back to Letterboxd
 Deux fichiers : tes films vus avec leurs notes, et ceux à voir. Donne-les ensuite à Letterboxd sur sa page d'import, et vérifie sa liste avant de valider.|Two files: your watched films with their ratings, and the ones to watch. Then give them to Letterboxd on its import page, and check its list before confirming.
 Page d'import|Import page
+Touche un + ou un numéro pour choisir le titre, une affiche pour ouvrir sa fiche.|Tap a + or a number to choose the title, a poster to open its page.
+Choisir le numéro|Choose number
+Retirer|Remove
+Chercher un titre|Search a title
+Ce qui m'a marqué|What struck me
+Une scène, une phrase, ton avis…|A scene, a line, your thoughts…
+Mon avis|My thoughts
+Émotion|Emotion
+Rire|Laughter
+Frissons|Chills
+Réflexion|Food for thought
+Émerveillement|Wonder
+Inspiration|Inspiration
+Claque|Blown away
+Apaisement|Calm
+À refaire|Again
