@@ -3,7 +3,7 @@ import { livreToutFrais, marquerLeLivreVu } from "../outils/livre";
 import { useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
-import { LIVRE, ouvrirPage, ouvrirReglage } from "../outils/navigation";
+import { LIVRE, allerVoir, ouvrirReglage } from "../outils/navigation";
 import { telephone, useTelephone } from "../outils/telephone";
 import { Bouton, teinte } from "./Base";
 import { Picto } from "./Picto";
@@ -50,7 +50,7 @@ export function LivreTermine() {
       onClick={() => {
         marquerLeLivreVu(frais.cle);
         setEdition(frais.cle);
-        ouvrirPage(LIVRE);
+        allerVoir(LIVRE);
       }}
     >
       <Picto nom="lecture" />

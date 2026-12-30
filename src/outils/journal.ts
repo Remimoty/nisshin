@@ -107,6 +107,24 @@ export interface Depense {
   c: string;
   /** Vient du relevé de la banque. */
   r?: boolean;
+  /** C'est une rentrée d'argent. */
+  g?: boolean;
+}
+/** Ce qui revient tous les mois, du mois « depuis » au mois « fin » : voir outils/budget.ts. */
+export interface Fixe {
+  id: string;
+  x: string;
+  n: number;
+  c: string;
+  g?: boolean;
+  jour: number;
+  depuis: string;
+  fin?: string;
+}
+export interface Enveloppe {
+  nom: string;
+  max: number;
+  ico?: string;
 }
 /** Tout l'onglet Planner : voir outils/planner.ts. */
 export interface Planner {
@@ -123,7 +141,8 @@ export interface Planner {
   ne?: { j: string; h?: string; v?: string; la?: number; lo?: number; f?: string };
   /** Ce qu'on ne veut pas voir dans « Ciel et nombres ». */
   sans?: string[];
-  env?: { nom: string; max: number }[];
+  env?: Enveloppe[];
+  fixes?: Fixe[];
   ops?: Depense[];
 }
 export interface Ville {
@@ -303,11 +322,33 @@ export const signalerUnChangement = () => apresEnregistrement();
 let memoirePleine = () => {};
 export const quandMemoirePleine = (fn: () => void) => (memoirePleine = fn);
 
+/** Le texte de chaque morceau déjà écrit. Une lettre tapée ne change qu'un jour : les autres se reprennent tels quels, ce qui
+ *  coûte dix fois moins au bout de trois ans. Le journal n'est jamais modifié sur place, donc un morceau gardé reste juste. */
+const dejaEcrits = new WeakMap<object, string>();
+function enTexte(x: object, profondeur = 0): string {
+  const garde = dejaEcrits.get(x);
+  if (garde) return garde;
+  const texte =
+    profondeur == 2 || Array.isArray(x)
+      ? JSON.stringify(x)
+      : "{" +
+        Object.entries(x)
+          .filter(([, v]) => v !== undefined)
+          .map(
+            ([cle, v]) =>
+              JSON.stringify(cle) + ":" + (v && typeof v == "object" ? enTexte(v, profondeur + 1) : JSON.stringify(v)),
+          )
+          .join(",") +
+        "}";
+  if (profondeur) dejaEcrits.set(x, texte);
+  return texte;
+}
+
 /** Remplace tout le journal, par exemple par une sauvegarde. */
 export function remplacer(nouveau: Journal) {
   magasin.ecrire(nouveau);
   try {
-    retenir(CLE, JSON.stringify(nouveau));
+    retenir(CLE, enTexte(nouveau));
   } catch {
     memoirePleine();
     return;

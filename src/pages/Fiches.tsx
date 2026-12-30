@@ -4,7 +4,7 @@ import { Curseur } from "../composants/Curseur";
 import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
-import { BIBLIOTHEQUE, ouvrir, useNavigation } from "../outils/navigation";
+import { allerVoir, BIBLIOTHEQUE, useNavigation } from "../outils/navigation";
 import { enVignette } from "../outils/vignette";
 
 /* La fiche d'une œuvre : où elle en est, sa note, son image. */
@@ -40,7 +40,7 @@ export function EnCours() {
           options={["Continué", "Pas aujourd'hui", "Terminé", "Arrêté"]}
         />
       ))}
-      <Bouton onClick={() => ouvrir(BIBLIOTHEQUE)}>{tr("Ouvrir la bibliothèque")}</Bouton>
+      <Bouton onClick={() => allerVoir(BIBLIOTHEQUE)}>{tr("Ouvrir la bibliothèque")}</Bouton>
     </div>
   );
 }

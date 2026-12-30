@@ -4,7 +4,7 @@ import { faite, faitesCetteSemaine, habitudesDe, noter, quantite } from "../outi
 import { useJournal, type Habitude, type Journal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
-import { HABITUDES, ouvrir, useNavigation } from "../outils/navigation";
+import { allerVoir, HABITUDES, useNavigation } from "../outils/navigation";
 import { Bouton, Icone, teinte } from "./Base";
 import { PastilleDeDecouverte } from "./PastilleDeDecouverte";
 import { PhotoDuJour } from "./PhotoDuJour";
@@ -49,7 +49,7 @@ function Rond({ habitude: h, jour }: { habitude: Habitude; jour: string }) {
 }
 
 const Titre = () => (
-  <button type="button" className="titre-lien" onClick={() => ouvrir(HABITUDES)}>
+  <button type="button" className="titre-lien" onClick={() => allerVoir(HABITUDES)}>
     <h3>{tr("Habitudes")}</h3>
     <Icone nom="Avancer" />
   </button>
@@ -128,7 +128,7 @@ export function BandeDHabitudes({ court }: { court?: boolean }) {
           </div>
         ))}
         <div>
-          <Bouton classe="rond-habitude" aria-label={tr("Nouvelle habitude")} onClick={() => ouvrir(HABITUDES)}>
+          <Bouton classe="rond-habitude" aria-label={tr("Nouvelle habitude")} onClick={() => allerVoir(HABITUDES)}>
             +
           </Bouton>
           <small>{tr("Ajouter")}</small>
@@ -173,7 +173,7 @@ export function HabitudesDuJour() {
       {habitudesDe(j, jour).length ? (
         <ListeDHabitudes jour={jour} />
       ) : (
-        <Bouton classe="chip" onClick={() => ouvrir(HABITUDES)}>
+        <Bouton classe="chip" onClick={() => allerVoir(HABITUDES)}>
           {tr("Choisir ma première habitude")}
         </Bouton>
       )}

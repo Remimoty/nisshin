@@ -477,7 +477,6 @@ Moins|Less
 Détails|Details
 Rouvrir la tuile|Reopen this tile
 Marquer comme terminée|Mark as done
-Précédent|Previous
 Suivant|Next
 Terminer|Finish
 Neutre|Neutral
@@ -1309,21 +1308,13 @@ Je donne sans compter les points.|I give without keeping score.
 Je suis de bonne compagnie, même en silence.|I am good company, even in silence.
 Ma naissance, et ce que je veux voir|My birth, and what I want to see
 Ce soir|Tonight
-Pour le plaisir : un miroir, pas une prédiction. Les textes sont écrits d'avance.|Just for fun: a mirror, not a prediction. The texts are written in advance.
-ajoute ton heure pour savoir|add your time of birth to find out
-il faut l'heure et la ville|needs the time and the city
 Ma naissance|My birth
 Heure (facultatif)|Time (optional)
 Ce que je veux voir|What I want to see
 Le ciel ce soir|Tonight's sky
-Thème du mois|Theme of the month
-Mon signe|My sign
-Signe lunaire|Moon sign
 Ascendant|Rising sign
 Animal japonais|Japanese animal
-Né l'année du|Year of the
 Chemin de vie|Life path
-Mon année|My year
 Nouvelle lune|New moon
 Premier croissant|Waxing crescent
 Premier quartier|First quarter
@@ -1401,7 +1392,6 @@ Mois suivant|Next month
 Noter une dépense|Add an expense
 Mes enveloppes|My envelopes
 Sans enveloppe|No envelope
-Les dépenses|Expenses
 Mon relevé de banque|My bank statement
 Mon relevé|My statement
 En option. Télécharge le fichier CSV sur le site de ta banque : l'app le lit ici, et rien ne quitte ton téléphone.|Optional. Download the CSV file from your bank's website: the app reads it here, and nothing leaves your phone.
@@ -1424,3 +1414,107 @@ Seul le nom cherché est envoyé. Données : |Only the name you search is sent. 
 Ensuite, la météo reçoit seulement la position arrondie de cette ville.|After that, the weather service only gets this city's rounded position.
 Ville de naissance, pour l'ascendant|Birthplace, for the rising sign
 Filtrer|Filter
+Ma carte du ciel|My birth chart
+Mes éléments|My elements
+Mes nombres|My numbers
+Mon animal japonais|My Japanese animal
+Touche un astre.|Tap a planet.
+pleine lune aujourd'hui|full moon today
+Pour le plaisir : un miroir, pas une prédiction. Les positions sont calculées, les textes sont écrits d'avance.|Just for fun: a mirror, not a prediction. The positions are calculated, the texts are written in advance.
+Ajoute ta ville de naissance pour voir ton ascendant.|Add your birthplace to see your rising sign.
+Ajoute ton heure et ta ville de naissance pour voir ton ascendant.|Add your time and place of birth to see your rising sign.
+Lune|Moon
+Mercure|Mercury
+Vénus|Venus
+Mars|Mars
+Jupiter|Jupiter
+Saturne|Saturn
+Qui tu es|Who you are
+Ce que tu ressens|What you feel
+Ce que les autres voient|What others see
+Ta façon de penser|How you think
+Ta façon d'aimer|How you love
+Ce qui te met en route|What gets you going
+Là où tu vois grand|Where you think big
+Ce qui te demande du temps|What takes you time
+en fonçant, sans attendre qu'on te le demande.|head first, without waiting to be asked.
+lentement, sûrement, avec tes mains.|slowly, surely, with your hands.
+en parlant, en testant, en changeant d'idée.|by talking, trying, changing your mind.
+en protégeant ce qui compte.|by protecting what matters.
+au grand jour, avec chaleur.|out in the open, with warmth.
+dans le détail, jusqu'à ce que ce soit juste.|in the details, until it is right.
+en cherchant l'équilibre, et la beauté.|by looking for balance, and beauty.
+à fond, ou pas du tout.|all the way, or not at all.
+en partant loin, pour voir.|by going far, just to see.
+avec patience, et un plan.|with patience, and a plan.
+à ta manière, pas comme les autres.|your own way, unlike the others.
+au feeling, les yeux à moitié dans un rêve.|by instinct, half in a dream.
+Feu|Fire
+Terre|Earth
+Air|Air
+Eau|Water
+Le feu domine : tu avances à l'élan. Pense à garder des braises pour demain.|Fire leads: you run on momentum. Keep some embers for tomorrow.
+La terre domine : tu avances pas à pas, et ce que tu bâtis tient.|Earth leads: you go step by step, and what you build lasts.
+L'air domine : tu avances par les idées et les rencontres. Choisis-en une, et pose-la.|Air leads: you move through ideas and encounters. Pick one, and set it down.
+L'eau domine : tu avances au ressenti. Ce que tu devines est souvent juste.|Water leads: you go by feeling. What you sense is often right.
+Le fil de toute une vie|The thread of a whole life
+Ce que ton prénom met en avant|What your name brings forward
+Ce qui te vient sans effort|What comes to you without effort
+L'humeur de ton année|The mood of your year
+L'humeur de ton mois|The mood of your month
+L'humeur du jour|The mood of the day
+Tu commences sans attendre l'accord des autres.|You start without waiting for others to agree.
+Tu écoutes, et tu fais tenir les gens ensemble.|You listen, and you hold people together.
+Tu t'exprimes, et tu montres ce que tu fais.|You express yourself, and show what you make.
+Tu poses les bases, avec patience.|You lay the foundations, patiently.
+Tu as besoin de mouvement et d'imprévu.|You need movement and the unexpected.
+Tu t'occupes des tiens avant toi.|You look after your own before yourself.
+Tu vas au fond des choses, souvent en solitaire.|You get to the bottom of things, often alone.
+Tu vises haut, et tu sais finir.|You aim high, and you know how to finish.
+Tu donnes ce que tu as appris.|You give what you have learned.
+Malin et prévoyant, il trouve toujours un passage.|Clever and careful, it always finds a way through.
+Lent et solide, il arrive où il voulait aller.|Slow and sturdy, it gets where it meant to go.
+Courageux, il préfère le risque à l'ennui.|Brave, it prefers risk to boredom.
+Doux et attentif, il évite les disputes inutiles.|Gentle and attentive, it avoids pointless quarrels.
+Ambitieux et généreux, il voit grand.|Ambitious and generous, it thinks big.
+Calme et profond, il observe avant de parler.|Calm and deep, it watches before speaking.
+Libre et vif, il a besoin d'espace.|Free and lively, it needs space.
+Paisible et créatif, il aime la beauté et les siens.|Peaceful and creative, it loves beauty and its own.
+Curieux et habile, il apprend en s'amusant.|Curious and skilful, it learns by playing.
+Précis et franc, il ne laisse rien au hasard.|Precise and frank, it leaves nothing to chance.
+Fidèle et juste, il ne supporte pas la triche.|Loyal and fair, it cannot stand cheating.
+Sincère et entier, il va droit au but.|Sincere and whole-hearted, it goes straight to the point.
+métal|Metal
+eau|Water
+bois|Wood
+feu|Fire
+terre|Earth
+Date|Date
+Montant|Amount
+Du plus récent|Newest first
+Du plus ancien|Oldest first
+Du plus grand|Largest first
+Du plus petit|Smallest first
+Montrer|Show
+Tous les mois|Every month
+tous les mois|every month
+de ce que tu as reçu|of what you received
+de ce que tu as prévu|of what you planned
+Reçu|Received
+Prévu|Planned
+Dépensé|Spent
+Reste|Left
+En trop|Over
+ce mois-ci|this month
+Noter une dépense ou une rentrée|Add an expense or income
+Le trait : où en est le mois.|The mark: how far into the month.
+Les opérations|Transactions
+Une rentrée|Income
+Rentrée|Income
+rentrée|income
+Salaire|Salary
+Loyer, abonnement, salaire… Noté une fois, il revient tout seul.|Rent, subscription, salary… Noted once, it comes back by itself.
+Changer vaut à partir de ce mois-ci. Arrêter garde ce mois-ci et coupe la suite.|A change applies from this month on. Stopping keeps this month and ends the rest.
+Aucun ne domine : tu changes de façon de faire selon le moment.|None leads: you change your ways with the moment.
+Cette page n'a pas pu s'ouvrir|This page could not open
+Ton journal n'a rien perdu. Reviens en arrière, et montre cette ligne à Claude si ça recommence.|Your journal has lost nothing. Go back, and show this line to Claude if it happens again.

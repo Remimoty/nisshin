@@ -1,9 +1,11 @@
 import { lireCsv } from "./csv";
 import { nouvelIdentifiant } from "./planner";
+import { operationsDu } from "./budget";
+import { moisDe } from "./dates";
 import type { Depense, Planner } from "./journal";
 
 /* Le relevé de la banque, en CSV. Chaque banque a sa façon : on devine le séparateur, la ligne des titres et les colonnes.
-   Tout se lit sur le téléphone, et on ne garde que les dépenses. */
+   Tout se lit sur le téléphone. */
 
 const simple = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
@@ -40,28 +42,36 @@ function lireDate(x = "") {
 }
 
 /** Ce qu'on reconnaît d'une enveloppe à son nom, et des dépenses qui lui vont. */
-const GENRES: [RegExp, RegExp][] = [
+const GENRES: [RegExp, RegExp, string][] = [
   [
     /course|aliment|grocer|food/,
     /carrefour|leclerc|lidl|aldi|auchan|intermarche|super u|hyper u|u express|monoprix|casino|picard|biocoop|marche|boulangerie|franprix|netto|grand frais/,
+    "repas",
   ],
   [
     /sortie|resto|loisir|cafe|going|fun/,
     /resto|restaurant|bistro|brasserie|cafe|mcdo|burger|kebab|pizz|sushi|uber ?eats|deliveroo|cinema|pathe|ugc|karting|musee|theatre/,
+    "ballon",
   ],
-  [/voyage|vacances|travel|trip/, /sncf|airbnb|booking|ryanair|easyjet|air france|volotea|hotel|flixbus|trainline/],
+  [
+    /voyage|vacances|travel|trip/,
+    /sncf|airbnb|booking|ryanair|easyjet|air france|volotea|hotel|flixbus|trainline/,
+    "avion",
+  ],
   [
     /transport|voiture|essence|car\b/,
     /total|esso|shell|\bbp\b|station|autoroute|vinci|\basf\b|sncf|ratp|tisseo|parking|garage|uber|blablacar/,
+    "voiture",
   ],
-  [/materiel|video|photo|tech|gear/, /digit|fnac|darty|boulanger|amazon|ldlc|thomann|photo|camera|sony/],
+  [/materiel|video|photo|tech|gear/, /digit|fnac|darty|boulanger|amazon|ldlc|thomann|photo|camera|sony/, "photo"],
   [
     /logement|maison|loyer|home|rent/,
     /loyer|\bedf\b|engie|veolia|ikea|leroy merlin|castorama|orange|free|sfr|bouygues/,
+    "maison",
   ],
-  [/sante|health/, /pharmacie|docteur|medecin|doctolib|mutuelle|dentiste/],
-  [/abonnement|subscription/, /netflix|spotify|disney|prime|google|apple|adobe|canal/],
-  [/epargne|saving/, /epargne|livret/],
+  [/sante|health/, /pharmacie|docteur|medecin|doctolib|mutuelle|dentiste/, "medicament"],
+  [/abonnement|subscription/, /netflix|spotify|disney|prime|google|apple|adobe|canal/, "boucle"],
+  [/epargne|saving/, /epargne|livret/, "trefle"],
 ];
 
 /** Le début d'un intitulé, sans les numéros ni les mots de la banque : de quoi reconnaître le même commerçant. */
@@ -72,6 +82,10 @@ const commercant = (x: string) =>
     .split(/\s+/)
     .slice(0, 2)
     .join(" ");
+
+/** Le dessin qui va à une enveloppe, d'après son nom. */
+export const pictoDEnveloppe = ({ nom, ico }: { nom: string; ico?: string }) =>
+  ico ?? GENRES.find(([noms]) => noms.test(simple(nom)))?.[2] ?? "argent";
 
 export function devinerLEnveloppe(x: string, { env = [], ops = [] }: Planner) {
   const qui = commercant(x),
@@ -101,6 +115,7 @@ export function lireLeReleve(contenu: string, plan: Planner): Releve | null {
       ou = (...essais: RegExp[]) => essais.map(e => noms.findIndex(n => e.test(n))).find(i => i >= 0) ?? -1,
       date = ou(/^date/),
       debit = ou(/debit/),
+      credit = ou(/credit/),
       montant = debit >= 0 ? debit : ou(/montant|amount/),
       libelle = ou(/libelle simplifie|^libelle$/, /libelle|label|description|intitule/, /operation|detail|nom|payee/);
     if (libelle < 0) continue;
@@ -108,11 +123,23 @@ export function lireLeReleve(contenu: string, plan: Planner): Releve | null {
       const j = lireDate(l[date]),
         n = lireMontant(l[montant]);
       // Une colonne « débit » se remplit avec ou sans le signe ; un montant seul est une dépense s'il est négatif.
-      if (!j || !n || (debit < 0 && n > 0)) return [];
+      const rentree = debit >= 0 ? !n : n! > 0,
+        combien = rentree && debit >= 0 ? lireMontant(l[credit]) : n;
+      if (!j || !combien) return [];
       const x = l[libelle].replace(/\s+/g, " ").trim().slice(0, 60);
-      return [{ id: nouvelIdentifiant(), j, x: x || "?", n: Math.abs(n), c: devinerLEnveloppe(x, plan), r: true }];
+      return [
+        {
+          ...{ id: nouvelIdentifiant(), j, x: x || "?", n: Math.abs(combien), r: true },
+          ...(rentree ? { c: "", g: true } : { c: devinerLEnveloppe(x, plan) }),
+        },
+      ];
     });
-    return sansLesDoublons(lues, plan.ops ?? []);
+    // Ce qui revient tous les mois est déjà compté, lui aussi.
+    const mois = [...new Set(lues.map(o => moisDe(o.j)))];
+    return sansLesDoublons(
+      lues,
+      mois.flatMap(m => operationsDu(plan, m)),
+    );
   }
   return null;
 }
@@ -122,7 +149,9 @@ function sansLesDoublons(lues: Depense[], connues: Depense[]): Releve {
   const restantes = [...connues],
     proche = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) <= 3 * 86_400_000,
     lignes = lues.filter(o => {
-      const place = restantes.findIndex(c => c.n == o.n && (c.r ? c.j == o.j && c.x == o.x : proche(c.j, o.j)));
+      const place = restantes.findIndex(
+        c => c.n == o.n && !c.g == !o.g && (c.r ? c.j == o.j && c.x == o.x : proche(c.j, o.j)),
+      );
       if (place >= 0) restantes.splice(place, 1);
       return place < 0;
     });

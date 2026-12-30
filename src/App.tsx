@@ -9,6 +9,7 @@ import { ClavierFini } from "./composants/ClavierFini";
 import { GuideIphone } from "./composants/GuideIphone";
 import { Menu } from "./composants/Menu";
 import { PhraseDuMatin } from "./composants/PhraseDuMatin";
+import { Secours } from "./composants/Secours";
 import { appliquerApparence } from "./outils/apparence";
 import { FICTIF, journal, useJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
@@ -23,6 +24,7 @@ import {
   PLANNER,
   RACONTE,
   rang,
+  reculer,
   REGLAGES,
   tuileDe,
   useNavigation,
@@ -54,6 +56,7 @@ export function App() {
     { visible: ouvertureEnCours } = useOuverture(),
     bienvenue = useBienvenue(),
     partie = usePartie(),
+    vuePage = accueil ? "accueil" : "page " + page,
     tuile = tuileDe(page);
 
   // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte, c cercle.
@@ -95,40 +98,49 @@ export function App() {
             {tr("Données fictives · revenir à mon journal")}
           </button>
         )}
-        {accueil ? (
-          <Accueil />
-        ) : page == null ? (
-          <Tuiles />
-        ) : page == RACONTE ? (
-          <Raconte recit={recit} setRecit={setRecit} />
-        ) : page == CERCLE ? (
-          <PorteDuCercle />
-        ) : page == BIBLIOTHEQUE ? (
-          <Bibliotheque />
-        ) : page == CALENDRIER ? (
-          <Calendrier />
-        ) : page == LIVRE ? (
-          <Livre />
-        ) : page == HABITUDES ? (
-          <Habitudes />
-        ) : page == PLANNER ? (
-          <Planner />
-        ) : page == REGLAGES ? (
-          <Reglages />
-        ) : (
-          tuile && <PageDeTuile key={tuile.nom} tuile={tuile} />
-        )}
+        {/* Une clé par page : en changer remet le secours à zéro. */}
+        <Secours key={vuePage} revenir={reculer}>
+          {accueil ? (
+            <Accueil />
+          ) : page == null ? (
+            <Tuiles />
+          ) : page == RACONTE ? (
+            <Raconte recit={recit} setRecit={setRecit} />
+          ) : page == CERCLE ? (
+            <PorteDuCercle />
+          ) : page == BIBLIOTHEQUE ? (
+            <Bibliotheque />
+          ) : page == CALENDRIER ? (
+            <Calendrier />
+          ) : page == LIVRE ? (
+            <Livre />
+          ) : page == HABITUDES ? (
+            <Habitudes />
+          ) : page == PLANNER ? (
+            <Planner />
+          ) : page == REGLAGES ? (
+            <Reglages />
+          ) : (
+            tuile && <PageDeTuile key={tuile.nom} tuile={tuile} />
+          )}
+        </Secours>
       </main>
-      <Decor />
+      <Secours>
+        <Decor />
+      </Secours>
       {!accueil && <Menu />}
       <ClavierFini />
-      <Ouverture />
+      <Secours>
+        <Ouverture />
+      </Secours>
     </>
   );
   return (
     <>
       {bienvenue ? <Bienvenue /> : pages}
-      <PhraseDuMatin />
+      <Secours>
+        <PhraseDuMatin />
+      </Secours>
       <GuideIphone />
     </>
   );

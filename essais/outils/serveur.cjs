@@ -23,7 +23,7 @@ exports.servir = (dossier, port = 0) =>
 /** L'app Android, en faux : ce que la page attend du téléphone. À compléter selon ce qu'on regarde. */
 exports.FAUX_TELEPHONE = `window.Telephone = {
   barres() {}, marges: () => "30,16", agenda: () => '{"etat":"aucun"}', copieLieu: () => null,
-  copieChiffree: () => "non", copieChoisir() {}, copieEnvoyer() {}, protection: () => "{}" };
+  copieChiffree: () => "non", copieChoisir() {}, copieEnvoyer() {}, protection: () => "{}", ecouter() {}, arreter() {} };
 localStorage["nisshin2.phrases"] ??= JSON.stringify(
   [[new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10), "7"]]);
 localStorage["nisshin2.verrouChoisi"] = 1; localStorage["nisshin2.copieRemise"] = Date.now();`;

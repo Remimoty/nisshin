@@ -607,3 +607,38 @@ body[data-p="mono"][data-s="mono"]:before {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* Ce qui est fin se touche plus largement qu'il ne se voit. */
+.art .chip::after,
+.titre-lien::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.titre-lien {
+  position: relative;
+}
+.chk {
+  min-height: 41px;
+  margin-block: -8px;
+}
+.chk.etape {
+  min-height: 46px;
+  margin-block: 0;
+}
+.secours {
+  margin-top: 20px;
+}
+
+/* Un titre long en gros caractères laisse leur place aux boutons. */
+header h1:not(.logo) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.figure > div {
+  min-width: 0;
+}
+.figure .delta {
+  white-space: normal;
+}

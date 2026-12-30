@@ -149,7 +149,16 @@ const PLANNER: Record<string, Convertisseur> = {
     Array.isArray(x)
       ? x
           .filter(e => estObjet(e) && estTexte(e.nom) && e.nom && (e.max as number) >= 0)
-          .map(({ nom, max }) => ({ nom, max }))
+          .map(({ nom, max, ico }) => ({ nom, max, ...(estTexte(ico) && String(ico).length < 12 && { ico }) }))
+      : undefined,
+  fixes: x =>
+    Array.isArray(x)
+      ? x
+          .filter(f => estObjet(f) && [f.id, f.x, f.c].every(estTexte) && [f.n, f.jour].every(estNombre))
+          .filter(
+            f => estTexte(f.depuis) && estMois(f.depuis) && (f.fin == null || (estTexte(f.fin) && estMois(f.fin))),
+          )
+          .map(aPlat)
       : undefined,
   ops: x =>
     Array.isArray(x)

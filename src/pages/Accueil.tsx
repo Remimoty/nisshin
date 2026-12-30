@@ -18,7 +18,7 @@ import { anglais, frEn, saluer, tr } from "../outils/langue";
 import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
 import { auMur, preparerLeMur, tirerUneAutre, useMur } from "../outils/mur";
 import { montre } from "../outils/panneaux";
-import { CERCLE, commencer, ouvrirPage, ouvrirReglage } from "../outils/navigation";
+import { CERCLE, commencer, allerVoir, ouvrirReglage } from "../outils/navigation";
 import { ActionsDuJour } from "./ActionsDuJour";
 import { Appui } from "./Etagere";
 import { protection, telephone } from "../outils/telephone";
@@ -75,7 +75,7 @@ function Anniversaires() {
   const fetes = bientot(useJournal(), aujourdhui(), 7);
   if (!fetes.length) return null;
   return (
-    <Bouton classe="g panel fete avec-icone" style={teinte("#d0607e")} onClick={() => ouvrirPage(CERCLE)}>
+    <Bouton classe="g panel fete avec-icone" style={teinte("#d0607e")} onClick={() => allerVoir(CERCLE)}>
       <Picto nom="gateau" />
       <span>
         {protection().verrou

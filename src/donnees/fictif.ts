@@ -244,11 +244,15 @@ function planner(fin: string): Planner {
     // France, Espagne, Italie ; Japon, Norvège, Islande.
     pays: { 250: "v", 724: "v", 380: "v", 392: "r", 578: "r", 352: "r" },
     mot: "Je finis ce que je commence.",
-    ne: { j: "1988-11-04" },
+    ne: { j: "1988-11-04", h: "14:20", v: "Lyon", la: 45.76, lo: 4.84, f: "Europe/Paris" },
     env: [
       { nom: "Courses", max: 320 },
       { nom: "Sorties", max: 150 },
       { nom: "Matériel vidéo", max: 100 },
+    ],
+    fixes: [
+      { id: "f1", x: "Salaire", n: 1480, c: "", g: true, jour: 1, depuis: avant },
+      { id: "f2", x: "Musique", n: 11, c: "Sorties", jour: 1, depuis: avant },
     ],
     ops: [
       depense(1, "Marché", 32.5, "Courses"),

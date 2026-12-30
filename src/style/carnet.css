@@ -415,6 +415,8 @@ nav button,
 }
 .ranger .btn.wide {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0;
 }
 .texte-de-capsule {

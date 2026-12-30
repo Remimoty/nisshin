@@ -1415,7 +1415,9 @@ const PHRASE_DITE = () => {
     // Le ciel : des valeurs connues, à l'heure d'été de l'époque.
     await partie("Ciel et nombres");
     await page.fill('input[type="date"]', "1995-05-28");
-    assert.match(await page.locator(".cartes-du-ciel").innerText(), /Ascendant\s+\?/);
+    // Sans l'heure : pas d'ascendant, et la Lune hésite si elle a changé de signe ce jour-là.
+    assert.equal(await page.locator(".astre").count(), 7);
+    await page.locator("text=Ajoute ton heure et ta ville").waitFor();
     await page.fill('input[type="time"]', "15:30");
     await page.route("**/geocoding-api.open-meteo.com/**", r =>
       r.fulfill({
@@ -1432,45 +1434,100 @@ const PHRASE_DITE = () => {
     assert.deepEqual((await plan()).ne, {
       ...{ j: "1995-05-28", h: "15:30", v: "Montpellier", la: 43.61, lo: 3.88, f: "Europe/Paris" },
     });
-    const ciel = await page.locator(".cartes-du-ciel").innerText();
-    for (const attendu of [/Mon signe\s+Gémeaux/, /lunaire\s+Taureau/, /Ascendant\s+Balance/, /Sanglier/, /vie\s+3/])
-      assert.match(ciel, attendu);
+    const lire = async astre => {
+      await page.locator(`.astre[aria-label^="${astre},"]`).click();
+      return page.locator(".natale .lecture b").innerText();
+    };
+    // Gémeaux, Taureau, Balance, puis les planètes de ce jour-là, relevées dans une éphéméride.
+    for (const [astre, signe] of [
+      ["Soleil", "Gémeaux"],
+      ["Lune", "Taureau"],
+      ["Ascendant", "Balance"],
+      ["Mercure", "Gémeaux"],
+      ["Vénus", "Taureau"],
+      ["Mars", "Vierge"],
+      ["Jupiter", "Sagittaire"],
+      ["Saturne", "Poissons"],
+    ])
+      assert.equal(await lire(astre), `${astre} en ${signe}`);
+    assert.equal(await page.locator(".nombres button").first().innerText(), "3\nChemin de vie");
+    assert.match(await page.locator(".animal").innerText(), /Sanglier de bois/);
+    assert.equal(await page.locator(".nombres button").count(), 6);
 
     // Le budget : à la main, puis un relevé de banque à l'ancienne, sans compter deux fois.
     await partie("Budget");
     await page.locator('[aria-label="Montant par mois"]').first().fill("300");
     await page.locator('[aria-label="Montant par mois"]').nth(1).fill("100,50");
     await page.click('text="Enregistrer"');
-    await page.click('text="Noter une dépense"');
+    const noter = 'text="Noter une dépense ou une rentrée"';
+    await page.click(noter);
     await fiche.locator("input").first().fill("12,40");
     await fiche.locator('text="Noter"').click();
-    await page.locator("text=/388,10.€/").waitFor();
+    await page.locator(".trois-chiffres >> text=/388.€/").waitFor();
+    // Ce qui revient tous les mois est noté une fois, et se retrouve dans chaque mois.
+    await page.click(noter);
+    await fiche.locator("input").first().fill("9,99");
+    await fiche.locator('input[type="date"]').fill("2027-01-05");
+    await fiche.locator(".question input").fill("Musique");
+    await fiche.locator('text="Tous les mois"').click();
+    await fiche.locator('text="Noter"').click();
+    await page.locator('.lignes:has-text("Musique")').waitFor();
+    assert.equal(await page.locator('[aria-label="Mois suivant"]').isDisabled(), true);
     const releve = [
       "Compte courant;n° 123",
       "",
       "Date opération;Libellé;Débit;Crédit",
       "28/01/2027;CB CARREFOUR;-12,40;",
-      '27/01/2027;"CB MARCHÉ; HALLES";1 022,10;',
+      '27/01/2027;"CB MARCHÉ; HALLES";122,10;',
       "26/01/2027;CB BRASSERIE;31;",
-      "25/01/2027;VIREMENT;;1500,00",
+      "25/01/2027;VIREMENT SALAIRE;;1 500,00",
+      "06/01/2027;PRLV MUSIQUE;9,99;",
     ].join("\r\n");
     await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
       name: "releve.csv",
       mimeType: "text/csv",
       buffer: Buffer.from(releve, "latin1"),
     });
-    await page.locator("text=1 ligne déjà dans ton budget").waitFor();
+    await page.locator("text=2 lignes déjà dans ton budget").waitFor();
     assert.deepEqual(await page.locator(".lignes .chip.on").allInnerTexts(), ["Courses", "Sorties"]);
     await page.click('text="Ajouter à mon budget"');
     const { ops } = await plan();
     assert.deepEqual(
-      ops.map(o => [o.j, o.x, o.n, o.c]),
+      ops.map(o => [o.j, o.x, o.n, o.c, !!o.g]),
       [
-        ["2027-01-29", "Courses", 12.4, "Courses"],
-        ["2027-01-27", "CB MARCHÉ; HALLES", 1022.1, "Courses"],
-        ["2027-01-26", "CB BRASSERIE", 31, "Sorties"],
+        ["2027-01-29", "Courses", 12.4, "Courses", false],
+        ["2027-01-27", "CB MARCHÉ; HALLES", 122.1, "Courses", false],
+        ["2027-01-26", "CB BRASSERIE", 31, "Sorties", false],
+        ["2027-01-25", "VIREMENT SALAIRE", 1500, "", true],
       ],
     );
+    // Reçu 1 500, dépensé 175,49 : 12 %. Toucher une part filtre la liste.
+    assert.equal(await page.locator(".camembert .titre").textContent(), "12 %");
+    const montants = () => page.locator(".lignes .montant").allInnerTexts();
+    assert.equal((await montants()).length, 5);
+    await page.locator('.camembert [aria-label="Courses"]').dispatchEvent("click");
+    assert.equal((await montants()).length, 3);
+    await page.click('[aria-label="Filtrer et trier"]');
+    await page.click('.chip:text-is("Montant")');
+    assert.match((await montants())[0], /^122,10/);
+    await page.click('[aria-label="Du plus grand"]');
+    assert.match((await montants())[0], /^9,99/);
+    await page.click('.panel .chip:text-is("Courses")');
+    // Le mois d'après garde ce qui revient ; l'arrêter ne touche pas au passé.
+    await horloge("2027-02-10");
+    await page.click(".start");
+    await page.click(".phrase");
+    await partie("Budget");
+    assert.deepEqual((await montants()).length, 1);
+    await page.click('.lignes button:has-text("Musique")');
+    await fiche.locator('text="Arrêter"').click();
+    assert.equal((await plan()).fixes[0].fin, "2027-02");
+    await page.click('.lignes button:has-text("Musique")');
+    await fiche.locator('text="Supprimer"').click();
+    assert.equal((await plan()).fixes[0].fin, "2027-01");
+    assert.equal(await page.locator(".lignes").count(), 0);
+    await page.click('[aria-label="Mois précédent"]');
+    await page.locator('.lignes:has-text("Musique")').waitFor();
     await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
       name: "non.csv",
       mimeType: "text/csv",
@@ -1503,7 +1560,7 @@ const PHRASE_DITE = () => {
     await page.click('[role="switch"]:has-text("Afficher le Planner")');
     assert.equal(await page.locator("nav button").count(), 5);
     assert.deepEqual((await garde(page)).plan, { ...complet.plan, sans: [] });
-    await horloge("2027-01-30");
+    await horloge("2027-02-11");
     await page.click(".start");
     await page.locator(".phrase .pinceau").first().waitFor();
     await page.click(".phrase");
@@ -1511,10 +1568,10 @@ const PHRASE_DITE = () => {
     // La toute première découverte se gratte.
     await page.evaluate(() => {
       const j = JSON.parse(localStorage["nisshin2.journal"]);
-      j.dec = { "2027-01-31": "4" };
+      j.dec = { "2027-02-12": "4" };
       localStorage["nisshin2.journal"] = JSON.stringify(j);
     });
-    await horloge("2027-01-31");
+    await horloge("2027-02-12");
     await page.click(".start");
     await page.click(".phrase");
     await page.click(".pastille-de-decouverte");
@@ -1528,6 +1585,54 @@ const PHRASE_DITE = () => {
     assert.equal(await page.locator("canvas.grattee").count(), 0);
     await page.mouse.up();
     await page.locator("canvas.grattee").waitFor({ state: "attached" });
+    await page.context().close();
+  }
+
+  /** Le bouton Retour remonte le chemin pas à pas, jusqu'à l'accueil ; et une page qui plante laisse le reste de l'app debout. */
+  async function retours() {
+    // Une bibliothèque abîmée : assez pour faire planter sa page, et elle seule.
+    const depart = { ...journal, hab: [{ id: "a", nom: "Lire", ico: "lecture", fois: 5 }], lib: { abimee: true } };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart);
+    const geste = () => page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    const titre = nom => page.locator(`h1:text-is("${nom}")`).waitFor();
+    const accueil = page.locator(".start");
+    // De l'accueil aux réglages, et retour à l'accueil.
+    await page.click('text="Choisir ma ville"');
+    await titre("Réglages");
+    await geste();
+    await accueil.waitFor();
+    // Rien à remonter : c'est là, et seulement là, qu'Android quitte l'app.
+    assert.equal(await page.locator("#back").count(), 0);
+    // Tuiles, calendrier, tuiles d'un jour, tuile ouverte : quatre pas, quatre retours.
+    await accueil.click();
+    await page.click('[aria-label="Calendrier"]');
+    await titre("Calendrier");
+    await page.click('text="Remplir ou corriger cette journée"');
+    await page.locator(".tile").nth(2).click();
+    await titre("Mental");
+    // Une tuile voisine n'est pas un pas de plus.
+    await page.click('[aria-label="Après"]');
+    await titre("Relations et sorties");
+    await geste();
+    await page.locator(".tile").first().waitFor();
+    await geste();
+    await titre("Calendrier");
+    await geste();
+    await page.locator(".tile").first().waitFor();
+    await geste();
+    await accueil.waitFor();
+    // La page qui plante.
+    await accueil.click();
+    await page.click('[aria-label="Bibliothèque"]');
+    await page.locator('[role="alert"]').waitFor();
+    await page.click('[aria-label="Réglages"]');
+    await titre("Réglages");
+    await page.click('[aria-label="Bibliothèque"]');
+    await page.locator('[role="alert"]').waitFor();
+    await geste();
+    await page.locator(".tile").first().waitFor();
+    // Ces erreurs-là étaient voulues.
+    erreurs.length = 0;
     await page.context().close();
   }
 
@@ -2135,6 +2240,7 @@ const PHRASE_DITE = () => {
       sante,
       projets,
       planner,
+      retours,
       ia,
       monNisshin,
       sons,
@@ -2165,6 +2271,7 @@ const PHRASE_DITE = () => {
     await sante();
     await projets();
     await planner();
+    await retours();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();

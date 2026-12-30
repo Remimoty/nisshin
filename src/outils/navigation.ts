@@ -10,6 +10,13 @@ import { brancher, protection, relireLeTelephone, telephone } from "./telephone"
 export type Page = string | null;
 export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE, PLANNER };
 
+/** Un endroit quitté pour aller plus loin, et la hauteur où on l'avait laissé. */
+interface Endroit {
+  accueil: boolean;
+  page: Page;
+  courbe: boolean;
+  hauteur: number;
+}
 const navigation = creerMagasin({
   /** La page de bienvenue, avant « Commencer la journée ». */
   accueil: true,
@@ -18,8 +25,8 @@ const navigation = creerMagasin({
   /** La tuile montre ses courbes au lieu de la saisie. */
   courbe: false,
   messageDuVerrou: "",
-  /** Page où ramener le bouton Retour, et sa hauteur ; null : les tuiles. */
-  venuDe: null as { page: Page; hauteur: number } | null,
+  /** Les endroits par où l'on est passé, du plus ancien au plus récent. Le bouton Retour les remonte un à un. */
+  chemin: [] as Endroit[],
 });
 export const lieu = navigation.lire;
 export const useNavigation = navigation.utiliser;
@@ -48,7 +55,17 @@ const CONFIANCE = 60_000;
 let sortiDuCercle = 0;
 document.addEventListener("visibilitychange", () => document.hidden && (sortiDuCercle = 0));
 
-export function ouvrir(page: Page, identiteProuvee = false) {
+/** Où l'on est, à ajouter au chemin avant de partir ailleurs. */
+function dIci(): Endroit[] {
+  const { accueil, page, courbe, chemin } = lieu();
+  // Vingt pas suffisent ; plus loin, Retour ramène aux tuiles.
+  return [...chemin, { accueil, page, courbe, hauteur: scrollY }].slice(-20);
+}
+/** Le chemin à reprendre une fois l'identité prouvée. */
+let enAttente: Endroit[] = [];
+
+/** Ouvre une page depuis la barre du bas : le chemin repart de zéro. chemin : par où Retour doit repasser. */
+export function ouvrir(page: Page, identiteProuvee = false, chemin: Endroit[] = []) {
   const dansLeCercle = lieu().page == CERCLE;
   // Le Cercle parle des autres : verrou mis, on redemande qui est là à l'entrée.
   if (
@@ -58,19 +75,21 @@ export function ouvrir(page: Page, identiteProuvee = false) {
     Date.now() - sortiDuCercle > CONFIANCE &&
     protection().verrou
   ) {
-    navigation.changer({ courbe: false });
+    enAttente = chemin;
     telephone!.identite();
     return;
   }
   if (dansLeCercle) sortiDuCercle = Date.now();
-  navigation.changer({ page, courbe: false, venuDe: null });
+  navigation.changer({ accueil: false, page, courbe: false, chemin });
   enHaut();
 }
+/** Ouvre une page en gardant celle-ci pour le bouton Retour. */
+export const allerVoir = (page: Page) => ouvrir(page, false, dIci());
 
 // Réponses d'Android : ok ou non (identité), regle (verrou mis ou ôté).
 brancher("verrou", type => {
   navigation.changer({ messageDuVerrou: type == "non" ? "Non confirmé : rien n'a changé." : "" });
-  if (type == "ok") ouvrir(CERCLE, true);
+  if (type == "ok") ouvrir(CERCLE, true, enAttente);
   else relireLeTelephone();
 });
 
@@ -78,17 +97,12 @@ export const choisirJour = (jour: string) => navigation.changer({ jour });
 export const basculerCourbe = () => navigation.changer({ courbe: !lieu().courbe });
 /** Va aux courbes d'une tuile. */
 export function ouvrirCourbe(tuile: string) {
-  navigation.changer({ page: tuile, courbe: true, venuDe: { page: lieu().page, hauteur: scrollY } });
+  navigation.changer({ page: tuile, courbe: true, chemin: dIci() });
   enHaut();
 }
 /** Passe à une tuile voisine. Des courbes on reste dans les courbes, et Retour ramène toujours là d'où l'on venait. */
 export function glisserVers(tuile: string) {
   navigation.changer({ page: tuile });
-  enHaut();
-}
-/** Ouvre une page en gardant celle-ci pour le bouton Retour. */
-export function allerVoir(page: Page) {
-  navigation.changer({ page, courbe: false, venuDe: { page: lieu().page, hauteur: scrollY } });
   enHaut();
 }
 /** Ouvre un jour dans le calendrier. */
@@ -97,18 +111,22 @@ export function ouvrirJour(jour: string) {
   choisirJour(jour);
   allerVoir(CALENDRIER);
 }
-/** Le bouton Retour : la page d'où l'on vient, là où on l'avait laissée. */
+/** Le bouton Retour : l'endroit d'où l'on vient, là où on l'avait laissé. Sinon les tuiles, puis l'accueil. */
 export function reculer() {
-  const { venuDe } = lieu();
-  ouvrir(venuDe?.page ?? null);
-  if (venuDe) requestAnimationFrame(() => scrollTo(0, venuDe.hauteur));
+  const { chemin, page } = lieu(),
+    { hauteur, ...avant } = chemin.at(-1) ?? { accueil: page == null, page: null, courbe: false, hauteur: 0 };
+  if (page == CERCLE) sortiDuCercle = Date.now();
+  // Revenir au Cercle redemande qui est là, comme y entrer.
+  if (avant.page == CERCLE && !avant.accueil) return ouvrir(CERCLE, false, chemin.slice(0, -1));
+  navigation.changer({ ...avant, chemin: chemin.slice(0, -1) });
+  requestAnimationFrame(() => scrollTo(0, hauteur));
 }
 export function commencer() {
-  navigation.changer({ accueil: false });
+  navigation.changer({ accueil: false, page: null, chemin: [] });
   enHaut();
 }
 export function retourAccueil() {
-  navigation.changer({ accueil: true });
+  navigation.changer({ accueil: true, chemin: [] });
   enHaut();
 }
 
@@ -116,16 +134,10 @@ export function retourAccueil() {
 export function ouvrirReglage(nom: string, onglet: string) {
   garder("onglet des réglages", onglet);
   garder("menu ouvert", nom);
-  navigation.changer({ accueil: false, page: REGLAGES });
+  navigation.changer({ accueil: false, page: REGLAGES, courbe: false, chemin: dIci() });
   requestAnimationFrame(() =>
     document.querySelector(`[data-nom="${CSS.escape(nom)}"]`)?.scrollIntoView({ block: "center" }),
   );
-}
-
-/** Ouvre une page depuis l'accueil. */
-export function ouvrirPage(page: Page) {
-  navigation.changer({ accueil: false });
-  ouvrir(page);
 }
 
 /** Page demandée depuis le widget ou un rappel. */
@@ -136,6 +148,6 @@ export function ouvrirDepuisLeWidget(page: string) {
   if (page == "Sante") return ouvrirReglage("Montre et santé", "Moi");
   if (page == BILAN) garder("partie du calendrier", "tendances");
   const voulue = page == BILAN ? CALENDRIER : page == "Tuiles" ? null : page;
-  if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER, LIVRE].includes(voulue)) return;
-  ouvrirPage(voulue);
+  if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER, LIVRE, PLANNER].includes(voulue)) return;
+  ouvrir(voulue);
 }
