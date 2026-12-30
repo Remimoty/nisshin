@@ -36,7 +36,7 @@ export function Daruma({ couleur, t = FINI }: { couleur?: string; t?: number }) 
       <g stroke="none" opacity={doux(entre(t, 0, 0.2))}>
         <ellipse cx={glisse} cy="72" rx="44" ry="3.6" fill="currentColor" opacity=".12" />
         <g transform={`translate(${glisse} 70) rotate(${penche}) translate(0 -62)`}>
-          <path d={CORPS} fill={fond} />
+          <path d={CORPS} fill={fond} stroke={ombre} strokeWidth="1.6" />
           <path d={OMBRE} fill={ombre} opacity=".55" />
           <path d={FACE} fill={VISAGE} />
           {[-18, 18].map(ou => (

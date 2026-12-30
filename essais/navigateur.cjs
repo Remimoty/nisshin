@@ -206,6 +206,32 @@ function faireUnZip(fichiers) {
         const verifier = async nom => {
           const large = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
           if (large > 0) defauts.push([skin, pal, nom, large].join(" "));
+          // En haut de la page, tout est sur la même ligne, et rien ne se touche ni ne descend sur le premier panneau.
+          const mal = await page.evaluate(() => {
+            const tete = document.querySelector("main header, .home .logo")?.parentElement.matches(".home")
+                ? [document.querySelector(".home .logo"), ...document.querySelectorAll(".tools .btn")]
+                : [...document.querySelectorAll("main header > *, main header .musique > *")].filter(
+                    e => !e.matches(".musique"),
+                  ),
+              boites = tete.filter(e => e?.offsetWidth).map(e => e.getBoundingClientRect()),
+              boutons = [...document.querySelectorAll("main header .btn, .tools .btn")].map(e =>
+                e.getBoundingClientRect(),
+              ),
+              milieu = b => b.y + b.height / 2,
+              panneau = document.querySelector("main .panel, main .tile, main .segment, main .onglets"),
+              haut = panneau?.getBoundingClientRect().y ?? Infinity;
+            if (boutons.some(b => Math.abs(milieu(b) - milieu(boutons[0])) > 1)) return "boutons du haut pas alignés";
+            if (boites.some(b => b.bottom > haut + 1)) return "le haut touche le premier panneau";
+            if (
+              boites.some((a, i) =>
+                boites.some(
+                  (b, k) => k > i && a.right > b.x + 1 && b.right > a.x + 1 && a.bottom > b.y + 1 && b.bottom > a.y + 1,
+                ),
+              )
+            )
+              return "le logo ou les boutons se chevauchent";
+          });
+          if (mal) defauts.push([skin, pal, nom, mal].join(" "));
         };
         await verifier("accueil");
         await page.click(".start");

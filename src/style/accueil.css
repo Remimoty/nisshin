@@ -15,7 +15,7 @@
 }
 .home h1 {
   flex: none;
-  font-size: calc(26px * var(--fs, 1));
+  font-size: min(calc(26px * var(--fs, 1)), 7.4vw);
 }
 .home .chips {
   justify-content: center;
