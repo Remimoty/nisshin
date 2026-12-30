@@ -60,3 +60,19 @@ personne, ici comme dans les messages d'enregistrement.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
 - Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
 - `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.
+
+## Idées en attente
+
+Évoquées, pas décidées. Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
+
+- **À corriger un jour** : le journal entier est réenregistré à chaque lettre (sensible vers trois ans de données) ; un journal
+  illisible est mis de côté (`journalAbime`) sans que l'app le dise.
+- **D'abord** : jours de travail et jours libres, avec trois questions seulement les jours chargés.
+- **Vers mars** : proposer de cacher les questions jamais remplies ; un film d'une minute par saison, fait des photos du jour,
+  des bons moments, des tableaux à l'encre et de la musique de l'app.
+- **Quand il y aura de la matière** : atlas des rêves (ce qui revient, dessiné à l'encre) ; expériences sur soi (deux semaines
+  avec, deux semaines sans, et un verdict honnête) ; portrait de goûts d'après les top 5 et les ressentis.
+- **Petites** : capsule temporelle, thème de l'année, revue du dimanche guidée, carte postale d'un bon moment, export en texte.
+- **À étudier** : sommeil, pas et sport par Health Connect ; IA dans le téléphone pour ranger ce qui est dicté.
+- **Écartées, et pourquoi** : IA qui commente les journées (on écrirait pour elle), séries à ne pas casser, partage social,
+  mise en vente (données intimes, cadre légal lourd).
