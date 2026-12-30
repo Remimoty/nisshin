@@ -80,7 +80,7 @@ function Playlist() {
     [oubli, setOubli] = useState(false),
     adresse = adresseDePlaylist(playlist);
   return (
-    <>
+    <div className="lien-de-playlist">
       <Saisie
         type="url"
         valeur={playlist}
@@ -112,6 +112,6 @@ function Playlist() {
             : "Le bouton musique ouvre ta playlist dans ton appli de musique.",
         )}
       </p>
-    </>
+    </div>
   );
 }

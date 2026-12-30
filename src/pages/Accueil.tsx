@@ -12,7 +12,7 @@ import { heureDite } from "../outils/heures";
 import { modifier, useJournal } from "../outils/journal";
 import { anglais, frEn, saluer, tr } from "../outils/langue";
 import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
-import { auMur, preparerLeMur, useMur } from "../outils/mur";
+import { auMur, preparerLeMur, tirerUneAutre, useMur } from "../outils/mur";
 import { montre } from "../outils/panneaux";
 import { CERCLE, commencer, ouvrirPage, ouvrirReglage } from "../outils/navigation";
 import { protection, telephone } from "../outils/telephone";
@@ -152,7 +152,7 @@ function OeuvreEncadree() {
     [agrandie, setAgrandie] = useState(false),
     /** Les images en ligne qui n'ont pas voulu se charger. */
     [ratees, setRatees] = useState<string[]>([]),
-    { mur } = useJournal(),
+    { mur, autre } = useJournal(),
     { adresses, echec } = useMur(),
     jour = decaler(aujourdhui(), hier ? -1 : 0),
     voulue = auMur(jour),
@@ -163,10 +163,21 @@ function OeuvreEncadree() {
     { fichier, titre, peintre, annee, anecdote, genre = "" } = oeuvre,
     image = genre ? adresse : undefined,
     enAttente = !!genre && !image;
-  useEffect(() => void preparerLeMur(aujourdhui()), [mur]);
+  useEffect(() => void preparerLeMur(aujourdhui()), [mur, autre]);
   return (
     <div className={"g panel art " + genre} style={teinte("#ee5a3f")}>
       <h3>{tr(NOMS_DU_JOUR[genre][+hier])}</h3>
+      {!hier && !autre?.[jour] && (
+        <button
+          type="button"
+          className="des"
+          aria-label={tr("Tirer une autre œuvre")}
+          title={tr("Tirer une autre œuvre")}
+          onClick={() => tirerUneAutre(jour)}
+        >
+          <Picto nom="des" />
+        </button>
+      )}
       <Bouton
         classe="frame"
         disabled={enAttente}

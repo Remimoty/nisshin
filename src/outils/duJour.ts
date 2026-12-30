@@ -3,7 +3,7 @@ import motsFrancais from "../donnees/mots-francais.txt?raw";
 import oeuvres from "../donnees/oeuvres.txt?raw";
 import { decaler } from "./dates";
 import { journal } from "./journal";
-import { anglais, frEn } from "./langue";
+import { anglais, frEn, tr } from "./langue";
 import { etapesDe, montre } from "./panneaux";
 
 /* Œuvre du jour, mot du jour et petite question. Tout dépend seulement de la date : chaque jour a les siens, même hors connexion. */
@@ -46,19 +46,30 @@ export interface OeuvreDuJour {
   anecdote: string;
   /** Absent pour un tableau, qui est dans l'app. Sinon son image se cherche en ligne : voir mur.ts. */
   genre?: "film" | "album";
+  /** Le courant d'un tableau. */
+  style?: string;
   /** Sa page sur Wikipédia en anglais. */
   page?: string;
 }
 export function oeuvreDuJour(jour: string): OeuvreDuJour {
-  const [fichier, titre, titreAnglais, peintre, annee, anecdote, anecdoteAnglaise] = duJour(OEUVRES, jour);
+  return decrireLeTableau(OEUVRES.find(o => o[0] == journal().autre?.[jour]) ?? duJour(OEUVRES, jour));
+}
+function decrireLeTableau([fichier, titre, titreAnglais, peintre, annee, anecdote, anecdoteAnglaise, style]: string[]) {
   return {
     fichier,
     titre: frEn(titre, titreAnglais),
     peintre: nomDuPeintre(peintre),
     annee: frEn(annee, annee.replace("vers", "c.")),
     anecdote: frEn(anecdote, anecdoteAnglaise),
+    style: tr(style),
   };
 }
+
+export const TABLEAUX = OEUVRES.map(o => o[0]);
+export const tableauDe = (fichier: string): OeuvreDuJour | undefined => {
+  const trouve = OEUVRES.find(o => o[0] == fichier);
+  return trouve && decrireLeTableau(trouve);
+};
 
 export const NOMBRE_D_OEUVRES = OEUVRES.length;
 /** Les œuvres montrées entre deux jours, la plus récente d'abord, avec le dernier jour où chacune l'a été. */

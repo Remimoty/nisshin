@@ -9,7 +9,7 @@ import { enVignette } from "../outils/vignette";
 
 /* La fiche d'une œuvre : où elle en est, sa note, son image. */
 
-export const aFaire = (type: string) => (type == "Livre" ? "À lire" : A_VOIR);
+export const aFaire = (type: string) => (type == "Livre" ? "À lire" : type == "Album" ? "À écouter" : A_VOIR);
 
 /** Ce qu'on a fait de l'œuvre ce jour-là, et donc où elle se range. */
 export const noter = (place: number, jour: string, choix: string) =>

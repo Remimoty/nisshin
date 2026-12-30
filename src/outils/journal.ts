@@ -44,6 +44,8 @@ export interface Oeuvre {
   /** Année de sortie, et note sur 5, quand Letterboxd les donne. */
   an?: string;
   note?: number;
+  /** Qui l'a fait, quand la personne ou nos listes l'ont dit. */
+  par?: string;
   /** Sa place dans le top 5 de son rayon. */
   top?: number;
   /** Ce qui m'a marqué : des noms de ressentis séparés par des virgules, et quelques mots. */
@@ -159,6 +161,10 @@ export interface Journal extends Style {
   /** Mes habitudes, ce qui en a été fait jour par jour, et la découverte gagnée chaque jour. */
   hab?: Habitude[];
   graines?: Graine[];
+  /** L'œuvre tirée au sort à la place de celle prévue ce jour-là, par son nom de rangement. */
+  autre?: ParJour<string>;
+  /** Mon top 5 des tableaux : le rang de chacun. */
+  tops?: Record<string, number>;
   hd?: ParJour<Record<string, number>>;
   dec?: ParJour<string>;
   /** Ce qui est caché ou raccourci : voir outils/panneaux.ts. */

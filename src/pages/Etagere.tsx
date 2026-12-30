@@ -34,6 +34,7 @@ export function Etagere({
       [
         oeuvre.top && "Top " + oeuvre.top,
         ...legende(oeuvre),
+        oeuvre.type == "Album" && detailsDe(details, oeuvre)?.par[0],
         oeuvre.an ?? detailsDe(details, oeuvre)?.an,
         oeuvre.note && "★ " + oeuvre.note.toLocaleString(langue()),
         oeuvre.status == "Arrêté" && tr("Arrêté"),
@@ -51,14 +52,19 @@ export function Etagere({
         r,
         "vu",
         <>
-          {image(r.oeuvre) && <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} />}
+          {image(r.oeuvre) && (
+            <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} carree={r.oeuvre.type == "Album"} />
+          )}
           <span>{r.oeuvre.title}</span>
           <small>{decrire(r.oeuvre)}</small>
         </>,
       ),
     );
   return (
-    <div className="grille" style={{ "--colonnes": colonnes } as CSSProperties}>
+    <div
+      className={"grille" + (rangees[0]?.oeuvre.type == "Album" ? " carree" : "")}
+      style={{ "--colonnes": colonnes } as CSSProperties}
+    >
       {rangees.map(r =>
         carte(
           r,
@@ -139,12 +145,18 @@ function avalerLeClic() {
 }
 
 /** L'affiche, ou le titre à sa place quand il n'y en a pas ou qu'on est hors ligne. */
-export function Affiche({ image, titre }: { image?: string; titre: string }) {
+export function Affiche({ image, titre, carree }: { image?: string; titre: string; carree?: boolean }) {
   const [ratee, setRatee] = useState<string>();
   return image && image != ratee ? (
-    <img className="affiche" src={image} alt="" loading="lazy" onError={() => setRatee(image)} />
+    <img
+      className={"affiche" + (carree ? " carre" : "")}
+      src={image}
+      alt=""
+      loading="lazy"
+      onError={() => setRatee(image)}
+    />
   ) : (
-    <span className="affiche" aria-hidden="true">
+    <span className={"affiche" + (carree ? " carre" : "")} aria-hidden="true">
       {titre}
     </span>
   );

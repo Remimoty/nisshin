@@ -154,3 +154,124 @@ p.vide {
 .ressenti .chips {
   margin: 6px 0 10px;
 }
+
+/* Une pochette d'album est carrée. */
+.affiche.carre {
+  aspect-ratio: 1;
+}
+.trophee {
+  color: #d9a441;
+}
+.courants .chips {
+  flex-wrap: nowrap;
+  margin: 8px -14px 0;
+  padding: 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.courants .chip {
+  flex: none;
+}
+
+/* Le Hall of Fame : cinq étagères, qui se partagent la hauteur de l'écran. */
+main:has(.vitrine) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--haut) - var(--bas));
+  min-height: 0;
+  padding-bottom: 84px;
+}
+main:has(.vitrine) > header {
+  margin-bottom: 10px;
+}
+.vitrine {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1.2vh, 12px);
+  min-height: 0;
+}
+.etagere {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(5px, 2cqw, 9px);
+  min-height: 0;
+  padding: 0 6px 8px;
+  container-type: size;
+  background: radial-gradient(50% 60% at 50% 62%, color-mix(in srgb, var(--c) 24%, transparent), transparent);
+}
+.etagere::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(color-mix(in srgb, var(--c) 75%, #fff), var(--c));
+  box-shadow: 0 6px 12px -4px #000a;
+}
+.expose {
+  position: relative;
+  flex: none;
+  height: calc(var(--h) * 0.68);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.etagere > * {
+  /* La hauteur de la première, pour que les cinq tiennent en hauteur comme en largeur. */
+  --h: min(100cqh, 37cqw);
+  --l: calc(var(--h) * 0.667);
+}
+.etagere.carree > * {
+  --h: min(100cqh, 24cqw);
+  --l: var(--h);
+}
+.nom-de-l-etagere {
+  position: absolute;
+  bottom: calc(8px + var(--h) * 0.7);
+  left: calc(var(--l) + 14px);
+  padding: 2px 8px 2px 0;
+  border: 0;
+  background: none;
+  font-size: calc(clamp(13px, 2vh, 18px) * var(--fs, 1));
+  line-height: 1.1;
+}
+.expose .affiche {
+  width: auto;
+  height: 100%;
+  border-radius: 6px;
+  box-shadow: 0 8px 14px -7px #000c;
+  font-size: calc(10px * var(--fs, 1));
+  line-height: 1.15;
+}
+.expose .vide {
+  border: 1.5px dashed var(--edge);
+  background: none;
+  box-shadow: none;
+  color: var(--soft);
+  font-size: 22px;
+}
+.nom-de-l-etagere + .expose {
+  height: var(--h);
+}
+.expose i {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: #000a;
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 16px;
+}
+.nom-de-l-etagere + .expose i {
+  background: #d9a441;
+  color: #1a1405;
+  font-weight: 600;
+}

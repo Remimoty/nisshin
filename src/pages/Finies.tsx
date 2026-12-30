@@ -74,6 +74,7 @@ const QUI: Record<string, [string, string]> = {
   Film: ["Réalisateur", "Chercher un réalisateur"],
   Série: ["Créateur", "Chercher un créateur"],
   Livre: ["Auteur", "Chercher un auteur"],
+  Album: ["Artiste", "Chercher un artiste"],
 };
 
 /** Les valeurs présentes, chacune avec son nombre d'œuvres, la plus fréquente d'abord. */

@@ -164,6 +164,34 @@ async function chezWikipedia(oeuvre: Oeuvre) {
   return image?.startsWith("https://upload.wikimedia.org/") ? image : "";
 }
 
+/** Un album : la recherche de Wikipédia, dont la description dit « 1971 studio album by Led Zeppelin ». */
+async function chercherLAlbum({ title, par, an }: Oeuvre): Promise<Trouvaille> {
+  type Page = { index: number; title: string; description?: string; thumbnail?: { source: string } };
+  const lu = await demander<{ query?: { pages?: Page[] }; batchcomplete?: boolean }>(
+    "https://en.wikipedia.org/w/api.php",
+    {
+      ...{ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrlimit: "8" },
+      ...{ prop: "pageimages|description", piprop: "thumbnail", pilicense: "any", pithumbsize: "320", pilimit: "8" },
+      gsrsearch: [title, par, an, "album"].filter(Boolean).join(" "),
+    },
+  );
+  if (!lu || (!lu.query && !lu.batchcomplete)) throw new Patience(45);
+  const albums = (lu.query?.pages ?? [])
+      .filter(p => /\b(album|EP|soundtrack|mixtape)\b/i.test(p.description ?? ""))
+      .sort((a, b) => a.index - b.index),
+    nom = (p: Page) => simplifier(p.title.replace(/ \(.*\)$/, "")).trim(),
+    album = albums.find(p => nom(p) == simplifier(title).trim()) ?? albums[0];
+  if (!album) return RIEN;
+  const image = album.thumbnail?.source,
+    dit = album.description!;
+  return {
+    img: image?.startsWith("https://upload.wikimedia.org/") ? image : "",
+    genres: [],
+    par: [/ by (.+)$/.exec(dit)?.[1] ?? ""].filter(Boolean),
+    an: /\b(19|20)\d\d\b/.exec(dit)?.[0] ?? "",
+  };
+}
+
 const WIKIPEDIA: Source = { chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }), pas: 1500 };
 /** TMDB accepte une quarantaine de demandes par seconde ; il en faut deux par œuvre. */
 const TMDB: Source = { chercher: chezTmdb, pas: 80, ensemble: 4 };
@@ -171,11 +199,12 @@ export const SOURCES: Record<string, Source> = {
   Film: CLE_TMDB ? TMDB : WIKIPEDIA,
   Série: CLE_TMDB ? TMDB : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
   Livre: { chercher: chezOpenLibrary, pas: 1100 },
+  Album: { chercher: chercherLAlbum, pas: 1500 },
 };
 
 /** L'image que la première bibliothèque n'a pas, Wikipédia l'a peut-être. Son refus n'arrête pas les autres recherches. */
 export async function imageChezLesAutres(oeuvre: Oeuvre) {
-  if (SOURCES[oeuvre.type] == WIKIPEDIA) return "";
+  if (SOURCES[oeuvre.type] == WIKIPEDIA || oeuvre.type == "Album") return "";
   try {
     return await chezWikipedia(oeuvre);
   } catch {

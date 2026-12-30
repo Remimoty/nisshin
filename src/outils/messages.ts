@@ -178,7 +178,15 @@ function biblio(j: Journal, jour: string) {
             `Tu avais mis 5 étoiles à « ${titre} ». Envie de le rouvrir ?`,
             `You gave “${titre}” 5 stars. Open it again?`,
           )
-        : frEn(`Tu avais mis 5 étoiles à « ${titre} ». On le revoit ?`, `You gave “${titre}” 5 stars. Watch it again?`),
+        : type == "Album"
+          ? frEn(
+              `Tu avais mis 5 étoiles à « ${titre} ». On le réécoute ?`,
+              `You gave “${titre}” 5 stars. Play it again?`,
+            )
+          : frEn(
+              `Tu avais mis 5 étoiles à « ${titre} ». On le revoit ?`,
+              `You gave “${titre}” 5 stars. Watch it again?`,
+            ),
     ];
   });
 }

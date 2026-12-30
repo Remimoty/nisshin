@@ -70,22 +70,20 @@ function Avancement() {
   if (!etapes.length) return null;
   return (
     <Bouton
-      classe="g panel"
-      style={teinte("#8b6fc0", { width: "100%", textAlign: "left", marginBottom: 12 })}
+      classe="g panel avancement"
+      style={teinte("#8b6fc0")}
       onClick={() => allerAEtape(Math.max(0, faites.indexOf(false)))}
     >
-      <h3>{saluer(bonjour)}</h3>
-      <div>
+      <span>
+        <b>{saluer(bonjour)}</b>
+        {" · "}
         {!reste
-          ? tr("Journée bouclée. Va créer quelque chose.")
+          ? tr("journée bien remplie")
           : reste < etapes.length
-            ? frEn(
-                `Encore ${reste} tuile${reste > 1 ? "s" : ""} et ta journée est gardée.`,
-                `${reste} more tile${reste > 1 ? "s" : ""} and your day is saved.`,
-              )
-            : tr("Une journée non notée s'oublie. On commence ?")}
-      </div>
-      <progress max={etapes.length || 1} value={etapes.length - reste} style={{ width: "100%" }} />
+            ? frEn(`encore ${reste} tuile${reste > 1 ? "s" : ""}`, `${reste} tile${reste > 1 ? "s" : ""} left`)
+            : tr("on commence ?")}
+      </span>
+      <progress max={etapes.length || 1} value={etapes.length - reste} />
     </Bouton>
   );
 }

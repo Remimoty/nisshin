@@ -152,7 +152,7 @@ function faireUnZip(fichiers) {
     await page.click('[aria-label="Réglages"]');
     // Ouvrir un menu referme l'autre.
     await page.click('.onglet:has-text("Données")');
-    await page.click('summary:has-text("Sauvegarde en texte")');
+    await page.click('summary:has-text("Revenir en arrière")');
     await page.click('summary:has-text("Copie dans un fichier")');
     assert.equal(await page.locator("details[open]").count(), 1);
     const [copie] = await Promise.all([page.waitForEvent("download"), page.click('text="Enregistrer une copie"')]);
@@ -468,7 +468,9 @@ function faireUnZip(fichiers) {
       await page.click('.rangs .chip:text-is("1")');
       await page.click('.card >> text="Fermer"');
     }
-    await page.click('[aria-label="Mon top 5"]');
+    await page.click('[aria-label="Hall of Fame"]');
+    assert.equal(await page.locator(".etagere").count(), 5);
+    await page.click('.nom-de-l-etagere:has-text("Films")');
     await page.locator('.m1:has-text("Le Bon")').waitFor();
     await page.locator('.m2:has-text("Dune")').waitFor();
     // Une marche se remplit aussi depuis le podium ; Retour quitte la liste, pas le podium.
@@ -483,7 +485,22 @@ function faireUnZip(fichiers) {
     await page.click('text="Ce qui m\'a marqué"');
     await page.click('.ressenti .chip:has-text("Frissons")');
     await page.fill('[aria-label="Mon avis"]', "Le désert.");
-    await page.click('.card >> text="Fermer"');
+    // Retour enlève une couche à la fois : la fiche, le podium, la vitrine. On reste dans la bibliothèque.
+    const reculer = () => page.evaluate(() => document.getElementById("back").click());
+    await reculer();
+    await page.locator(".podium").first().waitFor();
+    await reculer();
+    await page.locator(".vitrine").waitFor();
+    // Une place vide mène droit au choix, puis revient à la vitrine.
+    await page.click('[aria-label="Films, 1 : Le Bon, la Brute"]');
+    await reculer();
+    await page.click('[aria-label="Films, 2"]');
+    await page.locator('[aria-label="Chercher un titre"]').waitFor();
+    await reculer();
+    await page.locator(".vitrine").waitFor();
+    assert.equal(await page.locator(".card").count(), 0);
+    await reculer();
+    await page.locator(".rayons").waitFor();
     // Repartir vers Letterboxd : un titre avec une virgule reste entier.
     await page.click('[aria-label="Remplir avec Letterboxd"]');
     const [export_] = await Promise.all([page.waitForEvent("download"), page.click('.card >> text="Vus · 2"')]);
@@ -574,6 +591,31 @@ function faireUnZip(fichiers) {
     await page.click('[aria-label="Tu as vu lesquelles ?"]');
     await page.click('.chip.on:text-is("Dark")');
     await page.click('text="Valider"');
+    // Un album : l'artiste et la pochette viennent de Wikipédia, dont on lit la description.
+    await page.unroute("https://en.wikipedia.org/**");
+    await page.route("https://en.wikipedia.org/**", route =>
+      route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json: {
+          batchcomplete: true,
+          query: {
+            pages: [
+              { index: 1, title: "Rust in Peace… Polaris", description: "Song by Megadeth" },
+              {
+                index: 2,
+                title: "Rust in Peace",
+                description: "1990 studio album by Megadeth",
+                thumbnail: { source: "https://upload.wikimedia.org/rust.jpg" },
+              },
+            ],
+          },
+        },
+      }),
+    );
+    await page.click('text="Albums"');
+    await page.fill('[aria-label="Chercher ou ajouter"]', "Rust in Peace");
+    await page.click('text="Ajouter"');
+    await page.locator('.grille.carree button:has-text("Megadeth · 1990")').waitFor();
     // La galerie : l'œuvre du jour y est accrochée, et Retour referme le tableau avant la page.
     await page.click('text="Art"');
     await page.locator(".mur button").first().click();
@@ -585,11 +627,23 @@ function faireUnZip(fichiers) {
     await page.evaluate(() => document.getElementById("back").click());
     assert.equal(await page.locator(".accrochee").count(), 0);
     assert.ok((await page.locator(".mur button").count()) >= 1);
+    // On y cherche un peintre ; un tableau monte au Hall of Fame depuis sa fiche.
+    await page.fill('[aria-label="Chercher un titre, un peintre, un style"]', "zzz");
+    assert.equal(await page.locator(".mur button").count(), 0);
+    await page.fill('[aria-label="Chercher un titre, un peintre, un style"]', "");
+    await page.locator(".mur button").first().click();
+    await page.click('.rangs .chip:text-is("1")');
+    await page.click('text="Fermer"');
+    await page.click('[aria-label="Hall of Fame"]');
+    await page.click('[aria-label^="Art, 1 : "]');
+    await page.locator(".accrochee").waitFor();
+    await page.evaluate(() => document.getElementById("back").click());
+    await page.locator(".vitrine").waitFor();
     const { lib } = await garde(page);
-    assert.deepEqual([lib[0].top, lib[0].emo, lib[0].avis], [3, "frissons", "Le désert."]);
+    assert.deepEqual([lib[1].top, lib[1].emo, lib[1].avis], [3, "frissons", "Le désert."]);
     assert.deepEqual(
       lib.map(o => o.title),
-      ["Dune", "Le Bon, la Brute", "Ran", "Lost : Les Disparus"],
+      ["Rust in Peace", "Dune", "Le Bon, la Brute", "Ran", "Lost : Les Disparus"],
     );
     await page.context().close();
   }
@@ -760,6 +814,21 @@ function faireUnZip(fichiers) {
       await page.click('[aria-label="Accueil"]');
       await page.click('[aria-label="Page d’accueil"]');
     };
+    // Une autre œuvre, une seule fois par jour ; c'est elle que la galerie retient.
+    await page.click('[aria-label="Accueil"]');
+    await page.click('[aria-label="Page d’accueil"]');
+    const prevue = await page.locator(".frame img").getAttribute("alt");
+    await page.click('[aria-label="Tirer une autre œuvre"]');
+    await page.waitForFunction(t => document.querySelector(".frame img").alt != t, prevue);
+    assert.equal(await page.locator('[aria-label="Tirer une autre œuvre"]').count(), 0);
+    assert.deepEqual(Object.keys((await garde(page)).autre), [ilYA(0)]);
+    await page.evaluate(() => {
+      const j = JSON.parse(localStorage["nisshin2.journal"]);
+      delete j.autre;
+      localStorage["nisshin2.journal"] = JSON.stringify(j);
+    });
+    await page.reload();
+    await page.click(".start");
     await auMur("Tableaux", "Albums");
     await page.locator('text="L’album du jour"').waitFor();
     await page.locator('.frame img[src$="pochette.png"]').waitFor();
