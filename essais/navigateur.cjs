@@ -29,6 +29,8 @@ const REGLE = [
   .map(m => m[1])
   .join("");
 assert(/connect-src 'self'.*form-action 'none'$/.test(REGLE), "Règle illisible : " + REGLE);
+/** La page web a en plus sa fiche d'installation et sa marche hors ligne, qui n'existent pas dans l'app Android. */
+const REGLE_ET_WEB = REGLE + "; manifest-src 'self'; worker-src 'self'";
 const PORT = +(process.env.PORT || 8124),
   ADRESSE = `http://localhost:${PORT}/nisshin/`;
 const serveur = http
@@ -37,7 +39,7 @@ const serveur = http
     fs.readFile(SITE + "/" + fichier, (erreur, contenu) => {
       reponse.writeHead(erreur ? 404 : 200, {
         "content-type": TYPES[fichier.split(".").pop()] || "text/plain",
-        "content-security-policy": REGLE,
+        "content-security-policy": REGLE_ET_WEB,
       });
       reponse.end(contenu);
     });
