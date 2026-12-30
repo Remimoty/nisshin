@@ -1,5 +1,6 @@
 import { Bouton, Choix, Icone, teinte } from "../composants/Base";
 import { Picto } from "../composants/Picto";
+import { Saisie } from "../composants/Saisie";
 import { Evolution } from "../composants/Evolution";
 import { MESURES } from "../donnees/statistiques";
 import { themeDe, TUILES } from "../donnees/themes";
@@ -14,10 +15,12 @@ import {
   type Tendance,
 } from "../outils/bilan";
 import { couleurDeTheme, couleurDHabitude } from "../outils/couleurs";
-import { useJournal } from "../outils/journal";
+import { semaineDe } from "../outils/habitudes";
+import { modifier, useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { ouvrirCourbe, useNavigation } from "../outils/navigation";
+import { Experience } from "./Experience";
 
 export const direLaDuree = (n: number) =>
   n == 365 ? tr("1 an") : n == 90 ? frEn("3 mois", "3 months") : frEn(n + " jours", n + " days");
@@ -50,6 +53,7 @@ export function Tendances() {
           <small>{tr("Calculé sur trois mois au moins. L'un ne cause pas forcément l'autre.")}</small>
         </div>
       )}
+      <Experience />
       {habitudes.length > 0 && (
         <div className="g panel" style={teinte("#2a9d8f", { marginTop: 12 })}>
           <h3>{tr("Habitudes")}</h3>
@@ -84,6 +88,7 @@ export function Tendances() {
 function Semaine() {
   const j = useJournal(),
     { jour } = useNavigation(),
+    [lundi] = semaineDe(jour),
     { remplis, habitudes, vus, moments, chiffres } = semaineEnBref(j, jour);
   if (!remplis) return null;
   return (
@@ -124,6 +129,20 @@ function Semaine() {
           <span>{vus.join(", ")}</span>
         </p>
       )}
+      <span className="lab">{tr("Ce que je garde de cette semaine")}</span>
+      <Saisie
+        key={lundi}
+        type="zone"
+        lignes={2}
+        valeur={j.sem?.[lundi]}
+        aria-label={tr("Ce que je garde de cette semaine")}
+        saisir={texte =>
+          modifier(j => {
+            if (texte.trim()) (j.sem ??= {})[lundi] = texte;
+            else delete j.sem?.[lundi];
+          })
+        }
+      />
     </div>
   );
 }

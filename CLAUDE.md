@@ -60,6 +60,8 @@ personne, ici comme dans les messages d'enregistrement.
 - Dans les essais Android, `adb` est administrateur : pour prouver qu'un accès est refusé, passer par `su 2000`.
 - La montre (`sante.ts`) ne remplit que les cases vides et les siennes. Un jour qu'elle seule a rempli n'est pas « écrit » :
   passer par `themesEcrits`. Elle ne coche jamais « Marche ».
+- Repartir de zéro (`remise.ts`) lâche Drive **avant** d'effacer : sinon la première saisie écraserait la bonne copie. Un réglage
+  nouveau s'ajoute à sa liste `REGLAGES`, sinon il se perd. Ce qui ne se rattrape pas passe par `MotCle.tsx`.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
 - Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
 - `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.
@@ -79,8 +81,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 3. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide.
 
 **Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
-40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; expériences sur soi, par le
-calcul et sans IA ; capsule temporelle ; thème de l'année ; revue du dimanche ; carte postale ; carnets de voyage ; portrait de
+40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; thème de l'année ; carte postale ; portrait de
 goûts ; export en texte.
 
 **Mises de côté** : la vitesse (journal réenregistré à chaque lettre, sensible vers trois ans) ; prévenir quand un journal

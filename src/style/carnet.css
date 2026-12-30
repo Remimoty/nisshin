@@ -388,3 +388,71 @@ nav button,
   justify-content: center;
   margin-top: 16px;
 }
+
+/* Capsule, voyages, expériences et remise à zéro. */
+.ranger {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.ranger .btn.wide {
+  flex: 1;
+  margin: 0;
+}
+.texte-de-capsule {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chiffres.deux {
+  grid-template-columns: 1fr 1fr;
+}
+.annee i.parti {
+  background: #3fa9c9;
+}
+.voyages > button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  background: none;
+  text-align: left;
+}
+.voyages > h3 + button {
+  border-top: 0;
+}
+.voyages small {
+  color: var(--soft);
+}
+.voyages span small {
+  display: block;
+}
+.deux-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.deux-dates label {
+  min-width: 0;
+}
+.deux-dates input {
+  width: 100%;
+  margin-top: 6px;
+}
+.btn.danger {
+  border-color: #d8432b;
+  color: color-mix(in srgb, #ff5a45 75%, var(--ink));
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.chiffres.deux ~ .chips {
+  margin-top: 12px;
+}
+.defile > h3 + input {
+  margin-top: 10px;
+}

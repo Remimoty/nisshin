@@ -4,6 +4,7 @@ import { faite, moisPeints } from "./habitudes";
 import { FICTIF, reponses, sommeil, type Journal, themesEcrits } from "./journal";
 import { frEn, tr } from "./langue";
 import { retenir, seRappeler } from "./memoire";
+import { montre } from "./panneaux";
 import { MESURES } from "../donnees/statistiques";
 
 /* Le livre : une édition par saison, et une pour l'année. Comme les rappels, il ne garde que le bon. */
@@ -13,6 +14,8 @@ export interface Edition {
   nom: string;
   debut: string;
   fin: string;
+  /** Un carnet de voyage : tout ce qui a été raconté, jour après jour. */
+  voyage?: boolean;
 }
 /** Premier et dernier jour de chaque saison ; l'hiver est à cheval sur deux années. */
 const SAISONS = [
@@ -52,7 +55,13 @@ export function editions(j: Journal): Edition[] {
     .sort()
     .reverse())
     for (const e of [annee(jour.slice(0, 4)), saisonDe(jour)]) if (!toutes.has(e.cle)) toutes.set(e.cle, e);
-  return [...toutes.values()];
+  const voyages = montre(j, "voyages") ? (j.voyages ?? []).filter(v => v.du <= aujourdhui()) : [];
+  return [
+    ...voyages
+      .toSorted((a, b) => (a.du < b.du ? 1 : -1))
+      .map(v => ({ cle: "v-" + v.id, nom: v.nom, debut: v.du, fin: v.au, voyage: true })),
+    ...toutes.values(),
+  ];
 }
 
 /** L'édition finie depuis moins de dix jours, si elle vaut la peine et n'a pas été ouverte. */
@@ -81,7 +90,7 @@ const BONS_MOMENTS: [string, string][] = [
 const repartir = <T>(liste: T[], n: number) =>
   liste.length <= n ? liste : Array.from({ length: n }, (_, i) => liste[Math.floor((i * liste.length) / n)]);
 
-export function composer(j: Journal, { debut, fin }: Edition, photos: Record<string, string>) {
+export function composer(j: Journal, { debut, fin, voyage }: Edition, photos: Record<string, string>) {
   const dedans = (jour: string) => jour >= debut && jour <= fin,
     jours = Object.keys(j.d)
       .filter(d => dedans(d) && estEcrit(j, d))
@@ -102,7 +111,25 @@ export function composer(j: Journal, { debut, fin }: Edition, photos: Record<str
   const nuits = jours.map(d => sommeil(reponses(j, d, "som"))),
     notes = jours.map(d => MESURES.bil.lire(reponses(j, d, "bil"), d, j)),
     peints = new Set(moisPeints(j));
+  /** Un voyage raconte tout ; une saison ne garde que quelques bons moments. */
+  const recits = !voyage
+    ? []
+    : [...new Set([...jours, ...Object.keys(j.told ?? {}).filter(dedans)])]
+        .sort()
+        .flatMap(jour =>
+          [
+            ...(j.told?.[jour] ?? []).map(r => r.x),
+            ...BONS_MOMENTS.map(([theme, champ]) => texteDe(jour, theme, champ)).filter(t => t.length > 3),
+          ].map(texte => ({ jour, texte })),
+        );
   return {
+    recits,
+    semaines: Object.entries(j.sem ?? {})
+      .filter(([lundi]) => dedans(lundi))
+      .sort()
+      .map(([jour, texte]) => ({ jour, texte })),
+    rencontres: vus.size,
+    combienDePhotos: Object.keys(photos).filter(dedans).length,
     jours: jours.length,
     habitudes: jours.reduce((n, d) => n + (j.hab ?? []).filter(h => faite(j, h, d)).length, 0),
     sommeil: moyenne(nuits),

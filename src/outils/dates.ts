@@ -31,6 +31,22 @@ export function jourEcrit(jour: string) {
   return nom[0].toUpperCase() + nom.slice(1);
 }
 
+/** « 29 décembre 2026 » */
+export const dateEntiere = (jour: string) =>
+  new Date(jour + "T12:00").toLocaleDateString(document.documentElement.lang || "fr", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+/** « 5 – 13 septembre 2026 » */
+export const periode = (du: string, au: string) =>
+  new Intl.DateTimeFormat(document.documentElement.lang || "fr", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).formatRange(new Date(du + "T12:00"), new Date(au + "T12:00"));
+
 /** « Décembre 2026 » */
 export function nomDuMois(mois: string, court = false) {
   const nom = new Date(mois + "-15T12:00").toLocaleDateString(document.documentElement.lang || "fr", {

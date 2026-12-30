@@ -4,6 +4,12 @@ const PREFIXE = "nisshin2.";
 const ANCIEN_JOURNAL = "givre";
 
 export const seRappeler = (cle: string) => localStorage.getItem(PREFIXE + cle);
-export const lireLAncienJournal = () => localStorage.getItem(ANCIEN_JOURNAL);
+/** Rien si la personne est repartie de zéro depuis. */
+export const lireLAncienJournal = () => (seRappeler("sansAncien") ? null : localStorage.getItem(ANCIEN_JOURNAL));
 export const retenir = (cle: string, valeur: string | number) => localStorage.setItem(PREFIXE + cle, String(valeur));
 export const oublier = (cle: string) => localStorage.removeItem(PREFIXE + cle);
+/** Oublie tout ce que cette app a retenu, sauf ces clés. */
+export const oublierTout = (sauf: string[]) =>
+  Object.keys(localStorage)
+    .filter(cle => cle.startsWith(PREFIXE) && !sauf.includes(cle.slice(PREFIXE.length)))
+    .forEach(cle => localStorage.removeItem(cle));

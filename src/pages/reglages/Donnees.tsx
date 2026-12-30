@@ -5,6 +5,7 @@ import { FICTIF } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { protection, telephone, useTelephone } from "../../outils/telephone";
 import { Famille, Menu } from "./Menu";
+import { CapsuleScellee, RepartirDeZero } from "./Remise";
 import { AppliRecentes, Verrou } from "./Protection";
 import { Archives, CopieDuJournal, CopieParMail, dateDe, MotDePasseDeLaCopie } from "./Sauvegarde";
 
@@ -59,6 +60,8 @@ export function Donnees() {
         <p>{tr("Pour voir l'app bien remplie : un an de journal inventé, à ton style. Le tien n'est pas touché.")}</p>
         <Bouton onClick={essayerLeFictif}>{tr("Voir avec des données fictives")}</Bouton>
       </Famille>
+      <CapsuleScellee />
+      <RepartirDeZero />
     </>
   );
 }

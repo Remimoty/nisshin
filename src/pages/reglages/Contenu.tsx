@@ -22,6 +22,9 @@ const PAGES: [Morceau, string][] = [
     ["cercle", "Cercle"],
     ["biblio", "Bibliothèque"],
     ["question", "La question du jour"],
+    ["capsule", "Capsule temporelle"],
+    ["voyages", "Mes voyages"],
+    ["essai", "Mes expériences"],
   ],
   ACCUEIL: [Morceau, string][] = [
     ["meteo", "Météo"],

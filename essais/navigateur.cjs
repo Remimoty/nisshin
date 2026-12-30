@@ -947,6 +947,225 @@ function faireUnZip(fichiers) {
     await page.context().close();
   }
 
+  /** La ligne de la semaine, la capsule, les expériences, les voyages, puis la remise à zéro. */
+  async function projets() {
+    const jourDans = n => {
+        const d = new Date();
+        d.setDate(d.getDate() + n);
+        return new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+      },
+      d = {},
+      hd = {};
+    // Trente jours : guitare un jour sur deux, et une heure de sommeil de plus la nuit qui suit.
+    for (let i = -30; i <= 0; i++) {
+      const joue = (i + 30) % 2 == 0;
+      d[jourDans(i)] = {
+        som: { "Heure du coucher": "23:00", "Heure du réveil": joue ? "06:00" : "07:00" },
+        bil: { "Note de la journée": joue ? 8 : 6 },
+        men: { "Petit bonheur du jour": "Un café numéro " + (i + 30) },
+      };
+      if (joue) hd[jourDans(i)] = { g: 1 };
+    }
+    const depart = {
+      ...journal,
+      d,
+      hd,
+      mode: "light",
+      hab: [{ id: "g", nom: "Guitare", ico: "guitare", fois: 3 }],
+      told: { [jourDans(-9)]: [{ t: "loi", x: "Le fjord au petit matin" }] },
+    };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, null, () => {
+      // Le journal de la version 1, encore sur l'iPhone : il ne doit pas revenir après une remise à zéro.
+      localStorage.givre = JSON.stringify({ d: { "2020-01-01": { men: { Joie: true } } }, name: "Ancien" });
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => (localStorage["essai.oubliee"] ? null : "Google Drive"),
+        copieOublier: () =>
+          (localStorage["essai.oubliee"] = Object.keys(JSON.parse(localStorage["nisshin2.journal"]).d).length),
+        copieEcrire: texte => (localStorage["essai.copie"] = texte),
+        copieChiffree: () => "non",
+        protection: () => "{}",
+      };
+    });
+    // Posé une seule fois, et non à chaque ouverture : la remise à zéro doit pouvoir l'effacer pour de bon.
+    await page.evaluate(j => {
+      localStorage.clear();
+      localStorage["nisshin2.journal"] = JSON.stringify(j);
+      localStorage["nisshin2.joursExpliques"] = 1;
+    }, depart);
+    await page.reload();
+    /** Change le journal comme si le temps avait passé, puis rouvre l'app. */
+    const plusTard = async changer => {
+      const j = await garde(page);
+      changer(j);
+      await page.evaluate(j => {
+        localStorage["nisshin2.journal"] = JSON.stringify(j);
+      }, j);
+      await page.reload();
+    };
+    const geste = () => page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    const reglage = async onglet => {
+      await page.click('[aria-label="Réglages"]');
+      await page.click(`.onglet:has-text("${onglet}")`);
+    };
+    const volet = page.locator('[role="dialog"]');
+    await page.click(".start");
+
+    // La semaine : une ligne, rangée à son lundi.
+    await page.click('[aria-label="Calendrier"]');
+    await page.click('.segment >> text="Tendances"');
+    await page.fill('[aria-label="Ce que je garde de cette semaine"]', "La lumière sur le port");
+    const lundi = new Date();
+    lundi.setDate(lundi.getDate() - ((lundi.getDay() + 6) % 7));
+    const cleDuLundi = new Date(lundi - lundi.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+    assert.deepEqual((await garde(page)).sem, { [cleDuLundi]: "La lumière sur le port" });
+
+    // L'expérience : pas de résultat avant la fin, puis le bon, lu dans la nuit d'après.
+    await page.click('text="Essayer quelque chose trois semaines"');
+    await volet.waitFor();
+    await geste();
+    await volet.waitFor({ state: "detached" });
+    await page.locator('.segment .on:text-is("Tendances")').waitFor();
+    await page.click('text="Essayer quelque chose trois semaines"');
+    await volet.locator('.chip.on:text-is("Guitare")').waitFor();
+    await volet.locator('text="Commencer"').click();
+    await page.locator('text="Mon expérience"').waitFor();
+    assert.equal(await page.locator(".chiffres.deux").count(), 0);
+    await plusTard(j => (j.essai.debut = jourDans(-22)));
+    await page.click(".start");
+    await page.click('[aria-label="Calendrier"]');
+    await page.click('.segment >> text="Tendances"');
+    assert.deepEqual(await page.locator(".chiffres.deux b").allTextContents(), ["8 h 00", "7 h 00"]);
+    await page.locator('text="1 h 00 de sommeil en plus."').waitFor();
+    await page.click('text="Terminer l\'expérience"');
+    assert.equal((await garde(page)).essai, undefined);
+
+    // Un voyage : un nom, deux dates ; il devient un livre, et l'effacer ne touche pas aux journées.
+    await page.click('.segment >> text="Année"');
+    const annee = page.locator(".entre h3");
+    if ((await annee.textContent()) != jourDans(-10).slice(0, 4)) await page.click('.entre [aria-label="Avant"]');
+    await page.click('text="Ajouter un voyage"');
+    assert(await volet.locator('.btn:text-is("Enregistrer")').isDisabled());
+    await page.fill('[aria-label="Nom du voyage"]', "Norvège");
+    await volet.locator("input[type=date]").nth(0).fill(jourDans(-10));
+    await volet.locator("input[type=date]").nth(1).fill(jourDans(-12));
+    assert(await volet.locator('.btn:text-is("Enregistrer")').isDisabled(), "Un voyage finit avant de commencer");
+    await volet.locator("input[type=date]").nth(1).fill(jourDans(-8));
+    await volet.locator('.btn:text-is("Enregistrer")').click();
+    await page.locator('.voyages button:has-text("3 jours")').waitFor();
+    assert((await page.locator(".annee i.parti").count()) > 0);
+    await page.click(".voyages button");
+    await page.click('text="Ouvrir le carnet"');
+    await page.locator('.livre h1:text-is("Norvège")').waitFor();
+    await page.locator('.livre >> text="Le fjord au petit matin"').waitFor();
+    assert.equal(await page.locator('.livre >> text="La lumière sur le port"').count(), 0);
+    await geste();
+    await page.click(".voyages button");
+    await volet.locator('text="Supprimer"').click();
+    await volet.locator('text="Confirmer la suppression"').click();
+    assert.deepEqual((await garde(page)).voyages, []);
+    assert.equal(Object.keys((await garde(page)).d).length, 31);
+
+    // La capsule : une seule, qu'on ne relit pas ; l'effacer demande le mot.
+    await page.click('[aria-label="Raconte"]');
+    const zone = '[aria-label="Raconte-moi ta journée"]';
+    await page.fill(zone, "Le film sera tourné");
+    await page.click('text="Sceller"');
+    await volet.locator('.chip:text-is("6 mois")').click();
+    await geste();
+    await volet.waitFor({ state: "detached" });
+    assert.equal((await garde(page)).capsule, undefined);
+    await page.click('text="Sceller"');
+    await volet.locator('.btn:text-is("Sceller")').click();
+    assert.equal(await page.inputValue(zone), "");
+    assert.equal(await page.locator('text="Sceller"').count(), 0);
+    await page.fill('[aria-label="Chercher dans ton carnet"]', "tourné");
+    assert.equal(await page.locator(".jour-trouve").count(), 0);
+    await page.fill('[aria-label="Chercher dans ton carnet"]', "");
+    await reglage("Données");
+    assert(!(await page.locator("main").textContent()).includes("Le film sera"));
+    const mot = '[aria-label="Écris « nisshin » pour confirmer"]';
+    await page.click('text="Effacer la capsule"');
+    await page.fill(mot, "nishin");
+    assert(await volet.locator(".danger").isDisabled());
+    await geste();
+    await volet.waitFor({ state: "detached" });
+    assert((await garde(page)).capsule);
+    // Le jour venu : à l'accueil, puis parmi les récits.
+    await plusTard(j => Object.assign(j.capsule, { le: "2026-06-30", ouvre: jourDans(0) }));
+    await page.click('text="Ta capsule temporelle s\'ouvre"');
+    await volet.locator('text="Le film sera tourné"').waitFor();
+    await geste();
+    await volet.waitFor({ state: "detached" });
+    await page.click('text="Ta capsule temporelle s\'ouvre"');
+    await page.click('text="Ranger dans mon journal"');
+    let j = await garde(page);
+    assert.equal(j.capsule, undefined);
+    assert.match(j.told[jourDans(0)][0].x, /30 juin 2026 : Le film sera tourné/);
+
+    // Une copie restaurée garde tout, et écarte ce qui est de travers.
+    await page.click(".start");
+    await page.setInputFiles(".photo-du-jour input", SITE + "/icone-180.png");
+    await page.locator(".photo-du-jour img").waitFor();
+    const bonne = {
+      ...{ d: { [jourDans(0)]: { men: { Joie: true } } }, name: "Alix", mode: "light", mur: "t" },
+      ...{ sem: { "2026-12-28": "Oui", x: "Non" }, capsule: { x: "Chut", le: "2026-12-30", ouvre: "2099-01-01" } },
+      essai: { h: "g", m: "som", debut: "pas une date", n: 21 },
+      voyages: [
+        { id: "a", nom: "Japon", du: "2027-05-03", au: "2027-05-17" },
+        { id: "b", nom: "À l'envers", du: "2027-05-17", au: "2027-05-03" },
+      ],
+    };
+    await page.evaluate(b => window.copie("lu", JSON.stringify(b)), bonne);
+    await reglage("Données");
+    await page.click('summary:has-text("Google Drive")');
+    await page.click('text="Remplacer par la sauvegarde"');
+    j = await garde(page);
+    assert.deepEqual(
+      [j.sem, j.capsule.x, j.essai, j.voyages.map(v => v.nom)],
+      [{ "2026-12-28": "Oui" }, "Chut", undefined, ["Japon"]],
+    );
+
+    // Repartir de zéro : Drive d'abord lâché, tant que le journal est plein ; les goûts restent.
+    const base = () =>
+      page.evaluate(
+        () =>
+          new Promise(bien => {
+            const o = indexedDB.open("nisshin2", 1);
+            o.onupgradeneeded = () => o.result.createObjectStore("rayon");
+            o.onsuccess = () => {
+              const d = o.result.transaction("rayon").objectStore("rayon").count();
+              d.onsuccess = () => (o.result.close(), bien(d.result));
+            };
+          }),
+      );
+    assert((await base()) > 0);
+    await page.click('text="Tout effacer…"');
+    assert(await volet.locator(".danger").isDisabled());
+    await page.fill(mot, " Nisshin ");
+    await Promise.all([page.waitForEvent("load"), volet.locator(".danger").click()]);
+    await page.locator(".start").waitFor();
+    j = await garde(page);
+    assert.deepEqual(
+      [j.d, j.name, j.mode, j.mur, j.capsule, j.voyages],
+      [{}, "Alix", "light", "t", undefined, undefined],
+    );
+    assert.equal(await page.evaluate(() => localStorage["essai.oubliee"]), "1");
+    assert.equal(await base(), 0);
+    // Tout, réglages compris : la page de bienvenue, et rien de l'ancienne version.
+    await page.click(".start");
+    await reglage("Données");
+    await page.click('text="Tout effacer…"');
+    await volet.locator('.chip:text-is("Tout, réglages compris")').click();
+    await page.fill(mot, "nisshin");
+    await Promise.all([page.waitForEvent("load"), volet.locator(".danger").click()]);
+    await page.locator('text="Bienvenue sur Nisshin"').waitFor();
+    j = await page.evaluate(() => JSON.parse(localStorage["nisshin2.journal"] ?? '{"d":{}}'));
+    assert.deepEqual([j.d, j.name || "", j.mode], [{}, "", undefined]);
+    await page.context().close();
+  }
+
   /** Le carnet : chercher, semer une idée, une photo par jour, le livre, et de quoi ne rien perdre. */
   async function carnet() {
     const ilYA = n => {
@@ -1427,7 +1646,7 @@ function faireUnZip(fichiers) {
   }
 
   const SEULS = {
-    ...{ cercle, empreinte, bibliotheque, carnet, travail, sante, monNisshin, sons, usage, cadres },
+    ...{ cercle, empreinte, bibliotheque, carnet, travail, sante, projets, monNisshin, sons, usage, cadres },
     versions1: async () => {
       await reprendreLaVersion1();
       await copieDeLaVersion1();
@@ -1450,6 +1669,7 @@ function faireUnZip(fichiers) {
     await carnet();
     await travail();
     await sante();
+    await projets();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();
@@ -1463,6 +1683,6 @@ function faireUnZip(fichiers) {
   console.log("Version web : tout passe");
   process.exit();
 })().catch(e => {
-  console.error(e);
+  console.error(e, e.actual);
   process.exit(1);
 });
