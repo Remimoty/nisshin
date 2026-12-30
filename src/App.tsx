@@ -31,7 +31,7 @@ import { Accueil } from "./pages/Accueil";
 import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
 import { Calendrier } from "./pages/Calendrier";
-import { Cercle } from "./pages/Cercle";
+import { PorteDuCercle } from "./pages/PorteDuCercle";
 import { Habitudes } from "./pages/Habitudes";
 import { PageDeTuile } from "./pages/PageDeTuile";
 import { quitterLeFictif } from "./outils/fictif";
@@ -91,7 +91,7 @@ export function App() {
         ) : page == RACONTE ? (
           <Raconte recit={recit} setRecit={setRecit} />
         ) : page == CERCLE ? (
-          <Cercle />
+          <PorteDuCercle />
         ) : page == BIBLIOTHEQUE ? (
           <Bibliotheque />
         ) : page == CALENDRIER ? (

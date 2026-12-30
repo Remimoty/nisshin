@@ -15,7 +15,7 @@ import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { allerAEtape, basculerCourbe, estEnSaisie, useNavigation } from "../outils/navigation";
 import { champsDe, etapesDe, montre, type TuileVisible } from "../outils/panneaux";
-import { EnCours } from "./Bibliotheque";
+import { EnCours } from "./Fiches";
 import { Question } from "./Question";
 import { Statistiques } from "./Statistiques";
 

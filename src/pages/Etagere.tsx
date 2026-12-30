@@ -1,0 +1,149 @@
+import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
+import type { Oeuvre } from "../outils/journal";
+import { langue, tr } from "../outils/langue";
+
+/* Des œuvres côte à côte, en liste ou en grille d'affiches. Un appui ouvre la fiche, un appui long les actions rapides. */
+
+export interface Rangee {
+  oeuvre: Oeuvre;
+  /** Sa place dans la bibliothèque. */
+  place: number;
+}
+export interface Gestes {
+  ouvrir: (place: number) => void;
+  tenir: (place: number) => void;
+}
+
+export function Etagere({
+  rangees,
+  colonnes,
+  ouvrir,
+  tenir,
+  legende = () => [],
+}: Gestes & {
+  rangees: Rangee[];
+  /** Nombre d'affiches par ligne ; sans lui, une liste. */
+  colonnes?: number;
+  /** Ce qu'il faut dire en plus de l'année et de la note. */
+  legende?: (oeuvre: Oeuvre) => (string | undefined)[];
+}) {
+  const { actives, trouvees, details } = useAffiches(),
+    image = (oeuvre: Oeuvre) => oeuvre.img ?? (actives ? afficheDe(trouvees, oeuvre) : undefined),
+    decrire = (oeuvre: Oeuvre) =>
+      [
+        ...legende(oeuvre),
+        oeuvre.an ?? detailsDe(details, oeuvre)?.an,
+        oeuvre.note && "★ " + oeuvre.note.toLocaleString(langue()),
+        oeuvre.status == "Arrêté" && tr("Arrêté"),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+  const carte = ({ place }: Rangee, classe: string | undefined, contenu: ReactNode) => (
+    <Appui key={place} classe={classe} toucher={() => ouvrir(place)} tenir={() => tenir(place)}>
+      {contenu}
+    </Appui>
+  );
+  if (!colonnes)
+    return rangees.map(r =>
+      carte(
+        r,
+        "vu",
+        <>
+          {image(r.oeuvre) && <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} />}
+          <span>{r.oeuvre.title}</span>
+          <small>{decrire(r.oeuvre)}</small>
+        </>,
+      ),
+    );
+  return (
+    <div className="grille" style={{ "--colonnes": colonnes } as CSSProperties}>
+      {rangees.map(r =>
+        carte(
+          r,
+          undefined,
+          <>
+            <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} />
+            <b>{r.oeuvre.title}</b>
+            <small>{decrire(r.oeuvre)}</small>
+          </>,
+        ),
+      )}
+    </div>
+  );
+}
+
+/** Durée d'un appui long, et ce que le doigt peut trembler sans l'annuler. */
+const APPUI_LONG = 480,
+  TREMBLEMENT = 10;
+
+function Appui({
+  classe,
+  toucher,
+  tenir,
+  children,
+}: {
+  classe?: string;
+  toucher: () => void;
+  tenir: () => void;
+  children: ReactNode;
+}) {
+  const doigt = useRef<{ x: number; y: number; minuterie: ReturnType<typeof setTimeout> } | null>(null);
+  const lacher = () => {
+    clearTimeout(doigt.current?.minuterie);
+    doigt.current = null;
+  };
+  const tenu = () => {
+    lacher();
+    avalerLeClic();
+    tenir();
+  };
+  return (
+    <button
+      type="button"
+      className={classe}
+      onClick={toucher}
+      onPointerDown={(e: PointerEvent) => {
+        lacher();
+        if (e.button == 0) doigt.current = { x: e.clientX, y: e.clientY, minuterie: setTimeout(tenu, APPUI_LONG) };
+      }}
+      onPointerMove={e => {
+        const d = doigt.current;
+        if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > TREMBLEMENT) lacher();
+      }}
+      onPointerUp={lacher}
+      onPointerCancel={lacher}
+      onPointerLeave={lacher}
+      onContextMenu={e => {
+        // Le clic droit, et l'appui long d'Android quand il devance le nôtre.
+        e.preventDefault();
+        if (doigt.current || e.button == 2) tenu();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Le doigt qui se relève après un appui long ne doit pas toucher ce qui vient de s'ouvrir dessous. */
+function avalerLeClic() {
+  const avaler = (e: Event) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  const fini = () => setTimeout(() => removeEventListener("click", avaler, true), 60);
+  addEventListener("click", avaler, true);
+  for (const nom of ["pointerup", "pointercancel"]) addEventListener(nom, fini, { once: true, capture: true });
+}
+
+/** L'affiche, ou le titre à sa place quand il n'y en a pas ou qu'on est hors ligne. */
+function Affiche({ image, titre }: { image?: string; titre: string }) {
+  const [ratee, setRatee] = useState<string>();
+  return image && image != ratee ? (
+    <img className="affiche" src={image} alt="" loading="lazy" onError={() => setRatee(image)} />
+  ) : (
+    <span className="affiche" aria-hidden="true">
+      {titre}
+    </span>
+  );
+}

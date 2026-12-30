@@ -712,7 +712,6 @@ Changer la photo|Change photo
 Symbole|Symbol
 Initiales|Initials
 Cette image ne s'ouvre pas.|This image won't open.
-Chercher un titre|Search a title
 Tu as vu lesquelles ?|Which ones have you seen?
 Ouvre la page d'export, connecte-toi, puis touche « Export your data ». Reviens ici avec le fichier ZIP téléchargé, sans l'ouvrir.|Open the export page, sign in, then tap “Export your data”. Come back here with the downloaded ZIP file, without opening it.
 Dans Lexu, exporte ta bibliothèque en CSV, puis reviens ici avec le fichier.|In Lexu, export your library as CSV, then come back here with the file.
@@ -729,7 +728,6 @@ Ajout|Added
 Année|Year
 Liste|List
 Grille|Grid
-Filtrer|Filter
 Trier par|Sort by
 Affiches par ligne|Posters per row
 Afficher les affiches|Show posters
@@ -768,7 +766,6 @@ Tendances|Trends
 moins|less
 plus|more
 Mère, collègue, coach…|Mother, colleague, coach…
-Je cherche les affiches et les genres…|Looking for posters and genres…
 Pas de réseau : les affiches viendront plus tard.|No network: posters will come later.
 + Une à moi|+ My own
 Aujourd'hui|Today
@@ -913,8 +910,6 @@ Vus|Watched
 Vues|Watched
 À lire|To read
 À voir|To watch
-Titre à lire|Title to read
-Titre à voir|Title to watch
 Commencer|Start
 Genre|Genre
 Tous|All
@@ -936,3 +931,31 @@ Romance|Romance
 Science-fiction|Science fiction
 Thriller|Thriller
 Western|Western
+Tu as lu lesquels ?|Which ones have you read?
+parmi les plus connus, touche ceux que tu as lus|among the best known, tap the ones you have read
+Croissant|Ascending
+Décroissant|Descending
+Récent d'abord|Newest first
+Ancien d'abord|Oldest first
+De A à Z|A to Z
+De Z à A|Z to A
+Chercher un réalisateur|Search a director
+Chercher un créateur|Search a creator
+Chercher un auteur|Search an author
+Filtrer et trier|Filter and sort
+Les genres et les noms arrivent dès que ta bibliothèque est rangée.|Genres and names arrive once your library is sorted.
+Travail en cours|Work in progress
+Je range ta bibliothèque : affiches, genres et noms. Tu peux continuer pendant ce temps.|Sorting your library: posters, genres and names. You can carry on meanwhile.
+Chercher ou ajouter|Search or add
+Titre, nom ou année, dans tous les rayons. « Ajouter » le range dans|Title, name or year, on every shelf. “Add” puts it in
+Rien de ce nom dans ta bibliothèque.|Nothing by that name in your library.
+Marquer comme|Mark as
+Lu|read
+Vu|watched
+Vue|watched
+Remettre dans|Move back to
+Protège d'abord ton Cercle|First, protect your Circle
+Ici, tu parles de tes proches. Avec le verrou, l'app et le Cercle s'ouvrent avec ton empreinte, ton visage ou le code du téléphone.|This is where you write about your loved ones. With the lock, the app and the Circle open with your fingerprint, face or phone PIN.
+Activer le verrou|Turn on the lock
+Continuer sans verrou|Continue without a lock
+Tu pourras changer d'avis dans Réglages, Données, Protection.|You can change your mind in Settings, Data, Protection.

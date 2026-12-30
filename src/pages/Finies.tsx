@@ -1,22 +1,16 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { Saisie } from "../composants/Saisie";
-import { activerLesAffiches, afficheDe, chercherLesAffiches, detailsDe, useAffiches } from "../outils/affiches";
+import { activerLesAffiches, chercherLesAffiches, connue, detailsDe, useAffiches } from "../outils/affiches";
 import type { Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { retenir, seRappeler } from "../outils/memoire";
 import { simplifier } from "../outils/recit";
+import { Etagere, type Gestes, type Rangee } from "./Etagere";
 import { Bascule, Segment } from "./reglages/Menu";
 
-/* Ce qui est lu ou vu, ou ce qu'on veut lire ou voir, en liste ou en grille d'affiches,
-   avec de quoi filtrer et trier. */
-
-interface Rangee {
-  oeuvre: Oeuvre;
-  /** Sa place dans la bibliothèque. */
-  place: number;
-}
+/* Ce qui est lu ou vu, ou ce qu'on veut lire ou voir, avec de quoi filtrer et trier. */
 
 const NOTES: [string, string, (note?: number) => boolean][] = [
   ["", "Toutes", () => true],
@@ -27,12 +21,22 @@ const NOTES: [string, string, (note?: number) => boolean][] = [
   ["sans", "Sans note", n => !n],
 ];
 const comparer = (a: string, b: string) => a.localeCompare(b, langue());
-const TRIS: [string, string, (a: Oeuvre, b: Oeuvre) => number][] = [
-  ["", "Ajout", () => 0],
-  ["note", "Note", (a, b) => (b.note ?? 0) - (a.note ?? 0) || comparer(a.title, b.title)],
-  ["an", "Année", (a, b) => +(b.an ?? 0) - +(a.an ?? 0) || comparer(a.title, b.title)],
-  ["titre", "Titre", (a, b) => comparer(a.title, b.title)],
-];
+
+interface Tri {
+  cle: string;
+  nom: string;
+  /** Le nom de chaque sens ; le premier est celui de départ. */
+  sens: [string, string];
+  /** Ce qu'on compare, du plus grand au plus petit au départ. Ce qui n'a pas de valeur va toujours à la fin. */
+  valeur?: (oeuvre: Oeuvre, an?: string) => number | undefined;
+}
+const DECROISSANT: [string, string] = ["Décroissant", "Croissant"],
+  TRIS: Tri[] = [
+    { cle: "", nom: "Ajout", sens: ["Récent d'abord", "Ancien d'abord"] },
+    { cle: "note", nom: "Note", sens: DECROISSANT, valeur: o => o.note },
+    { cle: "an", nom: "Année", sens: DECROISSANT, valeur: (_, an) => +(an || 0) || undefined },
+    { cle: "titre", nom: "Titre", sens: ["De A à Z", "De Z à A"] },
+  ];
 
 /** Façon de voir la bibliothèque ; propre à ce téléphone, donc rangée hors du journal. */
 interface Vue {
@@ -40,8 +44,10 @@ interface Vue {
   colonnes: number;
   note: string;
   tri: string;
+  /** L'autre sens du tri choisi. */
+  inverse: boolean;
 }
-const DEPART: Vue = { grille: false, colonnes: 3, note: "", tri: "" };
+const DEPART: Vue = { grille: false, colonnes: 3, note: "", tri: "", inverse: false };
 function useVue() {
   const [vue, setVue] = useState<Vue>(() => {
     try {
@@ -59,19 +65,21 @@ function useVue() {
 }
 
 const PAR_PAGE = 48;
-const ETATS = {
-  cherche: "Je cherche les affiches et les genres…",
-  pause: "Une bibliothèque demande une petite pause. Je réessaie tout seul.",
-  horsLigne: "Pas de réseau : les affiches viendront plus tard.",
+/** Au-dessous, la recherche est trop courte pour bloquer les filtres. */
+const PEU = 5;
+/** Noms proposés d'un coup : au-delà, on les cherche. */
+const NOMS = 8;
+const QUI: Record<string, [string, string]> = {
+  Film: ["Réalisateur", "Chercher un réalisateur"],
+  Série: ["Créateur", "Chercher un créateur"],
+  Livre: ["Auteur", "Chercher un auteur"],
 };
 
-const QUI: Record<string, string> = { Film: "Réalisateur", Série: "Créateur", Livre: "Auteur" };
-
-/** Les valeurs présentes, chacune avec son nombre d'œuvres. */
+/** Les valeurs présentes, chacune avec son nombre d'œuvres, la plus fréquente d'abord. */
 function compter(valeurs: string[]) {
   const nombres = new Map<string, number>();
   for (const v of valeurs) nombres.set(v, (nombres.get(v) ?? 0) + 1);
-  return [...nombres];
+  return [...nombres].sort((a, b) => b[1] - a[1] || comparer(a[0], b[0]));
 }
 
 export function Finies({
@@ -79,69 +87,68 @@ export function Finies({
   type,
   aVoir,
   liste,
-  ouvrir,
-}: {
+  autres,
+  ...gestes
+}: Gestes & {
   titre: string;
   type: string;
   /** Pas encore vues : ni note, ni tri par note. */
   aVoir: boolean;
   liste: Rangee[];
-  ouvrir: (place: number) => void;
+  /** Les autres œuvres du même rayon : leurs affiches se cherchent ensuite. */
+  autres: Oeuvre[];
 }) {
   const [vue, changer] = useVue(),
-    [cherche, setCherche] = useState(""),
     [combien, setCombien] = useState(PAR_PAGE),
     [reglages, setReglages] = useState(false),
     [genre, setGenre] = useState(""),
     [par, setPar] = useState(""),
-    { actives, trouvees, details, etat } = useAffiches(),
-    connus = useMemo(() => {
-      const tous = liste.map(({ oeuvre }) => detailsDe(details, oeuvre));
-      return {
-        genres: compter(tous.flatMap(d => d?.genres ?? [])).sort((a, b) => b[1] - a[1]),
-        // Seulement ceux du genre choisi : aucun choix ne mène à une liste vide.
-        noms: compter(tous.flatMap(d => (!genre || d?.genres.includes(genre) ? (d?.par ?? []) : []))).sort((a, b) =>
-          comparer(a[0], b[0]),
-        ),
-      };
-    }, [liste, details, genre]),
-    voulu = simplifier(cherche).trim(),
-    tris = TRIS.filter(([cle]) => !aVoir || cle != "note"),
+    [nomCherche, setNomCherche] = useState(""),
+    { actives, details, etat } = useAffiches(),
+    aTrouver = actives ? liste.filter(({ oeuvre }) => !connue(details, oeuvre)).length : 0,
+    /** Le gros du travail est en cours : les genres et les noms attendent d'être tous là, sans quoi leur liste scintille. */
+    enTravaux = aTrouver > PEU && etat != "horsLigne";
+  const connus = useMemo(() => {
+    if (enTravaux) return { genres: [], noms: [] };
+    const tous = liste.map(({ oeuvre }) => detailsDe(details, oeuvre));
+    return {
+      genres: compter(tous.flatMap(d => d?.genres ?? [])),
+      // Seulement ceux du genre choisi : aucun choix ne mène à une liste vide.
+      noms: compter(tous.flatMap(d => (!genre || d?.genres.includes(genre) ? (d?.par ?? []) : []))),
+    };
+  }, [liste, details, genre, enTravaux]);
+  const tris = TRIS.filter(({ cle }) => !aVoir || cle != "note"),
+    tri = tris.find(({ cle }) => cle == vue.tri) ?? TRIS[0],
     bonneNote = (!aVoir && NOTES.find(([cle]) => cle == vue.note)?.[2]) || NOTES[0][2],
-    ordre = (tris.find(([cle]) => cle == vue.tri) ?? TRIS[0])[2],
     enPlace = [!aVoir && vue.note, genre, par].filter(Boolean).length,
-    retenues = liste
-      .filter(({ oeuvre }) => {
-        const d = detailsDe(details, oeuvre);
-        return (
-          bonneNote(oeuvre.note) &&
-          (!genre || d?.genres.includes(genre)) &&
-          (!par || d?.par.includes(par)) &&
-          (!voulu || [oeuvre.title, ...(d?.par ?? [])].some(texte => simplifier(texte).includes(voulu)))
-        );
-      })
-      .sort((a, b) => ordre(a.oeuvre, b.oeuvre)),
-    montrees = retenues.slice(0, combien),
+    signe = vue.inverse ? -1 : 1,
+    anDe = (oeuvre: Oeuvre) => oeuvre.an ?? detailsDe(details, oeuvre)?.an,
+    ranger = (a: Oeuvre, b: Oeuvre) => {
+      if (tri.cle == "titre") return signe * comparer(a.title, b.title);
+      const [x, y] = [a, b].map(o => tri.valeur!(o, anDe(o)));
+      if (x == null || y == null) return +(x == null) - +(y == null) || comparer(a.title, b.title);
+      return signe * (y - x) || comparer(a.title, b.title);
+    },
+    retenues = liste.filter(({ oeuvre }) => {
+      const d = detailsDe(details, oeuvre);
+      return bonneNote(oeuvre.note) && (!genre || d?.genres.includes(genre)) && (!par || d?.par.includes(par));
+    });
+  if (tri.cle) retenues.sort((a, b) => ranger(a.oeuvre, b.oeuvre));
+  else if (vue.inverse) retenues.reverse();
+  const montrees = retenues.slice(0, combien),
     aLEcran = montrees.map(r => r.place).join();
   // Ce qui est à l'écran d'abord, puis tout le reste : les filtres en ont besoin.
   useEffect(
-    () => void chercherLesAffiches([...montrees, ...liste].map(r => r.oeuvre)),
-    [aLEcran, liste.length, actives],
+    () => void chercherLesAffiches([...[...montrees, ...liste].map(r => r.oeuvre), ...autres]),
+    [aLEcran, liste.length + autres.length, actives],
   );
-
-  const legende = ({ an, note, status }: Oeuvre) =>
-    [an, note && "★ " + note.toLocaleString(langue()), status == "Arrêté" && tr("Arrêté")].filter(Boolean).join(" · ");
-  const image = (oeuvre: Oeuvre) => oeuvre.img ?? (actives ? afficheDe(trouvees, oeuvre) : undefined);
-
-  // Bien en vue tant que les affiches sont coupées ; rangé avec les filtres ensuite.
-  const interrupteur = (
-    <Bascule
-      nom="Afficher les affiches"
-      aide="Et de quoi filtrer par genre ou par nom. Les titres sont envoyés à des bibliothèques publiques, rien d'autre."
-      actif={actives}
-      basculer={activerLesAffiches}
-    />
-  );
+  const voulu = simplifier(nomCherche).trim(),
+    // Le nom choisi reste toujours en tête, même quand on en cherche un autre.
+    noms = [
+      ...connus.noms.filter(([nom]) => nom == par),
+      ...connus.noms.filter(([nom]) => nom != par && simplifier(nom).includes(voulu)),
+    ],
+    [qui, chercherQui] = QUI[type];
 
   return (
     <div className="g panel" style={teinte("#8a6d4b", { marginTop: 12 })}>
@@ -157,22 +164,40 @@ export function Finies({
         valeur={vue.grille ? "grille" : "liste"}
         choisir={v => changer({ grille: v == "grille" })}
       />
-      {!actives && interrupteur}
-      {actives && etat && <small role="status">{tr(ETATS[etat])}</small>}
-      <div className="recherche" style={{ marginTop: 10 }}>
-        <Saisie
-          valeur={cherche}
-          saisir={setCherche}
-          placeholder={tr("Chercher un titre")}
-          aria-label={tr("Chercher un titre")}
-        />
-        <Bouton actif={reglages} onClick={() => setReglages(!reglages)}>
-          {tr("Filtrer")}
-          {enPlace > 0 && " · " + enPlace}
-        </Bouton>
-      </div>
+      <Bascule
+        nom="Afficher les affiches"
+        aide={
+          actives
+            ? undefined
+            : "Et de quoi filtrer par genre ou par nom. Les titres sont envoyés à des bibliothèques publiques, rien d'autre."
+        }
+        actif={actives}
+        basculer={activerLesAffiches}
+      />
+      {enTravaux && <Travaux fait={liste.length - aTrouver} total={liste.length} pause={etat == "pause"} />}
+      {actives && etat == "horsLigne" && (
+        <small role="status">{tr("Pas de réseau : les affiches viendront plus tard.")}</small>
+      )}
+      <Bouton classe="btn wide" style={{ marginTop: 10 }} actif={reglages} onClick={() => setReglages(!reglages)}>
+        {tr("Filtrer et trier")}
+        {enPlace > 0 && " · " + enPlace}
+      </Bouton>
       {reglages && (
         <div className="filtres">
+          <span className="lab">{tr("Trier par")}</span>
+          <Choix
+            options={tris.map(({ cle, nom }) => [cle, tr(nom)] as const)}
+            valeur={tri.cle}
+            choisir={tri => changer({ tri, inverse: false })}
+          />
+          <Segment
+            options={[
+              ["", tri.sens[0]],
+              ["inverse", tri.sens[1]],
+            ]}
+            valeur={vue.inverse ? "inverse" : ""}
+            choisir={sens => changer({ inverse: !!sens })}
+          />
           {!aVoir && (
             <>
               <span className="lab">{tr("Note")}</span>
@@ -183,6 +208,7 @@ export function Finies({
               />
             </>
           )}
+          {enTravaux && <p>{tr("Les genres et les noms arrivent dès que ta bibliothèque est rangée.")}</p>}
           {connus.genres.length > 0 && (
             <>
               <span className="lab">{tr("Genre")}</span>
@@ -201,23 +227,27 @@ export function Finies({
           )}
           {connus.noms.length > 0 && (
             <>
-              <span className="lab">{tr(QUI[type])}</span>
-              <select className="chip" aria-label={tr(QUI[type])} value={par} onChange={e => setPar(e.target.value)}>
-                <option value="">{tr("Tous")}</option>
-                {connus.noms.map(([nom, n]) => (
-                  <option key={nom} value={nom}>
-                    {nom} ({n})
-                  </option>
-                ))}
-              </select>
+              <span className="lab">{tr(qui)}</span>
+              {connus.noms.length > NOMS && (
+                <div className="recherche">
+                  <Saisie
+                    valeur={nomCherche}
+                    saisir={setNomCherche}
+                    placeholder={tr(chercherQui)}
+                    aria-label={tr(chercherQui)}
+                  />
+                </div>
+              )}
+              <Choix
+                options={[
+                  ["", tr("Tous")] as const,
+                  ...noms.slice(0, NOMS).map(([nom, n]) => [nom, nom + " " + n] as const),
+                ]}
+                valeur={par}
+                choisir={setPar}
+              />
             </>
           )}
-          <span className="lab">{tr("Trier par")}</span>
-          <Choix
-            options={tris.map(([cle, nom]) => [cle, tr(nom)] as const)}
-            valeur={tris.some(([cle]) => cle == vue.tri) ? vue.tri : ""}
-            choisir={tri => changer({ tri })}
-          />
           {vue.grille && (
             <>
               <span className="lab">{tr("Affiches par ligne")}</span>
@@ -230,29 +260,10 @@ export function Finies({
               />
             </>
           )}
-          {actives && interrupteur}
         </div>
       )}
       {!retenues.length && <p>{tr("Rien avec ces filtres.")}</p>}
-      {vue.grille ? (
-        <div className="grille" style={{ "--colonnes": vue.colonnes } as CSSProperties}>
-          {montrees.map(({ oeuvre, place }) => (
-            <button key={place} type="button" onClick={() => ouvrir(place)}>
-              <Affiche image={image(oeuvre)} titre={oeuvre.title} />
-              <b>{oeuvre.title}</b>
-              <small>{legende(oeuvre)}</small>
-            </button>
-          ))}
-        </div>
-      ) : (
-        montrees.map(({ oeuvre, place }) => (
-          <button key={place} type="button" className="vu" onClick={() => ouvrir(place)}>
-            {image(oeuvre) && <Affiche image={image(oeuvre)} titre={oeuvre.title} />}
-            <span>{oeuvre.title}</span>
-            <small>{legende(oeuvre)}</small>
-          </button>
-        ))
-      )}
+      <Etagere rangees={montrees} colonnes={vue.grille ? vue.colonnes : undefined} {...gestes} />
       {actives && (
         <small className="credits">
           {tr("Images : TMDB, TVmaze, Open Library et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.")}
@@ -267,14 +278,20 @@ export function Finies({
   );
 }
 
-/** L'affiche, ou le titre à sa place quand il n'y en a pas ou qu'on est hors ligne. */
-function Affiche({ image, titre }: { image?: string; titre: string }) {
-  const [ratee, setRatee] = useState<string>();
-  return image && image != ratee ? (
-    <img className="affiche" src={image} alt="" loading="lazy" onError={() => setRatee(image)} />
-  ) : (
-    <span className="affiche" aria-hidden="true">
-      {titre}
+/** L'avancée de la recherche des affiches et des genres. */
+const Travaux = ({ fait, total, pause }: { fait: number; total: number; pause: boolean }) => (
+  <div className="travaux" role="status">
+    <b>{tr("Travail en cours")}</b>
+    <span>
+      {fait} / {total}
     </span>
-  );
-}
+    <progress value={fait} max={total} aria-label={tr("Travail en cours")} />
+    <small>
+      {tr(
+        pause
+          ? "Une bibliothèque demande une petite pause. Je réessaie tout seul."
+          : "Je range ta bibliothèque : affiches, genres et noms. Tu peux continuer pendant ce temps.",
+      )}
+    </small>
+  </div>
+);
