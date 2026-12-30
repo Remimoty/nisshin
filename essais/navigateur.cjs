@@ -777,6 +777,64 @@ function faireUnZip(fichiers) {
     await page.reload();
     await page.click(".start");
     await page.locator(".photo-du-jour img").waitFor();
+    // Ouverte, elle est entière : 800 pixels de long, sans recadrage, et tient à l'écran avec ses boutons. Enlevée, plus rien.
+    const mesurer = async () => {
+      await page.click("button.photo-du-jour");
+      const mesures = await page.locator(".photo-ouverte").evaluate(async i => {
+        await i.decode();
+        const { width, height } = i.getBoundingClientRect();
+        return { vraie: [i.naturalWidth, i.naturalHeight], proportion: width / height };
+      });
+      await page.locator('[role="dialog"] >> text="Changer"').waitFor();
+      return mesures;
+    };
+    for (const [largeur, hauteur, attendu] of [
+      [1600, 1200, [800, 600]],
+      [900, 1600, [450, 800]],
+      [300, 200, [300, 200]],
+    ]) {
+      const image = await page.evaluate(
+        ([l, h]) => {
+          const toile = Object.assign(document.createElement("canvas"), { width: l, height: h });
+          // Une couleur par image : leurs vignettes doivent différer.
+          Object.assign(toile.getContext("2d"), { fillStyle: `hsl(${l % 360} 80% 50%)` }).fillRect(0, 0, l, h);
+          return toile.toDataURL("image/png").split(",")[1];
+        },
+        [largeur, hauteur],
+      );
+      const avant = await page.locator(".photo-du-jour img").getAttribute("src");
+      await page.click("button.photo-du-jour");
+      await page.setInputFiles('[role="dialog"] input', {
+        name: "photo.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(image, "base64"),
+      });
+      await page.waitForFunction(src => document.querySelector(".photo-du-jour img").src != src, avant);
+      await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+      const { vraie, proportion } = await mesurer();
+      assert.deepEqual(vraie, attendu);
+      assert(Math.abs(proportion - largeur / hauteur) < 0.02, "photo déformée");
+      await page.click('[role="dialog"] >> text="Fermer"');
+    }
+    const lireLaBase = () =>
+      page.evaluate(
+        () =>
+          new Promise(bien => {
+            const o = indexedDB.open("nisshin2", 1);
+            o.onsuccess = () => {
+              const d = o.result.transaction("rayon").objectStore("rayon").getAllKeys();
+              d.onsuccess = () => (o.result.close(), bien(d.result.map(c => String(c).split(":")[0])));
+            };
+          }),
+      );
+    assert((await lireLaBase()).includes("grande"));
+    await page.click("button.photo-du-jour");
+    await page.click('[role="dialog"] >> text="Enlever"');
+    await page.locator("label.photo-du-jour").waitFor();
+    await page.waitForTimeout(300);
+    assert(!(await lireLaBase()).some(c => c == "grande" || c == "photo"));
+    await page.setInputFiles(".photo-du-jour input", SITE + "/icone-180.png");
+    await page.locator(".photo-du-jour img").waitFor();
     // Chercher : tous les mots, sans se soucier des accents ; Retour ramène à la recherche.
     await page.click('[aria-label="Raconte"]');
     const champ = '[aria-label="Chercher dans ton carnet"]';
@@ -814,6 +872,8 @@ function faireUnZip(fichiers) {
     assert.equal(await page.locator("nav .pastille").count(), 0);
     const mail = await page.evaluate(() => JSON.parse(window.mails[0]));
     assert.equal(Object.keys(mail.photos).length, 1);
+    // Les grandes restent sur le téléphone : la copie ne porte que des vignettes.
+    assert(!JSON.stringify(mail).includes("grande:") && Object.values(mail.photos)[0].length < 40_000);
     assert.equal(Object.keys(mail.archives).length, 1);
     // Tout effacer par erreur, puis revenir en arrière.
     await page.evaluate(() => {
