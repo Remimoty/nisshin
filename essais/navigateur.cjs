@@ -436,7 +436,7 @@ function faireUnZip(fichiers) {
     // Ceux à voir ont leur rayon ; un film vu passe tout seul de l'un à l'autre.
     await page.click('.segment >> text="À voir"');
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.fill('[aria-label="Titre"]', "Stalker");
+    await page.fill('[aria-label="Chercher ou ajouter"]', "Stalker");
     await page.click('text="Ajouter"');
     await page.click('.vu:has-text("Stalker")');
     await page.click('.card >> text="Terminé"');
@@ -446,6 +446,35 @@ function faireUnZip(fichiers) {
     await page.click('.vu:has-text("Stalker")');
     await page.click('.card >> text="Supprimer"');
     await page.click('.card >> text="Confirmer la suppression"');
+    // Un appui long : à voir de nouveau, puis supprimé. Le doigt relevé ne touche pas ce qui s'est ouvert.
+    const tenir = async titre => {
+      await page.locator(`.vu:has-text("${titre}")`).hover();
+      await page.mouse.down();
+      await page.locator(".card").waitFor();
+      await page.mouse.up();
+      await page.waitForTimeout(120);
+    };
+    await tenir("Le Bon");
+    await page.click('.card >> text="Remettre dans « À voir »"');
+    assert.equal(await page.locator(".vu").count(), 1);
+    await page.click('.segment >> text="À voir"');
+    await tenir("Le Bon");
+    await page.click('.card >> text="Marquer comme vu"');
+    await page.click('.segment >> text="Vus"');
+    assert.equal(await page.locator(".vu").count(), 2);
+    // La recherche passe par tous les rayons, et trouve aussi une année.
+    await page.fill('[aria-label="Chercher ou ajouter"]', "1985");
+    assert.equal(await page.locator(".vu").count(), 1);
+    await page.fill('[aria-label="Chercher ou ajouter"]', "");
+    // Chaque tri a deux sens.
+    await page.click('button:has-text("Filtrer et trier")');
+    await page.click('.filtres .chip:text-is("Année")');
+    const premier = () => page.locator(".vu span").first().textContent();
+    assert.equal(await premier(), "Dune");
+    await page.click('text="Croissant"');
+    assert.equal(await premier(), "Le Bon, la Brute");
+    await page.click('.filtres .chip:text-is("Ajout")');
+    await page.click('button:has-text("Filtrer et trier")');
     // La liste à cocher reconnaît un film importé sous son nom anglais, et ne l'efface pas : il a une note.
     await page.click('[aria-label="Tu as vu lesquels ?"]');
     await page.click('.chip.on:text-is("Dune : Première partie")');
@@ -474,7 +503,7 @@ function faireUnZip(fichiers) {
     });
     await page.route("https://upload.wikimedia.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
     await page.click('text="Grille"');
-    await page.click('.recherche button:has-text("Filtrer")');
+    await page.click('button:has-text("Filtrer et trier")');
     await page.click('text="★ 4 et plus"');
     assert.equal(await page.locator(".grille button").count(), 1);
     assert.equal(questions, 0);
@@ -492,11 +521,11 @@ function faireUnZip(fichiers) {
     });
     await page.route("https://static.tvmaze.com/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
     await page.click('text="Séries"');
-    await page.click('[aria-label="Tu as vu lesquels ?"]');
+    await page.click('[aria-label="Tu as vu lesquelles ?"]');
     await page.click('text="Dark"');
     await page.click('text="Lost : Les Disparus"');
     await page.click('text="Valider"');
-    await page.click('.recherche button:has-text("Filtrer")');
+    await page.click('button:has-text("Filtrer et trier")');
     await page.click('text="Toutes"');
     await page.locator(".grille img").waitFor();
     await page.click('.chip:text-is("Mystère 1")');
@@ -508,7 +537,7 @@ function faireUnZip(fichiers) {
     await page.click('text="Art"');
     assert.deepEqual(await hautDesRayons(), avant);
     await page.click('text="Séries"');
-    await page.click('[aria-label="Tu as vu lesquels ?"]');
+    await page.click('[aria-label="Tu as vu lesquelles ?"]');
     await page.click('.chip.on:text-is("Dark")');
     await page.click('text="Valider"');
     // La galerie : l'œuvre du jour y est accrochée, et Retour referme le tableau avant la page.
@@ -535,7 +564,11 @@ function faireUnZip(fichiers) {
         agenda: () => '{"etat":"permission"}',
         copieLieu: () => null,
         copieChiffree: () => "non",
-        protection: () => '{"possible":true,"verrou":true}',
+        protection: () => JSON.stringify({ possible: true, verrou: window.verrouMis }),
+        verrouiller(oui) {
+          window.verrouMis = oui;
+          setTimeout(() => window.verrou("regle"));
+        },
         identite() {
           window.demandes++;
           setTimeout(() => window.verrou("ok"));
@@ -549,6 +582,15 @@ function faireUnZip(fichiers) {
       return page.evaluate(() => window.demandes);
     };
     await page.click(".start");
+    // La toute première fois, il demande d'abord de choisir le verrou.
+    await page.click('[aria-label="Cercle"]');
+    assert.equal(await page.locator('[aria-label="Zoomer"]').count(), 0);
+    await page.click('text="Activer le verrou"');
+    assert.equal(await allerRetour(), 0);
+    await page.evaluate(() => {
+      const maintenant = Date.now;
+      Date.now = () => maintenant() + 61_000;
+    });
     assert.equal(await allerRetour(), 1);
     assert.equal(await allerRetour(), 1);
     await page.evaluate(() => {

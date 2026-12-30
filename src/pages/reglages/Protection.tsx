@@ -1,5 +1,6 @@
 import { Choix, Message } from "../../composants/Base";
 import { tr } from "../../outils/langue";
+import { retenir } from "../../outils/memoire";
 import { useNavigation } from "../../outils/navigation";
 import { protection, relireLeTelephone, useTelephone } from "../../outils/telephone";
 
@@ -25,7 +26,11 @@ export function Verrou() {
             [true, tr("Avec verrou")],
           ]}
           valeur={!!verrou}
-          choisir={oui => oui != verrou && telephone.verrouiller(oui)}
+          choisir={oui => {
+            // Choisi ici : le Cercle n'a plus à poser la question.
+            retenir("verrouChoisi", 1);
+            if (oui != !!verrou) telephone.verrouiller(oui);
+          }}
         />
       )}
       <Message>{tr(messageDuVerrou)}</Message>

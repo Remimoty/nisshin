@@ -1,0 +1,178 @@
+import { useState, type ChangeEvent } from "react";
+import { Bouton, LienExterne, Message } from "../composants/Base";
+import { FILMS } from "../donnees/films";
+import { LIVRES } from "../donnees/livres";
+import { SERIES } from "../donnees/series";
+import { lireCsv } from "../outils/csv";
+import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
+import { anglais, frEn, tr } from "../outils/langue";
+import { sortirDuZip } from "../outils/zip";
+
+/* Remplir la bibliothèque d'un coup : cocher les plus connus, ou importer ce qu'une autre appli sait déjà. */
+
+interface ACocherUnTitre {
+  titre: string;
+  /** Autre nom sous lequel l'œuvre est peut-être déjà là. */
+  autre?: string;
+  an?: string;
+}
+export const A_COCHER: Record<string, ACocherUnTitre[]> = {
+  Film: FILMS.map(film => ({ titre: film.titre, autre: film.anglais, an: film.an })),
+  Série: [...SERIES.keys()].map(titre => ({ titre })),
+  Livre: LIVRES.map(({ titre, anglais }) => ({ titre, autre: anglais })),
+};
+
+const nomDe = (c: ACocherUnTitre) => (anglais() && c.autre) || c.titre;
+
+/** La question posée, selon le rayon. */
+export const LESQUELS: Record<string, string> = {
+  Film: "Tu as vu lesquels ?",
+  Série: "Tu as vu lesquelles ?",
+  Livre: "Tu as lu lesquels ?",
+};
+
+/** Les livres, les films ou les séries les plus connus, à cocher d'un toucher. */
+export function ACocher({ type }: { type: string }) {
+  const { lib = [] } = useJournal(),
+    connus = A_COCHER[type],
+    memeOeuvre = (o: Oeuvre, c: ACocherUnTitre) =>
+      o.type == type && [c.titre, c.autre].includes(o.title) && (!o.an || !c.an || Math.abs(+o.an - +c.an) < 2),
+    vue = (c: ACocherUnTitre) => lib.some(o => o.status != A_VOIR && memeOeuvre(o, c)),
+    n = connus.filter(vue).length;
+  const basculer = (c: ACocherUnTitre) =>
+    modifier(j => {
+      const liste = (j.lib ??= []),
+        place = liste.findIndex(o => memeOeuvre(o, c));
+      if (place < 0) liste.push({ type, title: nomDe(c), status: "Terminé", log: {}, ...(c.an && { an: c.an }) });
+      else if (liste[place].status == A_VOIR) liste[place].status = "Terminé";
+      // Une œuvre suivie jour par jour, notée ou illustrée ne s'efface pas d'un simple toucher.
+      else if (!Object.keys(liste[place].log).length && !liste[place].img && !liste[place].note) liste.splice(place, 1);
+    });
+  return (
+    <>
+      <h3>{tr(LESQUELS[type])}</h3>
+      <small>
+        {n}/{connus.length} · {tr(`parmi les plus connus, touche ceux que tu as ${type == "Livre" ? "lus" : "vus"}`)}
+      </small>
+      <div className="chips" style={{ marginTop: 12 }}>
+        {connus.map(c => (
+          <Bouton key={c.titre} classe="chip" actif={vue(c)} onClick={() => basculer(c)}>
+            {nomDe(c)}
+          </Bouton>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Les trois points de Letterboxd, pour reconnaître son import d'un coup d'œil. */
+export const PointsDeLetterboxd = () => (
+  <svg viewBox="0 0 36 24" aria-hidden="true">
+    <circle cx="9" cy="12" r="7" fill="#ff8000" />
+    <circle cx="27" cy="12" r="7" fill="#40bcf4" />
+    <circle cx="18" cy="12" r="7" fill="#00e054" />
+  </svg>
+);
+
+/** Où trouver l'export de chaque appli, et ce qu'il faut toucher. */
+export const EXPORTS: Record<string, { nom: string; appli: string; page?: string; etapes: string }> = {
+  Film: {
+    nom: "Letterboxd",
+    appli: "https://letterboxd.com/",
+    page: "https://letterboxd.com/settings/data/",
+    etapes:
+      "Ouvre la page d'export, connecte-toi, puis touche « Export your data ». Reviens ici avec le fichier ZIP téléchargé, sans l'ouvrir.",
+  },
+  Livre: {
+    nom: "Lexu",
+    appli: "https://lexu.fr/app/",
+    etapes: "Dans Lexu, exporte ta bibliothèque en CSV, puis reviens ici avec le fichier.",
+  },
+};
+
+/** Les films vus, leurs notes et ceux à voir, ou les livres lus. Le ZIP de Letterboxd se lit tel quel. */
+async function lireLExport(fichier: File) {
+  const zip = /\.zip$/i.test(fichier.name) || (await fichier.slice(0, 2).text()) == "PK",
+    texte = zip ? await sortirDuZip(fichier, "watched.csv") : await fichier.text(),
+    notes = zip ? await sortirDuZip(fichier, "ratings.csv") : null,
+    envies = zip ? await sortirDuZip(fichier, "watchlist.csv") : null;
+  if (!texte) return null;
+  const lire = (csv: string) => {
+    const [entete, ...lignes] = lireCsv(csv),
+      colonne = (noms: RegExp) => entete.findIndex(titre => noms.test(titre.trim())),
+      [titre, an, note] = [/^(name|title|titre)$/i, /^(year|année|annee)$/i, /^(rating|note)$/i].map(colonne);
+    if (titre < 0) return null;
+    return lignes
+      .map(l => ({ title: (l[titre] ?? "").trim(), an: l[an]?.trim() || undefined, note: +l[note] || undefined }))
+      .filter(o => o.title);
+  };
+  const oeuvres = lire(texte);
+  if (notes) {
+    const parFilm = new Map(lire(notes)?.map(o => [o.title + "|" + o.an, o.note]));
+    oeuvres?.forEach(o => (o.note = parFilm.get(o.title + "|" + o.an)));
+  }
+  return oeuvres && { vues: oeuvres, envies: (envies && lire(envies)) || [] };
+}
+
+export function Importer({ type }: { type: string }) {
+  const [message, setMessage] = useState(""),
+    { nom, appli, page, etapes } = EXPORTS[type];
+  const importer = async (e: ChangeEvent<HTMLInputElement>) => {
+    const champ = e.target,
+      fichier = champ.files?.[0];
+    if (!fichier) return;
+    const lues = await lireLExport(fichier).catch(() => null);
+    // Le même fichier doit pouvoir être choisi deux fois de suite.
+    champ.value = "";
+    if (!lues) return setMessage(tr("Je ne trouve pas de liste de titres dans ce fichier."));
+    let ajoutes = 0,
+      enviesAjoutees = 0;
+    modifier(j => {
+      const lib = (j.lib ??= []),
+        connus = new Map(lib.filter(o => o.type == type).map(o => [o.title + "|" + (o.an ?? ""), o]));
+      for (const { title, an, note } of lues.vues) {
+        // Déjà là, peut-être ajouté à la main sans son année : on complète.
+        const connu = connus.get(title + "|" + (an ?? "")) ?? connus.get(title + "|");
+        if (connu) {
+          Object.assign(connu, an && { an }, note && { note }, connu.status == A_VOIR && { status: "Terminé" });
+          continue;
+        }
+        const nouveau: Oeuvre = { type, title, status: "Terminé", log: {}, ...(an && { an }), ...(note && { note }) };
+        connus.set(title + "|" + (an ?? ""), nouveau);
+        lib.push(nouveau);
+        ajoutes++;
+      }
+      for (const { title, an } of lues.envies) {
+        if (connus.has(title + "|" + (an ?? "")) || connus.has(title + "|")) continue;
+        lib.push({ type, title, status: A_VOIR, log: {}, ...(an && { an }) });
+        enviesAjoutees++;
+      }
+    });
+    setMessage(
+      ajoutes +
+        frEn(" titre(s) importé(s).", " title(s) imported.") +
+        (enviesAjoutees ? frEn(` Et ${enviesAjoutees} à voir.`, ` And ${enviesAjoutees} to watch.`) : ""),
+    );
+  };
+  return (
+    <>
+      <h3>{frEn("Remplir avec ", "Fill in from ") + nom}</h3>
+      <p>{tr(etapes)}</p>
+      <div className="chips">
+        <LienExterne className="btn" vers={page ?? appli}>
+          {page ? tr("Page d'export") : frEn("Ouvrir ", "Open ") + nom}
+        </LienExterne>
+        <label className="btn">
+          <input type="file" accept=".zip,.csv" hidden aria-label={tr("Importer mon fichier")} onChange={importer} />
+          {tr("Importer mon fichier")}
+        </label>
+        {page && (
+          <LienExterne className="btn" vers={appli}>
+            {frEn("Ouvrir ", "Open ") + nom}
+          </LienExterne>
+        )}
+      </div>
+      <Message>{message}</Message>
+    </>
+  );
+}

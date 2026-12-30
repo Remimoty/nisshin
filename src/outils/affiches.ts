@@ -8,13 +8,16 @@ import { imageChezLesAutres, Patience, SOURCES, type Trouvaille } from "./source
 
 /** Adresse de l'affiche, ou "" quand personne ne l'a. */
 type Affiches = Record<string, string>;
-export type Details = Omit<Trouvaille, "img">;
+export type Details = Omit<Trouvaille, "img" | "an"> & { an?: string };
 
-/** Ce qu'on n'avait pas trouvé a une nouvelle chance à chaque lancement. */
+/** Ce qu'on n'avait pas trouvé a une nouvelle chance chaque semaine. */
+const SEMAINE = 7 * 86_400_000,
+  aRetenter = Date.now() - +(seRappeler("affichesRetentees") ?? 0) > SEMAINE;
+if (aRetenter) retenir("affichesRetentees", Date.now());
 function charger<T>(cle: string, rempli: (valeur: T) => unknown): Record<string, T> {
   try {
     const lus: Record<string, T> = JSON.parse(seRappeler(cle) ?? "{}");
-    return Object.fromEntries(Object.entries(lus).filter(([, valeur]) => rempli(valeur)));
+    return aRetenter ? Object.fromEntries(Object.entries(lus).filter(([, valeur]) => rempli(valeur))) : lus;
   } catch {
     return {};
   }
@@ -37,49 +40,84 @@ export const afficheDe = (trouvees: Affiches, oeuvre: Oeuvre) => trouvees[cleDe(
 export const detailsDe = (details: Record<string, Details>, oeuvre: Oeuvre): Details | undefined =>
   details[cleDe(oeuvre)];
 
+/** Rien à chercher : la bibliothèque sait déjà tout de cette œuvre, ou a déjà dit qu'elle ne la connaît pas. */
+export const connue = (details: Record<string, Details>, oeuvre: Oeuvre) => {
+  const d = detailsDe(details, oeuvre);
+  // Les tout premiers détails gardés n'avaient pas l'année.
+  return !!d && (d.an != null || !!oeuvre.an);
+};
+
 let attente: Oeuvre[] = [],
   enCours = false,
   repriseA = 0;
 /** Une bibliothèque demande une pause, ou il n'y a pas de réseau. */
 const PAUSE = 45_000;
+/** Ce qui arrive se montre par paquets : une page redessinée à chaque affiche scintille. */
+const PAQUET = 900;
 
 const attendre = (ms: number) => new Promise(fin => setTimeout(fin, ms));
 
-/** Cherche ce qui manque aux œuvres données, une à une et dans l'ordre, au rythme que chaque bibliothèque accepte. */
+/** Cherche ce qui manque aux œuvres données, dans l'ordre, au rythme que chaque bibliothèque accepte. */
 export async function chercherLesAffiches(oeuvres: Oeuvre[]) {
   if (!affiches.lire().actives) return;
+  const { trouvees, details } = affiches.lire(),
+    vues = new Set<string>();
   attente = oeuvres.filter(o => {
-    const { trouvees, details } = affiches.lire();
-    return details[cleDe(o)] == null || (!o.img && trouvees[cleDe(o)] == null);
+    const cle = cleDe(o);
+    if (vues.has(cle) || (connue(details, o) && (o.img || trouvees[cle] != null))) return false;
+    vues.add(cle);
+    return true;
   });
   if (enCours || !attente.length || Date.now() < repriseA) return;
   enCours = true;
   affiches.changer({ etat: "cherche" });
-  let etat: Etat = "";
-  const garder = (oeuvre: Oeuvre, { img, genres, par }: Trouvaille) => {
-    const cle = cleDe(oeuvre),
-      deja = affiches.lire(),
-      trouvees = { ...deja.trouvees, [cle]: deja.trouvees[cle] || img },
-      details = { ...deja.details, [cle]: { genres, par } };
+  let etat: Etat = "",
+    arret = false,
+    dernierPaquet = 0;
+  const paquet = new Map<string, Trouvaille>(),
+    prises = new Set<string>();
+  const ranger = () => {
+    if (!paquet.size) return;
+    const deja = affiches.lire(),
+      trouvees = { ...deja.trouvees },
+      details = { ...deja.details };
+    for (const [cle, { img, ...reste }] of paquet) {
+      trouvees[cle] ||= img;
+      details[cle] = reste;
+    }
+    paquet.clear();
+    dernierPaquet = Date.now();
     affiches.changer({ trouvees, details });
     retenir("affiches", JSON.stringify(trouvees));
     retenir("details", JSON.stringify(details));
   };
-  while (attente.length && affiches.lire().actives) {
-    const oeuvre = attente.shift()!,
-      { chercher, pas } = SOURCES[oeuvre.type];
-    try {
-      const trouvaille = await chercher(oeuvre);
-      garder(oeuvre, { ...trouvaille, img: trouvaille.img || (await imageChezLesAutres(oeuvre)) });
-      await attendre(pas);
-    } catch (erreur) {
-      const pause = erreur instanceof Patience ? Math.max(erreur.secondes * 1000, 5_000) : PAUSE;
-      repriseA = Date.now() + pause;
-      etat = navigator.onLine ? "pause" : "horsLigne";
-      setTimeout(() => void chercherLesAffiches(oeuvres), pause + 500);
-      break;
+  const travailler = async (rang: number) => {
+    while (!arret && attente.length && affiches.lire().actives) {
+      const { chercher, pas, ensemble = 1 } = SOURCES[attente[0].type];
+      if (rang >= ensemble) return;
+      const oeuvre = attente.shift()!,
+        cle = cleDe(oeuvre);
+      if (prises.has(cle)) continue;
+      prises.add(cle);
+      try {
+        const trouvaille = await chercher(oeuvre),
+          sansImage = !trouvaille.img && !affiches.lire().trouvees[cle];
+        paquet.set(cle, sansImage ? { ...trouvaille, img: await imageChezLesAutres(oeuvre) } : trouvaille);
+        if (Date.now() - dernierPaquet > PAQUET) ranger();
+        await attendre(pas);
+      } catch (erreur) {
+        const pause = erreur instanceof Patience ? Math.max(erreur.secondes * 1000, 5_000) : PAUSE;
+        arret = true;
+        repriseA = Date.now() + pause;
+        etat = navigator.onLine ? "pause" : "horsLigne";
+      }
     }
-  }
+  };
+  await Promise.all([0, 1, 2, 3].map(travailler));
+  ranger();
   enCours = false;
   affiches.changer({ etat });
+  if (arret) setTimeout(() => void chercherLesAffiches(oeuvres), repriseA - Date.now() + 500);
+  // Un autre rayon a été ouvert pendant ce temps, et sa bibliothèque n'accepte pas autant de demandes.
+  else if (attente.length) void chercherLesAffiches(attente);
 }

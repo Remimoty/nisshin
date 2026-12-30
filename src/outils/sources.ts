@@ -32,17 +32,22 @@ export interface Trouvaille {
   genres: string[];
   /** Qui a réalisé le film, créé la série ou écrit le livre. */
   par: string[];
+  /** Année de sortie, ou "". */
+  an: string;
 }
-const RIEN: Trouvaille = { img: "", genres: [], par: [] };
+const RIEN: Trouvaille = { img: "", genres: [], par: [], an: "" };
 
 interface Source {
   chercher: (oeuvre: Oeuvre) => Promise<Trouvaille>;
   /** Pause entre deux demandes, en millisecondes. */
   pas: number;
+  /** Combien de demandes en même temps : une seule, sauf si la bibliothèque en accepte plus. */
+  ensemble?: number;
 }
 
 async function chezTmdb({ type, title, an }: Oeuvre): Promise<Trouvaille> {
-  type Trouve = { id: number; poster_path?: string | null; genre_ids?: number[] };
+  type Trouve = { id: number; poster_path?: string | null; genre_ids?: number[] } & Dates;
+  type Dates = { release_date?: string; first_air_date?: string };
   type Personne = { name: string; job?: string };
   const film = type == "Film",
     adresse = "https://api.themoviedb.org/3/",
@@ -67,13 +72,14 @@ async function chezTmdb({ type, title, an }: Oeuvre): Promise<Trouvaille> {
     img: "https://image.tmdb.org/t/p/w342" + trouve.poster_path,
     genres: GENRES.filter(([, numeros]) => numeros.some(n => trouve.genre_ids?.includes(n))).map(([nom]) => nom),
     par: auteurs?.map(p => p.name) ?? [],
+    an: (trouve.release_date ?? trouve.first_air_date ?? "").slice(0, 4),
   };
 }
 
 async function chezTvmaze(title: string): Promise<Trouvaille> {
   // Le nom de la page anglaise, sans sa précision : « Lost (TV series) » devient « Lost ».
   const nom = (SERIES.get(title) || title).replace(/ \(.*\)$/, ""),
-    serie = await demander<{ image?: { medium?: string } | null; genres?: string[] }>(
+    serie = await demander<{ image?: { medium?: string } | null; genres?: string[]; premiered?: string | null }>(
       "https://api.tvmaze.com/singlesearch/shows",
       { q: nom },
     );
@@ -81,13 +87,20 @@ async function chezTvmaze(title: string): Promise<Trouvaille> {
     img: serie?.image?.medium?.replace(/^http:/, "https:") ?? "",
     genres: GENRES.filter(([, , anglais]) => serie?.genres?.includes(anglais)).map(([nom]) => nom),
     par: [],
+    an: serie?.premiered?.slice(0, 4) ?? "",
   };
 }
 
 async function chezOpenLibrary({ title }: Oeuvre): Promise<Trouvaille> {
-  type Livre = { title: string; cover_i?: number; edition_count?: number; author_name?: string[] };
+  type Livre = {
+    title: string;
+    cover_i?: number;
+    edition_count?: number;
+    author_name?: string[];
+    first_publish_year?: number;
+  };
   const lu = await demander<{ docs?: Livre[] }>("https://openlibrary.org/search.json", {
-      ...{ title, limit: "20", fields: "title,cover_i,edition_count,author_name" },
+      ...{ title, limit: "20", fields: "title,cover_i,edition_count,author_name,first_publish_year" },
     }),
     voulu = simplifier(title).trim(),
     // Le plus réédité d'abord : c'est l'œuvre elle-même, pas une étude ou une adaptation.
@@ -103,6 +116,7 @@ async function chezOpenLibrary({ title }: Oeuvre): Promise<Trouvaille> {
     img: `https://covers.openlibrary.org/b/id/${livre.cover_i}-M.jpg`,
     genres: [],
     par: livre.author_name?.slice(0, 1) ?? [],
+    an: String(livre.first_publish_year ?? ""),
   };
 }
 
@@ -144,9 +158,11 @@ async function chezWikipedia(oeuvre: Oeuvre) {
 }
 
 const WIKIPEDIA: Source = { chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }), pas: 1500 };
+/** TMDB accepte une quarantaine de demandes par seconde ; il en faut deux par œuvre. */
+const TMDB: Source = { chercher: chezTmdb, pas: 80, ensemble: 4 };
 export const SOURCES: Record<string, Source> = {
-  Film: CLE_TMDB ? { chercher: chezTmdb, pas: 80 } : WIKIPEDIA,
-  Série: CLE_TMDB ? { chercher: chezTmdb, pas: 80 } : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
+  Film: CLE_TMDB ? TMDB : WIKIPEDIA,
+  Série: CLE_TMDB ? TMDB : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
   Livre: { chercher: chezOpenLibrary, pas: 1100 },
 };
 

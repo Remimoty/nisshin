@@ -217,6 +217,87 @@ summary > small {
   display: block;
   margin: 14px 0 6px;
 }
+/* La liste à cocher, tant qu'on ne l'a jamais ouverte : elle fait signe. */
+.rayons > .invite {
+  position: relative;
+  color: var(--sun);
+  animation: faire-signe 3.6s ease-in-out infinite;
+}
+.rayons > .invite::after {
+  content: "";
+  position: absolute;
+  inset: 3px 2px;
+  border: 1.5px solid var(--sun);
+  border-radius: 12px;
+  opacity: 0;
+  animation: onde 3.6s ease-out infinite;
+}
+@keyframes faire-signe {
+  0%,
+  72%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: rotate(-9deg) scale(1.1);
+  }
+  85% {
+    transform: rotate(8deg) scale(1.1);
+  }
+  92% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes onde {
+  0%,
+  74% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.travaux {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--sun);
+  border-radius: 16px;
+}
+.travaux > :is(progress, small) {
+  grid-column: 1/-1;
+}
+.travaux > span {
+  font-variant-numeric: tabular-nums;
+}
+.travaux small {
+  color: var(--soft);
+}
+progress {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+progress::-webkit-progress-bar {
+  background: none;
+}
+progress::-webkit-progress-value {
+  border-radius: 4px;
+  background: var(--sun);
+  transition: width 0.8s linear;
+}
 .credits {
   display: block;
   margin-top: 14px;
