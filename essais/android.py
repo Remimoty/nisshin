@@ -244,6 +244,8 @@ shot("4-apres-mise-a-jour")
 # Récit : trié puis enregistré. Le clavier de l'émulateur ne tape pas les accents.
 adb("shell", "input", "keyevent", "BACK")
 tap(find("Raconte"))
+# La page d'avant a aussi des champs : attendre d'avoir vraiment changé de page.
+find("Raconte-moi ta journée")
 # Sur une petite machine, chaque lettre peut prendre plusieurs secondes, ou se perdre : attendre, et retaper au besoin.
 for _ in range(3):
     tap_field()
@@ -402,8 +404,11 @@ def telephone():
     assert re.search(r"START u0 .*act=android\.intent\.action\.(SEND|CHOOSER)", log), "Aucun mail ne se prépare"
     assert "FATAL EXCEPTION" not in log, "L'envoi par mail ferme l'app"
     shot("9-mail")
-    refused = adb("shell", f"content read --uri content://{APP}.piecejointe/x", check=False).decode(errors="replace")
-    assert '"Joie"' not in refused, "La pièce jointe est lisible par tout le monde"
+    # L'essai tourne en administrateur, à qui rien n'est refusé : on lit comme une appli ordinaire (utilisateur 2000).
+    refused = adb("shell", f"su 2000 content read --uri content://{APP}.piecejointe/x 2>&1", check=False)
+    refused = refused.decode(errors="replace")
+    print("Lecture par un autre :", refused[-300:], flush=True)
+    assert "SecurityException" in refused and '"Joie"' not in refused, "La pièce jointe est lisible par tout le monde"
     print("Mail préparé, pièce jointe fermée aux autres", flush=True)
 
     # Le livre de l'année, en PDF.
