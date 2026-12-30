@@ -1,5 +1,5 @@
 import { aujourdhui, decaler, moisDe } from "../outils/dates";
-import type { Journal, Oeuvre, Personne, Reponses } from "../outils/journal";
+import { A_VOIR, type Journal, type Oeuvre, type Personne, type Reponses } from "../outils/journal";
 import { SERIES } from "./series";
 
 /* Un an de journal inventé, pour voir l'app remplie. Personne ici n'existe. Le hasard est toujours le même. */
@@ -222,6 +222,7 @@ function bibliotheque(fin: string): Oeuvre[] {
     enCours("Livre", "Shōgun"),
     enCours("Livre", "Éloge de l'ombre"),
     enCours("Série", "Dark"),
+    ...["Mishima", "Le Miroir", "Kagemusha"].map((title): Oeuvre => ({ type: "Film", title, status: A_VOIR, log: {} })),
     ...films.map(([titre, an, note], i) => finie("Film", titre, { an, note: +note }, i)),
     ...["Dune", "Le Petit Prince", "L'Étranger", "Kafka sur le rivage", "Fondation"].map((t, i) =>
       finie("Livre", t, { note: 4 + (i % 2) }, i),

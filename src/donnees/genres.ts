@@ -1,0 +1,21 @@
+/** Les genres de films et de séries : leur nom, leurs numéros chez TMDB, et leur nom chez TVmaze. */
+export const GENRES: [string, number[], string][] = [
+  ["Action", [28, 10759], "Action"],
+  ["Animation", [16], "Anime"],
+  ["Aventure", [12, 10759], "Adventure"],
+  ["Comédie", [35], "Comedy"],
+  ["Crime", [80], "Crime"],
+  ["Documentaire", [99], "Nature"],
+  ["Drame", [18], "Drama"],
+  ["Famille", [10751, 10762], "Family"],
+  ["Fantastique", [14, 10765], "Fantasy"],
+  ["Guerre", [10752, 10768], "War"],
+  ["Histoire", [36], "History"],
+  ["Horreur", [27], "Horror"],
+  ["Musique", [10402], "Music"],
+  ["Mystère", [9648], "Mystery"],
+  ["Romance", [10749], "Romance"],
+  ["Science-fiction", [878, 10765], "Science-Fiction"],
+  ["Thriller", [53], "Thriller"],
+  ["Western", [37], "Western"],
+];

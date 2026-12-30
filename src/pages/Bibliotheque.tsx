@@ -9,14 +9,15 @@ import { Galerie } from "./Galerie";
 import { Finies } from "./Finies";
 import { FILMS } from "../donnees/films";
 import { SERIES } from "../donnees/series";
-import { afficheDe, useAffiches } from "../outils/affiches";
+import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
 import { lireCsv } from "../outils/csv";
-import { modifier, useJournal, type Oeuvre } from "../outils/journal";
+import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { anglais, frEn, langue, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { BIBLIOTHEQUE, ouvrir, useNavigation } from "../outils/navigation";
 import { enVignette } from "../outils/vignette";
 import { sortirDuZip } from "../outils/zip";
+import { Segment } from "./reglages/Menu";
 
 const COULEUR = "#8a6d4b",
   TYPES = [
@@ -26,10 +27,15 @@ const COULEUR = "#8a6d4b",
     ["Tableau", "Art"],
   ];
 
+/** Ce qui est fait, et ce qui attend, avec le mot qui convient à chaque rayon. */
+const FAITES: Record<string, string> = { Livre: "Lus", Film: "Vus", Série: "Vues" };
+const aFaire = (type: string) => (type == "Livre" ? "À lire" : A_VOIR);
+
 /** Mes livres, films et séries. */
 export function Bibliotheque() {
   const { lib = [] } = useJournal(),
     [type, setType] = useGarde("onglet", "Livre"),
+    [rayon, setRayon] = useGarde<"fait" | "envie">("rayon", "fait"),
     [titre, setTitre] = useState(""),
     [aConfirmer, setAConfirmer] = useState<number | null>(null),
     /** Place de l'œuvre dont la fiche est ouverte. */
@@ -38,6 +44,7 @@ export function Bibliotheque() {
     [volet, setVolet] = useState<"import" | "liste" | null>(null),
     /** De quoi refermer le tableau ouvert dans la galerie. */
     [tableau, setTableau] = useState<{ fermer: () => void } | null>(null);
+  const aVoir = rayon == "envie";
   const ajouter = () => {
     if (!titre.trim()) return;
     modifier(
@@ -45,7 +52,7 @@ export function Bibliotheque() {
         void (j.lib ??= []).unshift({
           type,
           title: titre.trim(),
-          status: type == "Film" ? "Terminé" : "En cours",
+          status: aVoir ? A_VOIR : type == "Film" ? "Terminé" : "En cours",
           log: {},
         }),
     );
@@ -58,8 +65,10 @@ export function Bibliotheque() {
     modifier(j => void j.lib!.splice(place, 1));
   };
   const duType = lib.map((oeuvre, place) => ({ oeuvre, place })).filter(({ oeuvre }) => oeuvre.type == type),
-    enCours = duType.filter(({ oeuvre }) => oeuvre.status == "En cours"),
-    finies = duType.filter(({ oeuvre }) => oeuvre.status != "En cours"),
+    enCours = aVoir ? [] : duType.filter(({ oeuvre }) => oeuvre.status == "En cours"),
+    rangees = duType.filter(({ oeuvre }) =>
+      aVoir ? oeuvre.status == A_VOIR : oeuvre.status != "En cours" && oeuvre.status != A_VOIR,
+    ),
     choisie = ouverte == null ? undefined : lib[ouverte],
     fermer = () => {
       setOuverte(null);
@@ -98,26 +107,43 @@ export function Bibliotheque() {
         <Galerie fermee={f => setTableau(f && { fermer: f })} />
       ) : (
         <>
+          <Segment
+            options={[
+              ["fait", FAITES[type]],
+              ["envie", aFaire(type)],
+            ]}
+            valeur={rayon}
+            choisir={setRayon}
+          />
           <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
             <div className="recherche" style={{ marginTop: 8 }}>
               <Saisie
                 valeur={titre}
                 saisir={setTitre}
-                placeholder={tr("Titre")}
+                placeholder={tr(aVoir ? (type == "Livre" ? "Titre à lire" : "Titre à voir") : "Titre")}
                 aria-label={tr("Titre")}
                 onKeyDown={e => e.key == "Enter" && ajouter()}
               />
               <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
             </div>
             {enCours.map(({ oeuvre, place }) => (
-              <Fiche key={place} oeuvre={oeuvre} place={place} options={["Terminé", "Arrêté", "Reprendre"]}>
+              <Fiche key={place} oeuvre={oeuvre} place={place} options={["Terminé", "Arrêté", A_VOIR]}>
                 <Bouton onClick={() => supprimer(place)}>
                   {tr(aConfirmer == place ? "Confirmer la suppression" : "Supprimer")}
                 </Bouton>
               </Fiche>
             ))}
           </div>
-          {finies.length > 0 && <Finies key={type} liste={finies} ouvrir={setOuverte} />}
+          {rangees.length > 0 && (
+            <Finies
+              key={type + rayon}
+              titre={aVoir ? aFaire(type) : FAITES[type]}
+              type={type}
+              aVoir={aVoir}
+              liste={rangees}
+              ouvrir={setOuverte}
+            />
+          )}
         </>
       )}
       {volet && (
@@ -130,8 +156,18 @@ export function Bibliotheque() {
       )}
       {choisie && (
         <Volet fermer={fermer} style={teinte(COULEUR)}>
-          <Fiche oeuvre={choisie} place={ouverte!} options={["Terminé", "Arrêté", "Reprendre"]} />
-          <Note oeuvre={choisie} place={ouverte!} />
+          <Fiche
+            oeuvre={choisie}
+            place={ouverte!}
+            options={
+              choisie.status != A_VOIR
+                ? ["Terminé", "Arrêté", "Reprendre", A_VOIR]
+                : choisie.type == "Film"
+                  ? ["Terminé"]
+                  : ["Terminé", "Commencer"]
+            }
+          />
+          {choisie.status != A_VOIR && <Note oeuvre={choisie} place={ouverte!} />}
           <div className="chips">
             <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
             <Bouton
@@ -191,12 +227,14 @@ function ACocher({ type }: { type: string }) {
     connus = A_COCHER[type],
     memeOeuvre = (o: Oeuvre, c: ACocherUnTitre) =>
       o.type == type && [c.titre, c.autre].includes(o.title) && (!o.an || !c.an || Math.abs(+o.an - +c.an) < 2),
-    n = connus.filter(c => lib.some(o => memeOeuvre(o, c))).length;
+    vue = (c: ACocherUnTitre) => lib.some(o => o.status != A_VOIR && memeOeuvre(o, c)),
+    n = connus.filter(vue).length;
   const basculer = (c: ACocherUnTitre) =>
     modifier(j => {
       const liste = (j.lib ??= []),
         place = liste.findIndex(o => memeOeuvre(o, c));
       if (place < 0) liste.push({ type, title: nomDe(c), status: "Terminé", log: {}, ...(c.an && { an: c.an }) });
+      else if (liste[place].status == A_VOIR) liste[place].status = "Terminé";
       // Une œuvre suivie jour par jour, notée ou illustrée ne s'efface pas d'un simple toucher.
       else if (!Object.keys(liste[place].log).length && !liste[place].img && !liste[place].note) liste.splice(place, 1);
     });
@@ -208,7 +246,7 @@ function ACocher({ type }: { type: string }) {
       </small>
       <div className="chips" style={{ marginTop: 12 }}>
         {connus.map(c => (
-          <Bouton key={c.titre} classe="chip" actif={lib.some(o => memeOeuvre(o, c))} onClick={() => basculer(c)}>
+          <Bouton key={c.titre} classe="chip" actif={vue(c)} onClick={() => basculer(c)}>
             {nomDe(c)}
           </Bouton>
         ))}
@@ -261,20 +299,27 @@ function Fiche({
   options: string[];
   children?: ReactNode;
 }) {
-  const { jour } = useNavigation();
+  const { jour } = useNavigation(),
+    details = detailsDe(useAffiches().details, oeuvre),
+    mot = (texte: string) => tr(texte == A_VOIR ? aFaire(oeuvre.type) : texte);
   const noter = (choix: string) =>
     modifier(j => {
       const o = j.lib![place];
-      o.log[jour] = choix;
-      o.status = choix == "Terminé" || choix == "Arrêté" ? choix : "En cours";
+      if (choix == A_VOIR) delete o.log[jour];
+      else o.log[jour] = choix;
+      o.status = ["Terminé", "Arrêté", A_VOIR].includes(choix) ? choix : "En cours";
     });
   return (
     <div className="book">
       <Couverture oeuvre={oeuvre} place={place} />
       <div>
         <div>{oeuvre.title}</div>
-        <small>{tr(oeuvre.status)}</small>
-        <Choix options={options.map(o => [o, tr(o)] as const)} valeur={oeuvre.log[jour]} choisir={noter} />
+        <small>
+          {[mot(oeuvre.status), oeuvre.an, details?.par.join(", "), ...(details?.genres ?? []).map(tr)]
+            .filter(Boolean)
+            .join(" · ")}
+        </small>
+        <Choix options={options.map(o => [o, mot(o)] as const)} valeur={oeuvre.log[jour]} choisir={noter} />
         {children}
       </div>
     </div>
@@ -319,11 +364,12 @@ const EXPORTS: Record<string, { nom: string; appli: string; page?: string; etape
   },
 };
 
-/** Les films vus et leurs notes, ou les livres lus. Le ZIP de Letterboxd se lit tel quel. */
+/** Les films vus, leurs notes et ceux à voir, ou les livres lus. Le ZIP de Letterboxd se lit tel quel. */
 async function lireLExport(fichier: File) {
   const zip = /\.zip$/i.test(fichier.name) || (await fichier.slice(0, 2).text()) == "PK",
     texte = zip ? await sortirDuZip(fichier, "watched.csv") : await fichier.text(),
-    notes = zip ? await sortirDuZip(fichier, "ratings.csv") : null;
+    notes = zip ? await sortirDuZip(fichier, "ratings.csv") : null,
+    envies = zip ? await sortirDuZip(fichier, "watchlist.csv") : null;
   if (!texte) return null;
   const lire = (csv: string) => {
     const [entete, ...lignes] = lireCsv(csv),
@@ -339,7 +385,7 @@ async function lireLExport(fichier: File) {
     const parFilm = new Map(lire(notes)?.map(o => [o.title + "|" + o.an, o.note]));
     oeuvres?.forEach(o => (o.note = parFilm.get(o.title + "|" + o.an)));
   }
-  return oeuvres;
+  return oeuvres && { vues: oeuvres, envies: (envies && lire(envies)) || [] };
 }
 
 function Importer({ type }: { type: string }) {
@@ -349,19 +395,20 @@ function Importer({ type }: { type: string }) {
     const champ = e.target,
       fichier = champ.files?.[0];
     if (!fichier) return;
-    const oeuvres = await lireLExport(fichier).catch(() => null);
+    const lues = await lireLExport(fichier).catch(() => null);
     // Le même fichier doit pouvoir être choisi deux fois de suite.
     champ.value = "";
-    if (!oeuvres) return setMessage(tr("Je ne trouve pas de liste de titres dans ce fichier."));
-    let ajoutes = 0;
+    if (!lues) return setMessage(tr("Je ne trouve pas de liste de titres dans ce fichier."));
+    let ajoutes = 0,
+      enviesAjoutees = 0;
     modifier(j => {
       const lib = (j.lib ??= []),
         connus = new Map(lib.filter(o => o.type == type).map(o => [o.title + "|" + (o.an ?? ""), o]));
-      for (const { title, an, note } of oeuvres) {
+      for (const { title, an, note } of lues.vues) {
         // Déjà là, peut-être ajouté à la main sans son année : on complète.
         const connu = connus.get(title + "|" + (an ?? "")) ?? connus.get(title + "|");
         if (connu) {
-          Object.assign(connu, an && { an }, note && { note });
+          Object.assign(connu, an && { an }, note && { note }, connu.status == A_VOIR && { status: "Terminé" });
           continue;
         }
         const nouveau: Oeuvre = { type, title, status: "Terminé", log: {}, ...(an && { an }), ...(note && { note }) };
@@ -369,8 +416,17 @@ function Importer({ type }: { type: string }) {
         lib.push(nouveau);
         ajoutes++;
       }
+      for (const { title, an } of lues.envies) {
+        if (connus.has(title + "|" + (an ?? "")) || connus.has(title + "|")) continue;
+        lib.push({ type, title, status: A_VOIR, log: {}, ...(an && { an }) });
+        enviesAjoutees++;
+      }
     });
-    setMessage(ajoutes + frEn(" titre(s) importé(s).", " title(s) imported."));
+    setMessage(
+      ajoutes +
+        frEn(" titre(s) importé(s).", " title(s) imported.") +
+        (enviesAjoutees ? frEn(` Et ${enviesAjoutees} à voir.`, ` And ${enviesAjoutees} to watch.`) : ""),
+    );
   };
   return (
     <>

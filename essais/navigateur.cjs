@@ -424,14 +424,28 @@ function faireUnZip(fichiers) {
         "profile.csv": "Username\nalix",
         "ratings.csv": "Date,Name,Year,Letterboxd URI,Rating\n2024-01-01,Dune,2021,x,4.5",
         "watched.csv": 'Date,Name,Year,Letterboxd URI\n2024-01-01,Dune,2021,x\n2024-01-01,"Le Bon, la Brute",1966,x',
+        "watchlist.csv": "Date,Name,Year,Letterboxd URI\n2024-01-01,Dune,2021,x\n2024-01-01,Ran,1985,x",
       }),
     );
-    for (const attendu of ["2 titre", "0 titre"]) {
+    for (const attendu of ["2 titre(s) importé(s). Et 1 à voir", "0 titre"]) {
       await page.setInputFiles('[aria-label="Importer mon fichier"]', zip);
       await page.locator(`text=${attendu}`).waitFor();
     }
     await page.click('text="Valider"');
     await page.locator("text=2021 · ★ 4,5").waitFor();
+    // Ceux à voir ont leur rayon ; un film vu passe tout seul de l'un à l'autre.
+    await page.click('.segment >> text="À voir"');
+    assert.equal(await page.locator(".vu").count(), 1);
+    await page.fill('[aria-label="Titre"]', "Stalker");
+    await page.click('text="Ajouter"');
+    await page.click('.vu:has-text("Stalker")');
+    await page.click('.card >> text="Terminé"');
+    await page.click('text="Fermer"');
+    assert.equal(await page.locator(".vu").count(), 1);
+    await page.click('.segment >> text="Vus"');
+    await page.click('.vu:has-text("Stalker")');
+    await page.click('.card >> text="Supprimer"');
+    await page.click('.card >> text="Confirmer la suppression"');
     // La liste à cocher reconnaît un film importé sous son nom anglais, et ne l'efface pas : il a une note.
     await page.click('[aria-label="Tu as vu lesquels ?"]');
     await page.click('.chip.on:text-is("Dune : Première partie")');
@@ -460,7 +474,7 @@ function faireUnZip(fichiers) {
     });
     await page.route("https://upload.wikimedia.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
     await page.click('text="Grille"');
-    await page.click('text="Filtrer"');
+    await page.click('.recherche button:has-text("Filtrer")');
     await page.click('text="★ 4 et plus"');
     assert.equal(await page.locator(".grille button").count(), 1);
     assert.equal(questions, 0);
@@ -473,7 +487,7 @@ function faireUnZip(fichiers) {
       route.fulfill({
         status: connue ? 200 : 404,
         headers: { "access-control-allow-origin": "*" },
-        json: connue ? { image: { medium: "http://static.tvmaze.com/lost.jpg" } } : {},
+        json: connue ? { image: { medium: "http://static.tvmaze.com/lost.jpg" }, genres: ["Drama", "Mystery"] } : {},
       });
     });
     await page.route("https://static.tvmaze.com/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
@@ -482,9 +496,18 @@ function faireUnZip(fichiers) {
     await page.click('text="Dark"');
     await page.click('text="Lost : Les Disparus"');
     await page.click('text="Valider"');
-    await page.click('text="Filtrer"');
+    await page.click('.recherche button:has-text("Filtrer")');
     await page.click('text="Toutes"');
     await page.locator(".grille img").waitFor();
+    await page.click('.chip:text-is("Mystère 1")');
+    assert.equal(await page.locator(".grille button").count(), 1);
+    // Passer à l'art ne fait pas bouger la rangée du haut.
+    const hautDesRayons = () => page.locator(".rayons .chip").first().boundingBox();
+    await page.evaluate(() => scrollTo(0, 0));
+    const avant = await hautDesRayons();
+    await page.click('text="Art"');
+    assert.deepEqual(await hautDesRayons(), avant);
+    await page.click('text="Séries"');
     await page.click('[aria-label="Tu as vu lesquels ?"]');
     await page.click('.chip.on:text-is("Dark")');
     await page.click('text="Valider"');
@@ -498,8 +521,42 @@ function faireUnZip(fichiers) {
     const { lib } = await garde(page);
     assert.deepEqual(
       lib.map(o => o.title),
-      ["Dune", "Le Bon, la Brute", "Lost : Les Disparus"],
+      ["Dune", "Le Bon, la Brute", "Ran", "Lost : Les Disparus"],
     );
+    await page.context().close();
+  }
+
+  /** Le Cercle demande l'empreinte, mais pas pour un aller-retour ; quitter l'app l'oublie. */
+  async function empreinte() {
+    const page = await ouvrir({ reducedMotion: "reduce" }, journal, () => {
+      window.demandes = 0;
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => '{"possible":true,"verrou":true}',
+        identite() {
+          window.demandes++;
+          setTimeout(() => window.verrou("ok"));
+        },
+      };
+    });
+    const allerRetour = async () => {
+      await page.click('[aria-label="Cercle"]');
+      await page.locator('[aria-label="Zoomer"]').waitFor();
+      await page.click('[aria-label="Bibliothèque"]');
+      return page.evaluate(() => window.demandes);
+    };
+    await page.click(".start");
+    assert.equal(await allerRetour(), 1);
+    assert.equal(await allerRetour(), 1);
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { value: true, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+      delete document.hidden;
+    });
+    assert.equal(await allerRetour(), 2);
     await page.context().close();
   }
 
@@ -735,6 +792,7 @@ function faireUnZip(fichiers) {
     // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
     for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
     await cercle();
+    await empreinte();
     await bibliotheque();
     await monNisshin();
     await reprendreLaVersion1();

@@ -14,7 +14,7 @@ export function Verrou() {
       <p>
         {tr(
           possible
-            ? "Empreinte, visage ou code du téléphone, demandés à l'ouverture, après une minute hors de l'app et à chaque entrée dans le Cercle."
+            ? "Empreinte, visage ou code du téléphone, demandés à l'ouverture, après une minute hors de l'app et à l'entrée du Cercle (sauf si tu viens d'en sortir)."
             : "Mets d'abord un code ou une empreinte sur ton téléphone, dans les réglages d'Android.",
         )}
       </p>
