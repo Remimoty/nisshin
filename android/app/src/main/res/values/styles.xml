@@ -1,5 +1,6 @@
 <resources>
     <color name="fond">#04070C</color>
+    <string name="copie_objet">Ma copie de Nisshin, %1$s</string>
     <string name="deverrouiller">Déverrouiller</string>
     <string name="fichier_range">Fichier enregistré</string>
     <string name="fichier_rate">Le fichier n\'a pas pu être enregistré</string>

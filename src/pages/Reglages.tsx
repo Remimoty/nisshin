@@ -1,5 +1,6 @@
 import { Bouton, BoutonIcone, Icone } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
+import { etatDeLaCopie, useCopie } from "../outils/copie";
 import { modifier, useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
@@ -18,7 +19,9 @@ type Onglet = keyof typeof ONGLETS;
 export function Reglages() {
   useJournal();
   const [onglet, setOnglet] = useGarde<Onglet>("onglet des réglages", "Moi"),
-    Page = ONGLETS[onglet];
+    Page = ONGLETS[onglet],
+    aCopier = etatDeLaCopie();
+  useCopie();
   return (
     <>
       <EnTete page={REGLAGES}>
@@ -35,6 +38,7 @@ export function Reglages() {
           >
             <Icone nom={nom} />
             {tr(nom)}
+            {nom == "Données" && aCopier && <i className="pastille" />}
           </Bouton>
         ))}
       </div>

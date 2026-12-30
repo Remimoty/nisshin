@@ -602,7 +602,6 @@ Mémoire pleine : ta dernière saisie n'est pas enregistrée. Enlève des photos
 jours réussis, parmi les jours remplis|successful days, among the filled days
 en moyenne, sur les jours remplis|on average, over the filled days
 Voir les chiffres|See the numbers
-⚠︎ La copie sur Google Drive ne passe plus. Voir Réglages.|⚠︎ The copy to Google Drive no longer works. See Settings.
 Connecté. La première copie partira dès ta première saisie.|Connected. The first copy will be sent with your first entry.
 La copie n'est pas passée. Elle sera retentée ; si ça dure, reconnecte Google Drive.|The copy failed. It will be retried; if it keeps failing, reconnect Google Drive.
 Ce fichier n'est pas une sauvegarde Nisshin.|This file is not a Nisshin backup.
@@ -623,7 +622,6 @@ Copie dans un fichier|Copy to a file
 Supprimer l'app efface ton journal. Garde une copie dans Fichiers, iCloud ou Google Drive.|Deleting the app erases your journal. Keep a copy in Files, iCloud or Google Drive.
 Enregistrer une copie|Save a copy
 La copie n'a pas pu être enregistrée.|The copy could not be saved.
-Pense à enregistrer une copie : Réglages, Sauvegarde.|Remember to save a copy: Settings, Backup.
 Couleur des bordures|Border colour
 Papier|Paper
 Cyberpunk|Cyberpunk
@@ -982,3 +980,74 @@ Claque|Blown away
 Apaisement|Calm
 À refaire|Again
 Pince le tableau, ou touche-le deux fois, pour le voir de près.|Pinch the painting, or tap it twice, to look closer.
+Chercher dans ton carnet|Search your journal
+Rien de tel dans ton carnet.|Nothing like that in your journal.
+Voir la suite|Show more
+Vu ou contacté|Seen or contacted
+Mes graines de films|My film seeds
+Graines de films|Film seeds
+Une image, une phrase, un visage, une lumière…|An image, a line, a face, a light…
+Une nouvelle idée|A new idea
+Mon idée|My idea
+Semer|Plant
+Rien de semé. Note ici ce qui te traverse, même en trois mots.|Nothing planted yet. Note whatever crosses your mind, even in three words.
+Graine|Seed
+En écriture|Being written
+Tournée|Shot
+Changer l'image|Change the image
++ Une image|+ An image
+En faire une graine de film|Turn it into a film seed
+Semé dans tes graines de films|Planted in your film seeds
+Ma photo du jour|My photo of the day
+Choisir ma photo du jour|Choose my photo of the day
+Changer|Change
+Enlever|Remove
+La copie sur Drive ne passe plus|The Drive copy no longer goes through
+Ton journal n'est qu'ici|Your journal is only here
+Reconnecte Google Drive pour que tes derniers jours soient gardés.|Reconnect Google Drive so your latest days are kept.
+Ta dernière copie a plus d'un mois. Une minute suffit.|Your last copy is over a month old. One minute is enough.
+Si tu perds ce téléphone ou supprimes l'app, tout s'efface. Une minute suffit pour l'éviter.|If you lose this phone or delete the app, everything is gone. One minute is enough to avoid it.
+Garder une copie|Keep a copy
+Plus tard|Later
+Choisis à qui l'envoyer : à toi-même, par exemple.|Choose who to send it to: yourself, for example.
+Envoyer par mail|Send by email
+Tout ton journal en pièce jointe : envoie-le à toi-même. Pour le relire : « J'ai déjà une sauvegarde ».|Your whole journal as an attachment: send it to yourself. To read it back: “I already have a backup”.
+Il part en clair. Mets d'abord un mot de passe à la copie si tu veux qu'il soit illisible.|It is sent unencrypted. Set a password on the copy first if you want it unreadable.
+Préparer le mail|Prepare the email
+Revenir en arrière|Go back in time
+C'est fait. Ce que tu avais avant est gardé dans cette liste.|Done. What you had before is kept in this list.
+Cet état est illisible. Rien n'a changé.|This state can't be read. Nothing has changed.
+Une erreur, un effacement ? L'app garde un état de ton journal par semaine, puis un par mois pendant un an.|A mistake, something erased? The app keeps one state of your journal a week, then one a month for a year.
+Le premier état sera gardé à ta prochaine ouverture.|The first state will be kept next time you open the app.
+Dans les cases du journal|In the journal squares
+Ma photo, sinon l'œuvre|My photo, or the artwork
+Mes photos|My photos
+Les œuvres du jour|Artworks of the day
+Des couleurs|Colours
+L'œuvre du jour peut être|The artwork of the day can be
+Tableaux|Paintings
+Albums|Albums
+Les films et les albums se cherchent en ligne. Sans réseau, un tableau prend leur place.|Films and albums are looked up online. Without a network, a painting takes their place.
+Le film du jour|Film of the day
+Le film d’hier|Yesterday’s film
+L’album du jour|Album of the day
+L’album d’hier|Yesterday’s album
+Image : TMDB ou Wikipédia|Image: TMDB or Wikipedia
+Image : Wikipédia|Image: Wikipedia
+Hiver|Winter
+Printemps|Spring
+Été|Summer
+Automne|Autumn
+Mon livre|My book
+Mon livre de saison|My season book
+Ouvrir mon livre|Open my book
+Il s'écrira tout seul, avec tes journées.|It will write itself, from your days.
+Garder en PDF|Keep as PDF
+jours écrits|days written
+habitudes faites|habits done
+de sommeil par nuit|of sleep a night
+en moyenne|on average
+En images|In pictures
+Un mois discret.|A quiet month.
+Avec|With
+Lu, vu|Read, watched

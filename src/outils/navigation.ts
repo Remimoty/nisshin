@@ -2,13 +2,13 @@ import { TUILES } from "../donnees/themes";
 import { aujourdhui } from "./dates";
 import { journal } from "./journal";
 import { creerMagasin, garder } from "./magasin";
-import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES, RACONTE, REGLAGES } from "./pages";
+import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES, LIVRE, RACONTE, REGLAGES } from "./pages";
 import { etapesDe, tuilesDe } from "./panneaux";
 import { brancher, protection, relireLeTelephone, telephone } from "./telephone";
 
 /** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
 export type Page = string | null;
-export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER };
+export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE };
 
 const navigation = creerMagasin({
   /** La page de bienvenue, avant « Commencer la journée ». */
@@ -32,7 +32,9 @@ export const tuileDe = (page: Page) => tuilesDe(journal()).find(t => t.nom == pa
 export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
   accueil
     ? -1
-    : [null, CALENDRIER, HABITUDES, ...TUILES.map(t => t.nom), RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].indexOf(page);
+    : [null, CALENDRIER, LIVRE, HABITUDES, ...TUILES.map(t => t.nom), RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].indexOf(
+        page,
+      );
 
 /** Un aller-retour rapide hors du Cercle ne redemande pas l'empreinte. Quitter l'app l'oublie tout de suite. */
 const CONFIANCE = 60_000;
@@ -85,6 +87,17 @@ export function glisserVers(tuile: string) {
   navigation.changer({ page: tuile, etape: null });
   enHaut();
 }
+/** Ouvre une page en gardant celle-ci pour le bouton Retour. */
+export function allerVoir(page: Page) {
+  navigation.changer({ page, etape: null, courbe: false, venuDe: { page: lieu().page, hauteur: scrollY } });
+  enHaut();
+}
+/** Ouvre un jour dans le calendrier. */
+export function ouvrirJour(jour: string) {
+  garder("partie du calendrier", "mois");
+  choisirJour(jour);
+  allerVoir(CALENDRIER);
+}
 /** Le bouton Retour : la page d'où l'on vient, là où on l'avait laissée. */
 export function reculer() {
   const { venuDe } = lieu();
@@ -122,7 +135,7 @@ export function ouvrirDepuisLeWidget(page: string) {
   if (page == "Accueil") return accueil || retourAccueil();
   if (page == BILAN) garder("partie du calendrier", "tendances");
   const voulue = page == BILAN ? CALENDRIER : page == "Tuiles" ? null : page;
-  if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER].includes(voulue)) return;
+  if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER, LIVRE].includes(voulue)) return;
   ouvrirPage(voulue);
 }
 

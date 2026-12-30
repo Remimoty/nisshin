@@ -5,5 +5,7 @@ export const RACONTE = "Raconte",
   REGLAGES = "Réglages",
   HABITUDES = "Habitudes",
   CALENDRIER = "Calendrier",
+  /** Une saison ou une année à relire. */
+  LIVRE = "Livre",
   /** La semaine en bref, dans le calendrier : seulement demandée par un rappel. */
   BILAN = "Bilan";

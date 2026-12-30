@@ -41,6 +41,7 @@ Pour changer…
 | les questions de la version rapide | `src/outils/panneaux.ts` |
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
+| les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |
 | les emblèmes et leur ouverture | `src/animations/logos` ; les couleurs du daruma dans `src/donnees/darumas.ts` |
 | les données fictives | `src/donnees/fictif.ts` |
 | les choix d'un réglage | `src/donnees/reglages.ts` |
@@ -59,9 +60,12 @@ Pour changer…
 
 - La page ne peut joindre que la météo (Open-Meteo), qui reçoit la position arrondie de la ville choisie, et des
   bibliothèques d'affiches (TMDB, TVmaze, Open Library, Wikipédia), qui reçoivent les titres seulement si on a demandé les
-  affiches. Android et la règle de sécurité de la page (CSP) le vérifient chacun de leur côté.
+  affiches, ou des films et des albums à l’accueil. Android et la règle de sécurité de la page (CSP) le vérifient chacun de leur côté.
 - La dictée passe par le service vocal du téléphone, souvent celui de Google.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
+- Les photos du jour et les états passés du journal vivent dans la base du navigateur (`src/outils/base.ts`), à côté du
+  journal. Ils partent avec la copie, sur Drive ou par mail.
+- La pièce jointe du mail passe par `PieceJointe.java` : un seul fichier, en lecture, pour la seule appli choisie.
 - Le widget ne contient que l'avancement de la journée et le mot du jour.
 - Un rappel ne montre qu'une phrase toute faite, sauf si on active les rappels personnels (`src/outils/messages.ts`). C'est `Rappel.java` qui le pose.
 - Les données fictives ont leur propre place : le vrai journal n'est alors ni lu, ni changé, ni copié.

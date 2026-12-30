@@ -388,6 +388,50 @@ def telephone():
     shot("9-accueil")
     print("Météo reçue", flush=True)
 
+    # La copie par mail : une appli s'ouvre avec le fichier, et elle seule a le droit de le lire.
+    tap(find("Commencer la journée"))
+    tap(find("Réglages"))
+    tap(find("Données"))
+    tap(find("Envoyer par mail"))
+    adb("shell", "input", "swipe", "270", "900", "270", "600", "400")
+    time.sleep(2)
+    adb("logcat", "-c")
+    tap(find("Préparer le mail"))
+    time.sleep(6)
+    log = adb("logcat", "-d").decode(errors="replace")
+    assert re.search(r"START u0 .*act=android\.intent\.action\.(SEND|CHOOSER)", log), "Aucun mail ne se prépare"
+    assert "FATAL EXCEPTION" not in log, "L'envoi par mail ferme l'app"
+    shot("9-mail")
+    refused = adb("shell", f"content read --uri content://{APP}.piecejointe/x", check=False).decode(errors="replace")
+    assert '"Joie"' not in refused, "La pièce jointe est lisible par tout le monde"
+    print("Mail préparé, pièce jointe fermée aux autres", flush=True)
+
+    # Le livre de l'année, en PDF.
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    tap(find("Commencer la journée"))
+    tap(find("Calendrier"))
+    tap(find("Année"))
+    adb("shell", "input", "swipe", "270", "900", "270", "300", "400")
+    time.sleep(2)
+    tap(find("Ouvrir mon livre"))
+    for _ in range(12):
+        button = [n for n in screen() if label(n) == "Garder en PDF" and not under_menu(n)]
+        if button:
+            break
+        adb("shell", "input", "swipe", "270", "900", "270", "300", "300")
+        time.sleep(2)
+    tap(button[0])
+    for _ in range(20):
+        if any("printspooler" in (n.get("package") or "") for n in screen()):
+            break
+        time.sleep(2)
+    else:
+        shot("echec")
+        sys.exit("L'impression en PDF ne s'ouvre pas")
+    shot("9-livre")
+    print("Livre prêt en PDF", flush=True)
+
 
 def protection():
     """Copie, chiffrement, verrou et liens."""

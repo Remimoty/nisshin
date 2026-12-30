@@ -1,9 +1,10 @@
-import { Bouton, teinte } from "../../composants/Base";
+import { Bouton, Choix, teinte } from "../../composants/Base";
 import { themeDe, TUILES } from "../../donnees/themes";
 import { couleurDeTuile } from "../../outils/couleurs";
 import { modifier, useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { useGarde } from "../../outils/magasin";
+import { MURS, mursChoisis } from "../../outils/mur";
 import {
   appliquerFormule,
   formuleActive,
@@ -69,8 +70,54 @@ export function Contenu() {
       </Famille>
       <Famille nom="Page d’accueil">
         <Morceaux liste={ACCUEIL} />
+        {montre(j, "oeuvre") && <AuMur />}
+      </Famille>
+      <Famille nom="Calendrier">
+        <Rangee nom="Dans les cases du journal">
+          <Choix
+            options={CASES.map(([cle, nom]) => [cle, tr(nom)] as const)}
+            valeur={j.cases ?? ""}
+            choisir={cases =>
+              modifier(j => {
+                j.cases = cases;
+              })
+            }
+          />
+        </Rangee>
       </Famille>
     </>
+  );
+}
+
+const CASES: [string, string][] = [
+  ["", "Ma photo, sinon l'œuvre"],
+  ["photo", "Mes photos"],
+  ["art", "Les œuvres du jour"],
+  ["couleur", "Des couleurs"],
+];
+
+/** Ce qui s'accroche chaque jour à l'accueil ; toujours au moins une sorte. */
+function AuMur() {
+  const choisis = mursChoisis(useJournal().mur),
+    actifs: string[] = choisis.length ? choisis : ["t"];
+  const basculer = (cle: string) => {
+    const suivants = actifs.includes(cle) ? actifs.filter(c => c != cle) : [...actifs, cle];
+    if (suivants.length)
+      modifier(j => {
+        j.mur = suivants.join("");
+      });
+  };
+  return (
+    <Rangee nom="L'œuvre du jour peut être">
+      <div className="chips">
+        {MURS.map(([cle, nom]) => (
+          <Bouton key={cle} classe="chip" actif={actifs.includes(cle)} onClick={() => basculer(cle)}>
+            {tr(nom)}
+          </Bouton>
+        ))}
+      </div>
+      <small>{tr("Les films et les albums se cherchent en ligne. Sans réseau, un tableau prend leur place.")}</small>
+    </Rangee>
   );
 }
 

@@ -19,6 +19,7 @@ import {
   HABITUDES,
   glisserVers,
   lieu,
+  LIVRE,
   RACONTE,
   rang,
   REGLAGES,
@@ -31,6 +32,7 @@ import { Accueil } from "./pages/Accueil";
 import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
 import { Calendrier } from "./pages/Calendrier";
+import { Livre } from "./pages/Livre";
 import { PorteDuCercle } from "./pages/PorteDuCercle";
 import { Habitudes } from "./pages/Habitudes";
 import { PageDeTuile } from "./pages/PageDeTuile";
@@ -96,6 +98,8 @@ export function App() {
           <Bibliotheque />
         ) : page == CALENDRIER ? (
           <Calendrier />
+        ) : page == LIVRE ? (
+          <Livre />
         ) : page == HABITUDES ? (
           <Habitudes />
         ) : page == REGLAGES ? (

@@ -2,5 +2,6 @@
     <string name="deverrouiller">Unlock</string>
     <string name="fichier_range">File saved</string>
     <string name="fichier_rate">The file could not be saved</string>
+    <string name="copie_objet">My Nisshin copy, %1$s</string>
     <string name="identite">Open Nisshin</string>
 </resources>

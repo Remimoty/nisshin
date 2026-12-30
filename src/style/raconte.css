@@ -32,7 +32,7 @@
   box-sizing: border-box;
 }
 .orb {
-  width: max(140px, min(64vw, calc(100dvh - var(--haut) - var(--bas) - 440px), 300px));
+  width: max(140px, min(64vw, calc(100dvh - var(--haut) - var(--bas) - 500px), 300px));
   margin: clamp(4px, 1.5vh, 14px) 0;
   aspect-ratio: 1;
   padding: 0;

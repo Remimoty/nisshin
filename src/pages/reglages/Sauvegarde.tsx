@@ -7,10 +7,12 @@ import {
   copierMaintenant,
   deconnecterDrive,
   enregistrerUnFichier,
+  envoyerParMail,
   lieuDeCopie,
   ouvrirUnFichier,
   useCopie,
 } from "../../outils/copie";
+import { revenirA, useArchives } from "../../outils/archives";
 import { useJournal } from "../../outils/journal";
 import { frEn, langue, tr } from "../../outils/langue";
 import { seRappeler } from "../../outils/memoire";
@@ -21,7 +23,14 @@ export function CopieDuJournal({ reprise }: { reprise?: boolean }) {
   const { message, entrante, motDePasseDemande } = useCopie(),
     telephone = useTelephone(),
     lieu = lieuDeCopie();
-  if (entrante) return <Remplacer jours={Object.keys(entrante.d).length} />;
+  if (entrante)
+    return (
+      <Remplacer
+        jours={Object.keys(entrante.d).length}
+        accepter={accepterLaSauvegarde}
+        annuler={() => changerCopie({ entrante: null, jointes: {} })}
+      />
+    );
   if (motDePasseDemande) return <OuvrirLaCopieChiffree />;
   return (
     <>
@@ -66,18 +75,72 @@ export function CopieDuJournal({ reprise }: { reprise?: boolean }) {
   );
 }
 
+/** Quand une copie est partie pour la dernière fois. */
+export function dateDe(cle: "copieLe" | "envoyeLe") {
+  const quand = +(seRappeler(cle) ?? 0);
+  return quand ? new Date(quand).toLocaleString(langue(), { dateStyle: "short", timeStyle: "short" }) : undefined;
+}
+
 function DerniereCopie() {
-  const quand = +(seRappeler("copieLe") ?? 0);
-  if (!quand) return null;
+  const quand = dateDe("copieLe");
+  return quand ? <small>{frEn("Dernière copie : ", "Last copy: ") + quand}</small> : null;
+}
+
+/** La copie en pièce jointe d'un message que la personne envoie elle-même. */
+export function CopieParMail() {
+  const { message } = useCopie(),
+    chiffree = useTelephone()!.copieChiffree() == "oui";
   return (
-    <small>
-      {frEn("Dernière copie : ", "Last copy: ")}
-      {new Date(quand).toLocaleString(langue(), { dateStyle: "short", timeStyle: "short" })}
-    </small>
+    <>
+      <p>
+        {tr("Tout ton journal en pièce jointe : envoie-le à toi-même. Pour le relire : « J'ai déjà une sauvegarde ».")}
+      </p>
+      {!chiffree && (
+        <p>{tr("Il part en clair. Mets d'abord un mot de passe à la copie si tu veux qu'il soit illisible.")}</p>
+      )}
+      <div className="chips">
+        <Bouton onClick={envoyerParMail}>{tr("Préparer le mail")}</Bouton>
+      </div>
+      <Message>{tr(message)}</Message>
+    </>
   );
 }
 
-function Remplacer({ jours }: { jours: number }) {
+/** Les états passés du journal, gardés sur ce téléphone. */
+export function Archives() {
+  const archives = useArchives(),
+    [choisie, setChoisie] = useState(""),
+    [message, setMessage] = useState("");
+  const revenir = () => {
+    setChoisie("");
+    revenirA(choisie).then(
+      () => setMessage("C'est fait. Ce que tu avais avant est gardé dans cette liste."),
+      () => setMessage("Cet état est illisible. Rien n'a changé."),
+    );
+  };
+  if (choisie) return <Remplacer jours={archives[choisie].n} accepter={revenir} annuler={() => setChoisie("")} />;
+  const dates = Object.keys(archives).sort().reverse();
+  return (
+    <>
+      <p>
+        {tr(
+          "Une erreur, un effacement ? L'app garde un état de ton journal par semaine, puis un par mois pendant un an.",
+        )}
+      </p>
+      <div className="chips">
+        {dates.map(date => (
+          <Bouton key={date} classe="chip" onClick={() => setChoisie(date)}>
+            {new Date(date.replace(" ", "T")).toLocaleString(langue(), { dateStyle: "medium", timeStyle: "short" })}
+          </Bouton>
+        ))}
+      </div>
+      {!dates.length && <p>{tr("Le premier état sera gardé à ta prochaine ouverture.")}</p>}
+      <Message>{tr(message)}</Message>
+    </>
+  );
+}
+
+function Remplacer({ jours, accepter, annuler }: { jours: number; accepter: () => void; annuler: () => void }) {
   const miens = Object.keys(useJournal().d).length,
     s = (n: number) => (n > 1 ? "s" : ""),
     days = (n: number) => `${n} day${n == 1 ? "" : "s"}`;
@@ -90,8 +153,8 @@ function Remplacer({ jours }: { jours: number }) {
         )}
       </p>
       <div className="chips">
-        <Bouton onClick={accepterLaSauvegarde}>{tr("Remplacer par la sauvegarde")}</Bouton>
-        <Bouton onClick={() => changerCopie({ entrante: null })}>{tr("Annuler")}</Bouton>
+        <Bouton onClick={accepter}>{tr("Remplacer par la sauvegarde")}</Bouton>
+        <Bouton onClick={annuler}>{tr("Annuler")}</Bouton>
       </div>
     </>
   );

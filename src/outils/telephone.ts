@@ -14,6 +14,8 @@ interface Telephone {
   copieLieu(): string | null;
   copieEcrire(journal: string): void;
   copieChoisir(existante: boolean): void;
+  /** Ouvre l'appli de mail avec la copie en pièce jointe, chiffrée si elle a un mot de passe. */
+  copieEnvoyer?(journal: string): void;
   copieAdopter(): void;
   copieOublier(): void;
   copieChiffree(): string;
@@ -30,6 +32,8 @@ interface Telephone {
   rappelsAutoriser?(): void;
   /** Enregistre un fichier CSV là où la personne le choisit. */
   exporter?(nom: string, contenu: string): void;
+  /** Imprime la page, ou l'enregistre en PDF. */
+  imprimer?(nom: string): void;
   widget?(contenu: string): void;
   /** Faux si l'écran d'accueil ne sait pas poser un widget sur demande. */
   widgetPoser?(grand: boolean): boolean;

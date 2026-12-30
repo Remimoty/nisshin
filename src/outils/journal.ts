@@ -50,6 +50,16 @@ export interface Oeuvre {
   emo?: string;
   avis?: string;
 }
+/** Une idée de film, notée avant qu'elle ne s'envole. */
+export interface Graine {
+  id: string;
+  x: string;
+  /** Où elle en est : 0 graine, 1 en écriture, 2 tournée. */
+  e?: number;
+  /** Le jour où elle a été semée. */
+  j?: string;
+  img?: string;
+}
 export interface Habitude {
   id: string;
   nom: string;
@@ -148,6 +158,7 @@ export interface Journal extends Style {
   lib?: Oeuvre[];
   /** Mes habitudes, ce qui en a été fait jour par jour, et la découverte gagnée chaque jour. */
   hab?: Habitude[];
+  graines?: Graine[];
   hd?: ParJour<Record<string, number>>;
   dec?: ParJour<string>;
   /** Ce qui est caché ou raccourci : voir outils/panneaux.ts. */
@@ -166,6 +177,10 @@ export interface Journal extends Style {
   noms?: string;
   /** Heures sur « 24 » ou « 12 ». */
   hr?: string;
+  /** Ce que l'accueil accroche au mur : « t » tableaux, « f » films, « a » albums, ou plusieurs. */
+  mur?: string;
+  /** Cases du calendrier : photo ou œuvre (rien d'écrit), « photo », « art » ou « couleur ». */
+  cases?: string;
   preset?: Style;
 }
 
@@ -209,6 +224,9 @@ export const useJournal = magasin.utiliser;
 /** Appelé après chaque enregistrement ; la copie de sauvegarde s'y branche. */
 let apresEnregistrement = () => {};
 export const quandEnregistre = (fn: () => void) => (apresEnregistrement = fn);
+
+/** Ce qui vit à côté du journal, comme les photos, a changé lui aussi. */
+export const signalerUnChangement = () => apresEnregistrement();
 
 let memoirePleine = () => {};
 export const quandMemoirePleine = (fn: () => void) => (memoirePleine = fn);

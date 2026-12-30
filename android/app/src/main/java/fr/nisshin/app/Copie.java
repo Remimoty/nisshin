@@ -11,6 +11,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -31,7 +32,7 @@ class Copie {
     }
 
     private static final int ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-    private static final int MAX_BYTES = 30_000_000;
+    private static final int MAX_BYTES = 60_000_000;
 
     private final Context context;
     private final SharedPreferences memory;
@@ -47,6 +48,8 @@ class Copie {
         this.context = context.getApplicationContext();
         this.suite = suite;
         memory = this.context.getSharedPreferences("copie", Context.MODE_PRIVATE);
+        // Celle d'un envoi passé n'a plus à rester là.
+        PieceJointe.file(this.context).delete();
     }
 
     static Intent picker(boolean existing) {
@@ -191,32 +194,52 @@ class Copie {
         Uri uri = target();
         if (uri == null) return;
         worker.execute(() -> {
-            String text = journal;
-            String salt = memory.getString("sel", null);
-            if (salt != null) {
-                try {
-                    SecretKey key = Coffre.key();
-                    // Clé perdue : on n'écrit rien plutôt que d'écrire en clair.
-                    if (key == null) {
-                        suite.dire("perdue", null);
-                        return;
-                    }
-                    text = Coffre.close(journal, key, salt);
-                } catch (GeneralSecurityException | IOException | JSONException | RuntimeException e) {
-                    suite.dire("rate", null);
-                    return;
-                }
-            }
+            String text = sealed(journal);
+            if (text == null) return;
             try (OutputStream out = context.getContentResolver().openOutputStream(uri, "wt")) {
-                if (out == null) throw new FileNotFoundException();
-                out.write(text.getBytes(StandardCharsets.UTF_8));
-                out.flush();
+                put(text, out);
             } catch (IOException | RuntimeException e) {
                 suite.dire("rate", null);
                 return;
             }
             suite.dire("ecrit", null);
         });
+    }
+
+    /** Prépare la pièce jointe, puis laisse la suite ouvrir l'appli de mail. */
+    void attach(String journal, Runnable then) {
+        worker.execute(() -> {
+            String text = sealed(journal);
+            if (text == null) return;
+            try (OutputStream out = new FileOutputStream(PieceJointe.file(context))) {
+                put(text, out);
+            } catch (IOException | RuntimeException e) {
+                suite.dire("rate", null);
+                return;
+            }
+            then.run();
+        });
+    }
+
+    /** Le texte à écrire, chiffré si la copie a un mot de passe ; null, après l'avoir dit, si on ne peut pas. */
+    private String sealed(String journal) {
+        String salt = memory.getString("sel", null);
+        if (salt == null) return journal;
+        try {
+            SecretKey key = Coffre.key();
+            if (key != null) return Coffre.close(journal, key, salt);
+            // Clé perdue : on n'écrit rien plutôt que d'écrire en clair.
+            suite.dire("perdue", null);
+        } catch (GeneralSecurityException | IOException | JSONException | RuntimeException e) {
+            suite.dire("rate", null);
+        }
+        return null;
+    }
+
+    private static void put(String text, OutputStream out) throws IOException {
+        if (out == null) throw new FileNotFoundException();
+        out.write(text.getBytes(StandardCharsets.UTF_8));
+        out.flush();
     }
 
     void forget() {
