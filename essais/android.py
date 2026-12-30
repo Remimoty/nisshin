@@ -486,7 +486,8 @@ def protection():
         tap(find("Mot de passe de la copie"))
         if find("Chiffrer la copie", 12, required=False) is not None:
             break
-    adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
+    # Assez pour dégager les champs de la barre du bas, sans les pousser au-dessus de l'écran.
+    adb("shell", "input", "swipe", "270", "1000", "270", "650", "400")
     time.sleep(2)
     for rank in (0, 1):
         tap_field(rank)
