@@ -7,6 +7,7 @@ import { useGarde } from "../outils/magasin";
 import { HABITUDES, ouvrir, useNavigation } from "../outils/navigation";
 import { Bouton, Icone, teinte } from "./Base";
 import { PastilleDeDecouverte } from "./PastilleDeDecouverte";
+import { PhotoDuJour } from "./PhotoDuJour";
 import { Picto } from "./Picto";
 
 /** Part de l'objectif du jour, de 0 à 1. */
@@ -68,6 +69,23 @@ function useReplie(jour: string, court = false) {
     basculer: () => setRouvert(rouvert == jour ? "" : jour),
   };
 }
+/** Ce qui accompagne toujours la journée : l'ampoule et la photo. */
+function AmpouleEtPhoto() {
+  const { jour } = useNavigation();
+  return (
+    <>
+      <PastilleDeDecouverte />
+      <PhotoDuJour key={jour} jour={jour} />
+    </>
+  );
+}
+/** Sans habitudes à montrer, il ne reste qu'eux. */
+export const SansHabitudes = () => (
+  <div className="tete-du-jour">
+    <span />
+    <AmpouleEtPhoto />
+  </div>
+);
 const ToutFait = ({ rouvrir, reste }: { rouvrir: () => void; reste?: string }) => (
   <div className="tete-du-jour">
     <Bouton classe="g panel tout-fait" style={teinte("#2a9d8f")} aria-expanded={false} onClick={rouvrir}>
@@ -75,10 +93,10 @@ const ToutFait = ({ rouvrir, reste }: { rouvrir: () => void; reste?: string }) =
       <small>{reste ?? tr("tout est fait")}</small>
       <Icone nom={reste ? "Avancer" : "Terminer"} />
     </Bouton>
-    <PastilleDeDecouverte />
+    <AmpouleEtPhoto />
   </div>
 );
-/** En haut à droite du panneau ouvert : la découverte, et de quoi replier. */
+/** En haut à droite du panneau ouvert : l'ampoule, la photo, et de quoi replier. */
 const Coin = ({ replier }: { replier?: () => void }) => (
   <span className="coin">
     {replier && (
@@ -86,7 +104,7 @@ const Coin = ({ replier }: { replier?: () => void }) => (
         {tr("Replier")}
       </Bouton>
     )}
-    <PastilleDeDecouverte />
+    <AmpouleEtPhoto />
   </span>
 );
 
@@ -95,7 +113,7 @@ export function BandeDHabitudes({ court }: { court?: boolean }) {
   const j = useJournal(),
     { jour } = useNavigation(),
     { replie, finies, compte, basculer } = useReplie(jour, court);
-  if (court && !compte[1]) return null;
+  if (court && !compte[1]) return <SansHabitudes />;
   if (replie)
     return <ToutFait rouvrir={basculer} reste={finies ? undefined : frEn(compte.join(" sur "), compte.join(" of "))} />;
   return (

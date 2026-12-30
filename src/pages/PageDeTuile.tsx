@@ -7,7 +7,7 @@ import { Extraits } from "../composants/Extraits";
 import { Musique } from "../composants/Musique";
 import { Picto } from "../composants/Picto";
 import { themeDe, type Theme, type Tuile } from "../donnees/themes";
-import { essentielRempli, terminee, toutRempli } from "../outils/avancement";
+import { terminee } from "../outils/avancement";
 import { couleurDeTheme } from "../outils/couleurs";
 import { decaler, enDuree } from "../outils/dates";
 import { tuileDeLaQuestion } from "../outils/duJour";
@@ -15,8 +15,8 @@ import { champsReplies, modifier, reponses, sommeil, useJournal } from "../outil
 import { frEn, tr } from "../outils/langue";
 import { semer, sorteDUnReve } from "../outils/graines";
 import { useGarde } from "../outils/magasin";
-import { allerAEtape, basculerCourbe, estEnSaisie, glisserVers, useNavigation } from "../outils/navigation";
-import { champsDe, etapesDe, montre, tuilesDe, type TuileVisible } from "../outils/panneaux";
+import { basculerCourbe, glisserVers, useNavigation } from "../outils/navigation";
+import { champsDe, montre, tuilesDe, type TuileVisible } from "../outils/panneaux";
 import { EnCours } from "./Fiches";
 import { Question } from "./Question";
 import { Statistiques } from "./Statistiques";
@@ -24,7 +24,7 @@ import { Statistiques } from "./Statistiques";
 /** Une tuile ouverte : ses champs à remplir, ou ses courbes. */
 export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
   const j = useJournal(),
-    { jour, courbe, etape } = useNavigation();
+    { jour, courbe } = useNavigation();
   return (
     <>
       <EnTete page={tuile.nom} titre={tuile.titre}>
@@ -35,7 +35,7 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
           onClick={basculerCourbe}
         />
       </EnTete>
-      {courbe && <Voisines nom={tuile.nom} />}
+      <Voisines nom={tuile.nom} />
       {tuile.nom == "Découvertes" && !courbe && montre(j, "biblio") && <EnCours />}
       {tuile.themes.map(id => (
         <Panneau key={id} couleur={couleurDeTheme(j, id)} marge>
@@ -50,12 +50,11 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
           <MarquerTerminee tuile={tuile} jour={jour} />
         </>
       )}
-      {etape != null && <Parcours key={etape} tuile={tuile} etape={etape} />}
     </>
   );
 }
 
-/** Les flèches pour passer d'une tendance à l'autre, comme en glissant ; après la dernière, on revient à la première. */
+/** Les flèches pour passer d'une tuile à l'autre, à remplir ou en courbes, comme en glissant ; après la dernière, on revient à la première. */
 function Voisines({ nom }: { nom: string }) {
   const tuiles = tuilesDe(useJournal()),
     place = tuiles.findIndex(t => t.nom == nom),
@@ -192,46 +191,5 @@ function MarquerTerminee({ tuile, jour }: { tuile: Tuile; jour: string }) {
         })
       }
     />
-  );
-}
-
-/** Précédent / Suivant quand on enchaîne les tuiles, et passage automatique une fois l'essentiel rempli. */
-function Parcours({ tuile, etape }: { tuile: Tuile; etape: number }) {
-  const j = useJournal(),
-    { jour, courbe } = useNavigation(),
-    [depart] = useState(j),
-    combien = etapesDe(j).length,
-    derniere = etape == combien - 1,
-    // On n'enchaîne que si la personne vient de remplir quelque chose sur cette tuile.
-    onEnchaine = j !== depart && !courbe && essentielRempli(j, jour, tuile),
-    attente = toutRempli(j, jour, tuile) ? 2000 : 8000;
-
-  useEffect(() => {
-    if (!onEnchaine) return;
-    const minuterie = setTimeout(() => estEnSaisie() || allerAEtape(etape + 1), attente),
-      annuler = () => clearTimeout(minuterie);
-    // Toucher l'écran ou écrire : la personne veut rester.
-    addEventListener("pointerdown", annuler);
-    addEventListener("input", annuler);
-    return () => {
-      annuler();
-      removeEventListener("pointerdown", annuler);
-      removeEventListener("input", annuler);
-    };
-  }, [onEnchaine, attente, etape, j]);
-
-  return (
-    <>
-      <div className="chips">
-        {etape > 0 && <Bouton onClick={() => allerAEtape(etape - 1)}>{tr("Précédent")}</Bouton>}
-        <Bouton onClick={() => allerAEtape(etape + 1)}>{tr(derniere ? "Terminer" : "Suivant")}</Bouton>
-        <span style={{ alignSelf: "center" }}>
-          {etape + 1}
-          {frEn(" sur ", " of ")}
-          {combien}
-        </span>
-      </div>
-      {onEnchaine && <p>{tr("Essentiel rempli, la suite arrive. Touche l'écran pour rester.")}</p>}
-    </>
   );
 }

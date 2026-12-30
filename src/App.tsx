@@ -13,7 +13,6 @@ import { appliquerApparence } from "./outils/apparence";
 import { FICTIF, journal, useJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
 import {
-  allerAEtape,
   BIBLIOTHEQUE,
   CALENDRIER,
   CERCLE,
@@ -28,7 +27,7 @@ import {
   tuileDe,
   useNavigation,
 } from "./outils/navigation";
-import { etapesDe, tuilesDe } from "./outils/panneaux";
+import { tuilesDe } from "./outils/panneaux";
 import { usePartie } from "./outils/planner";
 import { envoyerLesRappels } from "./outils/rappels";
 import { Accueil } from "./pages/Accueil";
@@ -150,7 +149,7 @@ function debutDuGlissement(e: TouchEvent) {
   depart = (e.target as Element).closest("input,textarea,nav") ? null : { x, y };
 }
 function finDuGlissement(e: TouchEvent) {
-  const { page, etape } = lieu(),
+  const { page } = lieu(),
     tuiles = tuilesDe(journal()),
     place = tuiles.findIndex(t => t.nom == page),
     { clientX, clientY } = e.changedTouches[0];
@@ -159,8 +158,7 @@ function finDuGlissement(e: TouchEvent) {
   if (Math.abs(dx) < 80 || Math.abs(clientY - depart.y) > 50) return;
   const voisine = place + (dx < 0 ? 1 : -1);
   if (!tuiles[voisine]) return;
-  if (etape != null && voisine < etapesDe(journal()).length) allerAEtape(voisine);
-  else glisserVers(tuiles[voisine].nom);
+  glisserVers(tuiles[voisine].nom);
 }
 
 /** Un son, et des grains, de l'encre ou des gouttes jaillissent sous le doigt. L'orbe a déjà sa propre réaction. */

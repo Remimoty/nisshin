@@ -3,7 +3,7 @@ import { aujourdhui } from "./dates";
 import { journal } from "./journal";
 import { creerMagasin, garder } from "./magasin";
 import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES, LIVRE, PLANNER, RACONTE, REGLAGES } from "./pages";
-import { etapesDe, tuilesDe } from "./panneaux";
+import { tuilesDe } from "./panneaux";
 import { brancher, protection, relireLeTelephone, telephone } from "./telephone";
 
 /** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
@@ -17,8 +17,6 @@ const navigation = creerMagasin({
   jour: aujourdhui(),
   /** La tuile montre ses courbes au lieu de la saisie. */
   courbe: false,
-  /** Numéro de l'étape quand on enchaîne les tuiles, sinon null. */
-  etape: null as number | null,
   messageDuVerrou: "",
   /** Page où ramener le bouton Retour, et sa hauteur ; null : les tuiles. */
   venuDe: null as { page: Page; hauteur: number } | null,
@@ -60,12 +58,12 @@ export function ouvrir(page: Page, identiteProuvee = false) {
     Date.now() - sortiDuCercle > CONFIANCE &&
     protection().verrou
   ) {
-    navigation.changer({ etape: null, courbe: false });
+    navigation.changer({ courbe: false });
     telephone!.identite();
     return;
   }
   if (dansLeCercle) sortiDuCercle = Date.now();
-  navigation.changer({ page, etape: null, courbe: false, venuDe: null });
+  navigation.changer({ page, courbe: false, venuDe: null });
   enHaut();
 }
 
@@ -76,29 +74,21 @@ brancher("verrou", type => {
   else relireLeTelephone();
 });
 
-/** Passe à une étape du questionnaire ; après la dernière, retour aux tuiles. */
-export function allerAEtape(etape: number) {
-  const etapes = etapesDe(journal());
-  if (etapes[etape]) navigation.changer({ etape, page: etapes[etape].nom, courbe: false });
-  else navigation.changer({ etape: null, page: null });
-  enHaut();
-}
-
 export const choisirJour = (jour: string) => navigation.changer({ jour });
 export const basculerCourbe = () => navigation.changer({ courbe: !lieu().courbe });
 /** Va aux courbes d'une tuile. */
 export function ouvrirCourbe(tuile: string) {
-  navigation.changer({ page: tuile, etape: null, courbe: true, venuDe: { page: lieu().page, hauteur: scrollY } });
+  navigation.changer({ page: tuile, courbe: true, venuDe: { page: lieu().page, hauteur: scrollY } });
   enHaut();
 }
 /** Passe à une tuile voisine. Des courbes on reste dans les courbes, et Retour ramène toujours là d'où l'on venait. */
 export function glisserVers(tuile: string) {
-  navigation.changer({ page: tuile, etape: null });
+  navigation.changer({ page: tuile });
   enHaut();
 }
 /** Ouvre une page en gardant celle-ci pour le bouton Retour. */
 export function allerVoir(page: Page) {
-  navigation.changer({ page, etape: null, courbe: false, venuDe: { page: lieu().page, hauteur: scrollY } });
+  navigation.changer({ page, courbe: false, venuDe: { page: lieu().page, hauteur: scrollY } });
   enHaut();
 }
 /** Ouvre un jour dans le calendrier. */
@@ -149,5 +139,3 @@ export function ouvrirDepuisLeWidget(page: string) {
   if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER, LIVRE].includes(voulue)) return;
   ouvrirPage(voulue);
 }
-
-export const estEnSaisie = () => !!document.activeElement?.matches("input,textarea");

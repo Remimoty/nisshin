@@ -24,27 +24,6 @@ nav button,
   flex: 1;
   min-width: 0;
 }
-/* Le salut sur une ligne, aussi haut que la photo. */
-.avancement {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  height: 50px;
-  padding: 0 14px;
-  text-align: left;
-}
-.avancement span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.avancement b {
-  font-weight: calc(var(--fw, 300) + 100);
-}
-.avancement progress {
-  height: 4px;
-}
 [data-v="h"] .tete-du-jour,
 [data-v="h"] main > .panel.mes-habitudes,
 [data-v="h"] main > .panel.tout-fait {
@@ -118,8 +97,8 @@ nav button,
   flex: none;
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   padding: 0;
   overflow: hidden;
   border: 1.5px dashed var(--edge);
@@ -127,9 +106,15 @@ nav button,
   background: none;
   color: var(--soft);
 }
+.coin .photo-du-jour {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
 .photo-du-jour svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .photo-du-jour:has(img) {
   border-style: solid;
@@ -408,10 +393,6 @@ nav button,
 }
 
 /* Un jour de travail. */
-.avancement:disabled {
-  opacity: 1;
-  color: inherit;
-}
 .energie .picto {
   color: var(--dawn);
 }

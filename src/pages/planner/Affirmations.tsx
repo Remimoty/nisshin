@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bouton, Choix } from "../../composants/Base";
+import { Dessin } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { AFFIRMATIONS } from "../../donnees/affirmations";
 import { useJournal } from "../../outils/journal";
@@ -14,6 +15,7 @@ const TOUTES = "Toutes",
 export function Affirmations() {
   const { mots = [], mot } = useJournal().plan ?? {},
     [filtre, setFiltre] = useState(TOUTES),
+    [filtres, setFiltres] = useState(false),
     [neuve, setNeuve] = useState(""),
     // Les miennes d'abord. Seules celles de l'app se traduisent.
     toutes = [
@@ -33,17 +35,23 @@ export function Affirmations() {
   };
   return (
     <>
-      <EnTeteDePartie titre="Mes affirmations" />
+      <EnTeteDePartie titre="Mes affirmations">
+        <Dessin nom={tr("Filtrer")} picto="filtres" actif={filtres} onClick={() => setFiltres(!filtres)}>
+          {filtre != TOUTES && <i>1</i>}
+        </Dessin>
+      </EnTeteDePartie>
+      {filtres && (
+        <div className="g panel choix-seul">
+          <Choix
+            options={[TOUTES, ...AFFIRMATIONS.map(([s]) => s), A_MOI].map(s => [s, tr(s)] as const)}
+            valeur={filtre}
+            choisir={setFiltre}
+          />
+        </div>
+      )}
       <div className="g panel">
         <h3>{tr("Le matin, me dire")}</h3>
         <AuReveil />
-      </div>
-      <div className="filtres">
-        <Choix
-          options={[TOUTES, ...AFFIRMATIONS.map(([s]) => s), A_MOI].map(s => [s, tr(s)] as const)}
-          valeur={filtre}
-          choisir={setFiltre}
-        />
       </div>
       <div className="g panel lignes">
         <small>{tr("Touche celle qui t'accompagne en ce moment.")}</small>

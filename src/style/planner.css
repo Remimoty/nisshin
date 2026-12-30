@@ -431,6 +431,7 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
   line-height: 1;
 }
 .monde p {
+  min-height: 1.4em;
   margin: 0;
   text-align: center;
 }
@@ -526,4 +527,11 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
 label.btn {
   display: block;
   cursor: pointer;
+}
+.choix-seul {
+  padding-block: 14px;
+}
+.ajout > span {
+  flex: 1;
+  align-self: center;
 }

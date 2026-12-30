@@ -92,7 +92,8 @@ export function Monde() {
           <p>{tr("La carte n'a pas pu s'ouvrir.")}</p>
         ) : (
           <Message>
-            <small>{message || tr("Touche un pays : j'en rêve, puis visité.")}</small>
+            {/* Seulement une fois la carte là : l'essai Android s'y fie. */}
+            {pays && <small>{message || tr("Touche un pays : j'en rêve, puis visité.")}</small>}
           </Message>
         )}
       </div>

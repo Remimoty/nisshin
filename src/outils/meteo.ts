@@ -105,6 +105,7 @@ export interface VilleTrouvee {
   country?: string;
   latitude: number;
   longitude: number;
+  timezone?: string;
 }
 export async function chercherVilles(nom: string): Promise<VilleTrouvee[]> {
   const { results } = await lireJson(

@@ -2,21 +2,20 @@ import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
 import { InviteALaCopie } from "../composants/Invitations";
 import { Logo } from "../composants/Logo";
 import { Musique } from "../composants/Musique";
-import { PhotoDuJour } from "../composants/PhotoDuJour";
-import { BandeDHabitudes, HabitudesDuJour } from "../composants/HabitudesDuJour";
+import { BandeDHabitudes, HabitudesDuJour, SansHabitudes } from "../composants/HabitudesDuJour";
 import { SorteDeJour } from "../composants/SorteDeJour";
 import { terminee } from "../outils/avancement";
 import { useAgenda } from "../outils/agenda";
 import { couleurDeTuile } from "../outils/couleurs";
 import { aujourdhui, jourEtMois } from "../outils/dates";
-import { avancementDuJour, estBref } from "../outils/journee";
+import { estBref } from "../outils/journee";
 import { useJournal } from "../outils/journal";
-import { frEn, saluer, tr } from "../outils/langue";
-import { allerAEtape, CALENDRIER, ouvrir, retourAccueil, useNavigation } from "../outils/navigation";
+import { tr } from "../outils/langue";
+import { CALENDRIER, ouvrir, retourAccueil, useNavigation } from "../outils/navigation";
 import { montre, tuilesDe } from "../outils/panneaux";
 import { JourDeTravail } from "./JourDeTravail";
 
-/** La grille des tuiles, avec l'avancement de la journée. */
+/** La grille des tuiles, sous les habitudes et la photo du jour. */
 export function Tuiles() {
   const j = useJournal(),
     { jour } = useNavigation(),
@@ -43,11 +42,13 @@ export function Tuiles() {
         <Musique />
       </header>
       <InviteALaCopie />
-      <div className="tete-du-jour">
-        <Avancement />
-        <PhotoDuJour jour={jour} />
-      </div>
-      {montre(j, "habitudes") && (peu && !bref ? <HabitudesDuJour /> : <BandeDHabitudes court={bref} />)}
+      {!montre(j, "habitudes") ? (
+        <SansHabitudes />
+      ) : peu && !bref ? (
+        <HabitudesDuJour />
+      ) : (
+        <BandeDHabitudes court={bref} />
+      )}
       {bref ? (
         <JourDeTravail key={jour} jour={jour} />
       ) : (
@@ -66,41 +67,5 @@ export function Tuiles() {
         </div>
       )}
     </>
-  );
-}
-
-/** Salut et avancement ; toucher ouvre la première tuile à remplir. */
-function Avancement() {
-  const j = useJournal(),
-    { jour } = useNavigation(),
-    faites = avancementDuJour(j, jour),
-    bref = estBref(j, jour),
-    reste = faites.filter(faite => !faite).length,
-    heure = new Date().getHours(),
-    bonjour = heure < 18 && heure > 4 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening");
-  if (!faites.length) return null;
-  return (
-    <Bouton
-      classe="g panel avancement"
-      style={teinte("#8b6fc0")}
-      // Un jour de travail, les questions sont déjà là : rien à ouvrir.
-      disabled={bref}
-      onClick={() => allerAEtape(Math.max(0, faites.indexOf(false)))}
-    >
-      <span>
-        <b>{saluer(bonjour)}</b>
-        {" · "}
-        {bref
-          ? !reste
-            ? tr("c'est fait")
-            : frEn(`${reste} question${reste > 1 ? "s" : ""}`, `${reste} question${reste > 1 ? "s" : ""}`)
-          : !reste
-            ? tr("journée bien remplie")
-            : reste < faites.length
-              ? frEn(`encore ${reste} tuile${reste > 1 ? "s" : ""}`, `${reste} tile${reste > 1 ? "s" : ""} left`)
-              : tr("on commence ?")}
-      </span>
-      <progress max={faites.length} value={faites.length - reste} />
-    </Bouton>
   );
 }

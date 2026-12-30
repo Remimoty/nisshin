@@ -18,13 +18,27 @@ const TYPES = {
   woff2: "font/woff2",
   webmanifest: "application/manifest+json",
 };
+/** L'app Android sert la page avec sa propre règle de sécurité, plus stricte : on l'applique ici aussi, telle qu'écrite en Java. */
+const REGLE = [
+  ...fs
+    .readFileSync(__dirname + "/../android/app/src/main/java/fr/nisshin/app/MainActivity.java", "utf8")
+    .match(/String CSP =([^;]|;(?=[ "]))*?none'";/)[0]
+    .replace(/^\s*\/\/.*$/gm, "")
+    .matchAll(/"([^"]*)"/g),
+]
+  .map(m => m[1])
+  .join("");
+assert(/connect-src 'self'.*form-action 'none'$/.test(REGLE), "Règle illisible : " + REGLE);
 const PORT = +(process.env.PORT || 8124),
   ADRESSE = `http://localhost:${PORT}/nisshin/`;
 const serveur = http
   .createServer((question, reponse) => {
     const fichier = question.url.split("?")[0].replace("/nisshin/", "") || "index.html";
     fs.readFile(SITE + "/" + fichier, (erreur, contenu) => {
-      reponse.writeHead(erreur ? 404 : 200, { "content-type": TYPES[fichier.split(".").pop()] || "text/plain" });
+      reponse.writeHead(erreur ? 404 : 200, {
+        "content-type": TYPES[fichier.split(".").pop()] || "text/plain",
+        "content-security-policy": REGLE,
+      });
       reponse.end(contenu);
     });
   })
@@ -803,14 +817,11 @@ const PHRASE_DITE = () => {
     assert.equal(await page.locator(".tile").count(), 0);
     assert.equal(await page.locator("main .row").count(), 3);
     assert.equal(await page.locator('text="Pas travaillé"').count(), 0);
-    await page.locator('.avancement:has-text("3 questions")').waitFor();
     await page.click('.chip:text-is("En forme")');
     await page.click('.chip:text-is("Bonne journée")');
-    await page.locator('.avancement:has-text("1 question")').waitFor();
     await page.locator('input[type="range"]').focus();
     await page.keyboard.press("ArrowRight");
     // Rien ne se referme sous le doigt ; « Terminer » le fait, et un retour plus tard aussi.
-    await page.locator('.avancement:has-text("c\'est fait")').waitFor();
     assert.equal(await page.locator("main .row").count(), 3);
     await page.click('main .btn:text-is("Terminer")');
     await page.locator('text="Ta journée est gardée"').waitFor();
@@ -1389,6 +1400,9 @@ const PHRASE_DITE = () => {
     await partie("Mes affirmations");
     await page.fill('[aria-label="Une nouvelle affirmation"]', "J'apprends à finir");
     await page.click('text="Ajouter"');
+    await page.click('[aria-label="Filtrer"]');
+    await page.click('.chip:text-is("Calme")');
+    assert.equal(await page.locator(".lignes > div").count(), 5);
     await page.click('text="Mon affirmation"');
     await horloge("2027-01-29");
     await page.click(".start");
@@ -1401,7 +1415,21 @@ const PHRASE_DITE = () => {
     await page.fill('input[type="date"]', "1995-05-28");
     assert.match(await page.locator(".cartes-du-ciel").innerText(), /Ascendant\s+\?/);
     await page.fill('input[type="time"]', "15:30");
-    await page.click('text="Montpellier"');
+    await page.route("**/geocoding-api.open-meteo.com/**", r =>
+      r.fulfill({
+        json: {
+          results: [
+            { name: "Montpellier", country: "France", latitude: 43.61, longitude: 3.877, timezone: "Europe/Paris" },
+          ],
+        },
+      }),
+    );
+    await page.fill('[aria-label="Nom de la ville"]', "montp");
+    await page.click('text="Chercher"');
+    await page.click('text="Montpellier, France"');
+    assert.deepEqual((await plan()).ne, {
+      ...{ j: "1995-05-28", h: "15:30", v: "Montpellier", la: 43.61, lo: 3.88, f: "Europe/Paris" },
+    });
     const ciel = await page.locator(".cartes-du-ciel").innerText();
     for (const attendu of [/Mon signe\s+Gémeaux/, /lunaire\s+Taureau/, /Ascendant\s+Balance/, /Sanglier/, /vie\s+3/])
       assert.match(ciel, attendu);
