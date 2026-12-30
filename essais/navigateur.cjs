@@ -638,10 +638,12 @@ function faireUnZip(fichiers) {
     // Choisi dans ce que la recherche en ligne propose ; ce qui est déjà là ne se propose plus.
     await page.fill('[aria-label="Chercher ou ajouter"]', "rust in pea");
     await page.locator(".proposition").nth(1).waitFor();
-    assert.deepEqual(await page.locator(".proposition > span:not(.affiche)").allInnerTexts(), [
-      "Rust in Peace\n1990 · Megadeth",
-      "Rust in Peace Live\nMegadeth",
-    ]);
+    // Safari finit ces textes par un retour à la ligne.
+    const proposees = await page.locator(".proposition > span:not(.affiche)").allInnerTexts();
+    assert.deepEqual(
+      proposees.map(t => t.trim()),
+      ["Rust in Peace\n1990 · Megadeth", "Rust in Peace Live\nMegadeth"],
+    );
     await page.click('[aria-label="Écouté : Rust in Peace"]');
     await page.locator('.proposition small:text-is("Écouté")').waitFor();
     await page.fill('[aria-label="Chercher ou ajouter"]', "");
