@@ -17,6 +17,7 @@ const COULEUR = "#2a9d8f",
     ["Film", "Films"],
     ["Série", "Séries"],
     ["Livre", "Livres"],
+    ["Album", "Albums"],
   ];
 
 /** Une saison ou une année à relire, et à garder en PDF. */

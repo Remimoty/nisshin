@@ -37,12 +37,15 @@ export function activerLesAffiches(oui: boolean) {
 
 const cleDe = ({ type, title, an }: Oeuvre) => [type, title, an ?? ""].join("|");
 export const afficheDe = (trouvees: Affiches, oeuvre: Oeuvre) => trouvees[cleDe(oeuvre)] || undefined;
-export const detailsDe = (details: Record<string, Details>, oeuvre: Oeuvre): Details | undefined =>
-  details[cleDe(oeuvre)];
+/** Ce qu'on sait d'une œuvre. Le nom écrit avec elle passe avant celui des bibliothèques. */
+export function detailsDe(details: Record<string, Details>, oeuvre: Oeuvre): Details | undefined {
+  const lus = details[cleDe(oeuvre)];
+  return oeuvre.par ? { ...(lus ?? { genres: [] }), par: [oeuvre.par] } : lus;
+}
 
 /** Rien à chercher : la bibliothèque sait déjà tout de cette œuvre, ou a déjà dit qu'elle ne la connaît pas. */
 export const connue = (details: Record<string, Details>, oeuvre: Oeuvre) => {
-  const d = detailsDe(details, oeuvre);
+  const d = details[cleDe(oeuvre)];
   // Les tout premiers détails gardés n'avaient pas l'année.
   return !!d && (d.an != null || !!oeuvre.an);
 };

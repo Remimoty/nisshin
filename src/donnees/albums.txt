@@ -1,0 +1,100 @@
+Black Sabbath|Black Sabbath|1970
+Paranoid|Black Sabbath|1970
+Master of Reality|Black Sabbath|1971
+Master of Puppets|Metallica|1986
+Ride the Lightning|Metallica|1984
+Metallica|Metallica|1991
+The Number of the Beast|Iron Maiden|1982
+Powerslave|Iron Maiden|1984
+Rust in Peace|Megadeth|1990
+Reign in Blood|Slayer|1986
+British Steel|Judas Priest|1980
+Ace of Spades|Motörhead|1980
+Vulgar Display of Power|Pantera|1992
+Roots|Sepultura|1996
+Toxicity|System of a Down|2001
+Slipknot|Slipknot|1999
+White Pony|Deftones|2000
+Ænima|Tool|1996
+Lateralus|Tool|2001
+Blackwater Park|Opeth|2001
+From Mars to Sirius|Gojira|2005
+Magma|Gojira|2016
+Crack the Skye|Mastodon|2009
+Leviathan|Mastodon|2004
+In the Nightside Eclipse|Emperor|1994
+De Mysteriis Dom Sathanas|Mayhem|1994
+Images and Words|Dream Theater|1992
+Obsolete|Fear Factory|1998
+Mutter|Rammstein|2001
+Rage Against the Machine|Rage Against the Machine|1992
+Nevermind|Nirvana|1991
+Dirt|Alice in Chains|1992
+Superunknown|Soundgarden|1994
+Ten|Pearl Jam|1991
+Led Zeppelin IV|Led Zeppelin|1971
+The Dark Side of the Moon|Pink Floyd|1973
+Wish You Were Here|Pink Floyd|1975
+Animals|Pink Floyd|1977
+Abbey Road|The Beatles|1969
+Sgt. Pepper's Lonely Hearts Club Band|The Beatles|1967
+Revolver|The Beatles|1966
+Pet Sounds|The Beach Boys|1966
+Are You Experienced|The Jimi Hendrix Experience|1967
+The Velvet Underground & Nico|The Velvet Underground|1967
+The Rise and Fall of Ziggy Stardust and the Spiders from Mars|David Bowie|1972
+Blackstar|David Bowie|2016
+In the Court of the Crimson King|King Crimson|1969
+Unknown Pleasures|Joy Division|1979
+Closer|Joy Division|1980
+Disintegration|The Cure|1989
+OK Computer|Radiohead|1997
+Kid A|Radiohead|2000
+Mezzanine|Massive Attack|1998
+Dummy|Portishead|1994
+Discovery|Daft Punk|2001
+Moon Safari|Air|1998
+Histoire de Melody Nelson|Serge Gainsbourg|1971
+Kind of Blue|Miles Davis|1959
+Blue Train|John Coltrane|1958
+Thriller|Michael Jackson|1982
+Back in Black|AC/DC|1980
+Highway to Hell|AC/DC|1979
+Appetite for Destruction|Guns N' Roses|1987
+Machine Head|Deep Purple|1972
+Rising|Rainbow|1976
+Holy Diver|Dio|1983
+Kill 'Em All|Metallica|1983
+...And Justice for All|Metallica|1988
+Seventh Son of a Seventh Son|Iron Maiden|1988
+Painkiller|Judas Priest|1990
+Cowboys from Hell|Pantera|1990
+Hybrid Theory|Linkin Park|2000
+Meteora|Linkin Park|2003
+The Downward Spiral|Nine Inch Nails|1994
+Around the Fur|Deftones|1997
+Iowa|Slipknot|2001
+City of Evil|Avenged Sevenfold|2005
+Waking the Fallen|Avenged Sevenfold|2003
+Ghost Reveries|Opeth|2005
+L'Enfant Sauvage|Gojira|2012
+American Idiot|Green Day|2004
+Origin of Symmetry|Muse|2001
+Absolution|Muse|2003
+Songs for the Deaf|Queens of the Stone Age|2002
+In Rainbows|Radiohead|2007
+The Queen Is Dead|The Smiths|1986
+The Joshua Tree|U2|1987
+A Night at the Opera|Queen|1975
+Rumours|Fleetwood Mac|1977
+Hotel California|Eagles|1976
+Born to Run|Bruce Springsteen|1975
+London Calling|The Clash|1979
+Random Access Memories|Daft Punk|2013
+To Pimp a Butterfly|Kendrick Lamar|2015
+Illmatic|Nas|1994
+Back to Black|Amy Winehouse|2006
+What's Going On|Marvin Gaye|1971
+Songs in the Key of Life|Stevie Wonder|1976
+Grace|Jeff Buckley|1994
+Vespertine|Björk|2001

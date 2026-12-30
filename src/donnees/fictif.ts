@@ -222,6 +222,12 @@ function bibliotheque(fin: string): Oeuvre[] {
     enCours("Livre", "Shōgun"),
     enCours("Livre", "Éloge de l'ombre"),
     enCours("Série", "Dark"),
+    ...[
+      ["Master of Puppets", "Metallica"],
+      ["Lateralus", "Tool"],
+      ["From Mars to Sirius", "Gojira"],
+      ["The Dark Side of the Moon", "Pink Floyd"],
+    ].map(([titre, par], i) => finie("Album", titre, { par, note: 5 - i / 2, top: i + 1 }, i)),
     ...["Mishima", "Le Miroir", "Kagemusha"].map((title): Oeuvre => ({ type: "Film", title, status: A_VOIR, log: {} })),
     ...films.map(([titre, an, note], i) => finie("Film", titre, { an, note: +note }, i)),
     ...["Dune", "Le Petit Prince", "L'Étranger", "Kafka sur le rivage", "Fondation"].map((t, i) =>

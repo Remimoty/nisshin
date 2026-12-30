@@ -1,27 +1,28 @@
 import { useState } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { Loupe } from "../composants/Loupe";
-import { Volet } from "../composants/Volet";
-import { aujourdhui, jourEcrit } from "../outils/dates";
-import { galerie, NOMBRE_D_OEUVRES } from "../outils/duJour";
+import { jourEcrit } from "../outils/dates";
+import { NOMBRE_D_OEUVRES, tableauDe } from "../outils/duJour";
 import { useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
+import { simplifier } from "../outils/recit";
 import { BoutonsDAvis, Tableau } from "./Accueil";
+import { ART, ChoixDuRang, tableauxVus } from "./Podium";
 
 /** Les œuvres du jour déjà rencontrées, accrochées au mur de la bibliothèque. */
-export function Galerie({ fermee }: { fermee: (fermer: (() => void) | null) => void }) {
+export function Galerie({ voulu, ouvrir }: { voulu: string; ouvrir: (fichier: string) => void }) {
   const j = useJournal(),
     [aimees, setAimees] = useState(false),
-    [choisie, setChoisie] = useState<string | null>(null),
-    debut = Object.keys(j.d).sort()[0] ?? aujourdhui(),
-    vues = galerie(debut < aujourdhui() ? debut : aujourdhui(), aujourdhui()),
-    montrees = aimees ? vues.filter(v => j.like?.[v.oeuvre.fichier] == 1) : vues,
-    ouverte = vues.find(v => v.oeuvre.fichier == choisie);
-  const ouvrir = (fichier: string | null) => {
-    setChoisie(fichier);
-    // Le bouton Retour de la page referme d'abord le tableau.
-    fermee(fichier ? () => ouvrir(null) : null);
-  };
+    [style, setStyle] = useState(""),
+    vues = tableauxVus(j),
+    styles = [...new Set(vues.map(v => v.oeuvre.style!))].sort(),
+    mots = simplifier(voulu).trim().split(/\s+/),
+    montrees = vues.filter(
+      ({ oeuvre: o }) =>
+        (!aimees || j.like?.[o.fichier] == 1) &&
+        (!style || o.style == style) &&
+        mots.every(mot => simplifier([o.titre, o.peintre, o.style, o.annee].join(" ")).includes(mot)),
+    );
   return (
     <div className="g panel" style={teinte("#ee5a3f", { marginTop: 12 })}>
       <h3>{tr("Ma galerie")}</h3>
@@ -41,7 +42,24 @@ export function Galerie({ fermee }: { fermee: (fermer: (() => void) | null) => v
         valeur={aimees}
         choisir={setAimees}
       />
-      {!montrees.length && <p>{tr("Touche « J'aime » sous une œuvre, elle viendra ici.")}</p>}
+      {styles.length > 1 && (
+        <div className="courants">
+          <Choix
+            options={[["", tr("Tous les styles")] as const, ...styles.map(s => [s, s] as const)]}
+            valeur={style}
+            choisir={setStyle}
+          />
+        </div>
+      )}
+      {!montrees.length && (
+        <p>
+          {tr(
+            voulu.trim() || style
+              ? "Aucun tableau déjà vu ne correspond."
+              : "Touche « J'aime » sous une œuvre, elle viendra ici.",
+          )}
+        </p>
+      )}
       <div className="mur">
         {montrees.map(({ oeuvre }) => (
           <button key={oeuvre.fichier} type="button" onClick={() => ouvrir(oeuvre.fichier)}>
@@ -51,26 +69,34 @@ export function Galerie({ fermee }: { fermee: (fermer: (() => void) | null) => v
           </button>
         ))}
       </div>
-      {ouverte && (
-        <Volet fermer={() => ouvrir(null)} style={teinte("#ee5a3f")}>
-          <div className="accrochee">
-            <Loupe key={ouverte.oeuvre.fichier}>
-              <Tableau oeuvre={ouverte.oeuvre} />
-            </Loupe>
-          </div>
-          <small>{tr("Pince le tableau, ou touche-le deux fois, pour le voir de près.")}</small>
-          <h3>{ouverte.oeuvre.titre}</h3>
-          <small>
-            {ouverte.oeuvre.peintre}, {ouverte.oeuvre.annee}
-          </small>
-          <p>{ouverte.oeuvre.anecdote}</p>
-          <small>{frEn("Vue le ", "Seen on ") + jourEcrit(ouverte.jour).toLowerCase()}</small>
-          <div className="chips fin">
-            <Bouton onClick={() => ouvrir(null)}>{tr("Fermer")}</Bouton>
-            <BoutonsDAvis fichier={ouverte.oeuvre.fichier} />
-          </div>
-        </Volet>
-      )}
     </div>
+  );
+}
+
+/** Un tableau décroché du mur, à regarder de près. */
+export function TableauOuvert({ fichier, fermer }: { fichier: string; fermer: () => void }) {
+  const oeuvre = tableauDe(fichier),
+    vu = tableauxVus(useJournal()).find(v => v.oeuvre.fichier == fichier);
+  if (!oeuvre) return null;
+  return (
+    <>
+      <div className="accrochee">
+        <Loupe key={fichier}>
+          <Tableau oeuvre={oeuvre} />
+        </Loupe>
+      </div>
+      <small>{tr("Pince le tableau, ou touche-le deux fois, pour le voir de près.")}</small>
+      <h3>{oeuvre.titre}</h3>
+      <small>
+        {oeuvre.peintre}, {oeuvre.annee} · {oeuvre.style}
+      </small>
+      <p>{oeuvre.anecdote}</p>
+      {vu && <small>{frEn("Vue le ", "Seen on ") + jourEcrit(vu.jour).toLowerCase()}</small>}
+      <ChoixDuRang type={ART} id={fichier} />
+      <div className="chips fin">
+        <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
+        <BoutonsDAvis fichier={fichier} />
+      </div>
+    </>
   );
 }

@@ -1,8 +1,8 @@
 import albums from "../donnees/pochettes.txt?raw";
 import films from "../donnees/plans.txt?raw";
 import { decaler } from "./dates";
-import { duJour, lignes, oeuvreDuJour, type OeuvreDuJour } from "./duJour";
-import { journal } from "./journal";
+import { duJour, lignes, oeuvreDuJour, tableauDe, TABLEAUX, type OeuvreDuJour } from "./duJour";
+import { journal, modifier } from "./journal";
 import { frEn } from "./langue";
 import { creerMagasin } from "./magasin";
 import { retenir, seRappeler } from "./memoire";
@@ -22,8 +22,7 @@ export const mursChoisis = (mur = "") => MURS.map(([cle]) => cle).filter(cle => 
 const FILMS = lignes(films),
   ALBUMS = lignes(albums);
 
-function filmDuJour(jour: string): OeuvreDuJour {
-  const [titre, anglais, auteur, annee, anecdote, enAnglais, page] = duJour(FILMS, jour);
+function decrireLeFilm([titre, anglais, auteur, annee, anecdote, enAnglais, page]: string[]): OeuvreDuJour {
   return {
     ...{
       genre: "film",
@@ -34,19 +33,54 @@ function filmDuJour(jour: string): OeuvreDuJour {
     ...{ annee, anecdote: frEn(anecdote, enAnglais), page },
   };
 }
-function albumDuJour(jour: string): OeuvreDuJour {
-  const [titre, peintre, annee, anecdote, enAnglais, page] = duJour(ALBUMS, jour);
+function decrireLAlbum([titre, peintre, annee, anecdote, enAnglais, page]: string[]): OeuvreDuJour {
   return {
     ...{ genre: "album", fichier: `album/${peintre}/${titre}`, titre, peintre, annee },
     ...{ anecdote: frEn(anecdote, enAnglais), page },
   };
 }
 
+type Sorte = (typeof MURS)[number][0];
+const TOUTES: Record<Sorte, () => OeuvreDuJour[]> = {
+  t: () => TABLEAUX.map(fichier => tableauDe(fichier)!),
+  f: () => FILMS.map(decrireLeFilm),
+  a: () => ALBUMS.map(decrireLAlbum),
+};
+
 /** L'œuvre à montrer ce jour-là ; les sortes choisies alternent d'un jour à l'autre. */
 export function auMur(jour: string): OeuvreDuJour {
-  const murs = mursChoisis(journal().mur),
+  const { mur, autre } = journal(),
+    tiree = autre?.[jour];
+  if (tiree) {
+    const sorte = tiree.startsWith("film/") ? "f" : tiree.startsWith("album/") ? "a" : "t",
+      trouvee = TOUTES[sorte]().find(o => o.fichier == tiree);
+    if (trouvee) return trouvee;
+  }
+  const murs = mursChoisis(mur),
     sorte = murs[Math.round(Date.parse(jour) / 86_400_000) % (murs.length || 1)];
-  return sorte == "f" ? filmDuJour(jour) : sorte == "a" ? albumDuJour(jour) : oeuvreDuJour(jour);
+  return sorte == "f"
+    ? decrireLeFilm(duJour(FILMS, jour))
+    : sorte == "a"
+      ? decrireLAlbum(duJour(ALBUMS, jour))
+      : oeuvreDuJour(jour);
+}
+
+/** Tire une autre œuvre au sort, une seule fois par jour, parmi ce qu'on n'a pas vu ces dernières semaines. */
+export function tirerUneAutre(jour: string) {
+  if (journal().autre?.[jour]) return;
+  const murs = mursChoisis(journal().mur),
+    sorte = murs[Math.floor(Math.random() * murs.length)] ?? "t",
+    recentes = new Set(
+      Array.from({ length: 30 }, (_, n) => [
+        auMur(decaler(jour, -n)).fichier,
+        oeuvreDuJour(decaler(jour, -n)).fichier,
+      ]).flat(),
+    ),
+    neuves = TOUTES[sorte]().filter(o => !recentes.has(o.fichier)),
+    tiree = neuves[Math.floor(Math.random() * neuves.length)];
+  modifier(j => {
+    (j.autre ??= {})[jour] = tiree.fichier;
+  });
 }
 
 /** L'adresse de chaque image trouvée ; "" quand il n'y en a pas. */

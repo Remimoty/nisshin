@@ -2,86 +2,140 @@ import { useState } from "react";
 import { Bouton, Choix } from "../composants/Base";
 import { Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
-import { afficheDe, useAffiches } from "../outils/affiches";
-import { A_VOIR, modifier, type Oeuvre } from "../outils/journal";
+import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
+import { aujourdhui } from "../outils/dates";
+import { galerie } from "../outils/duJour";
+import { A_VOIR, modifier, useJournal, type Journal } from "../outils/journal";
 import { langue, tr } from "../outils/langue";
 import { simplifier } from "../outils/recit";
-import { Affiche, type Rangee } from "./Etagere";
+import { Affiche } from "./Etagere";
 
-/* Le top 5 de chaque rayon : la place est gardée avec l'œuvre. */
+/* Le top 5 de chaque rayon, et des tableaux déjà vus. */
 
-const RANGS = [1, 2, 3, 4, 5];
+export const RANGS = [1, 2, 3, 4, 5];
+export const ART = "Tableau";
 
-/** Met l'œuvre à ce rang ; celles qui s'y trouvaient descendent d'une marche, et la dernière sort du podium. */
-function placer(place: number, rang: number) {
+/** Ce qui peut monter sur un podium. */
+export interface Candidat {
+  /** Sa place dans la bibliothèque, ou le nom de rangement d'un tableau. */
+  id: string;
+  type: string;
+  titre: string;
+  par?: string;
+  an?: string;
+  note?: number;
+  top?: number;
+  image?: string;
+}
+
+/** Les tableaux déjà passés à l'accueil, le plus récent d'abord. */
+export function tableauxVus(j: Journal) {
+  const debut = Object.keys(j.d).sort()[0] ?? aujourdhui();
+  return galerie(debut < aujourdhui() ? debut : aujourdhui(), aujourdhui());
+}
+
+/** Tout ce qui est fini, rayon par rayon, avec les tableaux vus. */
+export function useCandidats(type: string): Candidat[] {
+  const j = useJournal(),
+    { actives, trouvees, details } = useAffiches();
+  if (type == ART)
+    return tableauxVus(j).map(({ oeuvre }) => ({
+      ...{ id: oeuvre.fichier, type, titre: oeuvre.titre, par: oeuvre.peintre, an: oeuvre.annee },
+      ...{ top: j.tops?.[oeuvre.fichier], image: `oeuvres/${oeuvre.fichier}.webp` },
+    }));
+  return (j.lib ?? []).flatMap((o, place) => {
+    if (o.type != type || o.status == A_VOIR) return [];
+    const d = detailsDe(details, o);
+    return [
+      {
+        ...{ id: String(place), type, titre: o.title, par: d?.par[0], an: o.an ?? d?.an, note: o.note, top: o.top },
+        image: o.img ?? (actives ? afficheDe(trouvees, o) : undefined),
+      },
+    ];
+  });
+}
+
+/** Met un titre à ce rang ; ceux qui s'y trouvaient descendent d'une marche, et le dernier sort du podium. */
+function placer({ id, type }: Candidat, rang: number) {
   modifier(j => {
-    const lib = j.lib!,
-      choisie = lib[place],
-      deja = choisie.top;
-    delete choisie.top;
+    const tops = (j.tops ??= {}),
+      // Les tableaux n'ont pas de fiche dans la bibliothèque : leur rang est noté à part.
+      rangDe = (cle: string) => (type == ART ? tops[cle] : j.lib![+cle].top),
+      noter = (cle: string, r?: number) => {
+        if (type == ART) {
+          if (r) tops[cle] = r;
+          else delete tops[cle];
+        } else if (r) j.lib![+cle].top = r;
+        else delete j.lib![+cle].top;
+      },
+      tous = type == ART ? Object.keys(tops) : j.lib!.flatMap((o, i) => (o.type == type ? [String(i)] : [])),
+      deja = rangDe(id);
+    noter(id);
     if (deja == rang) return;
-    let arrivante = choisie;
-    for (let r = rang; r <= RANGS.length; r++) {
-      const occupante = lib.find(o => o != arrivante && o.type == choisie.type && o.top == r);
-      arrivante.top = r;
-      if (!occupante) return;
-      delete occupante.top;
-      arrivante = occupante;
+    let arrivant = id;
+    for (const r of RANGS.slice(rang - 1)) {
+      const occupant = tous.find(cle => cle != arrivant && rangDe(cle) == r);
+      noter(arrivant, r);
+      if (!occupant) return;
+      noter(occupant);
+      arrivant = occupant;
     }
   });
 }
 
-export const ChoixDuRang = ({ oeuvre, place }: { oeuvre: Oeuvre; place: number }) => (
-  <div className="rangs">
-    <span className="lab">{tr("Dans mon top 5")}</span>
-    <Choix
-      options={RANGS.map(r => [r, String(r)] as const)}
-      valeur={oeuvre.top}
-      choisir={rang => placer(place, rang)}
-    />
-  </div>
-);
+export function ChoixDuRang({ type, id }: { type: string; id: string }) {
+  const candidat = useCandidats(type).find(c => c.id == id);
+  if (!candidat) return null;
+  return (
+    <div className="rangs">
+      <span className="lab">{tr("Dans mon top 5")}</span>
+      <Choix
+        options={RANGS.map(r => [r, String(r)] as const)}
+        valeur={candidat.top}
+        choisir={rang => placer(candidat, rang)}
+      />
+    </div>
+  );
+}
 
 /** Le podium, ou la liste où choisir le titre d'une marche. */
 export function Podium({
-  rangees,
+  type,
   ouvrir,
   rang,
   choisir,
 }: {
-  rangees: Rangee[];
-  ouvrir: (place: number) => void;
+  type: string;
+  ouvrir: (candidat: Candidat) => void;
   /** La marche à remplir ; null : le podium entier. */
   rang: number | null;
   choisir: (rang: number | null) => void;
 }) {
-  const { actives, trouvees } = useAffiches(),
-    imageDe = (o: Oeuvre) => o.img ?? (actives ? afficheDe(trouvees, o) : undefined);
+  const candidats = useCandidats(type);
   if (rang)
     return (
       <Titres
         rang={rang}
-        rangees={rangees}
-        imageDe={imageDe}
-        choisir={place => {
-          placer(place, rang);
+        candidats={candidats}
+        choisir={c => {
+          placer(c, rang);
           choisir(null);
         }}
       />
     );
   const marche = (n: number) => {
-    const r = rangees.find(({ oeuvre }) => oeuvre.top == n);
+    const c = candidats.find(({ top }) => top == n);
     return (
       <div key={n} className={"marche m" + n}>
         <button
           type="button"
-          aria-label={r?.oeuvre.title ?? tr("Choisir le numéro") + " " + n}
-          onClick={() => (r ? ouvrir(r.place) : choisir(n))}
+          aria-label={c?.titre ?? tr("Choisir le numéro") + " " + n}
+          onClick={() => (c ? ouvrir(c) : choisir(n))}
         >
-          {r ? (
-            <Affiche image={imageDe(r.oeuvre)} titre={r.oeuvre.title} />
+          {c ? (
+            <Affiche image={c.image} titre={c.titre} carree={type == "Album"} />
           ) : (
-            <span className="affiche vide">
+            <span className={"affiche vide" + (type == "Album" ? " carre" : "")}>
               <Picto nom="plus" />
             </span>
           )}
@@ -94,7 +148,7 @@ export function Podium({
         >
           {n}
         </button>
-        <small>{r?.oeuvre.title}</small>
+        <small>{c?.titre}</small>
       </div>
     );
   };
@@ -114,30 +168,28 @@ const MONTRES = 40;
 
 function Titres({
   rang,
-  rangees,
-  imageDe,
+  candidats,
   choisir,
 }: {
   rang: number;
-  rangees: Rangee[];
-  imageDe: (oeuvre: Oeuvre) => string | undefined;
-  choisir: (place: number) => void;
+  candidats: Candidat[];
+  choisir: (candidat: Candidat) => void;
 }) {
   const [cherche, setCherche] = useState(""),
     voulu = simplifier(cherche).trim(),
-    enPlace = rangees.find(({ oeuvre }) => oeuvre.top == rang),
+    enPlace = candidats.find(({ top }) => top == rang),
     // Les mieux notés d'abord : le podium s'y trouve sûrement.
-    possibles = rangees
-      .filter(r => r != enPlace && r.oeuvre.status != A_VOIR && simplifier(r.oeuvre.title).includes(voulu))
-      .sort((a, b) => (b.oeuvre.note ?? 0) - (a.oeuvre.note ?? 0));
+    possibles = candidats
+      .filter(c => c != enPlace && simplifier(c.titre + " " + (c.par ?? "")).includes(voulu))
+      .sort((a, b) => (b.note ?? 0) - (a.note ?? 0));
   return (
     <>
       <h3>
         {tr("Choisir le numéro")} {rang}
       </h3>
       {enPlace && (
-        <Bouton classe="btn wide" onClick={() => choisir(enPlace.place)}>
-          {tr("Retirer")} « {enPlace.oeuvre.title} »
+        <Bouton classe="btn wide" onClick={() => choisir(enPlace)}>
+          {tr("Retirer")} « {enPlace.titre} »
         </Bouton>
       )}
       <Saisie
@@ -146,13 +198,21 @@ function Titres({
         placeholder={tr("Chercher un titre")}
         aria-label={tr("Chercher un titre")}
       />
-      {!possibles.length && <p>{tr("Rien de ce nom dans ta bibliothèque.")}</p>}
-      {possibles.slice(0, MONTRES).map(({ oeuvre, place }) => (
-        <button key={place} type="button" className="vu" onClick={() => choisir(place)}>
-          {imageDe(oeuvre) && <Affiche image={imageDe(oeuvre)} titre={oeuvre.title} />}
-          <span>{oeuvre.title}</span>
+      {!possibles.length && (
+        <p>
+          {tr(
+            voulu
+              ? "Rien de ce nom dans ta bibliothèque."
+              : "Rien à choisir pour l'instant : ce rayon se remplira peu à peu.",
+          )}
+        </p>
+      )}
+      {possibles.slice(0, MONTRES).map(c => (
+        <button key={c.id} type="button" className="vu" onClick={() => choisir(c)}>
+          {c.image && <Affiche image={c.image} titre={c.titre} carree={c.type == "Album"} />}
+          <span>{c.titre}</span>
           <small>
-            {[oeuvre.top && "Top " + oeuvre.top, oeuvre.an, oeuvre.note && "★ " + oeuvre.note.toLocaleString(langue())]
+            {[c.top && "Top " + c.top, c.an, c.note && "★ " + c.note.toLocaleString(langue())]
               .filter(Boolean)
               .join(" · ")}
           </small>

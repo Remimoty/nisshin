@@ -3,6 +3,7 @@ import { couleurDHabitude } from "../outils/couleurs";
 import { faite, faitesCetteSemaine, habitudesDe, noter, quantite } from "../outils/habitudes";
 import { useJournal, type Habitude, type Journal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
+import { useGarde } from "../outils/magasin";
 import { HABITUDES, ouvrir, useNavigation } from "../outils/navigation";
 import { Bouton, Icone, teinte } from "./Base";
 import { Picto } from "./Picto";
@@ -52,13 +53,37 @@ const Titre = () => (
   </button>
 );
 
+/** Tout est fait : le panneau tient en une ligne, et se rouvre d'un toucher pour corriger. */
+function useReplie(jour: string) {
+  const j = useJournal(),
+    [rouvert, setRouvert] = useGarde("habitudes rouvertes", ""),
+    miennes = habitudesDe(j, jour),
+    finies = miennes.length > 0 && miennes.every(h => faite(j, h, jour));
+  return { replie: finies && rouvert != jour, finies, basculer: () => setRouvert(rouvert == jour ? "" : jour) };
+}
+const ToutFait = ({ rouvrir }: { rouvrir: () => void }) => (
+  <Bouton classe="g panel tout-fait" style={teinte("#2a9d8f")} aria-expanded={false} onClick={rouvrir}>
+    <span>{tr("Habitudes")}</span>
+    <small>{tr("tout est fait")}</small>
+    <Icone nom="Terminer" />
+  </Bouton>
+);
+const Replier = ({ replier }: { replier: () => void }) => (
+  <Bouton classe="chip replier" onClick={replier}>
+    {tr("Replier")}
+  </Bouton>
+);
+
 /** Une ligne de ronds, au-dessus des tuiles : un appui suffit. */
 export function BandeDHabitudes() {
   const j = useJournal(),
-    { jour } = useNavigation();
+    { jour } = useNavigation(),
+    { replie, finies, basculer } = useReplie(jour);
+  if (replie) return <ToutFait rouvrir={basculer} />;
   return (
-    <div className="g panel bande" style={teinte("#2a9d8f")}>
+    <div className="g panel mes-habitudes bande" style={teinte("#2a9d8f")}>
       <Titre />
+      {finies && <Replier replier={basculer} />}
       <div>
         {habitudesDe(j, jour).map(h => (
           <div key={h.id} style={teinte(couleurDHabitude(j, h))}>
@@ -102,10 +127,13 @@ export function ListeDHabitudes({ jour, regler }: { jour: string; regler?: (h: H
 
 export function HabitudesDuJour() {
   const j = useJournal(),
-    { jour } = useNavigation();
+    { jour } = useNavigation(),
+    { replie, finies, basculer } = useReplie(jour);
+  if (replie) return <ToutFait rouvrir={basculer} />;
   return (
-    <div className="g panel" style={teinte("#2a9d8f")}>
+    <div className="g panel mes-habitudes" style={teinte("#2a9d8f")}>
       <Titre />
+      {finies && <Replier replier={basculer} />}
       {habitudesDe(j, jour).length ? (
         <ListeDHabitudes jour={jour} />
       ) : (

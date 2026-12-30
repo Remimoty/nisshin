@@ -218,12 +218,12 @@ summary > small {
   margin: 14px 0 6px;
 }
 /* La liste à cocher, tant qu'on ne l'a jamais ouverte : elle fait signe. */
-.rayons > .invite {
+.invite {
   position: relative;
   color: var(--sun);
   animation: faire-signe 3.6s ease-in-out infinite;
 }
-.rayons > .invite::after {
+.invite::after {
   content: "";
   position: absolute;
   inset: 3px 2px;
@@ -426,21 +426,21 @@ progress::-webkit-progress-value {
 .rayons .chips {
   gap: 4px;
 }
-.rayons > button {
+.outil {
   flex: none;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 0;
   background: none;
 }
-.rayons > button svg {
+.outil svg {
   width: 26px;
   height: 24px;
 }
-.rayons > button:active {
+.outil:active {
   transform: scale(0.92);
 }
 .mur {

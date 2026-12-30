@@ -424,8 +424,6 @@ Bouton musique|Music button
 Le bouton musique relance la dernière écoute de ton appli, sans l'ouvrir. Pour ta playlist au hasard : ouvre-la une fois ici, puis lance-la en aléatoire.|The music button resumes what your music app last played, without opening it. For your playlist on shuffle: open it here once, then start it shuffled.
 Mettre en pause|Pause
 Morceau suivant|Next track
-Colle ici une sauvegarde pour la restaurer|Paste a backup here to restore it
-Afficher et copier la mienne|Show and copy mine
 Verrou de l'app|App lock
 Protection|Protection
 Applis récentes|Recent apps
@@ -454,8 +452,6 @@ Ce téléphone ne connaît plus le mot de passe de la copie. Remets-le ci-dessou
 ✓ La copie est chiffrée : illisible sans ton mot de passe, même depuis ton compte Google.|✓ The copy is encrypted: unreadable without your password, even from your Google account.
 Sans mot de passe, quiconque entre dans ton compte Google peut lire la copie.|Without a password, anyone who gets into your Google account can read the copy.
 Note-le ailleurs : si tu l'oublies, la copie est perdue, personne ne pourra l'ouvrir.|Write it down elsewhere: if you forget it, the copy is lost and nobody can open it.
-Restaurer|Restore
-Sauvegarde illisible|Unreadable backup
 Confirmer l'effacement|Confirm clearing
 Réinitialiser la tuile|Reset this tile
 Effacer la note|Clear the rating
@@ -464,8 +460,6 @@ Lancer ma playlist|Play my playlist
 Changer d'ambiance|Change ambience
 L’œuvre du jour|Artwork of the day
 Commencer la journée|Start the day
-Journée bouclée. Va créer quelque chose.|Day complete. Go create something.
-Une journée non notée s'oublie. On commence ?|A day not written down is forgotten. Shall we start?
 Combien ?|How many?
 Avec qui ?|With whom?
 Nouvelle personne|New person
@@ -609,7 +603,6 @@ Journal repris. Le fichier de l'ancienne app n'est pas touché : connecte Google
 Remplacer par la sauvegarde|Replace with the backup
 Copier maintenant|Copy now
 Déconnecter|Disconnect
-Garde une copie de ton journal sur ton compte Google. Dans la fenêtre qui s'ouvre, choisis Drive dans le menu ☰, puis Enregistrer.|Keep a copy of your journal in your Google account. In the window that opens, choose Drive in the ☰ menu, then Save.
 Connecter Google Drive|Connect Google Drive
 J'ai déjà une sauvegarde|I already have a backup
 Mon prénom|My first name
@@ -686,7 +679,6 @@ Au toucher|On touch
 Sons au toucher|Touch sounds
 Ils se taisent aussi quand ton téléphone est en silencieux.|They also stay quiet when your phone is silent.
 Écouter|Listen
-Sauvegarde en texte|Backup as text
 Bienvenue sur Nisshin|Welcome to Nisshin
 se renouveler chaque jour|renew yourself every day
 Comment tu t'appelles ?|What's your name?
@@ -1051,3 +1043,40 @@ En images|In pictures
 Un mois discret.|A quiet month.
 Avec|With
 Lu, vu|Read, watched
+Tirer une autre œuvre|Draw another artwork
+Tu as écouté lesquels ?|Which ones have you listened to?
+parmi les plus connus, touche ceux que tu as écoutés|among the best known, tap the ones you have listened to
+À écouter|To listen to
+Écoutés|Listened
+Écouté|listened
+Artiste|Artist
+Chercher un artiste|Search an artist
+Rien à choisir pour l'instant : ce rayon se remplira peu à peu.|Nothing to pick yet: this shelf will fill up little by little.
+Chercher un titre, un peintre, un style|Search a title, a painter, a style
+Tous les styles|All styles
+Aucun tableau déjà vu ne correspond.|No painting seen so far matches.
+journée bien remplie|a full day
+on commence ?|shall we start?
+tout est fait|all done
+Garde une copie de ton journal sur ton compte Google, mise à jour toute seule.|Keep a copy of your journal in your Google account, updated on its own.
+Android ouvre sa fenêtre, souvent sur les téléchargements.|Android opens its window, often on Downloads.
+Touche ☰ en haut à gauche, puis Drive.|Tap ☰ at the top left, then Drive.
+Entre dans Mon Drive, puis touche Enregistrer.|Open My Drive, then tap Save.
+Choisir Drive|Choose Drive
+Ce fichier est sur ton téléphone : il se perdrait avec lui. Pour le mettre à l'abri, choisis Drive.|This file is on your phone: it would be lost with it. To keep it safe, choose Drive.
+fichier hors de Google Drive|file outside Google Drive
+Estampe japonaise|Japanese woodblock print
+Romantisme|Romanticism
+Baroque|Baroque
+Impressionnisme|Impressionism
+Postimpressionnisme|Post-Impressionism
+Renaissance|Renaissance
+Art nouveau|Art Nouveau
+Expressionnisme|Expressionism
+Réalisme|Realism
+Préraphaélisme|Pre-Raphaelite
+Rococo|Rococo
+Néoclassicisme|Neoclassicism
+Art naïf|Naïve art
+Symbolisme|Symbolism
+Hors de Drive|Not on Drive

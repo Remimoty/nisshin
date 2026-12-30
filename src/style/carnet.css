@@ -24,16 +24,69 @@ nav button,
   flex: 1;
   min-width: 0;
 }
+/* Le salut sur une ligne, aussi haut que la photo. */
+.avancement {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  height: 50px;
+  padding: 0 14px;
+  text-align: left;
+}
+.avancement span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.avancement b {
+  font-weight: calc(var(--fw, 300) + 100);
+}
+.avancement progress {
+  height: 4px;
+}
+[data-v="h"] .tete-du-jour,
+[data-v="h"] main > .panel.mes-habitudes,
+[data-v="h"] main > .panel.tout-fait {
+  flex: none;
+  margin-bottom: 10px;
+}
+.mes-habitudes {
+  position: relative;
+}
+.replier {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  padding: 3px 10px;
+}
+.tout-fait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+.tout-fait small {
+  flex: 1;
+  color: var(--soft);
+}
+.tout-fait svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--c);
+}
 .photo-du-jour {
   flex: none;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 50px;
+  height: 50px;
   padding: 0;
   overflow: hidden;
   border: 1.5px dashed var(--edge);
-  border-radius: 18px;
+  border-radius: 16px;
   background: none;
   color: var(--soft);
 }
@@ -268,4 +321,49 @@ nav button,
   .livre h2 {
     break-after: avoid;
   }
+}
+
+.etapes {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.etapes li {
+  margin: 5px 0;
+}
+.lien-de-playlist {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 14px;
+}
+.lien-de-playlist > input {
+  width: 100%;
+}
+.lien-de-playlist > p {
+  margin: 0;
+}
+
+/* Le dé, dans le coin de l'œuvre du jour : une autre, une seule fois par jour. */
+.art {
+  position: relative;
+}
+.des {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dawn);
+}
+.des svg {
+  width: 24px;
+  height: 24px;
+}
+.des:active {
+  transform: rotate(40deg);
 }

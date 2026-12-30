@@ -49,21 +49,31 @@ export function CopieDuJournal({ reprise }: { reprise?: boolean }) {
         <>
           <p>
             {frEn("✓ Copie automatique : ", "✓ Automatic copy: ")}
-            {lieu}
+            {tr(lieu)}
           </p>
+          {lieu != "Google Drive" && (
+            <>
+              <p>
+                {tr(
+                  "Ce fichier est sur ton téléphone : il se perdrait avec lui. Pour le mettre à l'abri, choisis Drive.",
+                )}
+              </p>
+              <VersDrive />
+            </>
+          )}
           <DerniereCopie />
           <div className="chips">
             <Bouton onClick={copierMaintenant}>{tr("Copier maintenant")}</Bouton>
+            {lieu != "Google Drive" && (
+              <Bouton onClick={() => telephone.copieChoisir(false)}>{tr("Choisir Drive")}</Bouton>
+            )}
             <Bouton onClick={deconnecterDrive}>{tr("Déconnecter")}</Bouton>
           </div>
         </>
       ) : (
         <>
-          <p>
-            {tr(
-              "Garde une copie de ton journal sur ton compte Google. Dans la fenêtre qui s'ouvre, choisis Drive dans le menu ☰, puis Enregistrer.",
-            )}
-          </p>
+          <p>{tr("Garde une copie de ton journal sur ton compte Google, mise à jour toute seule.")}</p>
+          <VersDrive />
           <div className="chips">
             <Bouton onClick={() => telephone.copieChoisir(false)}>{tr("Connecter Google Drive")}</Bouton>
             <Bouton onClick={() => telephone.copieChoisir(true)}>{tr("J'ai déjà une sauvegarde")}</Bouton>
@@ -74,6 +84,15 @@ export function CopieDuJournal({ reprise }: { reprise?: boolean }) {
     </>
   );
 }
+
+/** La fenêtre est celle d'Android : l'app ne peut pas l'ouvrir droit sur Drive. */
+const VersDrive = () => (
+  <ol className="etapes">
+    <li>{tr("Android ouvre sa fenêtre, souvent sur les téléchargements.")}</li>
+    <li>{tr("Touche ☰ en haut à gauche, puis Drive.")}</li>
+    <li>{tr("Entre dans Mon Drive, puis touche Enregistrer.")}</li>
+  </ol>
+);
 
 /** Quand une copie est partie pour la dernière fois. */
 export function dateDe(cle: "copieLe" | "envoyeLe") {

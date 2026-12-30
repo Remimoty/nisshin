@@ -14,8 +14,9 @@ import { simplifier } from "../outils/recit";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
 import { aFaire, Fiche, Note, noter } from "./Fiches";
 import { Finies } from "./Finies";
-import { Galerie } from "./Galerie";
-import { ChoixDuRang, Podium } from "./Podium";
+import { Galerie, TableauOuvert } from "./Galerie";
+import { HallOfFame } from "./HallOfFame";
+import { ART, ChoixDuRang, Podium, type Candidat } from "./Podium";
 import { Ressenti } from "./Ressenti";
 import { A_COCHER, ACocher, EXPORTS, Importer, LESQUELS, PointsDeLetterboxd } from "./Remplir";
 
@@ -24,17 +25,21 @@ const COULEUR = "#8a6d4b",
     ["Livre", "Livres"],
     ["Film", "Films"],
     ["Série", "Séries"],
-    ["Tableau", "Art"],
+    ["Album", "Albums"],
+    [ART, "Art"],
   ];
 
 /** Ce qui est fait, et ce qui attend, avec le mot qui convient à chaque rayon. */
-const FAITES: Record<string, string> = { Livre: "Lus", Film: "Vus", Série: "Vues" };
-const FAITE: Record<string, string> = { Livre: "Lu", Film: "Vu", Série: "Vue" };
+const FAITES: Record<string, string> = { Livre: "Lus", Film: "Vus", Série: "Vues", Album: "Écoutés" };
+const FAITE: Record<string, string> = { Livre: "Lu", Film: "Vu", Série: "Vue", Album: "Écouté" };
+
+/** Ce qui se finit en une fois : jamais « en cours ». */
+const DUNE_TRAITE = ["Film", "Album"];
 
 /** Les rayons dont la liste à cocher a déjà été ouverte : son dessin ne s'agite plus. */
 const listesOuvertes = () => (seRappeler("listesOuvertes") ?? "").split(",");
 
-/** Mes livres, films et séries. */
+/** Mes livres, films, séries et albums, la galerie, et le Hall of Fame. */
 export function Bibliotheque() {
   const { lib = [] } = useJournal(),
     [type, setType] = useGarde("onglet", "Livre"),
@@ -50,8 +55,12 @@ export function Bibliotheque() {
     { jour } = useNavigation(),
     /** Le petit volet ouvert depuis les dessins du haut. */
     [volet, setVolet] = useState<"import" | "liste" | "podium" | null>(null),
-    /** De quoi refermer le tableau ouvert dans la galerie. */
-    [tableau, setTableau] = useState<{ fermer: () => void } | null>(null);
+    /** Le rayon dont on voit le podium, et s'il s'est ouvert droit sur une place vide de la vitrine. */
+    [podium, setPodium] = useState("Film"),
+    [direct, setDirect] = useState(false),
+    [vitrine, setVitrine] = useState(false),
+    /** Le tableau décroché du mur. */
+    [tableau, setTableau] = useState<string | null>(null);
   const aVoir = rayon == "envie";
   const ajouter = () => {
     if (!titre.trim()) return;
@@ -60,7 +69,7 @@ export function Bibliotheque() {
         void (j.lib ??= []).unshift({
           type,
           title: titre.trim(),
-          status: aVoir ? A_VOIR : type == "Film" ? "Terminé" : "En cours",
+          status: aVoir ? A_VOIR : DUNE_TRAITE.includes(type) ? "Terminé" : "En cours",
           log: {},
         }),
     );
@@ -81,54 +90,101 @@ export function Bibliotheque() {
     ),
     choisie = ouverte == null ? undefined : lib[ouverte],
     prise = tenue == null ? undefined : lib[tenue],
+    /** Referme la fiche ou les actions rapides ; ce qui était dessous réapparaît. */
     fermer = () => {
       setOuverte(null);
       setTenue(null);
-      setMarche(null);
-      setVolet(null);
       setAConfirmer(null);
+    },
+    fermerLeVolet = () => {
+      setVolet(null);
+      setMarche(null);
     };
+  const montrer = (c: Candidat) => (c.type == ART ? setTableau(c.id) : setOuverte(+c.id)),
+    choisirPour = (rayon: string, rang: number | null) => {
+      setPodium(rayon);
+      setMarche(rang);
+      setDirect(rang != null);
+      setVolet("podium");
+    },
+    // Venu d'une place vide de la vitrine, on y retourne aussitôt le titre choisi.
+    choisirLaMarche = (rang: number | null) => (rang == null && direct ? fermerLeVolet() : setMarche(rang));
+  /** Retour enlève une couche à la fois, et ne quitte la bibliothèque qu'à la dernière. */
+  const reculer = tableau
+    ? () => setTableau(null)
+    : choisie || prise
+      ? fermer
+      : marche
+        ? () => choisirLaMarche(null)
+        : volet
+          ? fermerLeVolet
+          : vitrine
+            ? () => setVitrine(false)
+            : undefined;
   return (
     <>
-      <EnTete
-        page={BIBLIOTHEQUE}
-        retour={tableau?.fermer ?? (marche ? () => setMarche(null) : choisie || prise || volet ? fermer : undefined)}
-      />
-      <div className="rayons">
-        <Choix
-          options={TYPES.map(([t, nom]) => [t, tr(nom)] as const)}
-          valeur={type}
-          choisir={t => {
-            setType(t);
-            fermer();
-          }}
-          couleur={COULEUR}
-        />
-        {A_COCHER[type] && (
-          <button
-            type="button"
-            className={listesOuvertes().includes(type) ? undefined : "invite"}
-            aria-label={tr(LESQUELS[type])}
-            onClick={() => {
-              if (!listesOuvertes().includes(type)) retenir("listesOuvertes", [...listesOuvertes(), type].join());
-              setVolet("liste");
+      <EnTete page={BIBLIOTHEQUE} titre={vitrine ? "Hall of Fame" : BIBLIOTHEQUE} retour={reculer}>
+        {!vitrine && (
+          <>
+            {A_COCHER[type] && (
+              <button
+                type="button"
+                className={"outil" + (listesOuvertes().includes(type) ? "" : " invite")}
+                aria-label={tr(LESQUELS[type])}
+                onClick={() => {
+                  if (!listesOuvertes().includes(type)) retenir("listesOuvertes", [...listesOuvertes(), type].join());
+                  setVolet("liste");
+                }}
+              >
+                <Picto nom="liste" />
+              </button>
+            )}
+            {EXPORTS[type] && (
+              <button
+                type="button"
+                className="outil"
+                aria-label={frEn("Remplir avec ", "Fill in from ") + EXPORTS[type].nom}
+                onClick={() => setVolet("import")}
+              >
+                {type == "Film" ? <PointsDeLetterboxd /> : <Picto nom="importer" />}
+              </button>
+            )}
+            <Bouton classe="btn semis trophee" aria-label="Hall of Fame" onClick={() => setVitrine(true)}>
+              <Picto nom="podium" />
+            </Bouton>
+          </>
+        )}
+      </EnTete>
+      {vitrine ? (
+        <HallOfFame ouvrir={montrer} choisir={choisirPour} />
+      ) : (
+        <div className="rayons">
+          <Choix
+            options={TYPES.map(([t, nom]) => [t, tr(nom)] as const)}
+            valeur={type}
+            choisir={t => {
+              setType(t);
+              setTitre("");
+              fermer();
             }}
-          >
-            <Picto nom="liste" />
-          </button>
-        )}
-        {EXPORTS[type] && (
-          <button
-            type="button"
-            aria-label={frEn("Remplir avec ", "Fill in from ") + EXPORTS[type].nom}
-            onClick={() => setVolet("import")}
-          >
-            {type == "Film" ? <PointsDeLetterboxd /> : <Picto nom="importer" />}
-          </button>
-        )}
-      </div>
-      {type == "Tableau" ? (
-        <Galerie fermee={f => setTableau(f && { fermer: f })} />
+            couleur={COULEUR}
+          />
+        </div>
+      )}
+      {vitrine ? null : type == ART ? (
+        <>
+          <div className="outils">
+            <Saisie
+              valeur={titre}
+              saisir={setTitre}
+              placeholder={tr("Chercher un titre, un peintre, un style")}
+              aria-label={tr("Chercher un titre, un peintre, un style")}
+              enterKeyHint="search"
+              onKeyDown={e => e.key == "Enter" && e.currentTarget.blur()}
+            />
+          </div>
+          <Galerie voulu={titre} ouvrir={setTableau} />
+        </>
       ) : (
         <>
           <div className="outils" style={teinte(COULEUR)}>
@@ -146,7 +202,6 @@ export function Bibliotheque() {
               <>
                 <Dessin nom={tr(FAITES[type])} picto="vu" actif={!aVoir} onClick={() => setRayon("fait")} />
                 <Dessin nom={tr(aFaire(type))} picto="envie" actif={aVoir} onClick={() => setRayon("envie")} />
-                <Dessin nom={tr("Mon top 5")} picto="podium" onClick={() => setVolet("podium")} />
               </>
             )}
           </div>
@@ -188,28 +243,24 @@ export function Bibliotheque() {
           )}
         </>
       )}
-      {volet && (
-        <Volet fermer={fermer} style={teinte(COULEUR)}>
+      {/* Un seul volet à la fois : refermer une fiche ramène au podium d'où elle a été ouverte. */}
+      {volet && !choisie && !prise && !tableau && (
+        <Volet fermer={fermerLeVolet} style={teinte(COULEUR)}>
           {volet == "import" && <Importer key={type} type={type} />}
           {volet == "liste" && <ACocher key={type} type={type} />}
-          {volet == "podium" && (
-            <Podium
-              rangees={duType}
-              rang={marche}
-              choisir={setMarche}
-              ouvrir={place => {
-                setVolet(null);
-                setOuverte(place);
-              }}
-            />
-          )}
+          {volet == "podium" && <Podium type={podium} ouvrir={montrer} rang={marche} choisir={choisirLaMarche} />}
           <div className="chips fin">
             {marche ? (
-              <Bouton onClick={() => setMarche(null)}>{tr("Retour")}</Bouton>
+              <Bouton onClick={() => choisirLaMarche(null)}>{tr("Retour")}</Bouton>
             ) : (
-              <Bouton onClick={fermer}>{volet == "podium" ? tr("Fermer") : frEn("Valider", "Done")}</Bouton>
+              <Bouton onClick={fermerLeVolet}>{volet == "podium" ? tr("Fermer") : frEn("Valider", "Done")}</Bouton>
             )}
           </div>
+        </Volet>
+      )}
+      {tableau && (
+        <Volet fermer={() => setTableau(null)} style={teinte("#ee5a3f")}>
+          <TableauOuvert fichier={tableau} fermer={() => setTableau(null)} />
         </Volet>
       )}
       {prise && (
@@ -226,7 +277,7 @@ export function Bibliotheque() {
               ? tr("Marquer comme") + " " + tr(FAITE[prise.type]).toLowerCase()
               : tr("Remettre dans") + " « " + tr(aFaire(prise.type)) + " »"}
           </Bouton>
-          {prise.status != A_VOIR && <ChoixDuRang oeuvre={prise} place={tenue!} />}
+          {prise.status != A_VOIR && <ChoixDuRang type={prise.type} id={String(tenue)} />}
           <Bouton
             classe="btn wide"
             style={{ marginTop: 10 }}
@@ -250,15 +301,15 @@ export function Bibliotheque() {
             valeur={choisie.status}
             options={
               choisie.status != A_VOIR
-                ? ["Terminé", "Arrêté", ...(choisie.type == "Film" ? [] : ["Reprendre"])]
-                : choisie.type == "Film"
+                ? ["Terminé", "Arrêté", ...(DUNE_TRAITE.includes(choisie.type) ? [] : ["Reprendre"])]
+                : DUNE_TRAITE.includes(choisie.type)
                   ? ["Terminé"]
                   : ["Terminé", "Commencer"]
             }
           />
           {choisie.status != A_VOIR && (
             <>
-              <ChoixDuRang oeuvre={choisie} place={ouverte!} />
+              <ChoixDuRang type={choisie.type} id={String(ouverte)} />
               <Note oeuvre={choisie} place={ouverte!} />
               <Ressenti key={ouverte} oeuvre={choisie} place={ouverte!} />
             </>

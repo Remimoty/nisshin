@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import { Bouton, LienExterne, Message } from "../composants/Base";
+import { ALBUMS } from "../donnees/albums";
 import { FILMS } from "../donnees/films";
 import { LIVRES } from "../donnees/livres";
 import { SERIES } from "../donnees/series";
@@ -17,11 +18,14 @@ interface ACocherUnTitre {
   /** Autre nom sous lequel l'œuvre est peut-être déjà là. */
   autre?: string;
   an?: string;
+  /** Qui l'a fait, à montrer avec le titre. */
+  par?: string;
 }
 export const A_COCHER: Record<string, ACocherUnTitre[]> = {
   Film: FILMS.map(film => ({ titre: film.titre, autre: film.anglais, an: film.an })),
   Série: [...SERIES.keys()].map(titre => ({ titre })),
   Livre: LIVRES.map(({ titre, anglais }) => ({ titre, autre: anglais })),
+  Album: ALBUMS.map(({ titre, artiste, an }) => ({ titre, an, par: artiste })),
 };
 
 const nomDe = (c: ACocherUnTitre) => (anglais() && c.autre) || c.titre;
@@ -31,9 +35,12 @@ export const LESQUELS: Record<string, string> = {
   Film: "Tu as vu lesquels ?",
   Série: "Tu as vu lesquelles ?",
   Livre: "Tu as lu lesquels ?",
+  Album: "Tu as écouté lesquels ?",
 };
 
-/** Les livres, les films ou les séries les plus connus, à cocher d'un toucher. */
+const DEJA: Record<string, string> = { Livre: "lus", Album: "écoutés" };
+
+/** Les livres, les films, les séries ou les albums les plus connus, à cocher d'un toucher. */
 export function ACocher({ type }: { type: string }) {
   const { lib = [] } = useJournal(),
     connus = A_COCHER[type],
@@ -45,7 +52,15 @@ export function ACocher({ type }: { type: string }) {
     modifier(j => {
       const liste = (j.lib ??= []),
         place = liste.findIndex(o => memeOeuvre(o, c));
-      if (place < 0) liste.push({ type, title: nomDe(c), status: "Terminé", log: {}, ...(c.an && { an: c.an }) });
+      if (place < 0)
+        liste.push({
+          type,
+          title: nomDe(c),
+          status: "Terminé",
+          log: {},
+          ...(c.an && { an: c.an }),
+          ...(c.par && { par: c.par }),
+        });
       else if (liste[place].status == A_VOIR) liste[place].status = "Terminé";
       // Une œuvre suivie jour par jour, notée ou illustrée ne s'efface pas d'un simple toucher.
       else if (!Object.keys(liste[place].log).length && !liste[place].img && !liste[place].note) liste.splice(place, 1);
@@ -54,12 +69,13 @@ export function ACocher({ type }: { type: string }) {
     <>
       <h3>{tr(LESQUELS[type])}</h3>
       <small>
-        {n}/{connus.length} · {tr(`parmi les plus connus, touche ceux que tu as ${type == "Livre" ? "lus" : "vus"}`)}
+        {n}/{connus.length} · {tr(`parmi les plus connus, touche ceux que tu as ${DEJA[type] ?? "vus"}`)}
       </small>
       <div className="chips" style={{ marginTop: 12 }}>
         {connus.map(c => (
           <Bouton key={c.titre} classe="chip" actif={vue(c)} onClick={() => basculer(c)}>
             {nomDe(c)}
+            {c.par && <small> · {c.par}</small>}
           </Bouton>
         ))}
       </div>
