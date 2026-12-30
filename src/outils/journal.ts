@@ -172,6 +172,8 @@ export interface Journal extends Style {
   /** Jours de travail ou libres, et les événements d'agenda qui veulent dire « travail » : voir outils/journee.ts. */
   jours?: ParJour<"t" | "e" | "l">;
   boulot?: string[];
+  /** Ce que la montre a rempli, par jour et par champ : voir outils/sante.ts. */
+  montre?: ParJour<Record<string, string | number>>;
   /** Ce qui est caché ou raccourci : voir outils/panneaux.ts. */
   pan?: Record<string, string>;
   name: string;
@@ -263,6 +265,10 @@ export const modifier = (recette: (j: Journal) => void) =>
   );
 
 export const reponses = (j: Journal, jour: string, theme: string): Reponses => j.d[jour]?.[theme] ?? {};
+
+/** Les thèmes où la personne a répondu elle-même : une journée que seule la montre a remplie n'est pas une journée écrite. */
+export const themesEcrits = (j: Journal, jour: string) =>
+  Object.values(j.d[jour] ?? {}).filter(r => Object.entries(r).some(([champ, x]) => x !== j.montre?.[jour]?.[champ]));
 
 const estVide = (x: unknown) => x === "" || x == null || x === false || (Array.isArray(x) && !x.length);
 

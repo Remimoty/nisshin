@@ -40,6 +40,7 @@ Pour changer…
 | ce qu'une courbe montre | `src/donnees/statistiques.ts` |
 | les questions de la version rapide | `src/outils/panneaux.ts` |
 | les trois questions d'un jour de travail, et ce que l'agenda fait deviner | `src/outils/journee.ts` |
+| ce que la montre remplit, par Health Connect | `src/outils/sante.ts`, et `Sante.java` pour la lecture |
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
 | les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |
@@ -65,6 +66,8 @@ Pour changer…
   bibliothèques d'affiches (TMDB, TVmaze, Open Library, MusicBrainz, Wikipédia), qui reçoivent les titres seulement si on a demandé les
   affiches, ou des films et des albums à l’accueil. Android et la règle de sécurité de la page (CSP) le vérifient chacun de leur côté.
 - La dictée passe par le service vocal du téléphone, souvent celui de Google.
+- Le sommeil et les pas se lisent dans Health Connect (Android 14 et plus), si la personne connecte sa montre. L'app n'y écrit
+  rien ; ils entrent dans le journal, donc dans la copie.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
 - Les photos du jour et les états passés du journal vivent dans la base du navigateur (`src/outils/base.ts`), à côté du
   journal. Ils partent avec la copie, sur Drive ou par mail. Des photos, seule la vignette part : la version de 800 pixels reste sur le

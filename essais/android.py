@@ -742,6 +742,52 @@ def sounds():
     print("Sons et musique joués, app toujours là", flush=True)
 
 
+def sante():
+    """Health Connect, le vrai : une fausse montre y range une nuit et des pas, l'app demande l'accès et les lit."""
+    for name in ("WRITE_SLEEP", "WRITE_STEPS"):
+        print(adb("shell", f"pm grant {APP} android.permission.health.{name} 2>&1", check=False).decode(), flush=True)
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    adb("logcat", "-c")
+    adb("shell", "am", "startservice", "-n", f"{APP}/{CODE}.FausseMontre")
+    for _ in range(30):
+        said = adb("logcat", "-d", "-s", "FausseMontre:I").decode(errors="replace")
+        if "RANGE" in said:
+            break
+        time.sleep(2)
+    else:
+        print(adb("logcat", "-d", check=False).decode(errors="replace")[-6000:])
+        sys.exit(f"La fausse montre n'a rien rangé : {said}")
+    tap(find("Commencer la journée"))
+    tap(find("Réglages"))
+    tap(find("Moi"))
+    tap(find("Montre et santé"))
+    tap(find("Connecter Health Connect"))
+    # Les écrans d'Android : une présentation la première fois, puis « tout autoriser ».
+    for _ in range(40):
+        nodes = {label(n): n for n in screen()}
+        if any(t.startswith("Remplir mon sommeil") for t in nodes):
+            break
+        shot("s1-autorisation")
+        print("Écran :", [t for t in nodes if t][:14], flush=True)
+        everything, allow = nodes.get("Allow all"), nodes.get("Allow")
+        if "Get started" in nodes:
+            tap(nodes["Get started"])
+        elif allow is not None and allow.get("enabled") == "true":
+            tap(allow)
+        elif everything is not None:
+            tap(everything)
+        time.sleep(2)
+    else:
+        shot("echec")
+        sys.exit("L'accès à la santé n'a pas été donné")
+    find("Dernière nuit : 23:10 → 06:25")
+    shot("s2-recu")
+    found = [label(n) for n in screen() if "Dernière nuit" in label(n)]
+    assert re.search(r"8\D?431", found[0]), found
+    print("Reçu :", found, flush=True)
+
+
 time.sleep(8)
 if part == "sons":
     sounds()
@@ -749,6 +795,8 @@ elif part == "widget":
     widget()
 elif part == "telephone":
     telephone()
+elif part == "sante":
+    sante()
 elif part == "protection":
     adb("shell", "am", "force-stop", APP)
     launch()

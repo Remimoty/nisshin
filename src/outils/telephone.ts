@@ -9,6 +9,10 @@ interface Telephone {
   /** Les événements d'un jour « AAAA-MM-JJ ». */
   agendaDu?(jour: string): string;
   autoriserAgenda(): void;
+  /** Health Connect : « absent », « permission » ou « ok ». La lecture répond plus tard, par sante(). */
+  santeEtat?(): string;
+  santeLire?(): void;
+  santeAutoriser?(): void;
   ecouter(langue: string): void;
   arreter(annuler: boolean): void;
   copieLieu(): string | null;
@@ -47,6 +51,7 @@ interface AppelsDuTelephone {
   marges: (hauteurs: string) => void;
   mediaState: (joue: boolean) => void;
   revenir: () => void;
+  sante: (releve: string) => void;
   ouvrirPage: (page: string) => void;
 }
 

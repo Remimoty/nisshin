@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Le sommeil et les pas de Health Connect, seulement si la personne connecte sa montre. -->
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- Pour retrouver Lexu et Letterboxd parmi les applis installées. -->
@@ -45,6 +48,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Sans cette entrée, Android refuse l'accès à la santé : il veut pouvoir ouvrir la page qui l'explique. -->
+        <activity-alias
+            android:name=".PourquoiLaSante"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- La copie jointe à un mail : fermée à toutes les applis, sauf celle à qui on la confie. -->
         <provider

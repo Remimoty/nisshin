@@ -74,6 +74,7 @@ public class MainActivity extends Activity {
     private static final int OLD_COPY = 5;
     private static final int ASK_REMIND = 6;
     private static final int EXPORT = 7;
+    private static final int ASK_HEALTH = 8;
 
     private WebView web;
     private AudioManager audio;
@@ -82,6 +83,7 @@ public class MainActivity extends Activity {
     private long askedAt;
     private Dictee dictee;
     private Copie copie;
+    private Sante sante;
     /** Le fichier à écrire dès que la personne aura choisi où. */
     private String toExport;
     private Verrou verrou;
@@ -93,10 +95,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        if (state == null) askedPage = getIntent().getStringExtra("page");
+        if (state == null) askedPage = pageOf(getIntent());
         FrameLayout root = new FrameLayout(this);
         audio = getSystemService(AudioManager.class);
         copie = new Copie(this, (type, value) -> tell("copie", type, value));
+        sante = new Sante(this, found -> tell("sante", found, null));
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.fond));
         root.addView(web, new FrameLayout.LayoutParams(
@@ -143,9 +146,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        askedPage = intent.getStringExtra("page");
+        askedPage = pageOf(intent);
         // Sinon, onPageFinished s'en charge : la page n'est pas encore là, ou va être rechargée.
         if (loadedOn != null && web.getProgress() == 100 && LocalDate.now().equals(loadedOn)) openAskedPage();
+    }
+
+    /** La page voulue par le widget ou un rappel ; ou par Android, quand on y demande pourquoi l'app lit la santé. */
+    private static String pageOf(Intent intent) {
+        return Intent.ACTION_VIEW_PERMISSION_USAGE.equals(intent.getAction()) ? "Sante" : intent.getStringExtra("page");
     }
 
     /** La page n'accepte que les noms qu'elle connaît. */
@@ -277,6 +285,27 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 askedAt = SystemClock.elapsedRealtime();
                 requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, ASK_CALENDAR);
+            });
+        }
+
+        /** « absent », « permission » ou « ok ». */
+        @JavascriptInterface
+        public String santeEtat() {
+            return sante.state();
+        }
+
+        /** La réponse arrive plus tard, par sante() dans la page. */
+        @JavascriptInterface
+        public void santeLire() {
+            sante.read();
+        }
+
+        @JavascriptInterface
+        public void santeAutoriser() {
+            runOnUiThread(() -> {
+                if (!Sante.possible()) return;
+                askedAt = SystemClock.elapsedRealtime();
+                requestPermissions(Sante.permissions(), ASK_HEALTH);
             });
         }
 
@@ -476,6 +505,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (dictee != null) dictee.cancel();
+        sante.close();
         web.destroy();
         super.onDestroy();
     }
@@ -607,11 +637,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
-        if (request != ASK_CALENDAR && request != ASK_MIC && request != ASK_REMIND) return;
+        if (request != ASK_CALENDAR && request != ASK_MIC && request != ASK_REMIND && request != ASK_HEALTH) return;
         boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         // Après deux refus, Android ne pose plus la question : on ouvre la page de réglages de l'app.
         if (!granted && SystemClock.elapsedRealtime() - askedAt < 500) {
-            openAppSettings();
+            if (request != ASK_HEALTH || !start(Sante.settings(getPackageName()))) openAppSettings();
         }
         if (request != ASK_MIC) web.evaluateJavascript("window.revenir&&revenir()", null);
         else if (granted) listen();

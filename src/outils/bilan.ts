@@ -4,7 +4,7 @@ import { couleurDeTheme } from "./couleurs";
 import { arrondi, decaler, enDuree, moisDe } from "./dates";
 import { faite, faitesCetteSemaine, habitudesDe, semaineDe } from "./habitudes";
 import { direHeure } from "./heures";
-import { reponses, type Journal, type Reponse } from "./journal";
+import { reponses, type Journal, type Reponse, themesEcrits } from "./journal";
 import { frEn, langue, tr } from "./langue";
 import { niveau } from "./panneaux";
 
@@ -50,7 +50,7 @@ export function vuesDuCalendrier(j: Journal): Vue[] {
       couleur: "#ee5a3f",
       // Six thèmes remplis font une journée bien racontée.
       part: (jour: string) => {
-        const n = Object.values(j.d[jour] ?? {}).filter(r => Object.keys(r).length).length;
+        const n = themesEcrits(j, jour).length;
         return n ? Math.min(1, 0.25 + n / 8) : null;
       },
     },
@@ -157,7 +157,7 @@ const auMoins =
   };
 /** Le jour compte s'il est rempli, même sans sport. */
 const duSport = (j: Journal, jour: string) =>
-  Object.keys(j.d[jour] ?? {}).length > 1 ? (mesurer(j, "spo", jour) ?? 0) >= 0.5 : null;
+  themesEcrits(j, jour).length > 1 ? (mesurer(j, "spo", jour) ?? 0) >= 0.5 : null;
 
 const LIENS_POSSIBLES: Lien[] = [
   {
@@ -229,16 +229,14 @@ export const liens = (j: Journal, jour: string, duree: number) =>
 /** Combien de jours notés dans un mois ou une année. */
 export const joursNotes = (j: Journal, debut: string) =>
   Object.keys(j.d).filter(
-    jour =>
-      (debut.length == 4 ? jour.slice(0, 4) : moisDe(jour)) == debut &&
-      Object.values(j.d[jour]).some(r => Object.keys(r).length),
+    jour => (debut.length == 4 ? jour.slice(0, 4) : moisDe(jour)) == debut && themesEcrits(j, jour).length > 0,
   ).length;
 
 /** Les sept derniers jours en quelques lignes, comparés aux sept d'avant. */
 export function semaineEnBref(j: Journal, jour: string) {
   const jours = joursAvant(jour, 7),
     avant = joursAvant(decaler(jour, -7), 7),
-    remplis = jours.filter(d => Object.values(j.d[d] ?? {}).some(r => Object.keys(r).length)),
+    remplis = jours.filter(d => themesEcrits(j, d).length > 0),
     enMoyenne = (id: string, liste: string[]) => moyenne(liste.map(d => mesurer(j, id, d))),
     moments = jours
       .toReversed()

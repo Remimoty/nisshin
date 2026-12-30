@@ -1,7 +1,7 @@
 import { moyenne } from "./bilan";
 import { aujourdhui, decaler, moisDe } from "./dates";
 import { faite, moisPeints } from "./habitudes";
-import { FICTIF, reponses, sommeil, type Journal } from "./journal";
+import { FICTIF, reponses, sommeil, type Journal, themesEcrits } from "./journal";
 import { frEn, tr } from "./langue";
 import { retenir, seRappeler } from "./memoire";
 import { MESURES } from "../donnees/statistiques";
@@ -42,7 +42,7 @@ const annee = (an: string): Edition => ({
   fin: an + "-12-31",
 });
 
-const estEcrit = (j: Journal, jour: string) => Object.values(j.d[jour] ?? {}).some(r => Object.keys(r).length);
+const estEcrit = (j: Journal, jour: string) => themesEcrits(j, jour).length > 0;
 
 /** Les éditions qui ont quelque chose à raconter, la plus récente d'abord ; les années avant leurs saisons. */
 export function editions(j: Journal): Edition[] {
