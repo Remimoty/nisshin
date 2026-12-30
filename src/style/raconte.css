@@ -12,7 +12,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* Rien ne remonte quand le texte s'allonge : la place libre reste dessous. */
+  justify-content: flex-start;
   gap: 10px;
   text-align: center;
 }
@@ -30,6 +31,12 @@
 .talk textarea {
   width: 100%;
   box-sizing: border-box;
+  /* La zone grandit avec le texte et prend la place libre de l'écran, celle que l'orbe laisse ; ensuite, elle défile. */
+  field-sizing: content;
+  flex: none;
+  min-height: calc(2lh + 22px);
+  max-height: clamp(5lh + 22px, 2lh + 22px + 100dvh - var(--haut) - var(--bas) - 510px - min(64vw, 300px), 9lh + 22px);
+  resize: none;
 }
 .orb {
   width: max(140px, min(64vw, calc(100dvh - var(--haut) - var(--bas) - 500px), 300px));
