@@ -1,12 +1,11 @@
 import type { Mouvement } from "../animations/reglage";
 import { lireFinesse } from "../animations/reglage";
-import { terminee } from "../outils/avancement";
 import { encreSur, estClair } from "../outils/couleurs";
 import { aujourdhui, decaler } from "../outils/dates";
 import { motDuJour } from "../outils/duJour";
 import { CLES_DE_STYLE, FICTIF, type Journal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
-import { etapesDe } from "../outils/panneaux";
+import { avancementDuJour, estBref } from "../outils/journee";
 import { photographier } from "../outils/photographier";
 import { telephone } from "../outils/telephone";
 import { anneau, decor } from "./dessin";
@@ -45,8 +44,10 @@ function teintes(j: Journal) {
 
 async function preparer(j: Journal) {
   const jour = aujourdhui(),
-    etapes = etapesDe(j),
-    faites = etapes.filter(tuile => terminee(j, jour, tuile)).length,
+    avancement = avancementDuJour(j, jour),
+    total = avancement.length,
+    faites = avancement.filter(Boolean).length,
+    bref = estBref(j, jour),
     mouvement = (j.mouv || "organique") as Mouvement,
     couleurs = teintes(j),
     { quantite, taille } = lireFinesse(),
@@ -55,13 +56,15 @@ async function preparer(j: Journal) {
         anneau({ mouvement, part, quantite, taille, embleme: embleme(j, part >= 1, couleurs), ...couleurs }),
       ),
     etat = (n: number) =>
-      n && n == etapes.length
+      n && n == total
         ? frEn("Journée bouclée", "Day complete")
-        : frEn(`${n} tuiles remplies sur ${etapes.length}`, `${n} of ${etapes.length} tiles filled`);
+        : bref
+          ? frEn(`${n} réponses sur ${total}`, `${n} of ${total} answers`)
+          : frEn(`${n} tuiles remplies sur ${total}`, `${n} of ${total} tiles filled`);
   return {
     jour,
     ...couleurs,
-    anneau: await dessiner(faites / (etapes.length || 1)),
+    anneau: await dessiner(faites / (total || 1)),
     anneauVide: await dessiner(0),
     decor: await photographier(decor({ mouvement, encre: couleurs.encre })),
     etat: etat(faites),
@@ -88,7 +91,8 @@ export function actualiserLeWidget(j: Journal) {
       signature = JSON.stringify([
         jour,
         j.lang,
-        etapesDe(j).map(tuile => terminee(j, jour, tuile)),
+        estBref(j, jour),
+        avancementDuJour(j, jour),
         CLES_DE_STYLE.map(cle => j[cle]),
       ]);
     if (signature == dernier) return;

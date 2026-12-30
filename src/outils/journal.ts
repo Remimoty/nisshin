@@ -169,6 +169,9 @@ export interface Journal extends Style {
   tops?: Record<string, number>;
   hd?: ParJour<Record<string, number>>;
   dec?: ParJour<string>;
+  /** Jours de travail ou libres, et les événements d'agenda qui veulent dire « travail » : voir outils/journee.ts. */
+  jours?: ParJour<"t" | "e" | "l">;
+  boulot?: string[];
   /** Ce qui est caché ou raccourci : voir outils/panneaux.ts. */
   pan?: Record<string, string>;
   name: string;

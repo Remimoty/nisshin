@@ -1,4 +1,3 @@
-import { terminee } from "./avancement";
 import { aujourdhui } from "./dates";
 import { habitudesDe, routineFinie } from "./habitudes";
 import { FICTIF, type Journal } from "./journal";
@@ -8,7 +7,7 @@ import { dessinDe, FAMILLES, messagesAVenir, TEXTES, type Famille } from "./mess
 import { photographier } from "./photographier";
 import { creerMagasin } from "./magasin";
 import { retenir, seRappeler } from "./memoire";
-import { etapesDe } from "./panneaux";
+import { avancementDuJour, estBref } from "./journee";
 import { telephone, useTelephone } from "./telephone";
 
 /* Les rappels, trois par jour au plus. C'est Android qui les montre ; il se tait si la journée est déjà remplie.
@@ -51,10 +50,12 @@ export function reglerLesRappels(partie: Partial<Reglage>, j: Journal) {
 /** Tout ce qui se remplit chaque jour l'est. */
 function journeeFaite(j: Journal) {
   const jour = aujourdhui(),
-    etapes = etapesDe(j);
+    faites = avancementDuJour(j, jour);
+  // Un jour de travail, trois réponses suffisent : pas de rappel pour les habitudes.
+  if (estBref(j, jour)) return faites.every(Boolean);
   return (
-    (etapes.length > 0 || habitudesDe(j, jour).length > 0) &&
-    etapes.every(tuile => terminee(j, jour, tuile)) &&
+    (faites.length > 0 || habitudesDe(j, jour).length > 0) &&
+    faites.every(Boolean) &&
     (!habitudesDe(j, jour).length || routineFinie(j, jour))
   );
 }

@@ -396,6 +396,18 @@ header h1 {
 header .btn {
   padding: 7px 9px;
 }
+/* Un autre jour ajoute sa date, et la musique lancée un bouton : l'emblème seul leur laisse la place. */
+header:has(.cal span):has(.musique .btn + .btn) .logo > span {
+  display: none;
+}
+header:has(.cal span):has(.musique .btn + .btn) .btn {
+  padding-inline: clamp(4px, 1.9vw, 9px);
+}
+@media (max-width: 400px) {
+  header:is(:has(.cal span), :has(.musique .btn + .btn)) .logo > span {
+    display: none;
+  }
+}
 .chip svg {
   width: 14px;
   height: 14px;

@@ -139,6 +139,8 @@ const FORME: Record<string, Convertisseur> = {
   tops: objet(nombre),
   hd: parJour(objet(nombre)),
   dec: parJour(texte),
+  jours: parJour(siBon(x => x == "t" || x == "e" || x == "l")),
+  boulot: textes,
   pan: objet(siBon(x => x == "0" || x == "1" || x == "2")),
   city: ville,
   lang: siBon(x => x == "fr" || x == "en"),

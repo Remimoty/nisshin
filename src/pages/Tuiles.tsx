@@ -4,13 +4,17 @@ import { Logo } from "../composants/Logo";
 import { Musique } from "../composants/Musique";
 import { PhotoDuJour } from "../composants/PhotoDuJour";
 import { BandeDHabitudes, HabitudesDuJour } from "../composants/HabitudesDuJour";
+import { SorteDeJour } from "../composants/SorteDeJour";
 import { terminee } from "../outils/avancement";
+import { useAgenda } from "../outils/agenda";
 import { couleurDeTuile } from "../outils/couleurs";
 import { aujourdhui, jourEtMois } from "../outils/dates";
+import { avancementDuJour, estBref } from "../outils/journee";
 import { useJournal } from "../outils/journal";
 import { frEn, saluer, tr } from "../outils/langue";
 import { allerAEtape, CALENDRIER, ouvrir, retourAccueil, useNavigation } from "../outils/navigation";
-import { etapesDe, montre, tuilesDe } from "../outils/panneaux";
+import { montre, tuilesDe } from "../outils/panneaux";
+import { JourDeTravail } from "./JourDeTravail";
 
 /** La grille des tuiles, avec l'avancement de la journée. */
 export function Tuiles() {
@@ -18,11 +22,14 @@ export function Tuiles() {
     { jour } = useNavigation(),
     tuiles = tuilesDe(j),
     // Peu de tuiles : il y a la place de montrer les habitudes en grand.
-    peu = tuiles.length <= 4;
+    peu = tuiles.length <= 4,
+    bref = estBref(j, jour);
+  useAgenda();
   return (
     <>
       <header>
         <Logo court />
+        <SorteDeJour jour={jour} />
         <Bouton classe="btn cal" aria-label={tr("Calendrier")} onClick={() => ouvrir(CALENDRIER)}>
           <Icone nom="Calendrier" />
           {jour != aujourdhui() && <span>{jourEtMois(jour)}</span>}
@@ -40,20 +47,24 @@ export function Tuiles() {
         <Avancement />
         <PhotoDuJour jour={jour} />
       </div>
-      {montre(j, "habitudes") && (peu ? <HabitudesDuJour /> : <BandeDHabitudes />)}
-      <div className={"grid" + (peu ? " peu" : "")}>
-        {tuiles.map(tuile => (
-          <Bouton
-            key={tuile.nom}
-            classe={"g tile" + (terminee(j, jour, tuile) ? " end" : "")}
-            style={teinte(couleurDeTuile(j, tuile.nom))}
-            onClick={() => ouvrir(tuile.nom)}
-          >
-            <Icone nom={tuile.nom} />
-            <span>{tr(tuile.titre)}</span>
-          </Bouton>
-        ))}
-      </div>
+      {montre(j, "habitudes") && (peu && !bref ? <HabitudesDuJour /> : <BandeDHabitudes court={bref} />)}
+      {bref ? (
+        <JourDeTravail key={jour} jour={jour} />
+      ) : (
+        <div className={"grid" + (peu ? " peu" : "")}>
+          {tuiles.map(tuile => (
+            <Bouton
+              key={tuile.nom}
+              classe={"g tile" + (terminee(j, jour, tuile) ? " end" : "")}
+              style={teinte(couleurDeTuile(j, tuile.nom))}
+              onClick={() => ouvrir(tuile.nom)}
+            >
+              <Icone nom={tuile.nom} />
+              <span>{tr(tuile.titre)}</span>
+            </Bouton>
+          ))}
+        </div>
+      )}
     </>
   );
 }
@@ -62,28 +73,34 @@ export function Tuiles() {
 function Avancement() {
   const j = useJournal(),
     { jour } = useNavigation(),
-    etapes = etapesDe(j),
-    faites = etapes.map(tuile => terminee(j, jour, tuile)),
+    faites = avancementDuJour(j, jour),
+    bref = estBref(j, jour),
     reste = faites.filter(faite => !faite).length,
     heure = new Date().getHours(),
     bonjour = heure < 18 && heure > 4 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening");
-  if (!etapes.length) return null;
+  if (!faites.length) return null;
   return (
     <Bouton
       classe="g panel avancement"
       style={teinte("#8b6fc0")}
+      // Un jour de travail, les questions sont déjà là : rien à ouvrir.
+      disabled={bref}
       onClick={() => allerAEtape(Math.max(0, faites.indexOf(false)))}
     >
       <span>
         <b>{saluer(bonjour)}</b>
         {" · "}
-        {!reste
-          ? tr("journée bien remplie")
-          : reste < etapes.length
-            ? frEn(`encore ${reste} tuile${reste > 1 ? "s" : ""}`, `${reste} tile${reste > 1 ? "s" : ""} left`)
-            : tr("on commence ?")}
+        {bref
+          ? !reste
+            ? tr("c'est fait")
+            : frEn(`${reste} question${reste > 1 ? "s" : ""}`, `${reste} question${reste > 1 ? "s" : ""}`)
+          : !reste
+            ? tr("journée bien remplie")
+            : reste < faites.length
+              ? frEn(`encore ${reste} tuile${reste > 1 ? "s" : ""}`, `${reste} tile${reste > 1 ? "s" : ""} left`)
+              : tr("on commence ?")}
       </span>
-      <progress max={etapes.length || 1} value={etapes.length - reste} />
+      <progress max={faites.length} value={faites.length - reste} />
     </Bouton>
   );
 }

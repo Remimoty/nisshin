@@ -54,18 +54,24 @@ const Titre = () => (
 );
 
 /** Tout est fait : le panneau tient en une ligne, et se rouvre d'un toucher pour corriger. */
-function useReplie(jour: string) {
+function useReplie(jour: string, court = false) {
   const j = useJournal(),
     [rouvert, setRouvert] = useGarde("habitudes rouvertes", ""),
     miennes = habitudesDe(j, jour),
     finies = miennes.length > 0 && miennes.every(h => faite(j, h, jour));
-  return { replie: finies && rouvert != jour, finies, basculer: () => setRouvert(rouvert == jour ? "" : jour) };
+  return {
+    replie: (finies || court) && rouvert != jour,
+    finies,
+    /** Combien sont faites, sur combien. */
+    compte: [miennes.filter(h => faite(j, h, jour)).length, miennes.length],
+    basculer: () => setRouvert(rouvert == jour ? "" : jour),
+  };
 }
-const ToutFait = ({ rouvrir }: { rouvrir: () => void }) => (
+const ToutFait = ({ rouvrir, reste }: { rouvrir: () => void; reste?: string }) => (
   <Bouton classe="g panel tout-fait" style={teinte("#2a9d8f")} aria-expanded={false} onClick={rouvrir}>
     <span>{tr("Habitudes")}</span>
-    <small>{tr("tout est fait")}</small>
-    <Icone nom="Terminer" />
+    <small>{reste ?? tr("tout est fait")}</small>
+    <Icone nom={reste ? "Avancer" : "Terminer"} />
   </Bouton>
 );
 const Replier = ({ replier }: { replier: () => void }) => (
@@ -74,16 +80,18 @@ const Replier = ({ replier }: { replier: () => void }) => (
   </Bouton>
 );
 
-/** Une ligne de ronds, au-dessus des tuiles : un appui suffit. */
-export function BandeDHabitudes() {
+/** Une ligne de ronds, au-dessus des tuiles : un appui suffit. « court » : repliée d'avance, les jours de travail. */
+export function BandeDHabitudes({ court }: { court?: boolean }) {
   const j = useJournal(),
     { jour } = useNavigation(),
-    { replie, finies, basculer } = useReplie(jour);
-  if (replie) return <ToutFait rouvrir={basculer} />;
+    { replie, finies, compte, basculer } = useReplie(jour, court);
+  if (court && !compte[1]) return null;
+  if (replie)
+    return <ToutFait rouvrir={basculer} reste={finies ? undefined : frEn(compte.join(" sur "), compte.join(" of "))} />;
   return (
     <div className="g panel mes-habitudes bande" style={teinte("#2a9d8f")}>
       <Titre />
-      {finies && <Replier replier={basculer} />}
+      {(finies || court) && <Replier replier={basculer} />}
       <div>
         {habitudesDe(j, jour).map(h => (
           <div key={h.id} style={teinte(couleurDHabitude(j, h))}>

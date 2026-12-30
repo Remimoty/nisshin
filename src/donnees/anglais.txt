@@ -1111,3 +1111,14 @@ Chanson|Chanson
 Musique classique|Classical
 Reggae|Reggae
 Bande originale|Soundtrack
+Jour de travail|Work day
+Jour libre|Day off
+Jours de travail|Work days
+Ces jours-là, trois questions suffisent. La mallette ou la montagne, en haut, dit quel jour c'est.|Three questions are enough on those days. The briefcase or the mountain, at the top, tells which day it is.
+Avec la mallette, trois questions suffisent. Avec la montagne, tu retrouves toutes tes tuiles.|With the briefcase, three questions are enough. With the mountain, all your tiles are back.
+L'app retient l'événement de ton agenda, et choisira seule les prochaines fois.|The app remembers the event in your calendar, and will choose by itself next time.
+J'ai de l'énergie : tout montrer|I have energy: show everything
+Ta journée est gardée|Your day is saved
+Le reste peut attendre.|The rest can wait.
+Revoir mes réponses|See my answers
+c'est fait|all done for today

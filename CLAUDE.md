@@ -67,17 +67,17 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Décidées dans le principe, dans cet ordre**
 
-1. **Jours de travail et jours libres** : une question le matin, devinée d'après l'agenda ; trois questions seulement les jours
-   chargés ; une petite flamme « j'ai de l'énergie » pour tout montrer quand même. Maquette d'abord.
-2. **Santé par Health Connect** : pas (Android 14 et plus les compte seul dès qu'une app a l'autorisation), sommeil et sport si
+1. **Santé par Health Connect** : pas (Android 14 et plus les compte seul dès qu'une app a l'autorisation), sommeil et sport si
    une montre les y envoie. Les heures debout n'y existent pas. À prouver sur un vrai téléphone, hors du Play Store.
-3. **IA dans le téléphone** (ML Kit GenAI, Gemini Nano) : gratuite, sans rien envoyer, seulement si `checkStatus` dit oui, sinon
+   Décidé : le sommeil et les pas d'abord ; tout reste remplissable à la main, la montre ne remplit que les cases vides et ne
+   remplace jamais une réponse écrite. Maquette d'abord.
+2. **IA dans le téléphone** (ML Kit GenAI, Gemini Nano) : gratuite, sans rien envoyer, seulement si `checkStatus` dit oui, sinon
    le bouton n'existe pas. Elle lit environ 4 000 jetons : l'app cherche et calcule, l'IA rédige, et l'app montre les jours
    utilisés. Elle ne parle que si on l'appelle. Français non garanti : faire d'abord un petit essai jetable. Autres usages : mieux ranger ce qui est dicté, regrouper les rêves (« wagon » avec « train »).
-4. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
+3. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
    vertical, carré ou horizontal), un aperçu, et garder ou recommencer. Plusieurs photos d'une même période à l'écran.
    Maquette appréciée : `essais/maquettes/film.tsx`. À faire quand une saison de photos existe : `lireLaGrande` (`photos.ts`) donne la photo entière, 800 pixels.
-5. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide.
+4. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide.
 
 **Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
 40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; expériences sur soi, par le

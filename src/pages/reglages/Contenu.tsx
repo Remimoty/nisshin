@@ -45,6 +45,12 @@ export function Contenu() {
         <p>
           <small>{tr("Cacher n'efface rien : tes réponses reviennent avec le panneau.")}</small>
         </p>
+        <Bascule
+          nom="Jours de travail"
+          aide="Ces jours-là, trois questions suffisent. La mallette ou la montagne, en haut, dit quel jour c'est."
+          actif={montre(j, "jours")}
+          basculer={oui => regler("jours", oui ? "2" : "0")}
+        />
       </Famille>
       <Famille nom="Mes thèmes">
         <Themes />

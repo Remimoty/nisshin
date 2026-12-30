@@ -1,3 +1,4 @@
+import { aujourdhui, enJour } from "./dates";
 import { creerMagasin } from "./magasin";
 import { telephone } from "./telephone";
 
@@ -26,7 +27,20 @@ function lire(): Agenda | null {
 const agenda = creerMagasin({ lu: lire(), a: Date.now() });
 export const useAgenda = () => agenda.utiliser().lu;
 /** Relit l'agenda ; sert aussi à faire disparaître un événement qui vient de finir. */
-export const relireAgenda = () => telephone && agenda.ecrire({ lu: lire(), a: Date.now() });
+export const relireAgenda = () => {
+  if (!telephone) return;
+  autresJours.clear();
+  agenda.ecrire({ lu: lire(), a: Date.now() });
+};
+
+const autresJours = new Map<string, Evenement[]>();
+/** Les événements d'un jour, sans déranger Android à chaque lettre tapée : relus seulement avec l'agenda. */
+export function evenementsConnus(jour: string): Evenement[] {
+  const { lu, a } = agenda.lire();
+  if (jour == aujourdhui() && enJour(new Date(a)) == jour) return lu?.evenements ?? [];
+  if (!autresJours.has(jour)) autresJours.set(jour, evenementsDu(jour));
+  return autresJours.get(jour)!;
+}
 
 /** Les événements d'un autre jour ; rien tant que l'agenda n'est pas autorisé, ou avec une ancienne version de l'app. */
 export function evenementsDu(jour: string): Evenement[] {

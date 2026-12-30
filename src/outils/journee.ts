@@ -1,0 +1,80 @@
+import { themeDe, type Champ } from "../donnees/themes";
+import { evenementsConnus, type Evenement } from "./agenda";
+import { terminee } from "./avancement";
+import { aujourdhui, decaler, enJour } from "./dates";
+import { modifier, reponses, type Journal } from "./journal";
+import { etapesDe, montre, niveau } from "./panneaux";
+
+/* Jours de travail et jours libres. Un jour de travail ne demande que trois réponses ; un jour libre montre tout.
+   Sans choix, l'agenda décide : l'app retient le nom de l'événement des jours où l'on a dit travailler. */
+
+/** « t » : travail ; « e » : travail, mais de l'énergie pour tout remplir ; « l » : libre. */
+export type SorteDeJour = "t" | "e" | "l";
+
+const enNom = (titre: string | null) => (titre ?? "").trim().toLowerCase(),
+  LONG = 4 * 3_600_000;
+
+/** Seulement ce qui commence ce jour-là : une nuit de travail ne compte pas aussi pour le lendemain. */
+const duJourMeme = (jour: string) =>
+  evenementsConnus(jour).filter(e => enNom(e.titre) && (e.jour || enJour(new Date(e.debut)) == jour));
+
+/** L'événement qui ressemble à du travail : le plus long, s'il dure au moins quatre heures ; sinon, un de la journée entière. */
+function leTravail(evenements: Evenement[]) {
+  const duree = (e: Evenement) => e.fin - e.debut,
+    longs = evenements.filter(e => !e.jour && duree(e) >= LONG).sort((a, b) => duree(b) - duree(a));
+  return longs[0] ?? evenements.find(e => e.jour);
+}
+
+export function sorteDeJour(j: Journal, jour: string): SorteDeJour {
+  if (!montre(j, "jours")) return "l";
+  const choisie = j.jours?.[jour];
+  if (choisie) return choisie;
+  // Les vieux jours restent comme ils ont été remplis ; hier compte encore, on le remplit parfois le lendemain.
+  if (!j.boulot?.length || jour < decaler(aujourdhui(), -1)) return "l";
+  return duJourMeme(jour).some(e => j.boulot!.includes(enNom(e.titre))) ? "t" : "l";
+}
+
+export const choisirSorteDeJour = (jour: string, sorte: SorteDeJour) =>
+  modifier(j => {
+    (j.jours ??= {})[jour] = sorte;
+  });
+
+/** Passe du travail au jour libre, ou l'inverse, et en tire une leçon pour les prochains jours. */
+export function basculerLeJour(j: Journal, jour: string) {
+  const travaille = sorteDeJour(j, jour) == "l",
+    evenements = duJourMeme(jour),
+    appris = travaille ? leTravail(evenements) : undefined,
+    noms = evenements.map(e => enNom(e.titre));
+  modifier(j => {
+    (j.jours ??= {})[jour] = travaille ? "t" : "l";
+    const boulot = (j.boulot ?? []).filter(nom => travaille || !noms.includes(nom)),
+      nom = appris && enNom(appris.titre);
+    if (nom && !boulot.includes(nom)) boulot.push(nom);
+    if (boulot.length || j.boulot) j.boulot = boulot;
+  });
+}
+
+export interface QuestionBreve {
+  theme: string;
+  champ: Champ;
+}
+const BREVES = [
+  ["som", "État au réveil"],
+  ["tra", "Ressenti au travail"],
+  ["bil", "Note de la journée"],
+];
+/** Les questions d'un jour de travail, sans celles des thèmes cachés. */
+export const questionsBreves = (j: Journal): QuestionBreve[] =>
+  BREVES.filter(([theme]) => niveau(j, theme) != "0").map(([theme, nom]) => {
+    const champ = themeDe(theme).champs.find(c => c.nom == nom)!;
+    return { theme, champ: { ...champ, options: champ.options.filter(o => o != "Pas travaillé") } };
+  });
+
+/** Vrai si ce jour ne demande que les questions brèves. */
+export const estBref = (j: Journal, jour: string) => sorteDeJour(j, jour) == "t" && questionsBreves(j).length > 0;
+
+/** Ce qui est fait et ce qui reste : les questions brèves un jour de travail, les tuiles les autres jours. */
+export const avancementDuJour = (j: Journal, jour: string): boolean[] =>
+  estBref(j, jour)
+    ? questionsBreves(j).map(({ theme, champ }) => reponses(j, jour, theme)[champ.nom] != null)
+    : etapesDe(j).map(tuile => terminee(j, jour, tuile));
