@@ -65,6 +65,8 @@ personne, ici comme dans les messages d'enregistrement.
 - L'IA du téléphone (`ia.ts`, `Ia.java`) range bien et résume platement : elle recopie, elle n'écrit pas, et ne parle que si on
   l'appelle. Une réponse qui invente ou oublie est jetée pour le tri par mots-clés. Ses statistiques vers Google sont coupées
   dans `AndroidManifest.xml` ; la fabrication échoue si elles reviennent. Aucun émulateur ne l'a.
+- `useJournal` rend le même objet, mais un résultat calculé (`decouverte()`…) est neuf à chaque dessin : dans un `useEffect`, dépendre
+  de sa clé, sinon la page se redessine sans fin.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
 - Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
 - `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.

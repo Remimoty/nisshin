@@ -44,6 +44,7 @@ Pour changer…
 | la capsule, les expériences, les voyages, la remise à zéro | `capsule.ts`, `essai.ts`, `voyages.ts` et `remise.ts`, dans `src/outils` |
 | ce que l'IA du téléphone range, et sa consigne | `src/outils/ia.ts`, et `Ia.java` pour lui parler |
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
+| les sortes de graines et leurs étapes | `src/outils/graines.ts` (ne pas changer les clés) |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
 | les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |
 | les emblèmes et leur ouverture | `src/animations/logos` ; les couleurs du daruma dans `src/donnees/darumas.ts` |

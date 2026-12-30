@@ -135,6 +135,7 @@ const FORME: Record<string, Convertisseur> = {
   lib: bibliotheque,
   hab: habitudes,
   graines: liste("id", "x"),
+  sortes: textes,
   autre: parJour(texte),
   tops: objet(nombre),
   hd: parJour(objet(nombre)),

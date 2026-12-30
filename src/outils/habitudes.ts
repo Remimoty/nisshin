@@ -29,6 +29,12 @@ export function routineFinie(j: Journal, jour: string) {
   return toutes.some(h => faite(j, h, jour)) && toutes.every(h => h.fois < 7 || faite(j, h, jour));
 }
 
+/** La moitié des habitudes du jour, arrondie au-dessus : assez pour ouvrir une découverte. */
+export function moitieFaite(j: Journal, jour: string) {
+  const toutes = habitudesDe(j, jour);
+  return toutes.length > 0 && toutes.filter(h => faite(j, h, jour)).length * 2 >= toutes.length;
+}
+
 /** Toutes les habitudes faites dans un mois, même arrêtées depuis : le tableau ne recule pas. */
 const faitesDansLeMois = (j: Journal, mois: string) =>
   Object.entries(j.hd ?? {})
@@ -43,14 +49,14 @@ export function tableauDuMois(j: Journal, mois: string) {
 export const moisPeints = (j: Journal) =>
   [...new Set(Object.keys(j.hd ?? {}).map(moisDe))].filter(mois => faitesDansLeMois(j, mois)).sort();
 
-/** Note ce qui est fait. Quand la routine du jour se termine, une découverte s'ouvre. */
+/** Note ce qui est fait. À la moitié, une découverte s'ouvre ; elle reste, même si l'on décoche. */
 export const noter = (h: Habitude, jour: string, nouvelle: number) =>
   modifier(j => {
     const duJour = ((j.hd ??= {})[jour] ??= {}),
       q = Math.max(0, Math.round(nouvelle * 100) / 100);
     if (q) duJour[h.id] = q;
     else delete duJour[h.id];
-    if (jour == aujourdhui() && !j.dec?.[jour] && routineFinie(j, jour)) (j.dec ??= {})[jour] = prochaine(j);
+    if (jour == aujourdhui() && !j.dec?.[jour] && moitieFaite(j, jour)) (j.dec ??= {})[jour] = prochaine(j);
   });
 
 /** Une découverte par ligne : numéro|thème|français|anglais. Le numéro est gardé dans le journal : ne pas le changer. */

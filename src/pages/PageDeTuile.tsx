@@ -13,10 +13,10 @@ import { decaler, enDuree } from "../outils/dates";
 import { tuileDeLaQuestion } from "../outils/duJour";
 import { champsReplies, modifier, reponses, sommeil, useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
+import { semer, sorteDUnReve } from "../outils/graines";
 import { useGarde } from "../outils/magasin";
 import { allerAEtape, basculerCourbe, estEnSaisie, glisserVers, useNavigation } from "../outils/navigation";
 import { champsDe, etapesDe, montre, tuilesDe, type TuileVisible } from "../outils/panneaux";
-import { semer } from "./Graines";
 import { EnCours } from "./Fiches";
 import { Question } from "./Question";
 import { Statistiques } from "./Statistiques";
@@ -113,8 +113,15 @@ function ReveASemer({ jour }: { jour: string }) {
   if (typeof reve != "string" || reve.trim().length < 4 || !montre(j, "raconte")) return null;
   const semee = j.graines?.some(g => g.x == reve.trim());
   return (
-    <Bouton classe="btn wide avec-dessin" disabled={semee} onClick={() => semer(reve.trim())}>
-      <Picto nom="plante" /> {tr(semee ? "Semé dans tes graines de films" : "En faire une graine de film")}
+    <Bouton classe="btn wide avec-dessin" disabled={semee} onClick={() => semer(reve.trim(), sorteDUnReve(j))}>
+      <Picto nom="plante" />{" "}
+      {tr(
+        semee
+          ? "Semé dans tes graines"
+          : sorteDUnReve(j) == "film"
+            ? "En faire une graine de film"
+            : "En faire une graine",
+      )}
     </Bouton>
   );
 }
