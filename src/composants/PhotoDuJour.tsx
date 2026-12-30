@@ -57,7 +57,10 @@ export function PhotoDuJour({ jour }: { jour: string }) {
           <img className="photo-ouverte" src={ouverte} alt={tr("Ma photo du jour")} />
           <Message>{rate && tr("Cette image ne s'ouvre pas.")}</Message>
           <div className="chips fin">
-            <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
+            {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
+            <Bouton id="back" onClick={fermer}>
+              {tr("Fermer")}
+            </Bouton>
             <label className="btn">
               {champ}
               {tr("Changer")}
