@@ -69,6 +69,8 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
     [aSceller, setASceller] = useState(""),
     /** L'IA du téléphone met une seconde ou deux. */
     [enTri, setEnTri] = useState(false),
+    /** Ce qu'on vient d'effacer, tant qu'on peut le reprendre. */
+    [efface, setEfface] = useState(""),
     ici = useRef(true),
     { ecoute, enCours, message } = useVoix(),
     zone = useRef<HTMLTextAreaElement>(null);
@@ -92,6 +94,16 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
     arreterEcoute(true);
     direMessage(texte ? "" : "Raconte d'abord quelques mots.");
     return texte;
+  };
+  /** Tout enlever pour recommencer ; un second appui rend le texte. */
+  const effacer = () => {
+    const texte = assembler(draft, enCours);
+    arreterEcoute(true);
+    direMessage("");
+    modifier(j => {
+      j.draft = texte ? "" : efface;
+    });
+    setEfface(texte);
   };
   const ranger = async () => {
     const texte = ecouter();
@@ -135,6 +147,14 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
         aria-label={tr("Raconte-moi ta journée")}
       />
       <div className="ranger">
+        <Bouton
+          classe="btn wide"
+          disabled={enTri || !(draft.trim() || enCours || efface)}
+          aria-label={tr(draft.trim() || enCours || !efface ? "Effacer tout le texte" : "Remettre le texte")}
+          onClick={effacer}
+        >
+          {tr(draft.trim() || enCours || !efface ? "Effacer" : "Remettre")}
+        </Bouton>
         <Bouton classe="btn wide" disabled={enTri} onClick={ranger}>
           {tr(enTri ? "Je range…" : "Ranger")}
         </Bouton>

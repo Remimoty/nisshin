@@ -1192,3 +1192,7 @@ Dans Raconte. Ton récit ne quitte pas ton téléphone, et tu vérifies toujours
 Android doit d'abord télécharger le modèle. Il est lourd : fais-le en wifi.|Android must download the model first. It's heavy: use wifi.
 Télécharger le modèle|Download the model
 Téléchargement en cours…|Downloading…
+Effacer|Erase
+Effacer tout le texte|Erase all the text
+Remettre le texte|Restore the text
+Remettre|Undo

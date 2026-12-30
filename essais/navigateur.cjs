@@ -1070,6 +1070,23 @@ function faireUnZip(fichiers) {
     // La capsule : une seule, qu'on ne relit pas ; l'effacer demande le mot.
     await page.click('[aria-label="Raconte"]');
     const zone = '[aria-label="Raconte-moi ta journée"]';
+    // La zone grandit avec le texte sans pousser l'orbe, puis défile ; effacer se rattrape d'un appui.
+    const mesurer = () =>
+      page.evaluate(() => {
+        const t = document.querySelector("textarea");
+        return { orbe: document.querySelector(".orb").offsetTop, zone: t.offsetHeight, contenu: t.scrollHeight };
+      });
+    const vide = await mesurer();
+    await page.fill(zone, "Une longue journée au bord de l'eau, avec du vent. ".repeat(40));
+    const plein = await mesurer();
+    assert.equal(plein.orbe, vide.orbe);
+    if (await page.evaluate(() => CSS.supports("field-sizing", "content"))) assert(plein.zone > vide.zone * 1.5);
+    assert(plein.zone < 320 && plein.contenu > plein.zone, "La zone devrait défiler");
+    await page.fill(zone, "À garder");
+    await page.click('[aria-label="Effacer tout le texte"]');
+    assert.equal(await page.inputValue(zone), "");
+    await page.click('[aria-label="Remettre le texte"]');
+    assert.equal(await page.inputValue(zone), "À garder");
     await page.fill(zone, "Le film sera tourné");
     await page.click('text="Sceller"');
     await volet.locator('.chip:text-is("6 mois")').click();
