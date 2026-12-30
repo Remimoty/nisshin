@@ -83,13 +83,27 @@ def under_menu(node):
     return any(0 < t < (top + bottom) // 2 for t in tops)
 
 
+def is_above(node):
+    """Vrai si l'élément hors de l'écran est plus haut dans la page : rien de ce qui le précède ne se voit."""
+    seen = []
+    for n in screen():
+        if label(n) == label(node):
+            break
+        if label(n) and "WebView" not in n.get("class") and n.get("package") == APP:
+            seen.append(n.get("bounds") != "[0,0][0,0]")
+    return bool(seen) and not any(seen)
+
+
 def tap(node):
     # Hors de l'écran, Android donne une position nulle : on fait défiler jusqu'à l'élément.
     for turn in range(9):
         # Un champ vide n'a pas de texte à retrouver : tap_field le fait défiler lui-même.
         if not label(node) or node.get("bounds") != "[0,0][0,0]" and not under_menu(node):
             break
-        if turn < 3:
+        if node.get("package") == APP and is_above(node):
+            # Lentement, et au-dessus du clavier : un geste vif deviendrait un lancer.
+            adb("shell", "input", "swipe", COULOIR, "250", COULOIR, "550", "3000")
+        elif turn < 3:
             adb("shell", "input", "swipe", COULOIR, "1000", COULOIR, "700", "400")
         else:
             # Le doigt n'a rien fait bouger : la touche « page suivante » du clavier.
