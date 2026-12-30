@@ -1,15 +1,16 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { Saisie } from "../composants/Saisie";
-import { activerLesAffiches, afficheDe, chercherLesAffiches, useAffiches } from "../outils/affiches";
+import { activerLesAffiches, afficheDe, chercherLesAffiches, detailsDe, useAffiches } from "../outils/affiches";
 import type { Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { retenir, seRappeler } from "../outils/memoire";
 import { simplifier } from "../outils/recit";
 import { Bascule, Segment } from "./reglages/Menu";
 
-/* Ce qui est lu ou vu, en liste ou en grille d'affiches, avec de quoi filtrer et trier. */
+/* Ce qui est lu ou vu, ou ce qu'on veut lire ou voir, en liste ou en grille d'affiches,
+   avec de quoi filtrer et trier. */
 
 interface Rangee {
   oeuvre: Oeuvre;
@@ -59,26 +60,74 @@ function useVue() {
 
 const PAR_PAGE = 48;
 const ETATS = {
-  cherche: "Je cherche les affiches…",
+  cherche: "Je cherche les affiches et les genres…",
   pause: "Une bibliothèque demande une petite pause. Je réessaie tout seul.",
   horsLigne: "Pas de réseau : les affiches viendront plus tard.",
 };
 
-export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: number) => void }) {
+const QUI: Record<string, string> = { Film: "Réalisateur", Série: "Créateur", Livre: "Auteur" };
+
+/** Les valeurs présentes, chacune avec son nombre d'œuvres. */
+function compter(valeurs: string[]) {
+  const nombres = new Map<string, number>();
+  for (const v of valeurs) nombres.set(v, (nombres.get(v) ?? 0) + 1);
+  return [...nombres];
+}
+
+export function Finies({
+  titre,
+  type,
+  aVoir,
+  liste,
+  ouvrir,
+}: {
+  titre: string;
+  type: string;
+  /** Pas encore vues : ni note, ni tri par note. */
+  aVoir: boolean;
+  liste: Rangee[];
+  ouvrir: (place: number) => void;
+}) {
   const [vue, changer] = useVue(),
     [cherche, setCherche] = useState(""),
     [combien, setCombien] = useState(PAR_PAGE),
     [reglages, setReglages] = useState(false),
-    { actives, trouvees, etat } = useAffiches(),
+    [genre, setGenre] = useState(""),
+    [par, setPar] = useState(""),
+    { actives, trouvees, details, etat } = useAffiches(),
+    connus = useMemo(() => {
+      const tous = liste.map(({ oeuvre }) => detailsDe(details, oeuvre));
+      return {
+        genres: compter(tous.flatMap(d => d?.genres ?? [])).sort((a, b) => b[1] - a[1]),
+        // Seulement ceux du genre choisi : aucun choix ne mène à une liste vide.
+        noms: compter(tous.flatMap(d => (!genre || d?.genres.includes(genre) ? (d?.par ?? []) : []))).sort((a, b) =>
+          comparer(a[0], b[0]),
+        ),
+      };
+    }, [liste, details, genre]),
     voulu = simplifier(cherche).trim(),
-    bonneNote = NOTES.find(([cle]) => cle == vue.note)?.[2] ?? NOTES[0][2],
-    ordre = TRIS.find(([cle]) => cle == vue.tri)?.[2] ?? TRIS[0][2],
+    tris = TRIS.filter(([cle]) => !aVoir || cle != "note"),
+    bonneNote = (!aVoir && NOTES.find(([cle]) => cle == vue.note)?.[2]) || NOTES[0][2],
+    ordre = (tris.find(([cle]) => cle == vue.tri) ?? TRIS[0])[2],
+    enPlace = [!aVoir && vue.note, genre, par].filter(Boolean).length,
     retenues = liste
-      .filter(({ oeuvre }) => bonneNote(oeuvre.note) && (!voulu || simplifier(oeuvre.title).includes(voulu)))
+      .filter(({ oeuvre }) => {
+        const d = detailsDe(details, oeuvre);
+        return (
+          bonneNote(oeuvre.note) &&
+          (!genre || d?.genres.includes(genre)) &&
+          (!par || d?.par.includes(par)) &&
+          (!voulu || [oeuvre.title, ...(d?.par ?? [])].some(texte => simplifier(texte).includes(voulu)))
+        );
+      })
       .sort((a, b) => ordre(a.oeuvre, b.oeuvre)),
     montrees = retenues.slice(0, combien),
     aLEcran = montrees.map(r => r.place).join();
-  useEffect(() => void chercherLesAffiches(montrees.map(r => r.oeuvre)), [aLEcran, actives]);
+  // Ce qui est à l'écran d'abord, puis tout le reste : les filtres en ont besoin.
+  useEffect(
+    () => void chercherLesAffiches([...montrees, ...liste].map(r => r.oeuvre)),
+    [aLEcran, liste.length, actives],
+  );
 
   const legende = ({ an, note, status }: Oeuvre) =>
     [an, note && "★ " + note.toLocaleString(langue()), status == "Arrêté" && tr("Arrêté")].filter(Boolean).join(" · ");
@@ -88,7 +137,7 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
   const interrupteur = (
     <Bascule
       nom="Afficher les affiches"
-      aide="Les titres sont envoyés à des bibliothèques publiques pour trouver leur image. Rien d'autre."
+      aide="Et de quoi filtrer par genre ou par nom. Les titres sont envoyés à des bibliothèques publiques, rien d'autre."
       actif={actives}
       basculer={activerLesAffiches}
     />
@@ -97,7 +146,7 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
   return (
     <div className="g panel" style={teinte("#8a6d4b", { marginTop: 12 })}>
       <h3>
-        {tr("Terminés")} · {retenues.length < liste.length && retenues.length + "/"}
+        {tr(titre)} · {retenues.length < liste.length && retenues.length + "/"}
         {liste.length}
       </h3>
       <Segment
@@ -119,20 +168,54 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
         />
         <Bouton actif={reglages} onClick={() => setReglages(!reglages)}>
           {tr("Filtrer")}
+          {enPlace > 0 && " · " + enPlace}
         </Bouton>
       </div>
       {reglages && (
         <div className="filtres">
-          <span className="lab">{tr("Note")}</span>
-          <Choix
-            options={NOTES.map(([cle, nom]) => [cle, tr(nom)] as const)}
-            valeur={vue.note}
-            choisir={note => changer({ note })}
-          />
+          {!aVoir && (
+            <>
+              <span className="lab">{tr("Note")}</span>
+              <Choix
+                options={NOTES.map(([cle, nom]) => [cle, tr(nom)] as const)}
+                valeur={vue.note}
+                choisir={note => changer({ note })}
+              />
+            </>
+          )}
+          {connus.genres.length > 0 && (
+            <>
+              <span className="lab">{tr("Genre")}</span>
+              <Choix
+                options={[
+                  ["", tr("Tous")] as const,
+                  ...connus.genres.map(([nom, n]) => [nom, tr(nom) + " " + n] as const),
+                ]}
+                valeur={genre}
+                choisir={g => {
+                  setGenre(g);
+                  setPar("");
+                }}
+              />
+            </>
+          )}
+          {connus.noms.length > 0 && (
+            <>
+              <span className="lab">{tr(QUI[type])}</span>
+              <select className="chip" aria-label={tr(QUI[type])} value={par} onChange={e => setPar(e.target.value)}>
+                <option value="">{tr("Tous")}</option>
+                {connus.noms.map(([nom, n]) => (
+                  <option key={nom} value={nom}>
+                    {nom} ({n})
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           <span className="lab">{tr("Trier par")}</span>
           <Choix
-            options={TRIS.map(([cle, nom]) => [cle, tr(nom)] as const)}
-            valeur={vue.tri}
+            options={tris.map(([cle, nom]) => [cle, tr(nom)] as const)}
+            valeur={tris.some(([cle]) => cle == vue.tri) ? vue.tri : ""}
             choisir={tri => changer({ tri })}
           />
           {vue.grille && (
@@ -171,13 +254,9 @@ export function Finies({ liste, ouvrir }: { liste: Rangee[]; ouvrir: (place: num
         ))
       )}
       {actives && (
-        <p>
-          <small>
-            {tr(
-              "Images : TMDB, TVmaze, Open Library et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.",
-            )}
-          </small>
-        </p>
+        <small className="credits">
+          {tr("Images : TMDB, TVmaze, Open Library et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.")}
+        </small>
       )}
       {retenues.length > combien && (
         <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => setCombien(combien + PAR_PAGE)}>

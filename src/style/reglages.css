@@ -213,6 +213,18 @@ summary > small {
   font-size: calc(12px * var(--fs, 1));
   overflow-wrap: anywhere;
 }
+.filtres > .lab {
+  display: block;
+  margin: 14px 0 6px;
+}
+.credits {
+  display: block;
+  margin-top: 14px;
+  color: var(--soft);
+  text-align: center;
+  font-size: calc(10.5px * var(--fs, 1));
+  line-height: 1.35;
+}
 .vu span.affiche {
   font-size: 0;
 }
@@ -314,6 +326,8 @@ summary > small {
 /* Les rayons de la bibliothèque, et de quoi les remplir. */
 .rayons {
   display: flex;
+  /* La hauteur des dessins : le rayon Art, qui n'en a pas, reste à la même place. */
+  min-height: 40px;
   align-items: center;
   gap: 4px;
 }

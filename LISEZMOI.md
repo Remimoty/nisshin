@@ -66,7 +66,7 @@ Pour changer…
 - Un rappel ne montre qu'une phrase toute faite, sauf si on active les rappels personnels (`src/outils/messages.ts`). C'est `Rappel.java` qui le pose.
 - Les données fictives ont leur propre place : le vrai journal n'est alors ni lu, ni changé, ni copié.
 - Une sauvegarde relue est triée champ par champ (`src/outils/nettoyage.ts`) avant d'entrer dans l'app.
-- `TMDB_CLE`, secret GitHub facultatif, sert aux affiches de films. Elle finit dans la page : c'est une clé de lecture seule.
+- `TMDB_CLE`, secret GitHub facultatif, sert aux affiches et aux genres des films et des séries. Elle finit dans la page : c'est une clé de lecture seule.
 - La clé qui signe l'APK n'est pas dans ce dépôt : c'est le secret GitHub `NISSHIN_CLE`.
 
 ## À ne jamais changer

@@ -31,9 +31,12 @@ export interface Rencontre {
   /** La fiche est repliée. */
   ok?: boolean;
 }
+/** Vaut aussi pour un livre à lire : le mot est rangé dans le journal, l'écran l'adapte. */
+export const A_VOIR = "À voir";
 export interface Oeuvre {
   type: string;
   title: string;
+  /** « En cours », « Terminé », « Arrêté » ou « À voir » (À_VOIR). */
   status: string;
   /** Ce qui a été coché, jour par jour. */
   log: ParJour<string>;

@@ -1,9 +1,10 @@
+import { GENRES } from "../donnees/genres";
 import { SERIES } from "../donnees/series";
 import type { Oeuvre } from "./journal";
 import { simplifier } from "./recit";
 
-/* Où trouver une affiche : TMDB pour les films, TVmaze pour les séries, Open Library pour les livres, et Wikipédia en
-   dernier recours. Toute nouvelle adresse doit aussi entrer dans la CSP d'index.html et dans MainActivity.java. */
+/* Où trouver une affiche, un genre et un nom : TMDB pour les films et les séries, TVmaze pour les séries que TMDB n'a pas,
+   Open Library pour les livres, et Wikipédia en dernier recours pour l'image. Toute nouvelle adresse doit aussi entrer dans la CSP d'index.html et dans MainActivity.java. */
 
 /** Clé de lecture de TMDB, ajoutée à la fabrication. Sans elle, les films passent par Wikipédia. */
 const CLE_TMDB: string | undefined = import.meta.env.VITE_TMDB_CLE;
@@ -24,39 +25,69 @@ async function demander<T>(adresse: string, options: Record<string, string>): Pr
   return reponse.json();
 }
 
+/** Ce qu'une bibliothèque sait d'une œuvre. */
+export interface Trouvaille {
+  /** Adresse de l'affiche, ou "". */
+  img: string;
+  genres: string[];
+  /** Qui a réalisé le film, créé la série ou écrit le livre. */
+  par: string[];
+}
+const RIEN: Trouvaille = { img: "", genres: [], par: [] };
+
 interface Source {
-  chercher: (oeuvre: Oeuvre) => Promise<string>;
+  chercher: (oeuvre: Oeuvre) => Promise<Trouvaille>;
   /** Pause entre deux demandes, en millisecondes. */
   pas: number;
 }
 
-async function chezTmdb({ title, an }: Oeuvre) {
-  type Reponse = { results?: { poster_path?: string }[] };
+async function chezTmdb({ type, title, an }: Oeuvre): Promise<Trouvaille> {
+  type Trouve = { id: number; poster_path?: string | null; genre_ids?: number[] };
+  type Personne = { name: string; job?: string };
+  const film = type == "Film",
+    adresse = "https://api.themoviedb.org/3/",
+    commun = { api_key: CLE_TMDB!, language: "fr-FR" };
   const chercher = async (annee?: string) => {
-    const lu = await demander<Reponse>("https://api.themoviedb.org/3/search/movie", {
-      ...{ api_key: CLE_TMDB!, language: "fr-FR", query: title },
-      ...(annee && { year: annee }),
+    const lu = await demander<{ results?: Trouve[] }>(adresse + (film ? "search/movie" : "search/tv"), {
+      ...{ ...commun, query: title },
+      ...(annee && { [film ? "year" : "first_air_date_year"]: annee }),
     });
-    return lu?.results?.find(film => film.poster_path)?.poster_path;
+    return lu?.results?.find(r => r.poster_path);
   };
   // L'année de Letterboxd et celle de TMDB diffèrent parfois d'une année.
-  const chemin = (await chercher(an)) ?? (an && (await chercher()));
-  return chemin ? "https://image.tmdb.org/t/p/w342" + chemin : "";
+  const trouve = (await chercher(an)) ?? (an ? await chercher() : undefined);
+  if (!trouve) return film ? RIEN : chezTvmaze(title);
+  // Qui l'a fait : la réalisation d'un film, la création d'une série.
+  const fiche = await demander<{ crew?: Personne[]; created_by?: Personne[] }>(
+      adresse + (film ? `movie/${trouve.id}/credits` : `tv/${trouve.id}`),
+      commun,
+    ),
+    auteurs = film ? fiche?.crew?.filter(p => p.job == "Director") : fiche?.created_by;
+  return {
+    img: "https://image.tmdb.org/t/p/w342" + trouve.poster_path,
+    genres: GENRES.filter(([, numeros]) => numeros.some(n => trouve.genre_ids?.includes(n))).map(([nom]) => nom),
+    par: auteurs?.map(p => p.name) ?? [],
+  };
 }
 
-async function chezTvmaze({ title }: Oeuvre) {
+async function chezTvmaze(title: string): Promise<Trouvaille> {
   // Le nom de la page anglaise, sans sa précision : « Lost (TV series) » devient « Lost ».
-  const nom = (SERIES.get(title) || title).replace(/ \(.*\)$/, "");
-  const serie = await demander<{ image?: { medium?: string } | null }>("https://api.tvmaze.com/singlesearch/shows", {
-    q: nom,
-  });
-  return serie?.image?.medium?.replace(/^http:/, "https:") ?? "";
+  const nom = (SERIES.get(title) || title).replace(/ \(.*\)$/, ""),
+    serie = await demander<{ image?: { medium?: string } | null; genres?: string[] }>(
+      "https://api.tvmaze.com/singlesearch/shows",
+      { q: nom },
+    );
+  return {
+    img: serie?.image?.medium?.replace(/^http:/, "https:") ?? "",
+    genres: GENRES.filter(([, , anglais]) => serie?.genres?.includes(anglais)).map(([nom]) => nom),
+    par: [],
+  };
 }
 
-async function chezOpenLibrary({ title }: Oeuvre) {
-  type Reponse = { docs?: { title: string; cover_i?: number; edition_count?: number }[] };
-  const lu = await demander<Reponse>("https://openlibrary.org/search.json", {
-      ...{ title, limit: "20", fields: "title,cover_i,edition_count" },
+async function chezOpenLibrary({ title }: Oeuvre): Promise<Trouvaille> {
+  type Livre = { title: string; cover_i?: number; edition_count?: number; author_name?: string[] };
+  const lu = await demander<{ docs?: Livre[] }>("https://openlibrary.org/search.json", {
+      ...{ title, limit: "20", fields: "title,cover_i,edition_count,author_name" },
     }),
     voulu = simplifier(title).trim(),
     // Le plus réédité d'abord : c'est l'œuvre elle-même, pas une étude ou une adaptation.
@@ -67,7 +98,12 @@ async function chezOpenLibrary({ title }: Oeuvre) {
     livre =
       avecImage.find(l => simplifier(l.title).trim() == voulu) ??
       avecImage.find(l => simplifier(l.title).trim().startsWith(voulu));
-  return livre ? `https://covers.openlibrary.org/b/id/${livre.cover_i}-M.jpg` : "";
+  if (!livre) return RIEN;
+  return {
+    img: `https://covers.openlibrary.org/b/id/${livre.cover_i}-M.jpg`,
+    genres: [],
+    par: livre.author_name?.slice(0, 1) ?? [],
+  };
 }
 
 /** Les noms de page possibles sur Wikipédia, et ce que la bonne page doit dire d'elle-même. */
@@ -107,15 +143,15 @@ async function chezWikipedia(oeuvre: Oeuvre) {
   return image?.startsWith("https://upload.wikimedia.org/") ? image : "";
 }
 
-const WIKIPEDIA: Source = { chercher: chezWikipedia, pas: 1500 };
+const WIKIPEDIA: Source = { chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }), pas: 1500 };
 export const SOURCES: Record<string, Source> = {
   Film: CLE_TMDB ? { chercher: chezTmdb, pas: 80 } : WIKIPEDIA,
-  Série: { chercher: chezTvmaze, pas: 600 },
+  Série: CLE_TMDB ? { chercher: chezTmdb, pas: 80 } : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
   Livre: { chercher: chezOpenLibrary, pas: 1100 },
 };
 
-/** Ce que la première bibliothèque n'a pas, Wikipédia l'a peut-être. Son refus n'arrête pas les autres recherches. */
-export async function chercherChezLesAutres(oeuvre: Oeuvre) {
+/** L'image que la première bibliothèque n'a pas, Wikipédia l'a peut-être. Son refus n'arrête pas les autres recherches. */
+export async function imageChezLesAutres(oeuvre: Oeuvre) {
   if (SOURCES[oeuvre.type] == WIKIPEDIA) return "";
   try {
     return await chezWikipedia(oeuvre);

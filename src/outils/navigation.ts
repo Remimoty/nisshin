@@ -34,13 +34,26 @@ export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
     ? -1
     : [null, CALENDRIER, HABITUDES, ...TUILES.map(t => t.nom), RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].indexOf(page);
 
+/** Un aller-retour rapide hors du Cercle ne redemande pas l'empreinte. Quitter l'app l'oublie tout de suite. */
+const CONFIANCE = 60_000;
+let sortiDuCercle = 0;
+document.addEventListener("visibilitychange", () => document.hidden && (sortiDuCercle = 0));
+
 export function ouvrir(page: Page, identiteProuvee = false) {
-  // Le Cercle parle des autres : verrou mis, on redemande qui est là à chaque entrée.
-  if (page == CERCLE && lieu().page != CERCLE && !identiteProuvee && protection().verrou) {
+  const dansLeCercle = lieu().page == CERCLE;
+  // Le Cercle parle des autres : verrou mis, on redemande qui est là à l'entrée.
+  if (
+    page == CERCLE &&
+    !dansLeCercle &&
+    !identiteProuvee &&
+    Date.now() - sortiDuCercle > CONFIANCE &&
+    protection().verrou
+  ) {
     navigation.changer({ etape: null, courbe: false });
     telephone!.identite();
     return;
   }
+  if (dansLeCercle) sortiDuCercle = Date.now();
   navigation.changer({ page, etape: null, courbe: false, venuDe: null });
   enHaut();
 }
