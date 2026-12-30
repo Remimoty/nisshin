@@ -1,7 +1,7 @@
 import { GENRES } from "../donnees/genres";
 import { anglais } from "./langue";
 import { simplifier } from "./recit";
-import { albumsDeWikipedia, CLE_TMDB, demander, Patience, TMDB, type Trouvaille } from "./sources";
+import { chercherDesAlbums, CLE_TMDB, demander, Patience, TMDB, type Trouvaille } from "./sources";
 
 /* Pendant qu'on tape : ce que les grandes bibliothèques en ligne connaissent, à ajouter d'un toucher. */
 
@@ -82,7 +82,7 @@ const enLettresLatines = (nom: string, autres: string[] = []) =>
   LATIN.test(nom) ? nom : (autres.find(a => LATIN.test(a)) ?? nom);
 
 const albums = async (voulu: string): Promise<Proposition[]> =>
-  (await albumsDeWikipedia(voulu)).map(({ nom, ...reste }) => ({ titre: nom, ...reste }));
+  (await chercherDesAlbums(voulu)).map(({ nom, ...reste }) => ({ titre: nom, ...reste }));
 
 const interroger = (type: string, voulu: string) =>
   type == "Livre" ? livres(voulu) : type == "Album" ? albums(voulu) : filmsOuSeries(type, voulu);

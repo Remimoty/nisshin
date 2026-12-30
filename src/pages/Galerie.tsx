@@ -7,10 +7,19 @@ import { useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { simplifier } from "../outils/recit";
 import { BoutonsDAvis, Tableau } from "./Accueil";
+import { Appui } from "./Etagere";
 import { ART, ChoixDuRang, tableauxVus } from "./Podium";
 
 /** Les œuvres du jour déjà rencontrées, accrochées au mur de la bibliothèque. */
-export function Galerie({ voulu, ouvrir }: { voulu: string; ouvrir: (fichier: string) => void }) {
+export function Galerie({
+  voulu,
+  ouvrir,
+  tenir,
+}: {
+  voulu: string;
+  ouvrir: (fichier: string) => void;
+  tenir: (fichier: string) => void;
+}) {
   const j = useJournal(),
     [aimees, setAimees] = useState(false),
     [style, setStyle] = useState(""),
@@ -62,14 +71,33 @@ export function Galerie({ voulu, ouvrir }: { voulu: string; ouvrir: (fichier: st
       )}
       <div className="mur">
         {montrees.map(({ oeuvre }) => (
-          <button key={oeuvre.fichier} type="button" onClick={() => ouvrir(oeuvre.fichier)}>
+          <Appui key={oeuvre.fichier} toucher={() => ouvrir(oeuvre.fichier)} tenir={() => tenir(oeuvre.fichier)}>
             <Tableau oeuvre={oeuvre} />
             <b>{oeuvre.titre}</b>
             <small>{oeuvre.peintre}</small>
-          </button>
+          </Appui>
         ))}
       </div>
     </div>
+  );
+}
+
+/** L'appui long sur un tableau : sa place dans mon top 5, et mon avis. */
+export function ActionsDuTableau({ fichier, fermer }: { fichier: string; fermer: () => void }) {
+  const oeuvre = tableauDe(fichier);
+  if (!oeuvre) return null;
+  return (
+    <>
+      <h3>{oeuvre.titre}</h3>
+      <small>{oeuvre.peintre}</small>
+      <ChoixDuRang type={ART} id={fichier} />
+      <div className="chips">
+        <BoutonsDAvis fichier={fichier} />
+      </div>
+      <div className="chips fin">
+        <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
+      </div>
+    </>
   );
 }
 

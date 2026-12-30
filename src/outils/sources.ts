@@ -1,4 +1,5 @@
 import { GENRES } from "../donnees/genres";
+import { GENRES_MUSIQUE } from "../donnees/genres-musique";
 import { SERIES } from "../donnees/series";
 import type { Oeuvre } from "./journal";
 import { simplifier } from "./recit";
@@ -175,7 +176,7 @@ async function chezWikipedia(oeuvre: Oeuvre) {
 }
 
 /** Des albums par la recherche de Wikipédia, dont la description dit « 1971 studio album by Led Zeppelin ». */
-export async function albumsDeWikipedia(voulu: string): Promise<(Trouvaille & { nom: string })[]> {
+async function albumsDeWikipedia(voulu: string): Promise<AlbumTrouve[]> {
   type Page = { index: number; title: string; description?: string; thumbnail?: { source: string } };
   type Reponse = { query?: { pages?: Page[] }; error?: unknown };
   const lu = await demander<Reponse>("https://en.wikipedia.org/w/api.php", {
@@ -196,10 +197,104 @@ export async function albumsDeWikipedia(voulu: string): Promise<(Trouvaille & { 
       an: /\b(19|20)\d\d\b/.exec(p.description!)?.[0] ?? "",
     }));
 }
+type AlbumTrouve = Trouvaille & { nom: string };
+/** Sans accent, sans ponctuation : ce que MusicBrainz sait lire dans une question. */
+const enMots = (texte: string) =>
+  texte
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+/** MusicBrainz n'accepte qu'une demande par seconde : chacune attend son tour. */
+const PAS_DE_MUSICBRAINZ = 1_100;
+let tour = Promise.resolve();
+function aSonTour<T>(demande: () => Promise<T>): Promise<T> {
+  const reponse = tour.then(demande);
+  tour = reponse.catch(() => {}).then(() => new Promise(fin => setTimeout(fin, PAS_DE_MUSICBRAINZ)));
+  return reponse;
+}
+
+async function albumsDeMusicBrainz(voulu: string): Promise<AlbumTrouve[]> {
+  type Groupe = {
+    id: string;
+    title: string;
+    score: number;
+    "first-release-date"?: string;
+    "secondary-types"?: string[];
+    "artist-credit"?: { name: string }[];
+    tags?: { name: string; count: number }[];
+  };
+  const mots = enMots(voulu);
+  if (!mots.length) return [];
+  const question = mots
+      // Le dernier mot n'est peut-être pas fini.
+      .map((mot, i) => (i == mots.length - 1 && mot.length > 1 ? `(${mot} OR ${mot}*)` : mot))
+      .map(mot => `(releasegroup:${mot} OR artist:${mot})`)
+      .join(" AND "),
+    interroger = () =>
+      aSonTour(() =>
+        demander<{ "release-groups"?: Groupe[] }>("https://musicbrainz.org/ws/2/release-group", {
+          ...{ fmt: "json", limit: "40", query: question + " AND (primarytype:album OR primarytype:ep)" },
+        }),
+      ),
+    // Elle répond souvent « occupée » ; la seconde demande passe en général.
+    lu = await interroger().catch(interroger);
+  const entier = mots.join(" "),
+    artisteDe = (g: Groupe) => g["artist-credit"]?.[0]?.name ?? "",
+    /** Le bon artiste ou le bon titre d'abord, puis les vrais albums avant les compilations et les concerts. */
+    poids = (g: Groupe) => {
+      const titre = enMots(g.title),
+        artiste = enMots(artisteDe(g)),
+        ensemble = [...titre, ...artiste];
+      return (
+        (artiste.join(" ") == entier ? 4 : 0) +
+        (titre.join(" ") == entier ? 4 : 0) +
+        (mots.every(m => ensemble.includes(m)) ? 3 : 0) +
+        (g["secondary-types"]?.length ? 0 : 2) +
+        (g.tags?.length ? 1 : 0)
+      );
+    };
+  return (lu?.["release-groups"] ?? [])
+    .sort((a, b) => poids(b) - poids(a) || b.score - a.score || (b.tags?.length ?? 0) - (a.tags?.length ?? 0))
+    .map(g => ({
+      nom: g.title.replaceAll("’", "'"),
+      img: `https://coverartarchive.org/release-group/${g.id}/front-250`,
+      genres: genresDe(g.tags ?? []),
+      par: [artisteDe(g)].filter(Boolean),
+      an: g["first-release-date"]?.slice(0, 4) ?? "",
+    }));
+}
+/** Trois genres au plus, d'après les étiquettes les plus souvent posées. */
+function genresDe(etiquettes: { name: string; count: number }[]) {
+  const genres = etiquettes
+    .toSorted((a, b) => b.count - a.count)
+    .map(({ name }) => GENRES_MUSIQUE.find(([, motif]) => motif.test(name.toLowerCase()))?.[0]);
+  return [...new Set(genres.filter(g => g != null))].slice(0, 3);
+}
+
+/**
+ * Les deux bases à la fois. MusicBrainz connaît presque tout, et les genres ; Wikipédia prend le relais quand elle ne
+ * répond pas, et donne une pochette dont on est sûr qu'elle existe.
+ */
+export async function chercherDesAlbums(voulu: string): Promise<AlbumTrouve[]> {
+  const [grande, petite] = await Promise.allSettled([albumsDeMusicBrainz(voulu), albumsDeWikipedia(voulu)]);
+  if (grande.status == "rejected" && petite.status == "rejected") throw petite.reason;
+  const premiers = grande.status == "fulfilled" ? grande.value : [],
+    seconds = petite.status == "fulfilled" ? petite.value : [],
+    pareil = (a: AlbumTrouve, b: AlbumTrouve) =>
+      enMots(a.nom).join() == enMots(b.nom).join() &&
+      (!a.par[0] || !b.par[0] || enMots(a.par[0]).join() == enMots(b.par[0]).join());
+  return [
+    ...premiers.map(a => ({ ...a, img: seconds.find(b => pareil(a, b))?.img || a.img })),
+    ...seconds.filter(b => !premiers.some(a => pareil(a, b))),
+  ];
+}
 async function chercherLAlbum({ title, par }: Oeuvre): Promise<Trouvaille> {
-  const albums = await albumsDeWikipedia([title, par].filter(Boolean).join(" ")),
-    trouve = albums.find(a => simplifier(a.nom).trim() == simplifier(title).trim()) ?? albums[0];
-  return trouve ?? RIEN;
+  const albums = await chercherDesAlbums([title, par].filter(Boolean).join(" ")),
+    memeTitre = albums.filter(a => enMots(a.nom).join() == enMots(title).join());
+  return memeTitre[0] ?? albums[0] ?? RIEN;
 }
 
 const WIKIPEDIA: Source = { chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }), pas: 1500 };

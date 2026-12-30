@@ -58,14 +58,14 @@ public class MainActivity extends Activity {
     /** La météo, et les affiches de films si la personne les a demandées. */
     private static final Set<String> REACHABLE = Set.of("api.open-meteo.com", "geocoding-api.open-meteo.com",
             "en.wikipedia.org", "upload.wikimedia.org", "api.themoviedb.org", "image.tmdb.org", "api.tvmaze.com",
-            "static.tvmaze.com", "openlibrary.org", "covers.openlibrary.org");
+            "static.tvmaze.com", "openlibrary.org", "covers.openlibrary.org", "musicbrainz.org", "coverartarchive.org");
     // Même si un texte piégé arrivait dans la page, elle ne pourrait parler qu'à ces adresses.
     private static final String CSP = "default-src 'none'; script-src 'self'; "
             + "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org "
-            // Open Library range ses couvertures chez Internet Archive.
-            + "https://image.tmdb.org https://static.tvmaze.com https://covers.openlibrary.org https://archive.org https://*.archive.org; "
+            // Open Library et MusicBrainz rangent leurs images chez Internet Archive.
+            + "https://image.tmdb.org https://static.tvmaze.com https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; "
             + "connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://en.wikipedia.org "
-            + "https://api.themoviedb.org https://api.tvmaze.com https://openlibrary.org; "
+            + "https://api.themoviedb.org https://api.tvmaze.com https://openlibrary.org https://musicbrainz.org; "
             + "base-uri 'none'; form-action 'none'";
     private static final int PICK_FILE = 1;
     private static final int ASK_CALENDAR = 2;

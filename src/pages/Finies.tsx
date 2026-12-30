@@ -266,7 +266,9 @@ export function Finies({
       <Etagere rangees={montrees} colonnes={vue.grille ? vue.colonnes : undefined} {...gestes} />
       {actives && (
         <small className="credits">
-          {tr("Images : TMDB, TVmaze, Open Library et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.")}
+          {tr(
+            "Images : TMDB, TVmaze, Open Library, MusicBrainz et Wikipédia. Cette app utilise TMDB sans être approuvée par TMDB.",
+          )}
         </small>
       )}
       {retenues.length > combien && (

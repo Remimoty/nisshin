@@ -1,4 +1,11 @@
-import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
 import type { Oeuvre } from "../outils/journal";
 import { langue, tr } from "../outils/langue";
@@ -84,16 +91,17 @@ export function Etagere({
 const APPUI_LONG = 480,
   TREMBLEMENT = 10;
 
-function Appui({
+/** Un bouton qui distingue le toucher de l'appui long. */
+export function Appui({
   classe,
   toucher,
   tenir,
   children,
-}: {
+  ...reste
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> & {
   classe?: string;
   toucher: () => void;
   tenir: () => void;
-  children: ReactNode;
 }) {
   const doigt = useRef<{ x: number; y: number; minuterie: ReturnType<typeof setTimeout> } | null>(null);
   const lacher = () => {
@@ -108,6 +116,7 @@ function Appui({
   return (
     <button
       type="button"
+      {...reste}
       className={classe}
       onClick={toucher}
       onPointerDown={(e: PointerEvent) => {

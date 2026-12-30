@@ -8,7 +8,13 @@ import { imageChezLesAutres, Patience, SOURCES, type Trouvaille } from "./source
 
 /** Adresse de l'affiche, ou "" quand personne ne l'a. */
 type Affiches = Record<string, string>;
-export type Details = Omit<Trouvaille, "img" | "an"> & { an?: string };
+export type Details = Omit<Trouvaille, "img" | "an"> & {
+  an?: string;
+  /** Cherché depuis que MusicBrainz donne les genres. */
+  v?: number;
+};
+
+const VERSION = 2;
 
 /** Ce qu'on n'avait pas trouvé a une nouvelle chance chaque semaine. */
 const SEMAINE = 7 * 86_400_000,
@@ -49,7 +55,7 @@ export function apprendre(oeuvre: Oeuvre, { img, genres, par, an }: Trouvaille) 
     cle = cleDe(oeuvre);
   affiches.changer({
     trouvees: img ? { ...trouvees, [cle]: img } : trouvees,
-    details: par.length ? { ...details, [cle]: { genres, par, an } } : details,
+    details: par.length ? { ...details, [cle]: { genres, par, an, v: VERSION } } : details,
   });
   retenir("affiches", JSON.stringify(affiches.lire().trouvees));
   retenir("details", JSON.stringify(affiches.lire().details));
@@ -59,7 +65,7 @@ export function apprendre(oeuvre: Oeuvre, { img, genres, par, an }: Trouvaille) 
 export const connue = (details: Record<string, Details>, oeuvre: Oeuvre) => {
   const d = details[cleDe(oeuvre)];
   // Les tout premiers détails gardés n'avaient pas l'année.
-  return !!d && (d.an != null || !!oeuvre.an);
+  return !!d && (d.an != null || !!oeuvre.an) && (oeuvre.type != "Album" || d.v == VERSION);
 };
 
 let attente: Oeuvre[] = [],
@@ -98,7 +104,7 @@ export async function chercherLesAffiches(oeuvres: Oeuvre[]) {
       details = { ...deja.details };
     for (const [cle, { img, ...reste }] of paquet) {
       trouvees[cle] ||= img;
-      details[cle] = reste;
+      details[cle] = { ...reste, v: VERSION };
     }
     paquet.clear();
     dernierPaquet = Date.now();
