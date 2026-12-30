@@ -1,4 +1,6 @@
 import { motion } from "motion/react";
+import { Embleme } from "../animations/logos/Embleme";
+import { useTemps } from "../animations/logos/temps";
 import { auCalme, quitterLaBienvenue } from "../animations/reglage";
 import { Bouton, teinte } from "../composants/Base";
 import { tr } from "../outils/langue";
@@ -19,24 +21,10 @@ const arrivee = (rang: number) => ({
 
 /** Toute première page, vue une seule fois. Rien n'est obligatoire : tout se retrouve dans les réglages. */
 export function Bienvenue() {
+  const t = useTemps(2.7);
   return (
     <main className="bienvenue">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <motion.circle
-          cx="16"
-          cy="16"
-          r="8"
-          initial={auCalme() ? false : { scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", stiffness: 120, damping: 12 }}
-        />
-        <motion.path
-          d="M25 7a13 13 0 1 0 4 10"
-          initial={auCalme() ? false : { pathLength: 0, pathSpacing: 2, opacity: 0 }}
-          animate={{ pathLength: 1, pathSpacing: 2, opacity: 1 }}
-          transition={{ duration: 0.9, delay: 0.15, ease: [0.4, 0, 0.2, 1], opacity: { duration: 0.01, delay: 0.15 } }}
-        />
-      </svg>
+      <Embleme t={auCalme() ? undefined : t} />
       <motion.header {...arrivee(0)}>
         <h1>{tr("Bienvenue sur Nisshin")}</h1>
         <p>
