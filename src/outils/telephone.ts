@@ -3,6 +3,8 @@ import { creerMagasin } from "./magasin";
 /** Ce que l'app Android met à disposition de la page (classe Telephone de MainActivity.java). */
 interface Telephone {
   barres(rouge: number, vert: number, bleu: number, clair: boolean): void;
+  /** Hauteur des barres du haut et du bas, que le fond de la page remplit : « 24,16 ». */
+  marges?(): string;
   agenda(): string;
   /** Les événements d'un jour « AAAA-MM-JJ ». */
   agendaDu?(jour: string): string;
@@ -38,6 +40,7 @@ interface AppelsDuTelephone {
   voix: (type: string, valeur: string | number | null) => void;
   copie: (type: string, texte: string | null) => void;
   verrou: (type: string) => void;
+  marges: (hauteurs: string) => void;
   mediaState: (joue: boolean) => void;
   revenir: () => void;
   ouvrirPage: (page: string) => void;
