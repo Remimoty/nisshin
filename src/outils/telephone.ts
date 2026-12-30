@@ -26,6 +26,8 @@ interface Telephone {
   rappels?(contenu: string): void;
   rappelsPermis?(): boolean;
   rappelsAutoriser?(): void;
+  /** Enregistre un fichier CSV là où la personne le choisit. */
+  exporter?(nom: string, contenu: string): void;
   widget?(contenu: string): void;
   /** Faux si l'écran d'accueil ne sait pas poser un widget sur demande. */
   widgetPoser?(grand: boolean): boolean;

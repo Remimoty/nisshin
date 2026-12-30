@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ANCIENS_EMOJIS, PICTOS } from "../donnees/pictos";
 import { Bouton } from "./Base";
 
@@ -16,6 +17,26 @@ export function Picto({ nom }: { nom: string }) {
     <svg className="picto" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: trace }} />
   );
 }
+
+/** Un bouton réduit à un petit dessin ; son nom reste lu par les lecteurs d'écran. */
+export const Dessin = ({
+  nom,
+  picto,
+  actif,
+  onClick,
+  children,
+}: {
+  nom: string;
+  picto: string;
+  actif?: boolean;
+  onClick: () => void;
+  children?: ReactNode;
+}) => (
+  <Bouton classe="dessin" actif={actif} aria-label={nom} title={nom} onClick={onClick}>
+    <Picto nom={picto} />
+    {children}
+  </Bouton>
+);
 
 export const ChoixDePicto = ({
   noms,

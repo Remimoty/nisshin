@@ -48,11 +48,14 @@ export function Fiche({
   oeuvre,
   place,
   options,
+  valeur = oeuvre.log[useNavigation().jour],
   children,
 }: {
   oeuvre: Oeuvre;
   place: number;
   options: string[];
+  /** Le choix allumé : celui du jour, sauf si on en donne un autre. */
+  valeur?: string;
   children?: ReactNode;
 }) {
   const { jour } = useNavigation(),
@@ -70,7 +73,7 @@ export function Fiche({
         </small>
         <Choix
           options={options.map(o => [o, mot(o)] as const)}
-          valeur={oeuvre.log[jour]}
+          valeur={valeur}
           choisir={choix => noter(place, jour, choix)}
         />
         {children}

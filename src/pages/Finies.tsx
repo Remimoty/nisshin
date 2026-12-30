@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
+import { Dessin } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { activerLesAffiches, chercherLesAffiches, connue, detailsDe, useAffiches } from "../outils/affiches";
 import type { Oeuvre } from "../outils/journal";
@@ -8,7 +9,7 @@ import { frEn, langue, tr } from "../outils/langue";
 import { retenir, seRappeler } from "../outils/memoire";
 import { simplifier } from "../outils/recit";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
-import { Bascule, Segment } from "./reglages/Menu";
+import { Bascule } from "./reglages/Menu";
 
 /* Ce qui est lu ou vu, ou ce qu'on veut lire ou voir, avec de quoi filtrer et trier. */
 
@@ -152,52 +153,40 @@ export function Finies({
 
   return (
     <div className="g panel" style={teinte("#8a6d4b", { marginTop: 12 })}>
-      <h3>
-        {tr(titre)} · {retenues.length < liste.length && retenues.length + "/"}
-        {liste.length}
-      </h3>
-      <Segment
-        options={[
-          ["liste", "Liste"],
-          ["grille", "Grille"],
-        ]}
-        valeur={vue.grille ? "grille" : "liste"}
-        choisir={v => changer({ grille: v == "grille" })}
-      />
-      <Bascule
-        nom="Afficher les affiches"
-        aide={
-          actives
-            ? undefined
-            : "Et de quoi filtrer par genre ou par nom. Les titres sont envoyés à des bibliothèques publiques, rien d'autre."
-        }
-        actif={actives}
-        basculer={activerLesAffiches}
-      />
+      <div className="entete-de-liste">
+        <h3>
+          {tr(titre)} · {retenues.length < liste.length && retenues.length + "/"}
+          {liste.length}
+        </h3>
+        <Dessin
+          nom={tr(vue.grille ? "Voir en liste" : "Voir en grille")}
+          picto={vue.grille ? "rangs" : "grille"}
+          onClick={() => changer({ grille: !vue.grille })}
+        />
+        <Dessin nom={tr("Filtrer et trier")} picto="filtres" actif={reglages} onClick={() => setReglages(!reglages)}>
+          {enPlace > 0 && <i>{enPlace}</i>}
+        </Dessin>
+      </div>
       {enTravaux && <Travaux fait={liste.length - aTrouver} total={liste.length} pause={etat == "pause"} />}
       {actives && etat == "horsLigne" && (
         <small role="status">{tr("Pas de réseau : les affiches viendront plus tard.")}</small>
       )}
-      <Bouton classe="btn wide" style={{ marginTop: 10 }} actif={reglages} onClick={() => setReglages(!reglages)}>
-        {tr("Filtrer et trier")}
-        {enPlace > 0 && " · " + enPlace}
-      </Bouton>
       {reglages && (
         <div className="filtres">
           <span className="lab">{tr("Trier par")}</span>
-          <Choix
-            options={tris.map(({ cle, nom }) => [cle, tr(nom)] as const)}
-            valeur={tri.cle}
-            choisir={tri => changer({ tri, inverse: false })}
-          />
-          <Segment
-            options={[
-              ["", tri.sens[0]],
-              ["inverse", tri.sens[1]],
-            ]}
-            valeur={vue.inverse ? "inverse" : ""}
-            choisir={sens => changer({ inverse: !!sens })}
-          />
+          <div className="tri">
+            <Choix
+              options={tris.map(({ cle, nom }) => [cle, tr(nom)] as const)}
+              valeur={tri.cle}
+              choisir={tri => changer({ tri, inverse: false })}
+            />
+            <Dessin
+              nom={tr(tri.sens[+vue.inverse])}
+              // « De A à Z » part du plus petit ; les autres tris, du plus grand.
+              picto={vue.inverse == (tri.cle == "titre") ? "descend" : "monte"}
+              onClick={() => changer({ inverse: !vue.inverse })}
+            />
+          </div>
           {!aVoir && (
             <>
               <span className="lab">{tr("Note")}</span>
@@ -260,6 +249,16 @@ export function Finies({
               />
             </>
           )}
+          <Bascule
+            nom="Afficher les affiches"
+            aide={
+              actives
+                ? undefined
+                : "Et de quoi filtrer par genre ou par nom. Les titres sont envoyés à des bibliothèques publiques, rien d'autre."
+            }
+            actif={actives}
+            basculer={activerLesAffiches}
+          />
         </div>
       )}
       {!retenues.length && <p>{tr("Rien avec ces filtres.")}</p>}

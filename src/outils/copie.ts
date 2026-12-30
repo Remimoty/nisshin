@@ -1,4 +1,5 @@
 import { creerMagasin } from "./magasin";
+import { donnerUnFichier } from "./fichiers";
 import { oublier, retenir, seRappeler } from "./memoire";
 import { FICTIF, journal, quandEnregistre, remplacer, type Journal } from "./journal";
 import { lireSauvegarde } from "./nettoyage";
@@ -126,16 +127,8 @@ export function deconnecterDrive() {
 
 /** Sans l'app Android, la copie est un fichier à garder soi-même : feuille de partage, sinon téléchargement. */
 export async function enregistrerUnFichier() {
-  const fichier = new File([texteDeLaCopie()], "nisshin-sauvegarde.json", { type: "application/json" });
   try {
-    if (navigator.canShare?.({ files: [fichier] })) await navigator.share({ files: [fichier] });
-    else {
-      const lien = document.createElement("a");
-      lien.href = URL.createObjectURL(fichier);
-      lien.download = fichier.name;
-      lien.click();
-      setTimeout(() => URL.revokeObjectURL(lien.href), 60_000);
-    }
+    await donnerUnFichier("nisshin-sauvegarde.json", texteDeLaCopie(), "application/json");
     repondre("ecrit");
   } catch (erreur) {
     // Feuille de partage refermée sans choisir : ce n'est pas une erreur.

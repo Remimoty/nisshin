@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
     private static final int NEW_COPY = 4;
     private static final int OLD_COPY = 5;
     private static final int ASK_REMIND = 6;
+    private static final int EXPORT = 7;
 
     private WebView web;
     private AudioManager audio;
@@ -78,6 +79,8 @@ public class MainActivity extends Activity {
     private long askedAt;
     private Dictee dictee;
     private Copie copie;
+    /** Le fichier à écrire dès que la personne aura choisi où. */
+    private String toExport;
     private Verrou verrou;
     private String dicteeLang;
     /** Page demandée par le widget, à ouvrir dès que l'app est prête. */
@@ -304,6 +307,22 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Un fichier CSV à emporter dans une autre appli, rangé là où la personne le choisit. */
+        @JavascriptInterface
+        public void exporter(String name, String content) {
+            runOnUiThread(() -> {
+                toExport = content;
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("text/csv")
+                            .putExtra(Intent.EXTRA_TITLE, name), EXPORT);
+                } catch (ActivityNotFoundException e) {
+                    toExport = null;
+                }
+            });
+        }
+
         @JavascriptInterface
         public void copieAdopter() {
             copie.adopt();
@@ -450,9 +469,26 @@ public class MainActivity extends Activity {
         if (uri != null && !"content".equals(uri.getScheme())) uri = null;
         if (uri != null && request == NEW_COPY) copie.create(uri);
         if (uri != null && request == OLD_COPY) copie.read(uri);
+        if (request == EXPORT) export(uri);
         if (request != PICK_FILE || fileCallback == null) return;
         fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
         fileCallback = null;
+    }
+
+    private void export(Uri uri) {
+        String content = toExport;
+        toExport = null;
+        if (uri == null || content == null) return;
+        new Thread(() -> {
+            boolean done = true;
+            try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException | RuntimeException e) {
+                done = false;
+            }
+            int said = done ? R.string.fichier_range : R.string.fichier_rate;
+            runOnUiThread(() -> Toast.makeText(this, said, Toast.LENGTH_LONG).show());
+        }).start();
     }
 
     private void openOutside(Uri url) {

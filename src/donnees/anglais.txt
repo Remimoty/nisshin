@@ -726,8 +726,6 @@ Moins de 3|Under 3
 Sans note|Unrated
 Ajout|Added
 Année|Year
-Liste|List
-Grille|Grid
 Trier par|Sort by
 Affiches par ligne|Posters per row
 Afficher les affiches|Show posters
@@ -959,3 +957,12 @@ Ici, tu parles de tes proches. Avec le verrou, l'app et le Cercle s'ouvrent avec
 Activer le verrou|Turn on the lock
 Continuer sans verrou|Continue without a lock
 Tu pourras changer d'avis dans Réglages, Données, Protection.|You can change your mind in Settings, Data, Protection.
+Mon top 5|My top 5
+Dans mon top 5|In my top 5
+Pour y mettre un titre : reste appuyé dessus, ou ouvre sa fiche, puis choisis sa place.|To add a title: press and hold it, or open its page, then pick its place.
+rien ici pour l'instant. Ajoute un titre juste au-dessus.|nothing here yet. Add a title just above.
+Voir en liste|View as list
+Voir en grille|View as grid
+Renvoyer vers Letterboxd|Send back to Letterboxd
+Deux fichiers : tes films vus avec leurs notes, et ceux à voir. Donne-les ensuite à Letterboxd sur sa page d'import, et vérifie sa liste avant de valider.|Two files: your watched films with their ratings, and the ones to watch. Then give them to Letterboxd on its import page, and check its list before confirming.
+Page d'import|Import page

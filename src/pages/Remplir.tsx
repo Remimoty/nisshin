@@ -3,7 +3,9 @@ import { Bouton, LienExterne, Message } from "../composants/Base";
 import { FILMS } from "../donnees/films";
 import { LIVRES } from "../donnees/livres";
 import { SERIES } from "../donnees/series";
+import { detailsDe, useAffiches } from "../outils/affiches";
 import { lireCsv } from "../outils/csv";
+import { donnerUnFichier } from "../outils/fichiers";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { anglais, frEn, tr } from "../outils/langue";
 import { sortirDuZip } from "../outils/zip";
@@ -114,6 +116,54 @@ async function lireLExport(fichier: File) {
   return oeuvres && { vues: oeuvres, envies: (envies && lire(envies)) || [] };
 }
 
+/** Letterboxd ne connaît que le nom d'origine ; nos listes, elles, sont en français. */
+const nomDOrigine = ({ type, title }: Oeuvre) =>
+  (type == "Film" && FILMS.find(f => f.titre == title)?.anglais) || title;
+
+/** Les films au format que Letterboxd sait relire (letterboxd.com/about/importing-data). */
+function pourLetterboxd(films: Oeuvre[], details: Parameters<typeof detailsDe>[0]) {
+  const champ = (texte: string) => (/[",\n]/.test(texte) ? `"${texte.replaceAll('"', '""')}"` : texte);
+  return [
+    "Title,Year,Rating",
+    ...films.map(o =>
+      [nomDOrigine(o), o.an ?? detailsDe(details, o)?.an ?? "", String(o.note ?? "")].map(champ).join(),
+    ),
+  ].join("\n");
+}
+
+/** Repartir vers Letterboxd avec ce qui a été ajouté ou noté ici. */
+function Exporter() {
+  const { lib = [] } = useJournal(),
+    { details } = useAffiches(),
+    films = lib.filter(o => o.type == "Film"),
+    donner = (nom: string, liste: Oeuvre[]) =>
+      // Feuille de partage refermée sans choisir : rien à dire.
+      void donnerUnFichier(nom, pourLetterboxd(liste, details), "text/csv").catch(() => {}),
+    vus = films.filter(o => o.status != A_VOIR),
+    envies = films.filter(o => o.status == A_VOIR);
+  return (
+    <>
+      <h3 style={{ marginTop: 22 }}>{tr("Renvoyer vers Letterboxd")}</h3>
+      <p>
+        {tr(
+          "Deux fichiers : tes films vus avec leurs notes, et ceux à voir. Donne-les ensuite à Letterboxd sur sa page d'import, et vérifie sa liste avant de valider.",
+        )}
+      </p>
+      <div className="chips">
+        <Bouton onClick={() => donner("letterboxd-vus.csv", vus)}>
+          {tr("Vus")} · {vus.length}
+        </Bouton>
+        <Bouton onClick={() => donner("letterboxd-a-voir.csv", envies)}>
+          {tr("À voir")} · {envies.length}
+        </Bouton>
+        <LienExterne className="btn" vers="https://letterboxd.com/import/">
+          {tr("Page d'import")}
+        </LienExterne>
+      </div>
+    </>
+  );
+}
+
 export function Importer({ type }: { type: string }) {
   const [message, setMessage] = useState(""),
     { nom, appli, page, etapes } = EXPORTS[type];
@@ -129,7 +179,10 @@ export function Importer({ type }: { type: string }) {
       enviesAjoutees = 0;
     modifier(j => {
       const lib = (j.lib ??= []),
-        connus = new Map(lib.filter(o => o.type == type).map(o => [o.title + "|" + (o.an ?? ""), o]));
+        connus = new Map(
+          // Un film coché sous son nom français est le même que celui de l'export, sous son nom d'origine.
+          lib.filter(o => o.type == type).flatMap(o => [o.title, nomDOrigine(o)].map(t => [t + "|" + (o.an ?? ""), o])),
+        );
       for (const { title, an, note } of lues.vues) {
         // Déjà là, peut-être ajouté à la main sans son année : on complète.
         const connu = connus.get(title + "|" + (an ?? "")) ?? connus.get(title + "|");
@@ -173,6 +226,7 @@ export function Importer({ type }: { type: string }) {
         )}
       </div>
       <Message>{message}</Message>
+      {type == "Film" && <Exporter />}
     </>
   );
 }

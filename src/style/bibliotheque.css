@@ -1,0 +1,117 @@
+/* La barre du haut de la bibliothèque : chercher, puis ses trois petits dessins. */
+.outils {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  margin-top: 10px;
+}
+.outils input {
+  flex: 1;
+  min-width: 0;
+  margin-right: 4px;
+}
+.dessin {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--soft);
+}
+.dessin svg {
+  width: 24px;
+  height: 24px;
+}
+.dessin.on {
+  background: color-mix(in srgb, var(--c) 42%, var(--bg));
+  color: var(--ink);
+}
+.dessin i {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  border-radius: 8px;
+  background: var(--sun);
+  color: #fff;
+  font: 11px/16px sans-serif;
+}
+.entete-de-liste,
+.tri {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.entete-de-liste h3,
+.tri .chips {
+  flex: 1;
+  margin: 0;
+}
+.filtres .recherche {
+  margin-bottom: 10px;
+}
+.rangs {
+  margin: 14px 0;
+}
+.rangs .lab {
+  display: block;
+  margin-bottom: 6px;
+}
+p.vide {
+  margin-top: 18px;
+  color: var(--soft);
+  text-align: center;
+}
+
+/* Le top 5 : trois marches, puis les deux suivants. */
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 14px;
+}
+.marche {
+  flex: 0 1 30%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.suite .marche {
+  flex-basis: 22%;
+}
+.marche .vide {
+  border: 1.5px dashed var(--edge);
+  background: none;
+}
+.marche b {
+  display: block;
+  margin-top: 6px;
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--c) 45%, var(--bg));
+}
+.m1 b {
+  padding: 14px 0 34px;
+  font-size: calc(24px * var(--fs, 1));
+}
+.m2 b {
+  padding: 8px 0 20px;
+}
+.m3 b {
+  padding: 4px 0 10px;
+}
+.marche small {
+  display: block;
+  height: 2.6em;
+  margin-top: 4px;
+  overflow: hidden;
+  line-height: 1.3;
+}
