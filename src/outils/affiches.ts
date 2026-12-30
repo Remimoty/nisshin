@@ -43,6 +43,18 @@ export function detailsDe(details: Record<string, Details>, oeuvre: Oeuvre): Det
   return oeuvre.par ? { ...(lus ?? { genres: [] }), par: [oeuvre.par] } : lus;
 }
 
+/** Ce que la recherche en ligne vient de montrer : inutile de le redemander. Il manque encore qui a fait un film. */
+export function apprendre(oeuvre: Oeuvre, { img, genres, par, an }: Trouvaille) {
+  const { trouvees, details } = affiches.lire(),
+    cle = cleDe(oeuvre);
+  affiches.changer({
+    trouvees: img ? { ...trouvees, [cle]: img } : trouvees,
+    details: par.length ? { ...details, [cle]: { genres, par, an } } : details,
+  });
+  retenir("affiches", JSON.stringify(affiches.lire().trouvees));
+  retenir("details", JSON.stringify(affiches.lire().details));
+}
+
 /** Rien à chercher : la bibliothèque sait déjà tout de cette œuvre, ou a déjà dit qu'elle ne la connaît pas. */
 export const connue = (details: Record<string, Details>, oeuvre: Oeuvre) => {
   const d = details[cleDe(oeuvre)];

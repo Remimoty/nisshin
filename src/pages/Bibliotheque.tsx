@@ -11,8 +11,9 @@ import { useGarde } from "../outils/magasin";
 import { retenir, seRappeler } from "../outils/memoire";
 import { BIBLIOTHEQUE, useNavigation } from "../outils/navigation";
 import { simplifier } from "../outils/recit";
+import { EnLigne } from "./EnLigne";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
-import { aFaire, Fiche, Note, noter } from "./Fiches";
+import { aFaire, FAITE, Fiche, Note, noter } from "./Fiches";
 import { Finies } from "./Finies";
 import { Galerie, TableauOuvert } from "./Galerie";
 import { HallOfFame } from "./HallOfFame";
@@ -31,7 +32,6 @@ const COULEUR = "#8a6d4b",
 
 /** Ce qui est fait, et ce qui attend, avec le mot qui convient à chaque rayon. */
 const FAITES: Record<string, string> = { Livre: "Lus", Film: "Vus", Série: "Vues", Album: "Écoutés" };
-const FAITE: Record<string, string> = { Livre: "Lu", Film: "Vu", Série: "Vue", Album: "Écouté" };
 
 /** Ce qui se finit en une fois : jamais « en cours ». */
 const DUNE_TRAITE = ["Film", "Album"];
@@ -230,6 +230,7 @@ export function Bibliotheque() {
             </p>
           )}
           {voulu && <Trouvees lib={lib} voulu={voulu} {...gestes} />}
+          {voulu && <EnLigne key={type} type={type} nom={TYPES.find(([t]) => t == type)![1]} voulu={voulu} />}
           {!voulu && rangees.length > 0 && (
             <Finies
               key={type + rayon}

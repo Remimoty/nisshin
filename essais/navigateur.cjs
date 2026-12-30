@@ -510,7 +510,7 @@ function faireUnZip(fichiers) {
         .split("\n")
         .sort()
         .join("\n"),
-      '"Le Bon, la Brute",1966,\nDune,2021,4.5\nTitle,Year,Rating',
+      ',"Le Bon, la Brute",1966,\n,Dune,2021,4.5\ntmdbID,Title,Year,Rating',
     );
     await page.click('text="Valider"');
     // La recherche passe par tous les rayons, et trouve aussi une année.
@@ -613,8 +613,11 @@ function faireUnZip(fichiers) {
       }),
     );
     await page.click('text="Albums"');
-    await page.fill('[aria-label="Chercher ou ajouter"]', "Rust in Peace");
-    await page.click('text="Ajouter"');
+    // Choisi dans ce que la recherche en ligne propose ; ce qui est déjà là ne se propose plus.
+    await page.fill('[aria-label="Chercher ou ajouter"]', "rust in pea");
+    await page.click('[aria-label="Écouté : Rust in Peace"]');
+    await page.locator('.proposition small:text-is("Écouté")').waitFor();
+    await page.fill('[aria-label="Chercher ou ajouter"]', "");
     await page.locator('.grille.carree button:has-text("Megadeth · 1990")').waitFor();
     // La galerie : l'œuvre du jour y est accrochée, et Retour referme le tableau avant la page.
     await page.click('text="Art"');

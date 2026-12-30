@@ -1080,3 +1080,9 @@ Néoclassicisme|Neoclassicism
 Art naïf|Naïve art
 Symbolisme|Symbolism
 Hors de Drive|Not on Drive
+À ajouter|To add
+Chercher dans de grandes bibliothèques en ligne ? Seul ce que tu tapes ici leur est envoyé.|Search large online libraries? Only what you type here is sent to them.
+Chercher en ligne|Search online
+Je cherche…|Searching…
+La recherche en ligne ne répond pas. « Ajouter » marche toujours.|The online search is not answering. “Add” still works.
+Rien trouvé en ligne. « Ajouter » marche toujours.|Nothing found online. “Add” still works.
