@@ -79,13 +79,21 @@ function faireUnZip(fichiers) {
   return Buffer.concat([...corps, ...table, fin]);
 }
 
+const PHRASE_DITE = () => {
+  const d = new Date(),
+    jour = new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  localStorage["nisshin2.phrases"] ??= JSON.stringify([[jour, "7"]]);
+};
+
 (async () => {
   const navigateur = await playwright[MOTEUR].launch(),
     { defaultBrowserType, ...iphone } = playwright.devices["iPhone 14"],
     erreurs = [];
-  async function ouvrir(options, depart, avant) {
+  /** phrase : la laisser s'écrire. Sinon elle est notée comme déjà dite, pour ne pas attendre cinq secondes à chaque essai. */
+  async function ouvrir({ phrase, ...options }, depart, avant) {
     const contexte = await navigateur.newContext({ ...iphone, acceptDownloads: true, ...options }),
       page = await contexte.newPage();
+    if (!phrase) await page.addInitScript(PHRASE_DITE);
     page.setDefaultTimeout(20_000);
     page.on("pageerror", e => erreurs.push(e.message));
     page.on("console", m => m.type() == "error" && erreurs.push(m.text()));
@@ -243,9 +251,16 @@ function faireUnZip(fichiers) {
           await verifier("tuile " + i);
           await page.click("#back");
         }
-        for (let i = 1; i < 5; i++) {
+        for (let i = 1; i < 6; i++) {
           await page.locator("nav button").nth(i).click();
           await verifier("menu " + i);
+        }
+        // Les six parties du Planner.
+        for (let i = 0; i < 6; i++) {
+          await page.click('nav [aria-label="Planner"]');
+          await page.locator(".planner .tile").nth(i).click();
+          await page.locator("main > .planner:not(.grid)").waitFor();
+          await verifier("planner " + i);
         }
         if (skin == "papier" || skin == "deco") await page.screenshot({ path: `${CAPTURES}/${skin}${pal}.png` });
         if (!skin && !pal)
@@ -1112,11 +1127,14 @@ function faireUnZip(fichiers) {
     await page.click(".start");
     const pastille = page.locator(".pastille-de-decouverte");
     await page.click('.rond-habitude[aria-label="Lire"]');
-    assert.equal(await pastille.count(), 0);
+    // L'ampoule est déjà là pour la phrase du matin, mais sans son point.
+    assert.equal(await pastille.locator(".pastille").count(), 0);
     await page.click('.rond-habitude[aria-label="Guitare"]');
     await pastille.locator(".pastille").waitFor();
     await pastille.click();
     await volet.locator('text="Ta découverte du jour"').waitFor();
+    // La première se gratte ; au clavier, un appui suffit.
+    await volet.locator("canvas").press("Enter");
     await geste();
     await volet.waitFor({ state: "detached" });
     assert.deepEqual([await pastille.count(), await pastille.locator(".pastille").count()], [1, 0]);
@@ -1237,6 +1255,249 @@ function faireUnZip(fichiers) {
     await page.locator('text="Bienvenue sur Nisshin"').waitFor();
     j = await page.evaluate(() => JSON.parse(localStorage["nisshin2.journal"] ?? '{"d":{}}'));
     assert.deepEqual([j.d, j.name || "", j.mode], [{}, "", undefined]);
+    await page.context().close();
+  }
+
+  /** La phrase du matin, la découverte à retourner ou à gratter, et l'onglet Planner avec son interrupteur. */
+  async function planner() {
+    const jour = "2027-01-03";
+    const depart = {
+      ...journal,
+      hab: [{ id: "a", nom: "Lire", ico: "lecture", fois: 5 }],
+      hd: { "2027-01-02": { a: 1 }, [jour]: { a: 1 } },
+      dec: { "2027-01-01": "2", "2027-01-02": "3", [jour]: "1" },
+    };
+    const page = await ouvrir({ phrase: true, timezoneId: "Europe/Paris", serviceWorkers: "block" }, depart);
+    const rouvrir = async () => {
+      await page.reload();
+      await page.click("text=Juste essayer");
+    };
+    const horloge = async quand => {
+      await page.clock.setFixedTime(new Date(quand + "T09:00:00+01:00"));
+      await rouvrir();
+    };
+    const geste = () => page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    const plan = async () => (await garde(page)).plan ?? {};
+    const partie = async nom => {
+      await page.click('nav [aria-label="Planner"]');
+      await page.click(`.planner .tile:has-text("${nom}")`);
+      await page.locator(`h1:text-is("${nom}")`).waitFor();
+    };
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await horloge(jour);
+
+    // L'adage s'écrit, l'app attend derrière, puis il s'en va seul. Une seule fois par jour.
+    await page.click(".start");
+    await page.locator(".phrase .pinceau").nth(1).waitFor();
+    assert.equal(await page.evaluate(() => document.getElementById("racine").inert), true);
+    const dit = await page.locator(".phrase b").innerText();
+    await page.locator(".phrase").waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => document.getElementById("racine").inert), false);
+    await rouvrir();
+    await page.click(".start");
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator(".phrase").count(), 0);
+    // Relu sous l'ampoule, réécrit sur demande, et Retour le passe sans quitter la page.
+    await page.click(".pastille-de-decouverte");
+    assert.equal(await page.locator(".phrase-relue p").innerText(), dit);
+    await page.click("text=La revoir s'écrire");
+    await page.locator(".phrase").waitFor();
+    await geste();
+    await page.locator(".phrase").waitFor({ state: "detached" });
+    await page.locator(".tile").first().waitFor();
+
+    // Une carte ordinaire se retourne ; le point rouge ne part qu'alors, et la fois d'après le texte est là.
+    await page.locator(".pastille-de-decouverte .pastille").waitFor();
+    await page.click(".pastille-de-decouverte");
+    await page.click("button.carte-du-jour");
+    await page.locator("button.carte-du-jour.retournee").waitFor();
+    await geste();
+    assert.equal(await page.locator(".pastille-de-decouverte .pastille").count(), 0);
+    await page.click(".pastille-de-decouverte");
+    await page.locator(".decouverte-connue").waitFor();
+    await geste();
+
+    // Un objectif, ses étapes, et trois au plus.
+    await partie("Objectifs");
+    await page.click('text="Un nouvel objectif"');
+    const fiche = page.locator('[role="dialog"]');
+    await fiche.locator("input").first().fill("Finir mon solo");
+    await fiche.locator("textarea").fill("Le début\n\nLa fin");
+    await fiche.locator('text="Enregistrer"').click();
+    await page.click(".objectif");
+    await page.click('.etape:has-text("Le début")');
+    await page.fill('[aria-label="Une étape de plus"]', "Le jouer");
+    await page.click('text="Ajouter"');
+    // Corriger garde ce qui était coché.
+    await page.click('text="Modifier"');
+    await fiche.locator("textarea").fill("Le début\nLe pont\nLa fin");
+    await fiche.locator('text="Enregistrer"').click();
+    assert.deepEqual((await plan()).obj[0].etapes, [{ x: "Le début", ok: true }, { x: "Le pont" }, { x: "La fin" }]);
+    await geste();
+    for (const nom of ["Deux", "Trois"]) {
+      await page.click('text="Un nouvel objectif"');
+      await fiche.locator("input").first().fill(nom);
+      await fiche.locator('text="Enregistrer"').click();
+    }
+    await page.locator("text=Trois au plus").waitFor();
+    await page.locator(".objectif").last().click();
+    await page.click('text="Mettre en pause"');
+    assert.equal(await page.locator(".objectif").count(), 2);
+    await geste();
+    await page.locator(".planner .tile").first().waitFor();
+
+    // La roue : notée au début, fermée au milieu, rouverte le 28, puis comparée.
+    await partie("Roue de la vie");
+    await page.locator('[aria-label="Amour"]').fill("3");
+    await page.click("text=Garder, et fermer jusqu'au 28");
+    await page.locator(".fermee").waitFor();
+    await horloge("2027-01-15");
+    await page.click(".start");
+    await page.click(".phrase");
+    await partie("Roue de la vie");
+    assert.equal(await page.locator('input[type="range"]').count(), 0);
+    await horloge("2027-01-28");
+    await page.click(".start");
+    await page.click(".phrase");
+    await partie("Roue de la vie");
+    await page.locator('[aria-label="Amour"]').fill("6");
+    await page.click('text="Voir ce qui a bougé"');
+    assert.match(await page.locator(".lignes > div").first().innerText(), /Amour\s+3 → 6\s+\+3/);
+    assert.deepEqual((await plan()).roue["2027-01"].a, [5, 5, 5, 5, 3, 5, 5, 5]);
+
+    // La carte : toucher un pays, le chercher, agrandir sans sortir des bords.
+    await partie("Carte du monde");
+    await page.locator('path[data-pays="076"]').click();
+    assert.equal((await plan()).pays["076"], "r");
+    await page.fill('[aria-label="Chercher un pays"]', "norv");
+    for (let i = 0; i < 2; i++) await page.locator('.monde + .panel .chip:text-is("Norvège")').first().click();
+    assert.equal((await plan()).pays["578"], "v");
+    for (let i = 0; i < 3; i++) await page.click('[aria-label="Agrandir"]');
+    const cadre = await page.locator(".cadre-du-monde").boundingBox(),
+      france = await page.locator('path[data-pays="250"]').boundingBox();
+    assert(france.x + france.width > cadre.x && france.x < cadre.x + cadre.width, "L'Europe n'est pas dans le cadre");
+    for (let i = 0; i < 4; i++) {
+      await page.mouse.move(cadre.x + 20, cadre.y + 20);
+      await page.mouse.down();
+      await page.mouse.move(cadre.x + 250, cadre.y + 150, { steps: 4 });
+      await page.mouse.up();
+    }
+    // Glisser déplace la carte, et n'a coché aucun pays.
+    assert.deepEqual((await plan()).pays, { "076": "r", 578: "v" });
+
+    // Mon affirmation peut prendre la place de l'adage.
+    await partie("Mes affirmations");
+    await page.fill('[aria-label="Une nouvelle affirmation"]', "J'apprends à finir");
+    await page.click('text="Ajouter"');
+    await page.click('text="Mon affirmation"');
+    await horloge("2027-01-29");
+    await page.click(".start");
+    assert.equal(await page.locator(".phrase b").innerText(), "J'apprends à finir");
+    await geste();
+    await page.locator(".phrase").waitFor({ state: "detached" });
+
+    // Le ciel : des valeurs connues, à l'heure d'été de l'époque.
+    await partie("Ciel et nombres");
+    await page.fill('input[type="date"]', "1995-05-28");
+    assert.match(await page.locator(".cartes-du-ciel").innerText(), /Ascendant\s+\?/);
+    await page.fill('input[type="time"]', "15:30");
+    await page.click('text="Montpellier"');
+    const ciel = await page.locator(".cartes-du-ciel").innerText();
+    for (const attendu of [/Mon signe\s+Gémeaux/, /lunaire\s+Taureau/, /Ascendant\s+Balance/, /Sanglier/, /vie\s+3/])
+      assert.match(ciel, attendu);
+
+    // Le budget : à la main, puis un relevé de banque à l'ancienne, sans compter deux fois.
+    await partie("Budget");
+    await page.locator('[aria-label="Montant par mois"]').first().fill("300");
+    await page.locator('[aria-label="Montant par mois"]').nth(1).fill("100,50");
+    await page.click('text="Enregistrer"');
+    await page.click('text="Noter une dépense"');
+    await fiche.locator("input").first().fill("12,40");
+    await fiche.locator('text="Noter"').click();
+    await page.locator("text=/388,10.€/").waitFor();
+    const releve = [
+      "Compte courant;n° 123",
+      "",
+      "Date opération;Libellé;Débit;Crédit",
+      "28/01/2027;CB CARREFOUR;-12,40;",
+      '27/01/2027;"CB MARCHÉ; HALLES";1 022,10;',
+      "26/01/2027;CB BRASSERIE;31;",
+      "25/01/2027;VIREMENT;;1500,00",
+    ].join("\r\n");
+    await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
+      name: "releve.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(releve, "latin1"),
+    });
+    await page.locator("text=1 ligne déjà dans ton budget").waitFor();
+    assert.deepEqual(await page.locator(".lignes .chip.on").allInnerTexts(), ["Courses", "Sorties"]);
+    await page.click('text="Ajouter à mon budget"');
+    const { ops } = await plan();
+    assert.deepEqual(
+      ops.map(o => [o.j, o.x, o.n, o.c]),
+      [
+        ["2027-01-29", "Courses", 12.4, "Courses"],
+        ["2027-01-27", "CB MARCHÉ; HALLES", 1022.1, "Courses"],
+        ["2027-01-26", "CB BRASSERIE", 31, "Sorties"],
+      ],
+    );
+    await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
+      name: "non.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("coucou"),
+    });
+    await page.locator("text=Je ne reconnais pas ce fichier").waitFor();
+
+    // Une copie rendue garde tout le Planner.
+    const complet = await garde(page);
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Données")');
+    if (!(await page.locator('text="J\'ai déjà une sauvegarde"').isVisible()))
+      await page.locator("summary").first().click();
+    const [choix] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      page.click('text="J\'ai déjà une sauvegarde"'),
+    ]);
+    await choix.setFiles({
+      name: "copie.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ ...complet, plan: { ...complet.plan, pirate: 1, sans: [3] } })),
+    });
+    await page.click("text=Remplacer par");
+    await page.waitForFunction(() => JSON.parse(localStorage["nisshin2.journal"]).plan?.sans?.length === 0);
+    assert.deepEqual((await garde(page)).plan, { ...complet.plan, sans: [] });
+
+    // Un seul bouton coupe l'onglet ; l'adage, lui, revient à la place de l'affirmation, et rien n'est perdu.
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Contenu")');
+    await page.click('[role="switch"]:has-text("Afficher le Planner")');
+    assert.equal(await page.locator("nav button").count(), 5);
+    assert.deepEqual((await garde(page)).plan, { ...complet.plan, sans: [] });
+    await horloge("2027-01-30");
+    await page.click(".start");
+    await page.locator(".phrase .pinceau").first().waitFor();
+    await page.click(".phrase");
+
+    // La toute première découverte se gratte.
+    await page.evaluate(() => {
+      const j = JSON.parse(localStorage["nisshin2.journal"]);
+      j.dec = { "2027-01-31": "4" };
+      localStorage["nisshin2.journal"] = JSON.stringify(j);
+    });
+    await horloge("2027-01-31");
+    await page.click(".start");
+    await page.click(".phrase");
+    await page.click(".pastille-de-decouverte");
+    const feuille = await page.locator(".carte-du-jour canvas").boundingBox();
+    await page.mouse.move(feuille.x + 5, feuille.y + 5);
+    await page.mouse.down();
+    for (let y = 10; y < feuille.height; y += 28) {
+      await page.mouse.move(feuille.x + 5, feuille.y + y, { steps: 2 });
+      await page.mouse.move(feuille.x + feuille.width - 5, feuille.y + y, { steps: 4 });
+    }
+    assert.equal(await page.locator("canvas.grattee").count(), 0);
+    await page.mouse.up();
+    await page.locator("canvas.grattee").waitFor({ state: "attached" });
     await page.context().close();
   }
 
@@ -1639,10 +1900,10 @@ function faireUnZip(fichiers) {
     // Essentiel : trois tuiles, des pages en moins, et rien de perdu.
     await allerA("Contenu", page);
     await page.click(".formules >> text=Essentiel");
-    assert.equal(await page.locator("nav button").count(), 2);
+    assert.equal(await page.locator("nav button").count(), 3);
     // Puis à la carte : le Cercle revient.
     await page.click('.bascule:has-text("Cercle")');
-    assert.equal(await page.locator("nav button").count(), 3);
+    assert.equal(await page.locator("nav button").count(), 4);
     await page.click("nav button >> nth=0");
     assert.equal(await page.locator(".tile").count(), 3);
     await page.click('.tile:has-text("Mental")');
@@ -1835,7 +2096,21 @@ function faireUnZip(fichiers) {
   }
 
   const SEULS = {
-    ...{ cercle, empreinte, bibliotheque, carnet, travail, sante, projets, ia, monNisshin, sons, usage, cadres },
+    ...{
+      cercle,
+      empreinte,
+      bibliotheque,
+      carnet,
+      travail,
+      sante,
+      projets,
+      planner,
+      ia,
+      monNisshin,
+      sons,
+      usage,
+      cadres,
+    },
     versions1: async () => {
       await reprendreLaVersion1();
       await copieDeLaVersion1();
@@ -1859,6 +2134,7 @@ function faireUnZip(fichiers) {
     await travail();
     await sante();
     await projets();
+    await planner();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();

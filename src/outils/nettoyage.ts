@@ -120,6 +120,46 @@ const ville: Convertisseur = x =>
     ? { name: x.name, lat: x.lat, lon: x.lon }
     : undefined;
 
+/** Les nombres bornés d'une roue : huit notes de 0 à 10. */
+const huitNotes = siBon(x => Array.isArray(x) && x.length == 8 && x.every(n => estNombre(n) && n >= 0 && n <= 10));
+const PLANNER: Record<string, Convertisseur> = {
+  obj: x =>
+    Array.isArray(x)
+      ? x
+          .filter(o => estObjet(o) && [o.id, o.nom].every(estTexte) && Array.isArray(o.etapes))
+          .map(o => ({
+            ...trier(o, texte),
+            etapes: liste("x")(o.etapes, ""),
+          }))
+      : undefined,
+  roue: objet(x => trier(x, huitNotes, cle => cle == "a" || cle == "b"), estMois),
+  pays: objet(siBon(x => x == "r" || x == "v")),
+  mots: textes,
+  mot: texte,
+  reveil: siBon(x => x === true),
+  ne: x =>
+    estObjet(x) && estTexte(x.j) && estJour(x.j as string)
+      ? {
+          ...trier(x, texte, cle => ["j", "h", "v", "f"].includes(cle)),
+          ...(estNombre(x.la) && estNombre(x.lo) && { la: x.la, lo: x.lo }),
+        }
+      : undefined,
+  sans: textes,
+  env: x =>
+    Array.isArray(x)
+      ? x
+          .filter(e => estObjet(e) && estTexte(e.nom) && e.nom && (e.max as number) >= 0)
+          .map(({ nom, max }) => ({ nom, max }))
+      : undefined,
+  ops: x =>
+    Array.isArray(x)
+      ? x
+          .filter(o => estObjet(o) && [o.id, o.x, o.c].every(estTexte) && estNombre(o.n))
+          .filter(o => estTexte(o.j) && estJour(o.j))
+          .map(aPlat)
+      : undefined,
+};
+
 const FORME: Record<string, Convertisseur> = {
   d: parJour(objet(objet(reponse))),
   w: x => trier(x, nombre, estMois),
@@ -160,6 +200,12 @@ const FORME: Record<string, Convertisseur> = {
           .filter(v => estJour(v.au) && v.du <= v.au)
           .map(({ id, nom, du, au }) => ({ id, nom, du, au }))
       : undefined,
+  plan: x =>
+    trier(
+      x,
+      (valeur, cle) => PLANNER[cle](valeur, cle),
+      cle => Object.hasOwn(PLANNER, cle),
+    ),
   montre: parJour(objet(siBon(x => estTexte(x) || estNombre(x)))),
   pan: objet(siBon(x => x == "0" || x == "1" || x == "2")),
   city: ville,

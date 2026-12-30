@@ -1,0 +1,529 @@
+/* La phrase du matin, la découverte à retourner, et l'onglet Planner. */
+
+/* La phrase s'écrit par-dessus l'app floutée. */
+.phrase {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: calc(24px + var(--haut)) 28px calc(24px + var(--bas));
+  border: 0;
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  backdrop-filter: blur(18px);
+  text-align: center;
+  transition: opacity 0.4s;
+  animation: apparaitre 0.45s both;
+}
+.phrase.part {
+  opacity: 0;
+}
+.phrase:focus-visible {
+  outline: 0;
+}
+.phrase > span {
+  display: grid;
+  justify-items: center;
+  gap: 30px;
+  width: 100%;
+  max-width: 440px;
+}
+.phrase b {
+  max-width: 13em;
+  font-size: calc(27px * var(--fs, 1));
+  font-weight: inherit;
+  line-height: 1.28;
+  text-wrap: balance;
+  animation: apparaitre 0.8s 0.3s both;
+}
+.phrase small {
+  color: var(--soft);
+  animation: apparaitre 0.6s 1.4s both;
+}
+.sans-pinceau {
+  color: var(--sun);
+  font-size: calc(44px * var(--fs, 1));
+  font-style: normal;
+  animation: apparaitre 0.8s 0.5s both;
+}
+.pinceau {
+  display: block;
+  height: auto;
+}
+/* Un trait large, caché derrière son propre contour, qui se déroule. Sans animation, il est déjà là. */
+.pinceau polyline {
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 190;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--l) 9999;
+  animation: peindre linear both;
+}
+@keyframes peindre {
+  from {
+    stroke-dashoffset: var(--l);
+  }
+}
+.phrase-relue {
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--edge);
+}
+.phrase-relue p {
+  margin: 4px 0;
+  font-size: calc(19px * var(--fs, 1));
+}
+.phrase-relue small {
+  color: var(--soft);
+}
+.phrase-relue i {
+  margin-right: 6px;
+  color: var(--sun);
+  font-style: normal;
+}
+.phrase-relue .lien-discret {
+  margin: 4px 0 6px;
+}
+.phrase-relue:not(:has(+ h3)) {
+  border: 0;
+}
+
+/* La découverte du jour, face cachée. */
+.carte-du-jour {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 210px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 1100px;
+}
+.carte-du-jour > * {
+  grid-area: 1 / 1;
+  border-radius: 18px;
+}
+.carte-du-jour > span,
+.carte-du-jour > div {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 22px;
+  text-align: center;
+  backface-visibility: hidden;
+  transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.carte-du-jour .dos {
+  background:
+    radial-gradient(circle at 82% 12%, #f2a541aa, transparent 55%),
+    radial-gradient(circle at 12% 92%, #ee5a3f88, transparent 55%), #241018;
+  color: #fff5e6;
+  outline: 1px dashed #ffffff55;
+  outline-offset: -10px;
+}
+.carte-du-jour .dos svg {
+  width: 34px;
+  height: 34px;
+}
+.carte-du-jour .face {
+  background: #f3ead8;
+  color: #1d1a17;
+  font-size: calc(17px * var(--fs, 1));
+  font-weight: max(400, var(--fw, 300));
+}
+.carte-du-jour > span.face {
+  transform: rotateY(-180deg);
+}
+.carte-du-jour .face small {
+  color: #6b5f50;
+}
+.carte-du-jour.retournee > .dos {
+  transform: rotateY(180deg);
+}
+.carte-du-jour.retournee > .face {
+  transform: none;
+}
+.carte-du-jour canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  touch-action: none;
+  transition: opacity 0.6s;
+}
+.carte-du-jour canvas.grattee {
+  opacity: 0;
+  pointer-events: none;
+}
+.decouverte-connue small {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--soft);
+}
+
+/* L'onglet Planner. */
+.planner > .panel,
+.planner > .cartes-du-ciel,
+.planner > .filtres {
+  margin-bottom: 12px;
+}
+.planner > .btn.wide {
+  margin-bottom: 12px;
+}
+.planner > p {
+  margin: 4px 2px 14px;
+  color: var(--soft);
+}
+.planner .tile {
+  color: inherit;
+}
+.planner .tile small {
+  display: block;
+  margin-top: 2px;
+}
+.planner .centre {
+  text-align: center;
+}
+.planner .panel > .chip {
+  margin-top: 6px;
+}
+.planner .panel > .chips,
+.planner .monde + .panel > div > .chips {
+  margin-top: 10px;
+}
+.planner .panel .lab {
+  margin-top: 14px;
+}
+/* Des lignes séparées d'un trait : objectifs finis, affirmations, dépenses, écarts de la roue. */
+.lignes > button,
+.lignes > div,
+.lignes > div > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.lignes > :is(button, div) + :is(button, div) {
+  border-top: 1px solid var(--edge);
+}
+.lignes > button,
+.lignes > div:not(:has(> button:not(.chip))),
+.lignes > div > button:not(.chip) {
+  padding: 9px 0;
+}
+.lignes span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lignes small {
+  flex: none;
+  color: var(--soft);
+}
+.lignes span small {
+  display: block;
+}
+.lignes b {
+  flex: none;
+  color: var(--dawn);
+  font-size: calc(14px * var(--fs, 1));
+  font-weight: inherit;
+}
+.lignes b.delta {
+  min-width: 2em;
+  margin: 0;
+  color: var(--soft);
+  text-align: right;
+}
+.lignes b.delta.up {
+  color: #4ee08a;
+}
+.lignes b.delta.bad {
+  color: #ff7d7d;
+}
+body[data-m="light"] .lignes b.delta.up {
+  color: #157a3c;
+}
+body[data-m="light"] .lignes b.delta.bad {
+  color: #c22f2f;
+}
+body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
+  color: #8a5a10;
+}
+.lignes > div > button.chip {
+  flex: none;
+  width: auto;
+  max-width: 45%;
+  min-height: 40px;
+  padding: 5px 12px;
+  border: 1px solid var(--c);
+}
+.lignes > div > button.chip.on {
+  background: var(--c);
+}
+.ajout {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ajout input {
+  flex: 1;
+  min-width: 0;
+}
+.question {
+  display: block;
+  margin-top: 14px;
+}
+
+/* Objectifs */
+.objectif {
+  display: block;
+  width: 100%;
+  padding-block: 14px;
+  text-align: left;
+}
+.objectif > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.objectif b {
+  font-weight: 500;
+}
+.objectif small {
+  color: var(--soft);
+}
+.objectif progress,
+.enveloppes progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 10px 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  appearance: none;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+:is(.objectif, .enveloppes) progress::-webkit-progress-bar {
+  background: transparent;
+}
+:is(.objectif, .enveloppes) progress::-webkit-progress-value {
+  border-radius: 6px;
+  background: var(--c);
+}
+.etape {
+  min-height: 46px;
+}
+.etape span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.etape.on span {
+  color: var(--soft);
+}
+.etape small {
+  color: var(--dawn);
+}
+
+/* Roue de la vie */
+.toile {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 8px auto 0;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toile polygon {
+  stroke: color-mix(in srgb, var(--ink) 22%, transparent);
+  stroke-width: 1;
+}
+.toile .avant {
+  stroke: var(--soft);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+}
+.toile .notes {
+  fill: color-mix(in srgb, var(--c) 42%, transparent);
+  stroke: color-mix(in srgb, var(--c) 80%, var(--ink));
+  stroke-width: 2;
+}
+.domaines > div {
+  display: grid;
+  grid-template-columns: 5.4em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+}
+.domaines > .btn {
+  margin-top: 12px;
+}
+.fermee {
+  padding-block: 40px;
+  text-align: center;
+}
+.fermee svg {
+  width: 34px;
+  height: 34px;
+  color: var(--c);
+}
+
+/* Carte du monde */
+.cadre-du-monde {
+  position: relative;
+  aspect-ratio: 360 / 190;
+  margin: 10px -8px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.cadre-du-monde > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.cadre-du-monde path {
+  fill: color-mix(in srgb, var(--ink) 20%, transparent);
+  stroke: var(--bg);
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+.cadre-du-monde circle {
+  fill: color-mix(in srgb, var(--ink) 48%, var(--bg));
+  cursor: pointer;
+}
+.cadre-du-monde [data-marque="r"] {
+  fill: #3fa9c9;
+}
+.cadre-du-monde [data-marque="v"] {
+  fill: var(--sun);
+}
+.zoom-du-monde {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  gap: 6px;
+}
+.zoom-du-monde .btn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  font-size: 21px;
+  line-height: 1;
+}
+.monde p {
+  margin: 0;
+  text-align: center;
+}
+.monde p small {
+  color: var(--soft);
+}
+.monde .chiffres {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  margin-top: 8px;
+}
+.monde .chiffres > div {
+  min-width: 0;
+}
+.monde .chiffres b {
+  overflow-wrap: anywhere;
+}
+
+.monde + .panel {
+  padding-top: 14px;
+}
+
+/* Ciel et nombres */
+.cartes-du-ciel .panel {
+  padding-top: 12px;
+}
+.cartes-du-ciel h3,
+.planner > .panel > small:first-child + h3 {
+  margin: 2px 0;
+  font-size: calc(20px * var(--fs, 1));
+}
+.planner > .panel > small:first-child {
+  display: block;
+  padding-top: 6px;
+}
+.cartes-du-ciel i {
+  color: var(--sun);
+  font-style: normal;
+}
+.cartes-du-ciel small {
+  color: var(--soft);
+}
+.planner input:is([type="date"], [type="time"]) {
+  min-height: 44px;
+}
+
+/* Budget */
+.entre-deux {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 14px;
+  text-align: center;
+}
+.entre-deux b {
+  display: block;
+  font-size: calc(32px * var(--fs, 1));
+  font-weight: 400;
+  line-height: 1.2;
+}
+.entre-deux small {
+  display: block;
+  color: var(--soft);
+}
+.enveloppes > div {
+  padding: 6px 0;
+}
+.enveloppes > div > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.enveloppes small {
+  color: var(--soft);
+  white-space: nowrap;
+}
+.enveloppes progress.depasse::-webkit-progress-value {
+  background: var(--sun);
+}
+.reglage-des-enveloppes > div:not(.chips) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6em auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.reglage-des-enveloppes > .chip {
+  margin-top: 12px;
+}
+label.btn {
+  display: block;
+  cursor: pointer;
+}

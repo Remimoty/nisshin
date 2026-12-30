@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { noterLaDecouverteVue } from "../composants/PastilleDeDecouverte";
+import { useState } from "react";
+import { DecouverteDuJour } from "../composants/PastilleDeDecouverte";
 import { TableauDuMois } from "../animations/TableauDuMois";
 import { Bouton, Choix, Message, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
@@ -80,18 +80,11 @@ export function Habitudes() {
 }
 
 function Decouverte({ jour }: { jour: string }) {
-  const { dec, hab } = useJournal(),
-    numero = dec?.[jour] ?? "",
-    gagnee = decouverte(numero);
-  useEffect(() => {
-    if (numero) noterLaDecouverteVue(jour);
-  }, [numero, jour]);
-  if (gagnee)
+  const { dec, hab } = useJournal();
+  if (decouverte(dec?.[jour] ?? ""))
     return (
       <div className="g panel decouverte" style={teinte("#f2a541", { marginBottom: 12 })}>
-        <h3>{tr("Ta découverte du jour")}</h3>
-        <small>{tr(gagnee.theme)}</small>
-        <p>{gagnee.texte}</p>
+        <DecouverteDuJour key={jour} jour={jour} />
       </div>
     );
   if (!hab?.length || jour != aujourdhui()) return null;

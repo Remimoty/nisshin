@@ -1,5 +1,13 @@
-import { aujourdhui, decaler, moisDe } from "../outils/dates";
-import { A_VOIR, type Journal, type Oeuvre, type Personne, type Reponses } from "../outils/journal";
+import { aujourdhui, decaler, moisDe, moisPrecedent } from "../outils/dates";
+import {
+  A_VOIR,
+  type Depense,
+  type Journal,
+  type Oeuvre,
+  type Personne,
+  type Planner,
+  type Reponses,
+} from "../outils/journal";
 import { SERIES } from "./series";
 
 /* Un an de journal inventé, pour voir l'app remplie. Personne ici n'existe. Le hasard est toujours le même. */
@@ -29,6 +37,7 @@ export function inventer(): Journal {
       { id: "f4", ico: "film", nom: "Créer quelque chose", fois: 3 },
       { id: "f5", ico: "lune", nom: "Pas d'écran au lit", fois: 5 },
     ],
+    plan: planner(fin),
   };
   for (let n = JOURS; n >= 0; n--) {
     // Une petite journée oubliée de temps en temps, et une semaine de vacances sans rien noter.
@@ -207,6 +216,47 @@ const BONNES = [["Joie", "Motivation"], ["Sérénité"], ["Fierté", "Joie"], ["
 
 const FILMS =
   "Interstellar|2014|5,Perfect Days|2023|4.5,Dune|2021|4.5,Le Voyage de Chihiro|2001|5,Blade Runner 2049|2017|4.5,Stalker|1979|4,Oppenheimer|2023|4.5,In the Mood for Love|2000|5,Le Samouraï|1967|4,Paris, Texas|1984|4.5,Whiplash|2014|4,Mad Max: Fury Road|2015|4,Princesse Mononoké|1997|5,Memento|2000|4.5,Premier Contact|2016|4.5,Le Prestige|2006|4.5,Drive|2011|3.5,The Revenant|2015|4,Inception|2010|4.5,Gravity|2013|3.5";
+
+function planner(fin: string): Planner {
+  const mois = moisDe(fin),
+    avant = moisPrecedent(fin),
+    depense = (i: number, x: string, n: number, c: string): Depense => ({
+      ...{ id: "d" + i, j: mois + "-01", x, n, c },
+    });
+  return {
+    obj: [
+      {
+        ...{ id: "o1", nom: "Exposer mes photos", quand: "au printemps", senti: "fier, et libre" },
+        pourquoi: "Pour qu'elles vivent ailleurs que sur un disque dur.",
+        etapes: ["Choisir un thème", "Trier les images", "En garder douze", "Trouver un lieu", "Imprimer"].map(
+          (x, i) => ({
+            x,
+            ...(i < 3 && { ok: true }),
+          }),
+        ),
+      },
+      { id: "o2", nom: "Jouer un morceau entier", etapes: [{ x: "Le début", ok: true }, { x: "Le pont" }] },
+    ],
+    roue: {
+      [avant]: { a: [6, 4, 5, 7, 3, 7, 6, 8], b: [5, 6, 5, 8, 5, 7, 7, 8] },
+      ...(+fin.slice(8) < 28 && { [mois]: { a: [6, 5, 6, 7, 5, 7, 6, 8] } }),
+    },
+    // France, Espagne, Italie ; Japon, Norvège, Islande.
+    pays: { 250: "v", 724: "v", 380: "v", 392: "r", 578: "r", 352: "r" },
+    mot: "Je finis ce que je commence.",
+    ne: { j: "1988-11-04" },
+    env: [
+      { nom: "Courses", max: 320 },
+      { nom: "Sorties", max: 150 },
+      { nom: "Matériel vidéo", max: 100 },
+    ],
+    ops: [
+      depense(1, "Marché", 32.5, "Courses"),
+      depense(2, "Cinéma", 9, "Sorties"),
+      depense(3, "Micro cravate", 45, "Matériel vidéo"),
+    ],
+  };
+}
 
 function bibliotheque(fin: string): Oeuvre[] {
   const finie = (type: string, title: string, reste: Partial<Oeuvre>, i: number): Oeuvre => ({

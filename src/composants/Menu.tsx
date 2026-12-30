@@ -1,18 +1,33 @@
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
-import { BIBLIOTHEQUE, CERCLE, ouvrir, RACONTE, REGLAGES, useNavigation, type Page } from "../outils/navigation";
+import {
+  BIBLIOTHEQUE,
+  CERCLE,
+  ouvrir,
+  PLANNER,
+  RACONTE,
+  REGLAGES,
+  useNavigation,
+  type Page,
+} from "../outils/navigation";
 import { etatDeLaCopie, useCopie } from "../outils/copie";
 import { useTelephone } from "../outils/telephone";
 import { montre, type Morceau } from "../outils/panneaux";
+import { fermerLaPartie } from "../outils/planner";
 import { Bouton, Icone } from "./Base";
 
 const ENTREES: [string, Page][] = [
   ["Accueil", null],
-  ...[RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES].map(page => [page, page] as [string, Page]),
+  ...[RACONTE, CERCLE, BIBLIOTHEQUE, PLANNER, REGLAGES].map(page => [page, page] as [string, Page]),
 ];
 
 /** Les pages que l'on peut cacher. */
-const FACULTATIVES: Record<string, Morceau> = { [RACONTE]: "raconte", [CERCLE]: "cercle", [BIBLIOTHEQUE]: "biblio" };
+const FACULTATIVES: Record<string, Morceau> = {
+  [RACONTE]: "raconte",
+  [CERCLE]: "cercle",
+  [BIBLIOTHEQUE]: "biblio",
+  [PLANNER]: "planner",
+};
 
 /** La barre du bas. */
 export function Menu() {
@@ -29,7 +44,10 @@ export function Menu() {
           classe=""
           actif={page == destination}
           aria-label={tr(nom)}
-          onClick={() => ouvrir(destination)}
+          onClick={() => {
+            if (destination == PLANNER) fermerLaPartie();
+            ouvrir(destination);
+          }}
         >
           <Icone nom={nom} />
           {nom == REGLAGES && aCopier && <i className="pastille" />}

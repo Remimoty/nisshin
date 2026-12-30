@@ -1,0 +1,93 @@
+import adages from "../donnees/adages.txt?raw";
+import { aujourdhui, decaler } from "./dates";
+import { journal, reponses, sommeil, type Journal } from "./journal";
+import { sorteDeJour } from "./journee";
+import { anglais, tr } from "./langue";
+import { garder, useGarde } from "./magasin";
+import { retenir, seRappeler } from "./memoire";
+import { affirmationAuReveil } from "./planner";
+
+/* La phrase du matin : un adage japonais qui s'écrit au pinceau après « Commencer la journée », une fois par jour.
+   Il est choisi d'après la nuit, la veille et la sorte de journée. Elle se relit ensuite sous l'ampoule. */
+
+export interface Phrase {
+  texte: string;
+  /** L'adage en japonais, en deux morceaux, et comment il se lit. */
+  haut?: string;
+  bas?: string;
+  lu?: string;
+}
+
+/** Une ligne par adage : numéro|moment|japonais, coupé en deux|lecture|français|anglais. Ne pas changer les numéros. */
+const ADAGES = adages
+  .trim()
+  .split("\n")
+  .map(ligne => {
+    const [cle, moment, japonais, lu, fr, en] = ligne.split("|"),
+      [haut, bas] = japonais.split("/");
+    return { cle, moment, haut, bas, lu, fr, en };
+  });
+
+/** Comment on se sent sans doute ce matin. Ce qui a été dur passe avant ce qui a été bien. */
+export function etatDuMatin(j: Journal, jour: string) {
+  const nuit = sommeil(reponses(j, jour, "som")),
+    note = reponses(j, decaler(jour, -1), "bil")["Note de la journée"];
+  if (nuit != null && nuit < 360) return "nuit";
+  if (typeof note == "number" && note <= 4) return "dure";
+  if (sorteDeJour(j, jour) != "l") return "travail";
+  if (typeof note == "number" && note >= 8) return "belle";
+  return "libre";
+}
+
+/** Les phrases déjà dites, [jour, numéro], de la plus ancienne à la plus récente. Hors du journal : ce n'est pas une donnée. */
+function dites(): [string, string][] {
+  try {
+    const lues = JSON.parse(seRappeler("phrases") ?? "[]");
+    return Array.isArray(lues) ? lues : [];
+  } catch {
+    return [];
+  }
+}
+const MIENNE = "mienne";
+
+/** Celle du jour, une fois dite ; null avant. */
+export function phraseDuJour(jour = aujourdhui()): Phrase | null {
+  const cle = dites().find(([j]) => j == jour)?.[1];
+  if (!cle) return null;
+  if (cle == MIENNE) {
+    const mienne = affirmationAuReveil();
+    return mienne ? { texte: tr(mienne) } : null;
+  }
+  const a = ADAGES.find(a => a.cle == cle);
+  return a ? { texte: anglais() ? a.en : a.fr, haut: a.haut, bas: a.bas, lu: a.lu } : null;
+}
+
+const VISIBLE = "phrase du matin visible";
+export const usePhraseVisible = () => useGarde(VISIBLE, false);
+export const revoirLaPhrase = () => garder(VISIBLE, true);
+
+/** Dit la phrase du jour, si elle ne l'a pas encore été. */
+export function direLaPhrase() {
+  const jour = aujourdhui(),
+    passees = dites();
+  if (passees.some(([j]) => j == jour)) return;
+  const etat = etatDuMatin(journal(), jour),
+    // La dernière place où chaque adage a été dit : on reprend celui qui attend depuis le plus longtemps.
+    choisi = ADAGES.filter(a => a.moment == etat)
+      .map(a => ({ a, vu: passees.findLastIndex(([, cle]) => cle == a.cle) }))
+      .sort((x, y) => x.vu - y.vu)[0].a;
+  retenir("phrases", JSON.stringify([...passees.slice(-99), [jour, affirmationAuReveil() ? MIENNE : choisi.cle]]));
+  revoirLaPhrase();
+}
+
+/** Les traits d'un signe : son contour, puis le chemin du pinceau. Tracés d'animCJK, voir public/pinceau. */
+type Traits = Record<string, [string, [number, number][]][]>;
+let traits: Traits | null = null,
+  demande: Promise<void> | null = null;
+export const lesTraits = () => traits;
+/** Une fois lus, ils restent. Sans eux, l'adage s'affiche avec la police du téléphone. */
+export const preparerLesTraits = () =>
+  (demande ??= fetch("pinceau/traits.json")
+    .then(r => r.json())
+    .then(lus => void (traits = lus))
+    .catch(() => void (demande = null)));

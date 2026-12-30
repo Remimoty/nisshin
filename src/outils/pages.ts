@@ -5,6 +5,8 @@ export const RACONTE = "Raconte",
   REGLAGES = "Réglages",
   HABITUDES = "Habitudes",
   CALENDRIER = "Calendrier",
+  /** Objectifs, roue de la vie, carte du monde… : un onglet qui se coupe d'un bouton. */
+  PLANNER = "Planner",
   /** Une saison ou une année à relire. */
   LIVRE = "Livre",
   /** La semaine en bref, dans le calendrier : seulement demandée par un rappel. */

@@ -67,6 +67,10 @@ personne, ici comme dans les messages d'enregistrement.
   dans `AndroidManifest.xml` ; la fabrication échoue si elles reviennent. Aucun émulateur ne l'a.
 - `useJournal` rend le même objet, mais un résultat calculé (`decouverte()`…) est neuf à chaque dessin : dans un `useEffect`, dépendre
   de sa clé, sinon la page se redessine sans fin.
+- La phrase du matin (`phrases.ts`) couvre l'app environ cinq secondes et rend `#racine` inerte. Les essais du navigateur la notent comme
+  déjà dite (`PHRASE_DITE`), sauf avec `phrase: true`. Elle ne se coupe pas dans les réglages : c'est un choix de la personne.
+- Le Planner (`src/pages/planner`) écrit tout dans un seul champ du journal, `plan`, trié par `PLANNER` dans `nettoyage.ts`. Coupé, il ne
+  doit rien laisser derrière lui. Un adage nouveau demande ses tracés : `essais/outils/pinceau.mjs`, et une vérification au dictionnaire.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
 - Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
 - `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.
@@ -83,6 +87,8 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 2. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide. L'IA du téléphone les
    trouve à peu près, avec des erreurs.
 
+3. **Carte du monde plus fine** (Planner) : toucher un pays zoome dessus, avec ses régions et ses grandes villes. À peaufiner avec elle.
+
 **Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
 40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; thème de l'année ; carte postale ; portrait de
 goûts ; export en texte.
@@ -93,7 +99,7 @@ illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social (la carte postale
 suffit, même si l'app devient publique) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
+**Jamais vérifié** : un vrai relevé de banque (chaque banque a son CSV, l'essai en invente un) ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
 

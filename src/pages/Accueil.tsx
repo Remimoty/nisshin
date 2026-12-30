@@ -10,6 +10,7 @@ import { SorteDeJour } from "../composants/SorteDeJour";
 import { bientot, direLAnniversaire } from "../outils/anniversaires";
 import { relireAgenda, useAgenda, type Evenement } from "../outils/agenda";
 import { aujourdhui, decaler, enJour } from "../outils/dates";
+import { direLaPhrase, preparerLesTraits } from "../outils/phrases";
 import { motDuJour, oeuvreDuJour, type OeuvreDuJour } from "../outils/duJour";
 import { heureDite } from "../outils/heures";
 import { modifier, useJournal } from "../outils/journal";
@@ -27,6 +28,11 @@ export function Accueil() {
   const j = useJournal(),
     avecAgenda = !!telephone && montre(j, "agenda"),
     bonjour = new Date().getHours() < 18 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening");
+  useEffect(() => void preparerLesTraits(), []);
+  const commencerLaJournee = () => {
+    commencer();
+    direLaPhrase();
+  };
   return (
     <div className="home">
       <Logo />
@@ -57,7 +63,7 @@ export function Accueil() {
       <LivreTermine />
       {montre(j, "oeuvre") && <OeuvreEncadree />}
       {montre(j, "mot") && <MotDuJour />}
-      <Bouton classe="btn start" onClick={commencer}>
+      <Bouton classe="btn start" onClick={commencerLaJournee}>
         {tr("Commencer la journée")}
       </Bouton>
     </div>

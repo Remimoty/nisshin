@@ -23,6 +23,10 @@ export function semaineDe(jour: string) {
 export const faitesCetteSemaine = (j: Journal, h: Habitude, jour: string) =>
   semaineDe(jour).filter(d => faite(j, h, d)).length;
 
+/** La même semaine, comptée seulement jusqu'à ce jour. */
+export const faitesJusquA = (j: Journal, h: Habitude, jour: string) =>
+  semaineDe(jour).filter(d => d <= jour && faite(j, h, d)).length;
+
 /** Tout ce qui se fait chaque jour est fait ; le reste attend son moment dans la semaine. */
 export function routineFinie(j: Journal, jour: string) {
   const toutes = habitudesDe(j, jour);
