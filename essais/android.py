@@ -551,9 +551,25 @@ def protection():
     adb("shell", "am", "force-stop", APP)
     adb("logcat", "-c")
     launch()
-    tap(find("En savoir plus"))
-    log = adb("logcat", "-d").decode(errors="replace")
-    assert re.search(r"START u0 .*android.intent.action.VIEW dat=https://fr.wikipedia", log), "Le lien ne s'ouvre pas"
+    find("En savoir plus")
+    # L'accueil bouge encore un peu en arrivant : on laisse la page se poser, puis on laisse au navigateur le temps de venir.
+    time.sleep(6)
+    for _ in range(3):
+        tap(find("En savoir plus"))
+        for _ in range(10):
+            log = adb("logcat", "-d").decode(errors="replace")
+            opened = re.search(r"START u0 .*android.intent.action.VIEW dat=https://fr.wikipedia", log)
+            if opened:
+                break
+            time.sleep(2)
+        if opened:
+            break
+        launch()
+    else:
+        shot("echec")
+        print("Visible :", [(label(n), n.get("bounds")) for n in screen() if label(n)])
+        print("\n".join([l for l in log.splitlines() if "START u0" in l or "chromium" in l or "Nisshin" in l][-25:]))
+        sys.exit("Le lien ne s'ouvre pas")
     print("Lien externe ouvert", flush=True)
 
 

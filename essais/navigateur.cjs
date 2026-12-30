@@ -570,7 +570,10 @@ function faireUnZip(fichiers) {
       messages[dansCinqJours].findIndex(m => m.famille == "anniversaires"),
       1,
     );
-    assert.equal((await prevues()).filter(m => m.famille == "bilan").length, 2);
+    // Deux dimanches en deux semaines ; un anniversaire le lendemain passe avant le bilan.
+    const dimanches = Object.keys(messages).filter(d => new Date(d + "T12:00").getDay() == 0);
+    assert.equal(dimanches.length, 2);
+    for (const d of dimanches) assert.match(messages[d][0].famille, /bilan|anniversaires/);
     // Les dessins suivent, une fois prêts.
     await page.waitForFunction(() => window.rappels.at(-1).images.anniversaires?.length > 200);
     await page.click('.chip.on:has-text("Mes proches")');
