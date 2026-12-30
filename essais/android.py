@@ -31,8 +31,6 @@ def label(node):
 def shot(name):
     with open(f"{shots}/{name}.png", "wb") as f:
         f.write(adb("exec-out", "screencap", "-p", check=False))
-    import base64
-    print("IMAGE", name, base64.b64encode(open(f"{shots}/{name}.png", "rb").read()).decode(), flush=True)
 
 
 def find(text, seconds=150, required=True, foreign=False):
