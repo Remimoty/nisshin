@@ -3,6 +3,7 @@ import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
 import { archiverLaSemaine } from "./outils/archives";
 import { chargerLesPhotos } from "./outils/photos";
+import { verifierLIa } from "./outils/ia";
 import { lireLaSante } from "./outils/sante";
 import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
@@ -73,4 +74,5 @@ void Promise.race([
   new Promise(fin => setTimeout(fin, 5_000)),
 ]).then(reprendreLaCopie);
 lireLaSante();
+verifierLIa();
 if (!telephone) void import("./horsLigne");

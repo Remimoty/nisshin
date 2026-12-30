@@ -62,6 +62,9 @@ personne, ici comme dans les messages d'enregistrement.
   passer par `themesEcrits`. Elle ne coche jamais « Marche ».
 - Repartir de zéro (`remise.ts`) lâche Drive **avant** d'effacer : sinon la première saisie écraserait la bonne copie. Un réglage
   nouveau s'ajoute à sa liste `REGLAGES`, sinon il se perd. Ce qui ne se rattrape pas passe par `MotCle.tsx`.
+- L'IA du téléphone (`ia.ts`, `Ia.java`) range bien et résume platement : elle recopie, elle n'écrit pas, et ne parle que si on
+  l'appelle. Une réponse qui invente ou oublie est jetée pour le tri par mots-clés. Ses statistiques vers Google sont coupées
+  dans `AndroidManifest.xml` ; la fabrication échoue si elles reviennent. Aucun émulateur ne l'a.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal.
 - Wikipédia et MusicBrainz bloquent vite cette machine (429, 503). Ne pas insister : simuler avec une vraie réponse gardée.
 - `TMDB_CLE` n'existe que sur GitHub : ici, fabriquer avec `VITE_TMDB_CLE=essai` et simuler les réponses.
@@ -72,13 +75,11 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Décidées dans le principe, dans cet ordre**
 
-1. **IA dans le téléphone** (ML Kit GenAI, Gemini Nano) : gratuite, sans rien envoyer, seulement si `checkStatus` dit oui, sinon
-   le bouton n'existe pas. Elle lit environ 4 000 jetons : l'app cherche et calcule, l'IA rédige, et l'app montre les jours
-   utilisés. Elle ne parle que si on l'appelle. Français non garanti : faire d'abord un petit essai jetable. Autres usages : mieux ranger ce qui est dicté, regrouper les rêves (« wagon » avec « train »).
-2. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
+1. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
    vertical, carré ou horizontal), un aperçu, et garder ou recommencer. Plusieurs photos d'une même période à l'écran.
    Maquette appréciée : `essais/maquettes/film.tsx`. À faire quand une saison de photos existe : `lireLaGrande` (`photos.ts`) donne la photo entière, 800 pixels.
-3. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide.
+2. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide. L'IA du téléphone les
+   trouve à peu près, avec des erreurs.
 
 **Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
 40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; thème de l'année ; carte postale ; portrait de

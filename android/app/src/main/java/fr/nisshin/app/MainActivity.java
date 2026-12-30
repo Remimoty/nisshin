@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
     private Dictee dictee;
     private Copie copie;
     private Sante sante;
+    private Ia ia;
     /** Le fichier à écrire dès que la personne aura choisi où. */
     private String toExport;
     private Verrou verrou;
@@ -100,6 +101,7 @@ public class MainActivity extends Activity {
         audio = getSystemService(AudioManager.class);
         copie = new Copie(this, (type, value) -> tell("copie", type, value));
         sante = new Sante(this, found -> tell("sante", found, null));
+        ia = new Ia((type, value) -> tell("ia", type, value));
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.fond));
         root.addView(web, new FrameLayout.LayoutParams(
@@ -286,6 +288,22 @@ public class MainActivity extends Activity {
                 askedAt = SystemClock.elapsedRealtime();
                 requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, ASK_CALENDAR);
             });
+        }
+
+        /** L'IA du téléphone : chaque réponse arrive plus tard, par ia() dans la page. */
+        @JavascriptInterface
+        public void iaVerifier() {
+            ia.check();
+        }
+
+        @JavascriptInterface
+        public void iaTelecharger() {
+            ia.download();
+        }
+
+        @JavascriptInterface
+        public void iaDemander(String number, String prompt) {
+            ia.ask(number, prompt);
         }
 
         /** « absent », « permission » ou « ok ». */
@@ -506,6 +524,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (dictee != null) dictee.cancel();
         sante.close();
+        ia.close();
         web.destroy();
         super.onDestroy();
     }

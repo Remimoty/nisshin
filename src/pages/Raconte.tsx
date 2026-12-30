@@ -14,7 +14,8 @@ import { tr, frEn } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { RACONTE, useNavigation } from "../outils/navigation";
 import { montre } from "../outils/panneaux";
-import { trierLeRecit, type Recit, type Trouvaille } from "../outils/recit";
+import { rangerLeRecit } from "../outils/ia";
+import { type Recit, type Trouvaille } from "../outils/recit";
 import { telephone } from "../outils/telephone";
 import { Graines } from "./Graines";
 import { Recherche } from "./Recherche";
@@ -66,11 +67,20 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
     { draft = "", people = [], capsule } = j,
     /** Le texte promis à la capsule, tant qu'on choisit sa date. */
     [aSceller, setASceller] = useState(""),
+    /** L'IA du téléphone met une seconde ou deux. */
+    [enTri, setEnTri] = useState(false),
+    ici = useRef(true),
     { ecoute, enCours, message } = useVoix(),
     zone = useRef<HTMLTextAreaElement>(null);
   // On quitte la page : le micro se ferme, la phrase en cours est gardée.
   const quitter = useEffectEvent(() => arreterEcoute(true));
-  useEffect(() => () => quitter(), []);
+  useEffect(() => {
+    ici.current = true;
+    return () => {
+      ici.current = false;
+      quitter();
+    };
+  }, []);
   // Le texte dicté défile vers le bas.
   useLayoutEffect(() => {
     if (ecoute && zone.current) zone.current.scrollTop = zone.current.scrollHeight;
@@ -83,15 +93,18 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
     direMessage(texte ? "" : "Raconte d'abord quelques mots.");
     return texte;
   };
-  const ranger = () => {
+  const ranger = async () => {
     const texte = ecouter();
-    if (!texte) return;
-    trier(
-      trierLeRecit(
-        texte,
-        people.map(p => p.name),
-      ),
+    if (!texte || enTri) return;
+    setEnTri(true);
+    const recit = await rangerLeRecit(
+      texte,
+      people.map(p => p.name),
     );
+    // Partie ailleurs pendant ce temps : son texte est toujours dans la zone, rien ne doit s'ouvrir.
+    if (!ici.current) return;
+    setEnTri(false);
+    trier(recit);
     scrollTo(0, 0);
   };
   return (
@@ -117,17 +130,17 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
             j.draft = texte;
           })
         }
-        readOnly={ecoute}
+        readOnly={ecoute || enTri}
         placeholder={tr("Ce qui t'est arrivé, ressenti, lu, vu…")}
         aria-label={tr("Raconte-moi ta journée")}
       />
       <div className="ranger">
-        <Bouton classe="btn wide" onClick={ranger}>
-          {tr("Ranger")}
+        <Bouton classe="btn wide" disabled={enTri} onClick={ranger}>
+          {tr(enTri ? "Je range…" : "Ranger")}
         </Bouton>
         {/* Une seule capsule à la fois : le bouton revient quand elle a été lue, ou effacée. */}
         {!capsule && montre(j, "capsule") && (
-          <Bouton classe="btn wide avec-dessin" onClick={() => setASceller(ecouter())}>
+          <Bouton classe="btn wide avec-dessin" disabled={enTri} onClick={() => setASceller(ecouter())}>
             <Picto nom="sablier" /> {tr("Sceller")}
           </Bouton>
         )}
@@ -171,6 +184,7 @@ function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: R
   return (
     <Panneau couleur={COULEUR} marge>
       <h3>{tr("Vérifie, puis enregistre")}</h3>
+      {recit.ia && <small>{tr("Rangé par l'IA de ton téléphone : elle peut se tromper.")}</small>}
       {phrases.map(({ texte, theme }, i) => (
         <div key={i} className="told">
           <div>{texte}</div>

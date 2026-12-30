@@ -42,6 +42,7 @@ Pour changer…
 | les trois questions d'un jour de travail, et ce que l'agenda fait deviner | `src/outils/journee.ts` |
 | ce que la montre remplit, par Health Connect | `src/outils/sante.ts`, et `Sante.java` pour la lecture |
 | la capsule, les expériences, les voyages, la remise à zéro | `capsule.ts`, `essai.ts`, `voyages.ts` et `remise.ts`, dans `src/outils` |
+| ce que l'IA du téléphone range, et sa consigne | `src/outils/ia.ts`, et `Ia.java` pour lui parler |
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
 | les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |
@@ -69,6 +70,8 @@ Pour changer…
 - La dictée passe par le service vocal du téléphone, souvent celui de Google.
 - Le sommeil et les pas se lisent dans Health Connect (Android 14 et plus), si la personne connecte sa montre. L'app n'y écrit
   rien ; ils entrent dans le journal, donc dans la copie.
+- L'IA est celle du téléphone (Gemini Nano) : le récit n'en sort pas. La bibliothèque de Google qui y mène voudrait envoyer des
+  statistiques d'usage ; le service qui les envoie est retiré de l'app.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
 - Les photos du jour et les états passés du journal vivent dans la base du navigateur (`src/outils/base.ts`), à côté du
   journal. Ils partent avec la copie, sur Drive ou par mail. Des photos, seule la vignette part : la version de 800 pixels reste sur le
