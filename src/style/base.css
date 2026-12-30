@@ -9,6 +9,8 @@
   --dawn: #f2a541;
   color-scheme: dark;
   box-sizing: border-box;
+  /* Défiler, oui ; pincer pour agrandir la page, non. Le Cercle et les tableaux ont leur propre zoom. */
+  touch-action: pan-x pan-y;
   padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
 }
 * {

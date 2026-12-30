@@ -126,6 +126,12 @@ p.vide {
   line-height: 1.3;
 }
 
+/* Un tableau qu'on regarde de près. */
+.loupe {
+  overflow: hidden;
+  touch-action: none;
+}
+
 /* Ce qui m'a marqué. */
 .avec-dessin {
   display: inline-flex;

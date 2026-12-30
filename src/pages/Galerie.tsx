@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
+import { Loupe } from "../composants/Loupe";
 import { Volet } from "../composants/Volet";
 import { aujourdhui, jourEcrit } from "../outils/dates";
 import { galerie, NOMBRE_D_OEUVRES } from "../outils/duJour";
@@ -53,8 +54,11 @@ export function Galerie({ fermee }: { fermee: (fermer: (() => void) | null) => v
       {ouverte && (
         <Volet fermer={() => ouvrir(null)} style={teinte("#ee5a3f")}>
           <div className="accrochee">
-            <Tableau oeuvre={ouverte.oeuvre} />
+            <Loupe key={ouverte.oeuvre.fichier}>
+              <Tableau oeuvre={ouverte.oeuvre} />
+            </Loupe>
           </div>
+          <small>{tr("Pince le tableau, ou touche-le deux fois, pour le voir de près.")}</small>
           <h3>{ouverte.oeuvre.titre}</h3>
           <small>
             {ouverte.oeuvre.peintre}, {ouverte.oeuvre.annee}
