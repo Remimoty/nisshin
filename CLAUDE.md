@@ -103,6 +103,10 @@ personne, ici comme dans les messages d'enregistrement.
 - « Loisirs » n'écrit que les réponses cochées : titre, état, note et avis vont dans la bibliothèque (`outils/bibliotheque.ts`), avec le jour dans
   `log`. De même, « Avancée sur un objectif » écrit dans les objectifs du Planner (`log`, et `le` sur chaque étape). Un panneau qui a un
   équivalent ailleurs l'utilise, il ne fait jamais saisir deux fois.
+- Une question se replie dès que deux autres sont remplies : celles où il reste un titre ou un prénom à donner s'inscrivent dans
+  `JAMAIS_REPLIEES` (`journal.ts`). Un champ avec « Ajouter » appelle `useEnPartant`, pour que ce qui est tapé survive au changement de tuile.
+- Choisir quelqu'un passe par `Personnes.tsx`, partout. Une œuvre vue avec quelqu'un (`vu`) crée la rencontre du jour, marquée `o`.
+- Tout accès donné au téléphone (montre, repas, agenda, écran) garde un interrupteur visible une fois accordé.
 - Le mot de l'année (`annee.ts`) ne se montre qu'entre le 26 décembre et le 31 janvier. Entre les deux, rien ne le trahit : c'est voulu.
 - Un petit dessin important et neuf passe par `DessinNeuf` et `nouveautes.ts` : il fait signe jusqu'au premier toucher, sa tuile aussi.
 - L'accueil lit la bibliothèque : une donnée abîmée ne doit pas l'emporter (`Array.isArray`), l'essai `retours` le vérifie.

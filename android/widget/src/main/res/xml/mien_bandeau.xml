@@ -8,4 +8,5 @@
     android:targetCellHeight="1"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:initialLayout="@layout/mien" />
+    android:initialLayout="@layout/mien"
+    android:previewImage="@drawable/apercu_mien_bandeau" />

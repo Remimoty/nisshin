@@ -5,7 +5,9 @@ import { relireAgenda, useAgenda } from "../../outils/agenda";
 import { modifier, useJournal } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
 import { choisirVille } from "../../outils/meteo";
+import { montre } from "../../outils/panneaux";
 import { telephone } from "../../outils/telephone";
+import { Bascule } from "./Menu";
 
 export function VilleDeLaMeteo() {
   const { city } = useJournal();
@@ -43,14 +45,33 @@ const ETATS = {
 };
 
 export function AgendaGoogle() {
-  const etat = useAgenda()?.etat ?? "erreur";
+  const actif = montre(useJournal(), "google"),
+    lu = useAgenda()?.etat,
+    etat = lu ?? "erreur";
+  const basculer = (oui: boolean) => {
+    modifier(j => void ((j.pan ??= {}).google = oui ? "2" : "0"));
+    relireAgenda();
+  };
   useEffect(() => void relireAgenda(), []);
   return (
     <>
-      {etat == "permission" && (
+      {actif && etat == "permission" && (
         <Bouton onClick={() => telephone!.autoriserAgenda()}>{tr("Connecter Google Agenda")}</Bouton>
       )}
-      <p>{tr(ETATS[etat])}</p>
+      {(!actif || etat != "permission") && (
+        <Bascule
+          nom="Utiliser mon agenda"
+          aide="Sur l'accueil, dans le calendrier, et pour deviner mes jours de travail."
+          actif={actif}
+          basculer={basculer}
+        />
+      )}
+      <p>{tr(actif ? ETATS[etat] : "Nisshin ne lit plus ton agenda.")}</p>
+      {!actif && telephone?.ouvrirSesReglages && (
+        <Bouton classe="chip" onClick={() => telephone!.ouvrirSesReglages!()}>
+          {tr("Retirer aussi l'autorisation d'Android")}
+        </Bouton>
+      )}
     </>
   );
 }

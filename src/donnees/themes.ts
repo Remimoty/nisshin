@@ -245,6 +245,9 @@ m:Lecture=Livre,BD,Article
 >k:Pages
 >d:Durée lecture
 m:Musique=Nouvel artiste,Nouvel album,Nouveau morceau,Album intégral,Pratique,Concert
+>x:Quel artiste
+>x:Quel morceau
+>x:Quel concert
 >x:Artiste, album, commentaire
 m:Créativité=Photo,Vidéo,Montage,Écriture,Dessin,Création,Nouvelle idée
 >x:Ce que j'ai fait

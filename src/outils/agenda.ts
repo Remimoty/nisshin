@@ -1,5 +1,7 @@
 import { aujourdhui, enJour } from "./dates";
+import { journal } from "./journal";
 import { creerMagasin } from "./magasin";
+import { montre } from "./panneaux";
 import { telephone } from "./telephone";
 
 /* Google Agenda, lu dans le téléphone par l'app Android. Rien n'est modifié ni envoyé. */
@@ -16,9 +18,12 @@ export interface Agenda {
   evenements?: Evenement[];
 }
 
+/** Coupé dans les réglages, l'agenda n'est plus lu du tout, même si Android le permet encore. */
+const voulu = () => montre(journal(), "google");
+
 function lire(): Agenda | null {
   try {
-    return telephone ? JSON.parse(telephone.agenda()) : null;
+    return telephone && voulu() ? JSON.parse(telephone.agenda()) : null;
   } catch {
     return { etat: "erreur" };
   }
@@ -45,7 +50,7 @@ export function evenementsConnus(jour: string): Evenement[] {
 /** Les événements d'un autre jour ; rien tant que l'agenda n'est pas autorisé, ou avec une ancienne version de l'app. */
 export function evenementsDu(jour: string): Evenement[] {
   try {
-    return (telephone?.agendaDu && (JSON.parse(telephone.agendaDu(jour)) as Agenda).evenements) || [];
+    return (telephone?.agendaDu && voulu() && (JSON.parse(telephone.agendaDu(jour)) as Agenda).evenements) || [];
   } catch {
     return [];
   }

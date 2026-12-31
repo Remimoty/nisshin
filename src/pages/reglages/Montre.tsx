@@ -24,9 +24,11 @@ export function Montre() {
   const j = useJournal(),
     lu = useSante(),
     etat = etatDeLaSante(),
-    actif = montre(j, "sante");
+    actif = montre(j, "sante"),
+    repasPermis = !!telephone?.santeRepas?.(),
+    avecRepas = montre(j, "repas");
   useTelephone();
-  useEffect(lireLaSante, [actif, etat]);
+  useEffect(lireLaSante, [actif, avecRepas, repasPermis, etat]);
   if (etat != "ok")
     return (
       <>
@@ -62,14 +64,36 @@ export function Montre() {
             pas
               ? frEn("Pas\u00a0:\u00a0", "Steps:\u00a0") + `${pas.n.toLocaleString(langue())} (${jourEtMois(pas.jour)})`
               : tr("Aucun pas reçu"),
-            ...(repas ? [frEn("Repas : ", "Meals: ") + jourEtMois(repas)] : []),
             ...(lu.erreur && !(nuit && pas) ? [tr("Health Connect ne répond pas.") + " (" + lu.erreur + ")"] : []),
           ].join(" · ")}
         </Message>
       )}
-      {actif && telephone?.santeRepas && !telephone.santeRepas() && (
+      {repasPermis && (
         <>
-          <Bouton classe="chip" onClick={autoriserLaSante}>
+          <Bascule
+            nom="Remplir mes repas"
+            aide="Calories et apports, donnés par Yazio ou une autre appli. Coupé, ce qui est déjà noté reste."
+            actif={avecRepas}
+            basculer={oui => modifier(j => void ((j.pan ??= {}).repas = oui ? "2" : "0"))}
+          />
+          {avecRepas && lu && (
+            <Message>
+              {repas
+                ? frEn("Dernier repas reçu : ", "Last meal received: ") + jourEtMois(repas)
+                : tr("Aucun repas reçu")}
+            </Message>
+          )}
+        </>
+      )}
+      {telephone?.santeRepas && !repasPermis && (
+        <>
+          <Bouton
+            classe="chip"
+            onClick={() => {
+              modifier(j => void ((j.pan ??= {}).repas = "2"));
+              autoriserLaSante();
+            }}
+          >
             {tr("Lire aussi mes repas")}
           </Bouton>
           <p>

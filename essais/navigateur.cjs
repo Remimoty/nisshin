@@ -2178,6 +2178,138 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Ce qu'on tape sans le valider ; un champ par réponse ; avec qui l'on a vu un film ; et ce qui se coupe dans les réglages. */
+  async function suites() {
+    const jour = "2026-12-31",
+      gens = Array.from({ length: 12 }, (_, i) => ({ name: "Ami " + i, rel: "Amis" }));
+    const depart = {
+      ...journal,
+      people: [...gens, { name: "Léa", rel: "Famille proche" }],
+      meet: { "2026-12-30": [{ name: "Léa" }], "2026-12-29": [{ name: "Léa" }, { name: "Ami 11" }] },
+      d: { "2026-12-30": { bil: { "Note de la journée": 7 } } },
+      w: { "2026-10": 71, "2026-12": 70 },
+      lib: [],
+    };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart, () => {
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"ok","evenements":[{"titre":"Dentiste","debut":1,"fin":2,"jour":true}]}',
+        agendaDu: () => '{"etat":"ok","evenements":[]}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+        ouvrirSesReglages: () => (window.fiche = true),
+        santeEtat: () => "ok",
+        santeRepas: () => true,
+        santeLire: () =>
+          setTimeout(() =>
+            window.sante(JSON.stringify({ pas: {}, repas: { "2026-12-31": { kcal: window.kcal ?? 1850 } } })),
+          ),
+      };
+    });
+    await page.clock.setFixedTime(new Date(jour + "T21:00:00"));
+    await page.reload();
+    const lib = async () => (await garde(page)).lib,
+      tuile = async nom => {
+        await page.click('nav [aria-label="Accueil"]');
+        await page.click(`.tile:has-text("${nom}")`);
+      };
+
+    // L'agenda se coupe : il quitte l'accueil, et le dit.
+    await page.locator("text=Dentiste").waitFor();
+    await page.click(".start");
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Moi")');
+    await page.click('summary:has-text("Google Agenda")');
+    await page.click('[role="switch"]:has-text("Utiliser mon agenda")');
+    await page.locator('summary:has-text("Google Agenda"):has-text("Non connecté")').waitFor();
+    await page.click("text=Retirer aussi l'autorisation d'Android");
+    assert(await page.evaluate(() => window.fiche));
+
+    // Les repas aussi : ce qui arrive ensuite ne s'écrit plus.
+    await page.click('summary:has-text("Montre et santé")');
+    const calories = async () => (await garde(page)).d[jour]?.ali?.["Calories (kcal)"];
+    await page.locator("text=Dernier repas reçu").waitFor();
+    assert.equal(await calories(), 1850);
+    await page.click('[role="switch"]:has-text("Remplir mes repas")');
+    await page.evaluate(() => {
+      window.kcal = 2400;
+      window.dispatchEvent(new Event("focus"));
+      window.sante('{"repas":{"2026-12-31":{"kcal":2400}}}');
+    });
+    assert.equal(await calories(), 1850);
+    await page.click('[role="switch"]:has-text("Remplir mes repas")');
+    await page.waitForFunction(
+      () => JSON.parse(localStorage["nisshin2.journal"]).d["2026-12-31"].ali["Calories (kcal)"] == 2400,
+    );
+
+    // Un livre et une BD : deux champs. Ce qui est tapé dans l'un n'empêche pas l'autre, et rien ne se perd en changeant de tuile.
+    await tuile("Découvertes");
+    for (const nom of ["Livre", "BD", "Nouvel artiste", "Nouvel album", "Film"])
+      await page.click(`.chip:text-is("${nom}")`);
+    await page.fill('[aria-label="Quel livre ?"]', "Dune");
+    await page.fill('[aria-label="Quelle BD ?"]', "Blacksad");
+    await page.fill('[aria-label="Quel artiste"]', "Alcest");
+    await page.fill('[aria-label="Quel nouvel album ?"]', "Kodama");
+    await page.fill('[aria-label="Quel film ?"]', "Stalker");
+    await page.click('[aria-label="Après"]');
+    await page.waitForFunction(() => JSON.parse(localStorage["nisshin2.journal"]).lib.length == 4);
+    assert.deepEqual((await lib()).map(o => [o.type, o.title, o.k]).sort(), [
+      ["Album", "Kodama", "Nouvel album"],
+      ["Film", "Stalker", "Film"],
+      ["Livre", "Blacksad", "BD"],
+      ["Livre", "Dune", "Livre"],
+    ]);
+    assert.equal((await garde(page)).d[jour].loi["Quel artiste"], "Alcest");
+    await page.click('[aria-label="Avant"]');
+    await page.locator('.oeuvres-du-jour:has([aria-label="Quelle BD ?"]) >> text="Blacksad"').waitFor();
+    // Décocher la réponse, c'est renoncer à ce qu'on tapait.
+    await page.fill('[aria-label="Quelle BD ?"]', "Erreur");
+    await page.click('.chip:text-is("BD")');
+    assert.equal((await lib()).length, 4);
+
+    // Au cinéma, avec Léa : elle compte aussi parmi les personnes vues, et repart avec le film.
+    const film = page.locator('.oeuvre-du-jour:has-text("Stalker")');
+    await film.locator('.chip:text-is("Cinéma")').click();
+    await film.locator("text=+ Avec quelqu'un").click();
+    assert.equal(await film.locator(".personnes .chip").first().innerText(), "Léa");
+    assert.equal(await film.locator(".personnes .chip").count(), 8);
+    await film.locator('.chip:text-is("Léa")').click();
+    await film.locator('[aria-label="Chercher ou ajouter quelqu\'un"]').fill("Noé");
+    await film.locator('.chip:has-text("Amis proches")').click();
+    assert.deepEqual((await lib()).find(o => o.title == "Stalker").vu[jour], { ou: "Cinéma", avec: ["Léa", "Noé"] });
+    assert.deepEqual(
+      (await garde(page)).meet[jour].map(v => v.name),
+      ["Léa", "Noé"],
+    );
+    assert.equal((await garde(page)).people.at(-1).rel, "Amis proches");
+    await film.locator('.chip:text-is("Noé")').click();
+    assert.deepEqual(
+      (await garde(page)).meet[jour].map(v => v.name),
+      ["Léa"],
+    );
+
+    // Relations : les plus vues d'abord, à leur couleur ; un prénom inconnu laissé là entre dans le Cercle.
+    await tuile("Relations et sorties");
+    const noms = await page.locator(".personnes .chip").allInnerTexts();
+    assert.deepEqual([noms[0], noms.includes("Ami 11")], ["Léa", true]);
+    await page.fill('[aria-label="Chercher ou ajouter quelqu\'un"]', "Ami 9");
+    assert.equal(await page.locator(".personnes .chip").count(), 1);
+    await page.fill('[aria-label="Chercher ou ajouter quelqu\'un"]', "Zoé");
+    await page.click('[aria-label="Après"]');
+    await page.waitForFunction(() => JSON.parse(localStorage["nisshin2.journal"]).people.some(p => p.name == "Zoé"));
+
+    // Le poids se lit en mois.
+    await tuile("Santé et sport");
+    await page.click('[aria-label="Courbe"]');
+    const poids = page.locator('.panel:has(h3:text-is("Poids (kg)"))');
+    await poids.locator('.chip:text-is("6 mois")').click();
+    await poids.locator('.readout b:text-is("70")').waitFor();
+    assert.equal(await poids.locator(".stats").first().locator(".dot").count(), 2);
+    assert.equal(await poids.locator(".chips").first().locator('text="14 jours"').count(), 0);
+    await page.context().close();
+  }
+
   /** Un doigt qui fait défiler la page en passant sur un curseur ne change rien ; et un curseur d'argent se tient par son rond. */
   async function curseurs() {
     if (MOTEUR != "chromium") return;
@@ -2846,6 +2978,7 @@ const PHRASE_DITE = () => {
       curseurs,
       nouveautes,
       liaisons,
+      suites,
       ia,
       monNisshin,
       sons,
@@ -2881,6 +3014,7 @@ const PHRASE_DITE = () => {
     await curseurs();
     await nouveautes();
     await liaisons();
+    await suites();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();

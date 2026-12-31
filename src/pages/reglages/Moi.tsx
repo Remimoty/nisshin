@@ -36,7 +36,11 @@ export function Moi() {
       {etatDeLaSante() != "absent" && (
         <Menu
           nom="Montre et santé"
-          valeur={tr(etatDeLaSante() == "ok" && montre(j, "sante") ? "Connecté" : "Non connecté")}
+          valeur={tr(
+            etatDeLaSante() == "ok" && (montre(j, "sante") || (telephone?.santeRepas?.() && montre(j, "repas")))
+              ? "Connecté"
+              : "Non connecté",
+          )}
         >
           <Montre />
         </Menu>

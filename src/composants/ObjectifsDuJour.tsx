@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { decaler, jourEtMois } from "../outils/dates";
-import { useJournal, type Objectif } from "../outils/journal";
+import { journal, reponses, useJournal, type Objectif } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { allerVoirLaPartie, nouvelIdentifiant, planifier } from "../outils/planner";
 import { Bouton } from "./Base";
+import { useEnPartant } from "./enPartant";
 import { Saisie } from "./Saisie";
 
 /** Autant que le Planner en laisse mener à la fois. */
@@ -25,6 +26,9 @@ export function ObjectifsDuJour({ jour }: { jour: string }) {
     );
     setNom("");
   };
+  useEnPartant(() => {
+    if (nom.trim().length > 1 && reponses(journal(), jour, "obj")["Avancée sur un objectif"] == "Oui") creer();
+  });
   return (
     <div className="kids">
       {enCours.length > 0 && (

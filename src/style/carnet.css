@@ -751,3 +751,18 @@ main:has(> .gouts) > .panel {
 .oeuvre-du-jour > .lab {
   margin-top: 12px;
 }
+.avec-qui,
+.chips.personnes + input,
+.oeuvres-du-jour + .oeuvres-du-jour {
+  margin-top: 14px;
+}
+.avec-qui > .lab {
+  margin: 0 0 6px;
+}
+.chips.personnes:empty {
+  display: none;
+}
+.derniere-fois {
+  display: block;
+  margin: 2px 0 6px;
+}

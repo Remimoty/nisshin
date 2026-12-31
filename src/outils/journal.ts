@@ -32,6 +32,8 @@ export interface Rencontre {
   at?: string;
   /** La fiche est repliée. */
   ok?: boolean;
+  /** Notée en disant avec qui l'on a vu une œuvre : elle repart avec elle. */
+  o?: boolean;
 }
 /** Vaut aussi pour un livre à lire : le mot est rangé dans le journal, l'écran l'adapte. */
 export const A_VOIR = "À voir";
@@ -57,6 +59,10 @@ export interface Oeuvre {
   /** Ce qui m'a marqué : des noms de ressentis séparés par des virgules, et quelques mots. */
   emo?: string;
   avis?: string;
+  /** La réponse par laquelle elle est entrée, quand un rayon en réunit plusieurs : « BD », « Documentaire »… */
+  k?: string;
+  /** Où et avec qui, jour par jour. */
+  vu?: ParJour<{ ou?: string; avec?: string[] }>;
 }
 /** Une idée de film, notée avant qu'elle ne s'envole. */
 export interface Graine {
@@ -446,9 +452,11 @@ export function repondre(
   });
 }
 
+/** Cocher n'y suffit pas, il reste un titre ou un prénom à donner : repliées trop tôt, on ne pourrait plus l'écrire. */
+const JAMAIS_REPLIEES = ["loi|Écrans", "loi|Lecture", "loi|Musique", "soc|Interactions", "obj|Avancée sur un objectif"];
 /** Champs principaux déjà remplis, sauf les deux derniers : ils se replient pour laisser voir la suite. */
 export const champsReplies = (j: Journal, jour: string, theme: string) =>
-  (j.o?.[jour] ?? []).slice(0, -2).filter(c => c.startsWith(theme + "|"));
+  (j.o?.[jour] ?? []).slice(0, -2).filter(c => c.startsWith(theme + "|") && !JAMAIS_REPLIEES.includes(c));
 
 /** Durée du sommeil en minutes, d'après l'heure du coucher et celle du réveil. */
 export function sommeil(r: Reponses): number | null {
