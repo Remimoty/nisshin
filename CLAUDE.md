@@ -100,6 +100,12 @@ personne, ici comme dans les messages d'enregistrement.
 - Les widgets composés (`widget/mien.ts`) sont peints par la page, une image par jour ; Android n'écrit que l'heure (`Mien.java`). Chaque
   widget posé retient lequel il montre (préférences « miens »).
 - `demi.ts` coupe une réponse en matin et après-midi ; la réponse du jour reste la réunion des deux, seule lue par le reste de l'app.
+- Un relevé (`ReleveDeBanque.tsx`) réunit les opérations par `commercant` (`releve.ts`) et retient la catégorie donnée (`plan.regles`). Il note ce qu'il
+  prend à la louche et à « Ce que j'ai » (`plan.releves`), pour se retirer sans trace. « Entre mes comptes » n'entre pas dans le budget.
+- Une catégorie est une enveloppe sans montant. Au-delà de six, celles-là se replient en une ligne dans le budget.
+- Choisir une affirmation allume `plan.reveil` ; la phrase du jour se relit à chaque fois (`phraseDuJour`), jamais figée. Son japonais est dans `plan.ja`,
+  « haut/bas ». Le traducteur (`Traducteur.java`) pèse par processeur : l'APK publié ne sert que l'arm64, l'essai Android `traduction` le prouve.
+- La relecture (`francais.ts`) ne signale que ce qui est sûr et laisse toujours garder : une règle de plus s'essaie d'abord sur de vraies phrases.
 - « Finances » et le budget disent la même chose (`noterLArgent` et `changer`, dans `budget.ts`) : toute écriture de `plan.ops` passe par `changer`.
 - `jamaisRemplies` (`panneaux.ts`) cacherait une question toute neuve : l'inscrire dans `NEUVES` avec une date.
 - Une question qui change de nom à l'écran s'ajoute à `RENOMMEES` (`langue.ts`) ; dans le journal, elle garde l'ancien.
