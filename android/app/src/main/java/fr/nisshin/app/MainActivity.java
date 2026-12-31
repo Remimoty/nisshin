@@ -145,6 +145,8 @@ public class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setSupportZoom(false);
+        // Le son de l'ouverture se joue avant tout toucher ; la page le tait en silencieux.
+        web.getSettings().setMediaPlaybackRequiresUserGesture(false);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " NisshinApp");

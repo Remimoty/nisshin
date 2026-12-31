@@ -7,11 +7,13 @@ import { DANS_L_APP } from "../../outils/telephone";
 import { MORCEAUX } from "../../sons/morceaux";
 import { adresseDePlaylist, choisirAmbiance, jouerAmbiance, morceauChoisi, useMusique } from "../../sons/musique";
 import { sonner, type Jeu } from "../../sons/toucher";
-import { Famille, Rangee, Segment } from "./Menu";
+import { useOuverture } from "../../animations/reglage";
+import { Bascule, Famille, Rangee, Segment } from "./Menu";
 
 /** La musique du bouton lecture, et les petits sons sous le doigt. */
 export function Sons() {
-  const { mus, playlist, clic } = useJournal(),
+  const { mus, playlist, clic, intro } = useJournal(),
+    { rejouer } = useOuverture(),
     choix = mus || (adresseDePlaylist(playlist) ? "pl" : "amb");
   return (
     <>
@@ -31,6 +33,17 @@ export function Sons() {
           />
         </Rangee>
         {choix == "amb" ? <MusiqueNisshin /> : <Playlist />}
+      </Famille>
+      <Famille nom="À l'ouverture">
+        <Bascule
+          nom="Un son avec le logo"
+          aide="Il suit le dessin choisi dans Style : le chapeau, le daruma, le pinceau…"
+          actif={intro != "non"}
+          basculer={oui => modifier(j => void (j.intro = oui ? "" : "non"))}
+        />
+        <Bouton classe="chip" onClick={rejouer}>
+          {tr("Écouter")}
+        </Bouton>
       </Famille>
       <Famille nom="Au toucher">
         <Segment<Jeu>

@@ -26,7 +26,8 @@ export function enTexte(j: Journal): JourLisible[] {
     .map(jour => {
       const passages: Passage[] = [
         ...(j.told?.[jour] ?? []).map(({ t, x }) => ({ theme: t, question: "", texte: x })),
-        ...resumeDuJour(j, jour).flatMap(({ id, lignes }) =>
+        // Sans les prénoms : ils ont leur propre ligne, juste après.
+        ...resumeDuJour(j, jour, false).flatMap(({ id, lignes }) =>
           lignes.map(([question, texte]) => ({ theme: id, question, texte })),
         ),
         ...Object.entries(j.why?.[jour] ?? {}).flatMap(([theme, pourquoi]) =>

@@ -194,6 +194,19 @@ const FORME: Record<string, Convertisseur> = {
   w: x => trier(x, nombre, estMois),
   o: parJour(textes),
   demi: parJour(objet(x => (Array.isArray(x) && x.length == 2 ? x.map(m => textes(m, "") ?? []) : undefined))),
+  fois: parJour(
+    objet(x =>
+      Array.isArray(x)
+        ? x
+            .filter(f => estObjet(f) && estTexte(f.id) && f.id && estObjet(f.r))
+            .map(f => ({
+              ...trier(f, texte, cle => ["id", "o", "w", "h"].includes(cle)),
+              ...(Array.isArray(f.avec) && { avec: textes(f.avec, "") }),
+              r: trier(f.r, reponse),
+            }))
+        : undefined,
+    ),
+  ),
   told: parJour(liste("t", "x")),
   meet: parJour(liste("name")),
   why: parJour(objet(objetSimple)),
@@ -254,7 +267,7 @@ const FORME: Record<string, Convertisseur> = {
   lang: siBon(x => x == "fr" || x == "en"),
   preset: objet(reglageDeStyle, cle => (CLES_DE_STYLE as string[]).includes(cle)),
   ...Object.fromEntries(
-    ["name", "draft", "mur", "cases", "playlist", "mus", "air", "clic", "hr", "noms"].map(cle => [cle, texte]),
+    ["name", "draft", "mur", "cases", "playlist", "mus", "air", "clic", "intro", "hr", "noms"].map(cle => [cle, texte]),
   ),
   ...Object.fromEntries(CLES_DE_STYLE.map(cle => [cle, reglageDeStyle])),
 };

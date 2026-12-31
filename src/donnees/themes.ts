@@ -129,6 +129,9 @@ c:Activité inhabituelle
     `
 o:Quantité mangée=Léger,Normal,Trop
 m:Repas=Restaurant,Livré,Fait maison
+>x:Quel restaurant
+>x:Quel plat
+>n:Note du repas
 c:Respect de mon objectif
 c:Mangé par faim
 c:Mangé par ennui
@@ -231,7 +234,9 @@ y:Moment marquant
     "Maison",
     "#8a7a6a",
     `
-o:Rangement=Aucun,Léger,Moyen,Important`,
+o:Rangement=Aucun,Léger,Moyen,Important
+>x:Rangé quoi, et pourquoi
+>d:Durée rangement`,
   ),
   theme(
     "loi",
@@ -362,7 +367,7 @@ export const TUILES: Tuile[] = [
 export const CHAMPS_PRINCIPAUX: Record<string, string[]> = {
   som: ["État au réveil", "Énergie au réveil", "Heure du coucher", "Heure du réveil", "Souvenir d'un rêve"],
   san: ["État physique", "Médicament pris"],
-  spo: ["Séance de sport", "Marche", "Cardio"],
+  spo: ["Séance de sport", "Marche", "Cardio", "Étirements", "Mobilité", "Activité inhabituelle"],
   men: ["Émotions", "Esprit", "Petit bonheur du jour", "Exercice pour le cerveau", "Anxiété", "Événement émotionnel"],
   soc: ["Ressenti des relations", "Interactions", "Moment marquant"],
   sor: ["Cadre de la journée", "Type de sortie", "Sortie dehors", "Nouvel endroit"],

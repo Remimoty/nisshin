@@ -92,6 +92,18 @@ textarea {
   width: 100%;
   border-radius: 10px;
 }
+/* Une zone s'agrandit vers le bas seulement, et ne sort jamais de son cadre. Vide, elle reste petite : il n'y a rien à y montrer. */
+textarea {
+  display: block;
+  resize: vertical;
+  max-width: 100%;
+  min-height: calc(1lh + 18px);
+  max-height: 60dvh;
+  field-sizing: content;
+}
+textarea:placeholder-shown {
+  max-height: calc(4lh + 18px);
+}
 input[type="date"] {
   width: auto;
 }

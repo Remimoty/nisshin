@@ -1856,3 +1856,24 @@ Rien de nouveau dans ce fichier.|Nothing new in this file.
 Ce fichier ne contient pas de voix.|This file contains no recordings.
 Pas encore réglé|Not set yet
 Aperçu · tout est inventé, rien n'est gardé dans ton app|Preview · everything is made up, nothing is saved in your app
++ Un autre rêve|+ Another dream
++ Un autre médicament|+ Another medication
++ Un autre événement|+ Another event
++ Un autre moment|+ Another moment
++ Une autre sortie|+ Another outing
++ Un autre endroit|+ Another place
++ Un autre projet|+ Another project
++ Un autre obstacle|+ Another obstacle
++ Ajouter|+ Add
+Quel restaurant|Which restaurant
+Quel plat|Which dish
+Note du repas|Meal rating
+Rangé quoi, et pourquoi|Tidied what, and why
+Durée rangement|Tidying time
+Activités du jour|Today's activities
+de ta montre|from your watch
+Déjà noté|Already noted
+À quelle heure|At what time
+À l'ouverture|When opening
+Un son avec le logo|A sound with the logo
+Il suit le dessin choisi dans Style : le chapeau, le daruma, le pinceau…|It follows the drawing chosen in Style: the hat, the daruma, the brush…

@@ -1,5 +1,6 @@
 import { produce } from "immer";
 import { ANIMES } from "../donnees/animes";
+import { SORTES } from "../donnees/fois";
 import { poser, rattraper, tendreLeFilet } from "./filet";
 import { creerMagasin } from "./magasin";
 import { lireLAncienJournal, retenir, seRappeler } from "./memoire";
@@ -34,6 +35,18 @@ export interface Rencontre {
   ok?: boolean;
   /** Notée en disant avec qui l'on a vu une œuvre : elle repart avec elle. */
   o?: boolean;
+}
+/** Une fois parmi d'autres dans la même journée : voir outils/fois.ts. */
+export interface Fois {
+  id: string;
+  /** La réponse qu'elle précise : « Appel », « Échecs »… Absente quand la question n'a que « Oui ». */
+  o?: string;
+  /** L'œuvre qu'elle accompagne : « Livre|Dune ». */
+  w?: string;
+  avec?: string[];
+  h?: string;
+  /** Ses détails, sous les noms des champs du thème. */
+  r: Reponses;
 }
 /** Vaut aussi pour un livre à lire : le mot est rangé dans le journal, l'écran l'adapte. */
 export const A_VOIR = "À voir";
@@ -257,6 +270,8 @@ export interface Journal extends Style {
   o?: ParJour<string[]>;
   /** Le matin, puis l'après-midi, quand on a répondu en deux fois : « thème|champ ». La réponse du jour réunit les deux. */
   demi?: ParJour<Record<string, string[][]>>;
+  /** Ce qui est arrivé plusieurs fois, par question. La réponse du jour en est la somme. */
+  fois?: ParJour<Record<string, Fois[]>>;
   told?: ParJour<Extrait[]>;
   meet?: ParJour<Rencontre[]>;
   /** Pourquoi cette émotion, par jour, thème et émotion. */
@@ -307,6 +322,8 @@ export interface Journal extends Style {
   air?: string;
   /** Sons au toucher : « non » les coupe. */
   clic?: string;
+  /** Le son de l'ouverture : « non » le coupe. */
+  intro?: string;
   city?: Ville;
   lang?: string;
   /** Prénoms de la carte du Cercle : « 1 » les écrit toujours tous. */
@@ -502,10 +519,10 @@ export function repondre(
 }
 
 /** Cocher n'y suffit pas, il reste un titre ou un prénom à donner : repliées trop tôt, on ne pourrait plus l'écrire. */
-const JAMAIS_REPLIEES = ["loi|Écrans", "loi|Lecture", "loi|Musique", "soc|Interactions", "obj|Avancée sur un objectif"];
+const neSeRepliePas = (cle: string) => cle in SORTES || cle == "obj|Avancée sur un objectif";
 /** Champs principaux déjà remplis, sauf les deux derniers : ils se replient pour laisser voir la suite. */
 export const champsReplies = (j: Journal, jour: string, theme: string) =>
-  (j.o?.[jour] ?? []).slice(0, -2).filter(c => c.startsWith(theme + "|") && !JAMAIS_REPLIEES.includes(c));
+  (j.o?.[jour] ?? []).slice(0, -2).filter(c => c.startsWith(theme + "|") && !neSeRepliePas(c));
 
 /** Durée du sommeil en minutes, d'après l'heure du coucher et celle du réveil. */
 export function sommeil(r: Reponses): number | null {

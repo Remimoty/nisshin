@@ -275,6 +275,8 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
       j.people!.find(p => p.name == personne.name)!.name = nom;
       for (const vues of Object.values(j.meet ?? {}))
         for (const vue of vues) if (vue.name == personne.name) vue.name = nom;
+      for (const jour of Object.values(j.fois ?? {}))
+        for (const f of jour["soc|Interactions"] ?? []) f.avec = f.avec?.map(n => (n == personne.name ? nom : n));
       for (const o of j.lib ?? [])
         for (const vu of Object.values(o.vu ?? {})) vu.avec = vu.avec?.map(n => (n == personne.name ? nom : n));
     });

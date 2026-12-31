@@ -7,7 +7,7 @@ import { telephone } from "./telephone";
 /** Les goûts de la personne, qui survivent si elle n'efface que ses données. */
 const REGLAGES: (keyof Journal)[] = [
     ...CLES_DE_STYLE,
-    ...(["name", "city", "lang", "hr", "noms", "mus", "air", "clic", "playlist"] as const),
+    ...(["name", "city", "lang", "hr", "noms", "mus", "air", "clic", "intro", "playlist"] as const),
     ...(["pan", "mur", "cases", "preset", "boulot", "sortes", "wid"] as const),
   ],
   SOUVENIRS = ["bienvenue", "rappels", "avecAffiches", "vueBibliotheque", "verrouChoisi", "joursExpliques", "style"];
