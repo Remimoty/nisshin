@@ -1,5 +1,5 @@
 """Essai sur émulateur : saisir une émotion, mettre à jour l'app, vérifier qu'elle est toujours là."""
-import json, os, re, subprocess, sys, time
+import base64, json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 v1, v2, shots, part = sys.argv[1:]
@@ -880,7 +880,6 @@ elif part == "protection":
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
 if part == "widget":
-    import base64
     for name in ("w1-proposition", "w2-accueil", "w3-lendemain"):
         with open(f"{shots}/{name}.png", "rb") as f:
             print("IMAGE", name, base64.b64encode(f.read()).decode(), flush=True)
