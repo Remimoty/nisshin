@@ -3063,6 +3063,9 @@ const PHRASE_DITE = () => {
     await page.locator('text="Vérifie, puis enregistre"').waitFor();
     assert.equal(await demandes(), total);
     // Un relevé : elle propose pour les inconnus, on relit, et ce qu'elle invente ne compte pas.
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Contenu")');
+    await page.click('[role="switch"]:has-text("Ranger mes récits")');
     await page.click('nav [aria-label="Planner"]');
     await page.click('text="Budget"');
     const importer = async () => {
