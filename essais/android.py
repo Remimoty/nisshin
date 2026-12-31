@@ -71,7 +71,7 @@ def find(text, seconds=150, required=True, foreign=False):
     sys.exit(f"Introuvable à l'écran : {text}")
 
 
-MENU = ("Accueil", "Raconte", "Cercle", "Bibliothèque", "Réglages")
+MENU = ("Accueil", "Raconte", "Cercle", "Bibliothèque", "Planner", "Réglages")
 
 
 def under_menu(node):
@@ -872,8 +872,14 @@ def translation():
     tap(find("Planner"))
     tap(find("Mes affirmations"))
     # La liste repliée sur les siennes, le champ est tout près.
-    tap(find("Filtrer"))
-    tap(find("À moi"))
+    # Un appui pendant que la page arrive ne compte pas : on attend, et on insiste.
+    for _ in range(4):
+        time.sleep(4)
+        tap(find("Filtrer"))
+        mine = find("À moi", 12, required=False)
+        if mine is not None:
+            break
+    tap(mine if mine is not None else find("À moi", 5))
     tap_field()
     adb("shell", "input", "text", "Je%svais%sau%sbout")
     close_keyboard("Mes affirmations")

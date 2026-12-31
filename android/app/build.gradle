@@ -14,8 +14,8 @@ android {
         minSdk 26
         targetSdk 35
         versionCode((project.findProperty('versionCode') ?: '1').toInteger())
-        // La version 3 commence à la publication 101 ; les 102 et 103 étaient des essais.
-        versionName versionCode < 103 ? "2.${versionCode}" : "3.${versionCode - 103}"
+        // La version 3 commence à la publication 101 ; les 102 à 104 étaient des essais.
+        versionName versionCode < 104 ? "2.${versionCode}" : "3.${versionCode - 104}"
     }
 
     signingConfigs {
