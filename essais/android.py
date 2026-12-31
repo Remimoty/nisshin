@@ -1,5 +1,5 @@
 """Essai sur émulateur : saisir une émotion, mettre à jour l'app, vérifier qu'elle est toujours là."""
-import base64, json, os, re, subprocess, sys, time
+import base64, json, os, re, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
 
 v1, v2, shots, part = sys.argv[1:]
@@ -926,7 +926,25 @@ def translation():
     tap(find("Planner"))
     tap(find("Mes affirmations"))
     time.sleep(4)
+    adb("root", check=False)
+    time.sleep(4)
+    print("Vers Google :", adb("shell", "curl -sS -m 20 -o /dev/null -w '%{http_code} %{speed_download}' "
+          "https://dl.google.com/android/repository/repository2-1.xml 2>&1", check=False).decode()[:300], flush=True)
+    done = threading.Event()
+
+    def follow():
+        """Où en est chaque langue qui se télécharge."""
+        while not done.wait(25):
+            rows = adb("shell", "content query --uri content://downloads/all_downloads "
+                       "--projection uri:status:current_bytes:total_bytes:lastmod 2>&1", check=False).decode()
+            print("Téléchargements :", rows.replace("\n", " ; ")[:900], flush=True)
+
+    threading.Thread(target=follow, daemon=True).start()
     said = ask_page(WRITE % ("Je vais au bout", "true"))
+    done.set()
+    log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
+    for l in [l for l in log if re.search("Traducteur|MlKit|mlkit|ranslat|DownloadManager", l)][-60:]:
+        print("Journal :", l[:400], flush=True)
     print("Traduit :", said, flush=True)
     time.sleep(3)
     shot("t1-japonais")

@@ -1,5 +1,7 @@
 package fr.nisshin.app;
 
+import android.util.Log;
+
 import com.google.android.gms.tasks.Tasks;
 import com.google.mlkit.common.model.DownloadConditions;
 import com.google.mlkit.common.model.RemoteModelManager;
@@ -60,6 +62,7 @@ class Traducteur {
                         back = one(japanese, TranslateLanguage.JAPANESE, from);
                 answer.say("reponse:" + number, japanese.replace('\n', ' ') + "\n" + back.replace('\n', ' '));
             } catch (Exception | LinkageError e) {
+                Log.w("Traducteur", "Pas de traduction", e);
                 answer.say("rate:" + number, "");
             }
         });
