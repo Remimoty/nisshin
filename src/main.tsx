@@ -17,7 +17,7 @@ import { tr } from "./outils/langue";
 import { oublier } from "./outils/memoire";
 import { rafraichirMeteo } from "./outils/meteo";
 import { ouvrirDepuisLeWidget } from "./outils/navigation";
-import { universChoisi } from "./outils/univers";
+import { UNIVERS, universChoisi } from "./outils/univers";
 import { faireVenir } from "./univers";
 import { brancher, relireLeTelephone, telephone } from "./outils/telephone";
 import "./style/base.css";
@@ -91,8 +91,17 @@ const montrer = () =>
   );
 // L'univers choisi arrive avant le premier dessin, pour ne pas changer d'allure sous les yeux. Sans lui, on n'attend rien.
 const univers = universChoisi(journal());
-if (univers) void Promise.race([faireVenir(univers), new Promise(fin => setTimeout(fin, 1_200))]).then(montrer);
-else montrer();
+if (univers) {
+  // Sa couleur de fond tout de suite : le décor habituel ne passe pas devant, même une seconde.
+  const { style, dataset } = document.body;
+  style.background = UNIVERS[univers].apercu[0];
+  dataset.attente = "";
+  void Promise.race([faireVenir(univers), new Promise(fin => setTimeout(fin, 1_200))]).then(() => {
+    style.background = "";
+    delete dataset.attente;
+    montrer();
+  });
+} else montrer();
 // Les photos et les archives partent avec la copie : on les relit d'abord, sans jamais l'attendre plus de cinq secondes.
 void Promise.race([
   // Le filet d'abord : l'archive et la copie doivent partir du journal le plus récent.

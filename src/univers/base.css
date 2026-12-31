@@ -1,5 +1,9 @@
 /* Ce que les cinq univers partagent : l'allure de l'app se tait, et chacun pose ses matières dans quelques variables.
    Tout ici commence par body[data-u] : éteint, rien ne s'applique. */
+body[data-attente]::before,
+body[data-attente]::after {
+  display: none;
+}
 body[data-u] {
   --fw: 400;
   /* La place que prend le menu en bas de l'écran. */
