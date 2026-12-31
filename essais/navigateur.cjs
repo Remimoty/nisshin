@@ -3142,6 +3142,18 @@ const PHRASE_DITE = () => {
     await page.locator(".tile").first().waitFor();
     assert.equal(await page.locator("body[data-u]").count(), 0);
     await contexte.close();
+    // Un téléphone dont l'horloge s'est remise à zéro : la veille tombe avant 1970, et l'œuvre d'hier s'ouvre quand même.
+    const vieux = await navigateur.newContext({ ...iphone, ...options }),
+      p70 = await vieux.newPage();
+    p70.on("pageerror", e => erreurs.push("1970 : " + e.message));
+    await p70.clock.setFixedTime(new Date("1970-01-01T12:00:00"));
+    await p70.addInitScript(j => (localStorage["nisshin2.journal"] ??= j), JSON.stringify(depart));
+    await p70.goto(ADRESSE);
+    await p70.click("text=Juste essayer");
+    await p70.locator(".start").waitFor();
+    await p70.locator('.chip:has-text("Hier")').click();
+    await p70.locator('.chip:has-text("Aujourd")').waitFor();
+    await vieux.close();
     // De grands caractères sur un petit écran : quatre choix côte à côte passent à la ligne, avec ou sans univers.
     for (const plus of [{}, { univ: "sumi", univOn: "1" }]) {
       const petit = await ouvrir(
@@ -3941,7 +3953,8 @@ const PHRASE_DITE = () => {
     await usage();
   }
   assert.deepEqual(
-    erreurs.filter(e => !/open-meteo|Failed to load resource/.test(e)),
+    // Safari se plaint quand la page se ferme pendant que l'archive de la semaine se comprime : rien ne se perd, elle se refait.
+    erreurs.filter(e => !/open-meteo|Failed to load resource|Cannot load blob:\S+ due to access control/.test(e)),
     [],
   );
   console.log("Version web : tout passe");

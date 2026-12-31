@@ -24,7 +24,9 @@ const pgcd = (a: number, b: number): number => (b ? pgcd(b, a % b) : a);
 export function duJour<T>(liste: T[], jour: string): T {
   let pas = Math.floor(liste.length * 0.38);
   while (pgcd(pas, liste.length) > 1) pas++;
-  return liste[(Math.round(Date.parse(jour) / JOUR) * pas) % liste.length];
+  // Une horloge remise à zéro donne des jours d'avant 1970 : le reste d'une division y serait négatif.
+  const rang = (Math.round(Date.parse(jour) / JOUR) * pas) % liste.length;
+  return liste[rang < 0 ? rang + liste.length : rang];
 }
 
 const NOMS_ANGLAIS: Record<string, string> = {
