@@ -80,7 +80,8 @@ def under_menu(node):
         return False
     tops = [int(re.findall(r"\d+", n.get("bounds"))[1]) for n in screen() if label(n) == "Accueil"]
     _, top, _, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
-    return any(0 < t < (top + bottom) // 2 for t in tops)
+    # La barre dépasse un peu de ses boutons : un appui juste au-dessus d'eux tombe encore sur elle.
+    return any(0 < t - 40 < (top + bottom) // 2 for t in tops)
 
 
 def is_above(node):
@@ -688,6 +689,12 @@ def widget():
             break
         # Si Android change la forme de sa réponse, la suite tranchera : le widget sera là, ou non.
         print("Pas encore posé ?", placed[:400], flush=True)
+        print("Bouton :", [(label(n), n.get("bounds")) for n in nodes if label(n) in ("Poser sur mon écran", "Accueil", "Supprimer")])
+        print("Suite :", [label(n) for n in nodes if label(n)][20:], flush=True)
+        known = adb("shell", "dumpsys appwidget | grep -i -A3 nisshin").decode(errors="replace")
+        print("Fournisseurs :", known[:1500], flush=True)
+        log = adb("logcat", "-d").decode(errors="replace").splitlines()
+        print("\n".join([l[:300] for l in log if re.search("chromium|AppWidget|Shortcut|" + APP, l)][-25:]), flush=True)
     adb("shell", "input", "keyevent", "HOME")
     moon = re.compile(r"(lune|quartier|croissant)", re.I)
 

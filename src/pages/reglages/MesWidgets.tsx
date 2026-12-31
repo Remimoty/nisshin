@@ -10,6 +10,8 @@ import { telephone } from "../../outils/telephone";
 import { DEDANS, DEPART, FONDS, FORMES, peindreLeWidget } from "../../widget/mien";
 
 const TROIS = 3;
+/** Le temps qu'il faut à l'écran d'accueil pour montrer sa fenêtre. */
+const ATTENTE = 2000;
 
 /** Composer ses widgets : la forme, ce qu'il y a dedans, le fond. L'aperçu change aussitôt, et ceux déjà posés suivent. */
 export function MesWidgets() {
@@ -23,6 +25,20 @@ export function MesWidgets() {
       setPlace(wid.length);
     },
     changer = (partie: Partial<MonWidget>) => modifier(j => void Object.assign(j.wid![wid.indexOf(w)], partie));
+  /** Certains écrans d'accueil (Samsung) répondent non et le posent quand même : on ne dit rien si leur fenêtre s'est ouverte. */
+  const poser = (id: string, forme: string) => {
+    setRefuse(false);
+    let ouverte = false;
+    const vue = () => (ouverte = true);
+    addEventListener("blur", vue, { once: true });
+    document.addEventListener("visibilitychange", vue, { once: true });
+    const pris = telephone!.widgetPoserMien!(id, forme);
+    setTimeout(() => {
+      removeEventListener("blur", vue);
+      document.removeEventListener("visibilitychange", vue);
+      setRefuse(!pris && !ouverte);
+    }, ATTENTE);
+  };
   if (!w)
     return (
       <>
@@ -93,9 +109,7 @@ export function MesWidgets() {
       )}
       <div className="chips fin">
         {telephone?.widgetPoserMien && (
-          <Bouton onClick={() => setRefuse(!telephone!.widgetPoserMien!(w.id, w.forme))}>
-            {tr("Poser sur mon écran")}
-          </Bouton>
+          <Bouton onClick={() => poser(w.id, w.forme)}>{tr("Poser sur mon écran")}</Bouton>
         )}
         <Bouton
           onClick={() => {
@@ -107,7 +121,10 @@ export function MesWidgets() {
         </Bouton>
       </div>
       <Message>
-        {refuse && tr("Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.")}
+        {refuse &&
+          tr(
+            "Rien n'est apparu ? Pose-le toi-même : appui long sur un espace vide de ton écran d'accueil, puis Widgets.",
+          )}
       </Message>
     </>
   );
