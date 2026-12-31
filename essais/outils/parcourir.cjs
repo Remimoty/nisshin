@@ -36,7 +36,7 @@ const PAS_TOUCHER = /fictif|langue/,
   PAS_DIRE = /fictives|Tout effacer|^Avant$|^Après$|Page d’accueil|Home page|^Before$|^After$/;
 
 (async () => {
-  const adresse = await servir(path.resolve("dist")),
+  const adresse = await servir(path.resolve(process.env.DIST ?? "dist")),
     navigateur = await chromium.launch(),
     defauts = new Map(),
     noter = (ou, quoi) => defauts.set(quoi, [...(defauts.get(quoi) ?? []), ou]);

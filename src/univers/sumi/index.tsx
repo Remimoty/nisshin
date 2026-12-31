@@ -232,6 +232,8 @@ function Cercle({ proches, fete }: Pieces["Cercle"]) {
 }
 
 const DOS = ["#2a4263", "#c42f1c", "#e8dcc0", "#1c1916", "#7a8b6f", "#b98d3f", "#5b4a63", "#8a4b36"];
+/** Ces dos-là portent un titre à l'encre. */
+const CLAIRS = ["#e8dcc0", "#7a8b6f", "#b98d3f"];
 const Etagere = ({ oeuvres }: Pieces["Etagere"]) => (
   <div className="piece rayonnage">
     <div>
@@ -246,7 +248,7 @@ const Etagere = ({ oeuvres }: Pieces["Etagere"]) => (
             style={{
               height: 74 + (g % 5) * 6 + "%",
               background: fond,
-              color: fond == "#e8dcc0" ? "#1c1916" : "#f6ecd8",
+              color: CLAIRS.includes(fond) ? "#1c1916" : "#fdf6e6",
             }}
           >
             <b>{couper(o.titre, 30)}</b>
@@ -315,7 +317,7 @@ const Objectifs = ({ objectifs }: Pieces["Objectifs"]) => (
         <span>
           {[o.quand, o.suite ? frEn("ensuite : ", "next: ") + o.suite : !o.total && tr("Ajoute une première étape")]
             .filter(Boolean)
-            .join(". ")}
+            .join(" · ")}
         </span>
         <i role="img" aria-label={`${o.faites} / ${o.total}`}>
           {Array.from({ length: Math.min(12, o.total) }, (_, i) => (

@@ -306,7 +306,7 @@ body[data-u="courbes"] {
     fill: var(--sentier);
   }
   .paliers {
-    margin: 0 -16px;
+    margin: 0 -16px 14px;
     background: #fff;
   }
   .palier {
@@ -569,7 +569,7 @@ body[data-u="courbes"] {
   }
   .ouverture-courbes b {
     position: absolute;
-    inset: auto 0 16%;
+    inset: auto 0 9%;
     font-size: 46px;
     font-weight: 800;
     text-align: center;

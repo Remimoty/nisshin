@@ -1978,3 +1978,5 @@ Courbes|Contours
 Une carte de randonnée de ta vie|A hiking map of your life
 Pédalier|Pedalboard
 Tes journées se branchent comme une guitare|Your days plug in like a guitar
+Touche encore quand tu as fini.|Tap again when you're done.
+Touche pour parler, ou écris.|Tap to speak, or write.

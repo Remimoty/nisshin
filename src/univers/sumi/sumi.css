@@ -388,7 +388,8 @@ body[data-u="sumi"] {
     justify-items: center;
     align-content: start;
     gap: 5px;
-    font-size: calc(13px * var(--fs, 1));
+    min-width: 0;
+    font-size: calc(clamp(11.5px, 3.3vw, 13px) * var(--fs, 1));
     line-height: 1.15;
     text-align: center;
   }
@@ -510,7 +511,7 @@ body[data-u="sumi"] {
     font-size: calc(17px * var(--fs, 1));
   }
   .rayonnage small {
-    opacity: 0.85;
+    color: inherit;
   }
 
   /* Le mois, en taches d'encre. */

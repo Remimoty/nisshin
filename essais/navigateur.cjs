@@ -111,14 +111,18 @@ const PHRASE_DITE = () => {
     ),
     { defaultBrowserType, ...iphone } = playwright.devices["iPhone 14"],
     erreurs = [];
+  let enCours = "";
   /** phrase : la laisser s'écrire. Sinon elle est notée comme déjà dite, pour ne pas attendre cinq secondes à chaque essai. */
   async function ouvrir({ phrase, ...options }, depart, avant) {
     const contexte = await navigateur.newContext({ ...iphone, acceptDownloads: true, ...options }),
       page = await contexte.newPage();
     if (!phrase) await page.addInitScript(PHRASE_DITE);
     page.setDefaultTimeout(20_000);
-    page.on("pageerror", e => erreurs.push(e.message));
-    page.on("console", m => m.type() == "error" && erreurs.push(m.text()));
+    // D'où vient l'erreur : l'essai en cours, et le chemin dans le code fabriqué.
+    page.on("pageerror", e =>
+      erreurs.push(`${enCours} : ${e.message} ${(e.stack ?? "").split("\n").slice(0, 7).join(" < ")}`),
+    );
+    page.on("console", m => m.type() == "error" && erreurs.push(`${enCours} : ${m.text()}`));
     // La machine d'essai n'a pas de sortie audio, et le moteur de Safari s'y fige au premier son.
     if (MOTEUR == "webkit") await page.addInitScript(() => delete window.AudioContext);
     if (depart) await page.addInitScript(j => (localStorage["nisshin2.journal"] ??= j), JSON.stringify(depart));
@@ -3138,6 +3142,24 @@ const PHRASE_DITE = () => {
     await page.locator(".tile").first().waitFor();
     assert.equal(await page.locator("body[data-u]").count(), 0);
     await contexte.close();
+    // De grands caractères sur un petit écran : quatre choix côte à côte passent à la ligne, avec ou sans univers.
+    for (const plus of [{}, { univ: "sumi", univOn: "1" }]) {
+      const petit = await ouvrir(
+        { ...options, viewport: { width: 360, height: 640 } },
+        { ...depart, fs: 130, ...plus },
+      );
+      await petit.click(".start");
+      await petit.locator('nav [aria-label="Réglages"]').first().dispatchEvent("click");
+      await petit.click('.onglet:has-text("Sons")');
+      const sortis = await petit.locator(".segment").evaluateAll(l =>
+        l.flatMap(s => {
+          const bord = s.getBoundingClientRect().right;
+          return [...s.children].filter(b => b.getBoundingClientRect().right > bord).map(b => b.textContent);
+        }),
+      );
+      assert.deepEqual(sortis, []);
+      await petit.context().close();
+    }
   }
 
   /** Une donnée abîmée n'empêche ni d'ouvrir l'app, ni une page : elle est écartée, le reste est intact, l'original gardé. */
@@ -3880,6 +3902,7 @@ const PHRASE_DITE = () => {
   if (GROUPES[MOITIE])
     for (const nom of GROUPES[MOITIE]) {
       const depart = Date.now();
+      enCours = nom;
       await SEULS[nom]();
       console.log(nom, Math.round((Date.now() - depart) / 1000) + " s");
     }

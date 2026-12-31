@@ -2,7 +2,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { frEn, langue, tr } from "../../outils/langue";
 import { niveau } from "../../outils/voix";
 import { Appui } from "../../pages/Etagere";
-import { arcDe, couper, entree, graineDe, nomCourt, useCentre } from "../commun";
+import { couper, entree, graineDe, nomCourt, useCentre } from "../commun";
 import type { Pieces, Univers } from "../contrat";
 import { cheminDeLune } from "../lune";
 import "./generique.css";
@@ -358,11 +358,6 @@ const Ouverture = () => (
         <img key={p} src={petite(p)} alt="" />
       ))}
     </div>
-    <svg viewBox="-60 -60 120 120">
-      <circle r="50" />
-      <path d={arcDe(0, 0, 50, 0, 359.9)} pathLength="100" />
-      <path d="M-60 0H60M0-60V60" />
-    </svg>
     <b>nisshin</b>
   </div>
 );

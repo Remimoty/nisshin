@@ -48,7 +48,8 @@ personne, ici comme dans les messages d'enregistrement.
 2. Mettre en forme : `prettier --print-width 120 --arrow-parens avoid --write src essais`.
 3. `essais/outils/essayer.sh` avec les essais touchés. Ajouter un essai pour tout bug corrigé.
 4. `node essais/outils/regarder.cjs` : **regarder vraiment les images**, en sombre, en clair, et en 360x640.
-   `entetes.cjs` si le haut des pages a changé ; `parcourir.cjs` quand beaucoup a bougé : il touche chaque bouton et fait Retour.
+   `entetes.cjs` si le haut des pages a changé ; `parcourir.cjs` quand beaucoup a bougé : il touche chaque bouton et fait Retour (un univers se
+   donne en dernier : `360x640 fr 100 sumi`).
 5. Changement qui se juge à l'œil : `essais/outils/apercevoir.sh "Ce qui change"` d'abord, donner l'adresse `apercu.…`, attendre « c'est bon », et corriger là.
    Retouche minime et évidente : publier directement. Un doute : demander en une phrase si elle veut l'aperçu.
    Puis `essais/outils/publier.sh "Ce qui change"` en tâche de fond. `[skip ci]` évite un passage inutile sur la branche.
@@ -147,6 +148,13 @@ personne, ici comme dans les messages d'enregistrement.
 - Le moteur de Safari passe toute l'app sur GitHub (`safari1` à `safari4`, dans `GROUPES`) : un essai nouveau s'ajoute à un groupe, sinon il n'y passe pas.
 - L'accueil lit la bibliothèque : une donnée abîmée ne doit pas l'emporter (`Array.isArray`), l'essai `retours` le vérifie.
 - Un essai avec une seule habitude ne montre rien : en mettre cinq, le rang va jusqu'au bord.
+- Les univers (`src/univers`, réglages dans `outils/univers.ts`) : cinq façons de redessiner l'app, coupées d'un seul interrupteur (`univOn`). Éteint,
+  rien ne se charge et la page est identique au caractère près : l'essai `univers` le prouve. Allumé, `habiller` remplace les réglages de style sans
+  toucher au journal, et `accorder` ramène chaque couleur à la palette. Un univers dessine ce que `contrat.ts` lui donne, jamais plus ; `<Piece>`
+  retombe sur l'écran habituel si la pièce manque ou plante. Une fonction nouvelle se code dans l'écran habituel : les cinq la reçoivent par les
+  variables de `base.css`. Les pages gardent leurs noms : c'est le dessin qui change, pas les mots.
+- Le CSS d'un univers tient dans `body[data-u="…"] { … }`. Une classe déjà prise par l'app (`src/style`) y déteint : chercher le nom avant de le donner.
+  Un menu plus long que l'écran : dans un essai, `dispatchEvent("click")`. Tout regarder d'un coup : `essais/outils/univers.cjs sumi image.png`.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal. Une page qui s'allonge peut
   aussi perdre l'essai : ses gestes sont lents exprès, et cherchent dans les deux sens. Une seule partie se relance sur la branche :
   `gh api -X POST …/dispatches -f ref=<branche> -f 'inputs[partie]=protection' -F 'inputs[complet]=true'`, sans rien publier.
@@ -156,11 +164,6 @@ personne, ici comme dans les messages d'enregistrement.
 ## Idées en attente
 
 Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée. Une ou deux par version, pas plus.
-
-**Décidées dans le principe, dans cet ordre**
-
-1. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
-   gros chantier, à ouvrir seulement quand la version actuelle sera peaufinée, et à titre de personnalisation. Ne pas y toucher d'ici là.
 
 **Acceptées, sans ordre** : lecteur d'écran à faire essayer par quelqu'un qui s'en sert.
 

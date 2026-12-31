@@ -101,6 +101,10 @@ body[data-u="pedalier"] {
     color: var(--ink);
     color-scheme: light;
   }
+  /* Hors d'un panneau, on lit sur du bordeaux. */
+  .trier-le-releve button {
+    color: var(--laiton);
+  }
   .chip {
     border: 1.5px solid var(--edge);
     border-radius: 6px;
