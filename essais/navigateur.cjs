@@ -98,6 +98,7 @@ function faireUnZip(fichiers) {
 const PHRASE_DITE = () => {
   const d = new Date(),
     jour = new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  localStorage["nisshin2.phraseRare"] = "1";
   localStorage["nisshin2.phrases"] ??= JSON.stringify([[jour, "7"]]);
 };
 
@@ -1315,13 +1316,20 @@ const PHRASE_DITE = () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await horloge(jour);
 
-    // L'adage s'écrit, l'app attend derrière, puis il s'en va seul. Une seule fois par jour.
+    // L'adage s'écrit, l'app attend derrière, puis il s'en va seul. Le même revient à chaque ouverture.
     await page.click(".start");
     await page.locator(".phrase .pinceau").nth(1).waitFor();
     assert.equal(await page.evaluate(() => document.getElementById("racine").inert), true);
     const dit = await page.locator(".phrase b").innerText();
     await page.locator(".phrase").waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => document.getElementById("racine").inert), false);
+    await rouvrir();
+    await page.click(".start");
+    assert.equal(await page.locator(".phrase b").innerText(), dit);
+    await page.click(".phrase");
+    await page.locator(".phrase").waitFor({ state: "detached" });
+    // Réglée sur une fois par jour, elle se tait ensuite.
+    await page.evaluate(() => (localStorage["nisshin2.phraseRare"] = "1"));
     await rouvrir();
     await page.click(".start");
     await page.waitForTimeout(300);

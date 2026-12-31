@@ -6,7 +6,7 @@ import { journal, reponses, sommeil, type Journal } from "./journal";
 import { sorteDeJour } from "./journee";
 import { anglais, tr } from "./langue";
 import { garder, useGarde } from "./magasin";
-import { retenir, seRappeler } from "./memoire";
+import { oublier, retenir, seRappeler } from "./memoire";
 import { affirmationAuReveil } from "./planner";
 
 /* La phrase du matin : un adage japonais qui s'écrit au pinceau après « Commencer la journée », une fois par jour.
@@ -83,19 +83,37 @@ const VISIBLE = "phrase du matin visible";
 export const usePhraseVisible = () => useGarde(VISIBLE, false);
 export const revoirLaPhrase = () => garder(VISIBLE, true);
 
-/** Dit la phrase du jour, si elle ne l'a pas encore été. */
-/** Avec un lecteur d'écran, pas de voile : il bloquerait la page cinq secondes, sans rien montrer d'utile. */
+/** Une fois par jour, au lieu de chaque ouverture ; propre à ce téléphone. */
+const RARE = "phraseRare";
+export const phraseRare = () => !!seRappeler(RARE);
+export const reglerLaPhrase = (rare: boolean) => (rare ? retenir(RARE, 1) : oublier(RARE));
+/** Déjà dite depuis que l'app est ouverte : revenir à l'accueil ne la répète pas. */
+let diteIci = false;
+
+/** Dit la phrase du jour, la même à chaque ouverture : c'est en la relisant qu'on la retient. Avec un lecteur d'écran, pas de voile : il
+ *  bloquerait la page cinq secondes, sans rien montrer d'utile. */
 export function direLaPhrase() {
-  if (telephone?.lecteurDEcran?.()) return;
+  if (telephone?.lecteurDEcran?.() || diteIci) return;
   const jour = aujourdhui(),
-    passees = dites();
-  if (passees.some(([j]) => j == jour)) return;
-  const etat = etatDuMatin(journal(), jour),
-    // La dernière place où chaque adage a été dit : on reprend celui qui attend depuis le plus longtemps.
-    choisi = ADAGES.filter(a => a.moment == etat)
-      .map(a => ({ a, vu: passees.findLastIndex(([, cle]) => cle == a.cle) }))
-      .sort((x, y) => x.vu - y.vu)[0].a;
-  retenir("phrases", JSON.stringify([...passees.slice(-99), [jour, affirmationAuReveil() ? MIENNE : choisi.cle]]));
+    passees = dites(),
+    deja = passees.find(([j]) => j == jour)?.[1];
+  if (deja && phraseRare()) return;
+  diteIci = true;
+  // L'affirmation a pu être choisie, ou quittée, depuis ce matin.
+  if (affirmationAuReveil() ? deja != MIENNE : !deja || deja == MIENNE) {
+    const etat = etatDuMatin(journal(), jour),
+      // La dernière place où chaque adage a été dit : on reprend celui qui attend depuis le plus longtemps.
+      choisi = ADAGES.filter(a => a.moment == etat)
+        .map(a => ({ a, vu: passees.findLastIndex(([, cle]) => cle == a.cle) }))
+        .sort((x, y) => x.vu - y.vu)[0].a;
+    retenir(
+      "phrases",
+      JSON.stringify([
+        ...passees.filter(([j]) => j != jour).slice(-99),
+        [jour, affirmationAuReveil() ? MIENNE : choisi.cle],
+      ]),
+    );
+  }
   revoirLaPhrase();
 }
 

@@ -48,6 +48,7 @@ const mesurer = () => {
     await page.addInitScript(() => {
       const d = new Date(),
         jour = new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+      localStorage["nisshin2.phraseRare"] = "1";
       localStorage["nisshin2.phrases"] = JSON.stringify([[jour, "7"]]);
     });
     await page.addInitScript(o => (localStorage["nisshin2.journal"] = JSON.stringify(o)), {

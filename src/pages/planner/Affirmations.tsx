@@ -6,7 +6,7 @@ import { Calligraphie } from "../../composants/Pinceau";
 import { AFFIRMATIONS } from "../../donnees/affirmations";
 import { useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
-import { japonais } from "../../outils/phrases";
+import { japonais, phraseRare, reglerLaPhrase } from "../../outils/phrases";
 import { planifier } from "../../outils/planner";
 import { EnTeteDePartie } from "./Planner";
 
@@ -119,7 +119,8 @@ export function Affirmations() {
 
 /** L'adage, ou mon affirmation : ce qui s'affiche après « Commencer la journée ». Sert aussi aux réglages. */
 export function AuReveil() {
-  const { reveil, mot } = useJournal().plan ?? {};
+  const { reveil, mot } = useJournal().plan ?? {},
+    [rare, setRare] = useState(phraseRare);
   return (
     <>
       <Choix
@@ -140,10 +141,21 @@ export function AuReveil() {
           {tr(
             reveil && !mot
               ? "Aucune affirmation choisie : l'adage s'affiche en attendant."
-              : "Une fois par jour, après « Commencer la journée ».",
+              : "Après « Commencer la journée ». La même toute la journée ; un toucher la passe.",
           )}
         </small>
       </p>
+      <Choix
+        options={[
+          [false, tr("À chaque ouverture")],
+          [true, tr("Une fois par jour")],
+        ]}
+        valeur={rare}
+        choisir={oui => {
+          reglerLaPhrase(oui);
+          setRare(oui);
+        }}
+      />
     </>
   );
 }

@@ -1259,7 +1259,6 @@ Le matin, me dire|In the morning, tell me
 Un adage japonais|A Japanese saying
 Mon affirmation|My affirmation
 Aucune affirmation choisie : l'adage s'affiche en attendant.|No affirmation chosen: the saying shows in the meantime.
-Une fois par jour, après « Commencer la journée ».|Once a day, after “Start the day”.
 Tenir|Hold on
 Calme|Calm
 Créer|Create
@@ -1877,3 +1876,7 @@ Déjà noté|Already noted
 À l'ouverture|When opening
 Un son avec le logo|A sound with the logo
 Il suit le dessin choisi dans Style : le chapeau, le daruma, le pinceau…|It follows the drawing chosen in Style: the hat, the daruma, the brush…
+La vague|The wave
+Après « Commencer la journée ». La même toute la journée ; un toucher la passe.|After “Start the day”. The same one all day; a tap skips it.
+À chaque ouverture|Every time it opens
+Une fois par jour|Once a day

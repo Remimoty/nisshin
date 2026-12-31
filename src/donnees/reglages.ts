@@ -90,6 +90,7 @@ export const CHOIX_DE_STYLE: { titre: string; cle: keyof Style; options: Options
       ["slide", "Glissement"],
       ["sun", "Soleil levant"],
       ["pinceau", "Coup de pinceau"],
+      ["vague", "La vague"],
       ["none", "Aucune"],
     ],
   },

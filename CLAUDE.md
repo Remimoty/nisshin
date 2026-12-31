@@ -75,7 +75,9 @@ personne, ici comme dans les messages d'enregistrement.
 - `useJournal` rend le même objet, mais un résultat calculé (`decouverte()`…) est neuf à chaque dessin : dans un `useEffect`, dépendre
   de sa clé, sinon la page se redessine sans fin.
 - La phrase du matin (`phrases.ts`) couvre l'app environ cinq secondes et rend `#racine` inerte. Les essais du navigateur la notent comme
-  déjà dite (`PHRASE_DITE`), sauf avec `phrase: true`. Elle ne se coupe pas dans les réglages : c'est un choix de la personne.
+  déjà dite (`PHRASE_DITE`, avec `phraseRare`), sauf avec `phrase: true`. La même revient à chaque ouverture : c'est voulu, pour la retenir. Le Planner la
+  ramène à une fois par jour ; elle ne se coupe pas.
+- La vague entre les pages (`animations/vague.ts`) : trois rangs dessinés une fois, puis seulement déplacés. Ne rien y recalculer en route.
 - Le Planner (`src/pages/planner`) écrit tout dans un seul champ du journal, `plan`, trié par `PLANNER` dans `nettoyage.ts`. Coupé, il ne
   doit rien laisser derrière lui. Un adage nouveau demande ses tracés : `essais/outils/pinceau.mjs`, et une vérification au dictionnaire.
 - Retour remonte `chemin` (`navigation.ts`) : `allerVoir` ajoute un pas, `ouvrir` (barre du bas) repart de zéro. Seul l'accueil n'a pas
