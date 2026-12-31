@@ -31,7 +31,7 @@ export function Fiche({
   oeuvre,
   place,
   options,
-  valeur = oeuvre.log[useNavigation().jour],
+  valeur: voulue,
   children,
 }: {
   oeuvre: Oeuvre;
@@ -42,6 +42,7 @@ export function Fiche({
   children?: ReactNode;
 }) {
   const { jour } = useNavigation(),
+    valeur = voulue ?? oeuvre.log[jour],
     details = detailsDe(useAffiches().details, oeuvre),
     mot = (texte: string) => tr(texte == A_VOIR ? aFaire(oeuvre.type) : texte);
   return (
@@ -68,7 +69,8 @@ export function Fiche({
 }
 
 function Couverture({ oeuvre, place }: { oeuvre: Oeuvre; place: number }) {
-  const image = oeuvre.img ?? afficheDe(useAffiches().trouvees, oeuvre);
+  const { trouvees } = useAffiches(),
+    image = oeuvre.img ?? afficheDe(trouvees, oeuvre);
   const choisir = async (e: ChangeEvent<HTMLInputElement>) => {
     const fichier = e.target.files?.[0];
     if (!fichier) return;

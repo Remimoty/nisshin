@@ -238,7 +238,9 @@ adb("shell", "wm", "density", "210")
 time.sleep(10)
 # En silencieux, l'app se tait : l'émulateur n'a pas de vraie sortie audio. La partie « sons » le remet en marche.
 adb("shell", "cmd", "audio", "set-ringer-mode", "SILENT", check=False)
-adb("install", v1)
+# La mise à jour a sa propre partie : la refaire avant chacune des autres coûtait trois minutes à chaque publication.
+light = part in ("widget", "sons", "traduction")
+adb("install", v2 if light else v1)
 launch()
 # La page de bienvenue, vue une seule fois.
 find("Comment tu t'appelles")
@@ -247,48 +249,53 @@ leave_welcome()
 # Un gel pendant que l'émulateur finit de démarrer n'est pas compté ; ensuite, aucun n'est accepté.
 freezes = exits().count("(ANR)")
 shot("1-ouverture")
-open_mental()
-tap(find("Joie"))
-find("Joie : pourquoi")
-shot("2-saisie")
-adb("shell", "input", "keyevent", "BACK")
-find("Sommeil et rêves")
-top = int(re.findall(r"\d+", find("Page d’accueil").get("bounds"))[1])
-assert top >= 30, f"Le contenu passe sous la barre d'état ({top} px)"
-shot("3-retour")
-time.sleep(8)  # laisse le stockage s'écrire sur le disque
+if light:
+    tap(find("Commencer la journée"))
+    show_everything()
+else:
+    open_mental()
+    tap(find("Joie"))
+    find("Joie : pourquoi")
+    shot("2-saisie")
+    adb("shell", "input", "keyevent", "BACK")
+    find("Sommeil et rêves")
+    top = int(re.findall(r"\d+", find("Page d’accueil").get("bounds"))[1])
+    assert top >= 30, f"Le contenu passe sous la barre d'état ({top} px)"
+    shot("3-retour")
+    time.sleep(8)  # laisse le stockage s'écrire sur le disque
 
-adb("install", "-r", v2)
-assert b"versionCode=2" in adb("shell", "dumpsys", "package", APP)
-launch()
-open_mental()
-find("Joie : pourquoi")
-shot("4-apres-mise-a-jour")
-# Récit : trié puis enregistré. Le clavier de l'émulateur ne tape pas les accents.
-adb("shell", "input", "keyevent", "BACK")
-tap(find("Raconte"))
-# La page d'avant a aussi des champs : attendre d'avoir vraiment changé de page.
-find("Raconte-moi ta journée")
-# Sur une petite machine, chaque lettre peut prendre plusieurs secondes, ou se perdre : attendre, et retaper au besoin.
-for _ in range(3):
-    tap_field()
-    adb("shell", "input", "text", "couru%s30%smin")
-    for _ in range(25):
-        written = any("couru 30 min" in label(n) for n in screen())
+    adb("install", "-r", v2)
+    assert b"versionCode=2" in adb("shell", "dumpsys", "package", APP)
+    launch()
+    open_mental()
+    find("Joie : pourquoi")
+    shot("4-apres-mise-a-jour")
+    # Récit : trié puis enregistré. Le clavier de l'émulateur ne tape pas les accents.
+    adb("shell", "input", "keyevent", "BACK")
+    tap(find("Raconte"))
+    # La page d'avant a aussi des champs : attendre d'avoir vraiment changé de page.
+    find("Raconte-moi ta journée")
+    # Sur une petite machine, chaque lettre peut prendre plusieurs secondes, ou se perdre : attendre, et retaper au besoin.
+    for _ in range(3):
+        tap_field()
+        adb("shell", "input", "text", "couru%s30%smin")
+        for _ in range(25):
+            written = any("couru 30 min" in label(n) for n in screen())
+            if written:
+                break
+            time.sleep(2)
         if written:
             break
-        time.sleep(2)
-    if written:
-        break
-for _ in range(3):
-    # Le clavier glisse encore : le bouton visé aurait bougé le temps de le toucher.
-    close_keyboard("Raconte-moi ta journée")
-    tap(find("Ranger"))
-    if find("Enregistrer dans ma journée", 40, required=False) is not None:
-        break
-tap(find("Enregistrer dans ma journée"))
-find("Enregistré dans")
-shot("5-raconte")
+    for _ in range(3):
+        # Le clavier glisse encore : le bouton visé aurait bougé le temps de le toucher.
+        close_keyboard("Raconte-moi ta journée")
+        tap(find("Ranger"))
+        if find("Enregistrer dans ma journée", 40, required=False) is not None:
+            break
+    tap(find("Enregistrer dans ma journée"))
+    find("Enregistré dans")
+    shot("5-raconte")
+
 
 def telephone():
     """Autres applis, musique, dictée, agenda et météo."""

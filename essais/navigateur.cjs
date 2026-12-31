@@ -3005,6 +3005,37 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Une donnée abîmée n'empêche ni d'ouvrir l'app, ni une page : elle est écartée, le reste est intact, l'original gardé. */
+  async function abime() {
+    const depart = {
+      ...journal,
+      d: { "2027-01-05": { bil: { "Note de la journée": 7 } } },
+      plan: { env: [{ nom: "Courses", max: 100 }], ops: [], mots: ["J'avance"] },
+    };
+    for (const [ou, valeur] of [
+      ["people", "x"],
+      ["people", [null]],
+      ["annees", null],
+      ["plan", { ...depart.plan, obj: "x" }],
+      ["plan", { ...depart.plan, obj: null }],
+    ]) {
+      const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...depart, [ou]: valeur });
+      await page.click(".start");
+      for (const nom of ["Cercle", "Planner", "Accueil"]) {
+        await page.click(`nav [aria-label="${nom}"]`);
+        await page.waitForTimeout(150);
+        assert.equal(await page.locator(".secours").count(), 0, `${ou} : ${nom} ne s'ouvre pas`);
+      }
+      const apres = await garde(page);
+      assert.equal(apres.d["2027-01-05"].bil["Note de la journée"], 7);
+      if (ou == "plan") assert.deepEqual(apres.plan, depart.plan);
+      assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage["nisshin2.journalAbime"]))[ou], valeur);
+      await page.context().close();
+    }
+    // React dit tout haut ce que l'app vient de réparer : ces erreurs-là étaient attendues.
+    erreurs.length = 0;
+  }
+
   /** L'IA du téléphone : elle range, et le tri par mots-clés la remplace dès qu'elle invente, oublie, échoue ou se tait. */
   async function ia() {
     const depart = { ...journal, people: [{ name: "Léa", rel: "Amis" }] };
@@ -3673,6 +3704,7 @@ const PHRASE_DITE = () => {
       fois,
       ia,
       japonais,
+      abime,
       monNisshin,
       sons,
       usage,
@@ -3686,12 +3718,25 @@ const PHRASE_DITE = () => {
     styles2: () => styles(STYLES.slice(8)),
     mouvements: () => mouvements("encre"),
   };
-  if (SEULS[MOITIE]) await SEULS[MOITIE]();
+  /** Les mêmes essais, répartis : le moteur de Safari les passe tous sur GitHub, en quatre machines à la fois. */
+  const GROUPES = {
+    safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
+    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
+    safari3: ["planner", "curseurs", "nouveautes", "liaisons"],
+    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "monNisshin"],
+  };
+  if (GROUPES[MOITIE])
+    for (const nom of GROUPES[MOITIE]) {
+      const depart = Date.now();
+      await SEULS[nom]();
+      console.log(nom, Math.round((Date.now() - depart) / 1000) + " s");
+    }
+  else if (SEULS[MOITIE]) await SEULS[MOITIE]();
   else if (MOITIE != "usage") {
     await Promise.all([styles(STYLES.slice(0, 8)), styles(STYLES.slice(8))]);
     await cadres();
   }
-  if (MOITIE != "styles" && !SEULS[MOITIE]) {
+  if (MOITIE != "styles" && !SEULS[MOITIE] && !GROUPES[MOITIE]) {
     // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
     for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
     await cercle();
@@ -3712,6 +3757,7 @@ const PHRASE_DITE = () => {
     await fois();
     await ia();
     await japonais();
+    await abime();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();

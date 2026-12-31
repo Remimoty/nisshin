@@ -546,3 +546,6 @@ body[data-ct] .cadre-du-monde path[data-marque="r"] {
 body[data-ct] :is(.btn, .chip, input, textarea):not([type="range"]) {
   border-color: var(--ink);
 }
+body[data-m="light"] .fictif {
+  color: #8a5a10;
+}

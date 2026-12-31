@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { tr } from "../outils/langue";
+import { reparer } from "../outils/reparer";
 import { Bouton } from "./Base";
 
 /** Une page qui plante ne doit jamais emporter l'app : ce message prend sa place, et le menu reste là. */
@@ -9,6 +10,8 @@ export class Secours extends Component<{ children: ReactNode; revenir?: () => vo
   /** Ce qui plante pendant qu'il cachait l'app ne doit pas la laisser figée. */
   componentDidCatch() {
     document.getElementById("racine")!.inert = false;
+    // Une donnée abîmée ne doit pas empêcher l'app de s'ouvrir : écartée, la page se redessine.
+    if (reparer()) this.setState({ erreur: null });
   }
   render() {
     const { erreur } = this.state;
