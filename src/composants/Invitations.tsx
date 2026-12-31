@@ -5,7 +5,9 @@ import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { filmToutFrais } from "../film/scenario";
 import { usePhotos } from "../outils/photos";
-import { FILM, LIVRE, allerVoir, ouvrirReglage } from "../outils/navigation";
+import { goutsDuMois } from "../outils/gouts";
+import { montre } from "../outils/panneaux";
+import { FILM, GOUTS, LIVRE, allerVoir, ouvrirReglage } from "../outils/navigation";
 import { telephone, useTelephone } from "../outils/telephone";
 import { Bouton, teinte } from "./Base";
 import { Picto } from "./Picto";
@@ -55,6 +57,18 @@ export function FilmTermine() {
     >
       <Picto nom="film" />
       <span>{frEn("Ton film est prêt à tourner : ", "Your film is ready to shoot: ") + frais.nom}</span>
+    </Bouton>
+  );
+}
+
+/** En fin de mois, s'il y a du neuf dans la bibliothèque. */
+export function GoutsDuMois() {
+  const j = useJournal();
+  if (!montre(j, "biblio") || !goutsDuMois(j)) return null;
+  return (
+    <Bouton classe="g panel fete avec-icone" style={teinte("#c25b9c")} onClick={() => allerVoir(GOUTS)}>
+      <Picto nom="envie" />
+      <span>{tr("Ton portrait de goûts a bougé ce mois-ci")}</span>
     </Bouton>
   );
 }

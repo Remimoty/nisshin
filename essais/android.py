@@ -668,12 +668,13 @@ def reminder():
 
 
 def widget():
-    """Le widget se pose, montre la journée, et ses boutons ouvrent la bonne page."""
+    """Un widget composé se pose, dit ce qu'il montre, ouvre l'app, et change tout seul de jour."""
     tap(find("Réglages"))
-    tap(find("Widget"))
+    tap(find("Mes widgets"))
+    tap(find("Composer un widget"))
     # L'écran d'accueil d'un émulateur lent laisse parfois tomber l'ajout : on vérifie qu'il est posé, sinon on redemande.
     for _ in range(3):
-        tap(find("Grand, avec le mot du jour"))
+        tap(find("Poser sur mon écran"))
         time.sleep(3)
         shot("w1-proposition")
         nodes = screen()
@@ -683,55 +684,49 @@ def widget():
             tap(add[0])
         time.sleep(6)
         placed = adb("shell", "dumpsys appwidget | sed -n '/^Widgets:/,/^Hosts:/p'").decode(errors="replace")
-        if "fr.nisshin.widget.Grand" in placed:
+        if "fr.nisshin.widget.MienLarge" in placed:
             break
         # Si Android change la forme de sa réponse, la suite tranchera : le widget sera là, ou non.
         print("Pas encore posé ?", placed[:400], flush=True)
     adb("shell", "input", "keyevent", "HOME")
+    moon = re.compile(r"(lune|quartier|croissant)", re.I)
 
-    def on_home(text):
+    def on_home():
+        """Le widget dit son adage, puis la phase de la lune."""
         for _ in range(20):
             nodes = screen()
             # L'app est encore devant : la touche Accueil a été pressée trop tôt.
             if any(label(n) == "Bibliothèque" for n in nodes):
                 adb("shell", "input", "keyevent", "HOME")
             for n in nodes:
-                if label(n).startswith(text) and n.get("package") == APP:
+                if n.get("package") == APP and moon.search(label(n)) and ", " in label(n):
                     return n
             time.sleep(2)
         shot("echec")
         print("Visible :", [(label(n), n.get("package")) for n in screen() if label(n)])
         print(adb("logcat", "-d").decode(errors="replace")[-6000:])
-        sys.exit(f"Absent du widget : {text}")
+        sys.exit("Le widget n'est pas sur l'écran d'accueil")
 
-    on_home("Mot du jour")
-    # Une émotion et un récit ne suffisent pas à finir une tuile : l'anneau dit combien le sont.
-    ring = next(n for n in screen() if "tuiles remplies sur" in label(n))
-    print("Anneau :", label(ring), flush=True)
+    before = label(on_home())
+    print("Widget :", before, flush=True)
     shot("w2-accueil")
-    tap(on_home("Raconte"))
-    find("Raconte-moi ta journée")
-    print("Le micro du widget ouvre Raconte", flush=True)
-    # App fermée : la page demandée s'ouvre quand même.
-    adb("shell", "input", "keyevent", "HOME")
+    # App fermée : le toucher l'ouvre quand même.
     adb("shell", "am", "kill", APP)
     time.sleep(3)
-    tap(on_home("Raconte"))
-    find("Raconte-moi ta journée")
-    print("Et même quand l'app était fermée", flush=True)
-    # Le lendemain, sans ouvrir l'app : l'anneau repart de zéro et le mot change.
+    tap(on_home())
+    find("Commencer la journée")
+    print("Le widget ouvre l'app, même fermée", flush=True)
+    # Le lendemain, sans ouvrir l'app : l'image suivante prend le relais.
     adb("shell", "input", "keyevent", "HOME")
-    word = lambda: [label(n) for n in screen() if n.get("package") == APP and label(n)]
-    before = word()
     adb("root", check=False)
     time.sleep(5)
     adb("shell", "settings", "put", "global", "auto_time", "0")
     adb("shell", "date $(date -d @$(($(date +%s)+86400)) +%m%d%H%M%Y.%S)")
-    adb("shell", "am", "broadcast", "-a", "fr.nisshin.WIDGET", "-n", f"{APP}/fr.nisshin.widget.Grand")
+    adb("shell", "am", "broadcast", "-a", "fr.nisshin.WIDGET", "-n", f"{APP}/fr.nisshin.widget.MienLarge")
     time.sleep(4)
-    after = word()
-    print("Aujourd'hui :", before, "Demain :", after, flush=True)
-    assert before[:4] != after[:4] and any(t.startswith("0 tuiles") for t in after), "Le widget ne change pas de jour"
+    after = label(on_home())
+    print("Demain :", after, flush=True)
+    assert before != after, "Le widget ne change pas de jour"
     shot("w3-lendemain")
     # En dernier : la notification et le changement d'heure dérangent l'écran d'accueil.
     reminder()

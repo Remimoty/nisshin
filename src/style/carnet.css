@@ -33,9 +33,14 @@ nav button,
 .mes-habitudes {
   position: relative;
 }
+/* Les ronds commencent sous l'appareil photo, même quand ils vont jusqu'au bord. */
+.mes-habitudes > .titre-lien {
+  min-height: 36px;
+  margin-bottom: 8px;
+}
 .coin {
   position: absolute;
-  top: 9px;
+  top: 10px;
   right: 14px;
   display: flex;
   align-items: center;
@@ -608,4 +613,141 @@ nav button,
 }
 .kids:has(> .row:nth-of-type(6) input[type="number"]) > :is(.kids, .row:has(.chk)) {
   grid-column: 1 / -1;
+}
+/* Une œuvre, ou un objectif, sur laquelle on a avancé ce jour-là. */
+.oeuvre-du-jour {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.oeuvre-du-jour b {
+  font-weight: calc(var(--fw, 300) + 100);
+}
+.oeuvre-du-jour > .entre {
+  margin: 0 0 6px;
+}
+.oeuvre-du-jour > :is(.slide, textarea, .chips, p) {
+  margin-top: 8px;
+}
+.kids .ajout {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.kids .ajout input {
+  flex: 1;
+  min-width: 0;
+}
+.chip small {
+  color: inherit;
+  opacity: 0.75;
+}
+/* Un point discret sur une tuile qui contient quelque chose de neuf. */
+.a-decouvrir {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sun);
+  animation: respirer 2.4s ease-in-out infinite alternate;
+}
+.tile:has(> .a-decouvrir) {
+  position: relative;
+}
+@keyframes respirer {
+  from {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+}
+/* Le mot de l'année, et le portrait de goûts. */
+.adage-du-mot {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 0 6px;
+  color: var(--sun);
+  text-align: center;
+}
+.adage-du-mot .calligraphie {
+  display: grid;
+  justify-items: center;
+}
+.adage-du-mot small {
+  color: var(--soft);
+}
+.adage-du-mot b {
+  color: var(--ink);
+  font-size: calc(28px * var(--fs, 1));
+  font-weight: inherit;
+}
+.chiffres-du-mot {
+  display: flex;
+  justify-content: space-around;
+  margin: 10px 0;
+  text-align: center;
+}
+.chiffres-du-mot b {
+  display: block;
+  font-size: calc(24px * var(--fs, 1));
+  font-weight: inherit;
+}
+.chiffres-du-mot small {
+  color: var(--soft);
+}
+main:has(> .gouts) > .panel {
+  margin-bottom: 12px;
+}
+.gouts h2 {
+  margin: 4px 0 8px;
+  font-size: calc(27px * var(--fs, 1));
+  font-weight: inherit;
+  line-height: 1.15;
+}
+.gouts p {
+  margin: 4px 0;
+}
+.barre-de-gout {
+  display: grid;
+  grid-template-columns: 7.6em minmax(0, 1fr);
+  align-items: center;
+  margin: 8px 0;
+}
+.barre-de-gout i {
+  height: 9px;
+  border-radius: 9px;
+}
+.epoques {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: center;
+}
+.epoques i {
+  display: block;
+  width: 24px;
+  margin: 0 auto 3px;
+  border-radius: 7px 7px 0 0;
+  background: var(--c);
+}
+.epoques small {
+  color: var(--soft);
+}
+.affiche-de-gouts canvas {
+  display: block;
+  width: min(100%, 320px);
+  margin: 4px auto 12px;
+  border-radius: 8px;
+}
+.val:empty {
+  display: none;
+}
+.card .chips + input {
+  margin-top: 12px;
+}
+.oeuvre-du-jour > .lab {
+  margin-top: 12px;
 }

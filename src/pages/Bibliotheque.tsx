@@ -4,6 +4,7 @@ import { EnTete } from "../composants/EnTete";
 import { Dessin, Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
+import { aujourdhui } from "../outils/dates";
 import { detailsDe, useAffiches } from "../outils/affiches";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
@@ -85,6 +86,7 @@ export function Bibliotheque() {
           title: titre.trim(),
           status: aVoir ? A_VOIR : DUNE_TRAITE.includes(type) ? "Terminé" : "En cours",
           log: {},
+          le: aujourdhui(),
         }),
     );
     setTitre("");

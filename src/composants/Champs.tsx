@@ -11,6 +11,9 @@ import { Curseur } from "./Curseur";
 import { EvolutionDuChamp } from "./Evolution";
 import { AvecQui } from "./Rencontres";
 import { Heure } from "./Heure";
+import { ObjectifsDuJour } from "./ObjectifsDuJour";
+import { OeuvresDuJour, RAYONS_DU_JOUR } from "./OeuvresDuJour";
+import { montre } from "../outils/panneaux";
 import { finirAvecEntree, Saisie } from "./Saisie";
 
 interface Contexte {
@@ -44,6 +47,8 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
         ? noterLArgent(jour, nom, x as number | null, principal)
         : repondre(jour, theme, nom, x, principal),
     commun = { champ, theme, jour, valeur, changer },
+    // Le Planner a déjà mes objectifs : on avance sur ceux-là, au lieu d'en écrire d'autres.
+    avecObjectifs = nom == "Avancée sur un objectif" && montre(j, "planner") && montre(j, "plObj"),
     // La montre compte les pas sans dire qu'il y a eu une vraie marche : on les montre sans cocher la case.
     // De même, ce qu'une appli de repas a rempli se voit sans rien cocher.
     pasDeLaMontre = type == "case" && dejaRecus(champ, j.montre?.[jour]);
@@ -63,11 +68,22 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
         )}
         {nom == "Émotions" && valeur && <Pourquoi emotions={valeur as string[]} theme={theme} jour={jour} />}
         {nom == "Quelle activité" && <ActivitesConnues valeur={valeur} choisir={changer} />}
-        {nom == "Interactions" && <AvecQui jour={jour} />}
       </div>
-      {champ.sousChamps.length > 0 && nom != "Réveils nocturnes" && (estOuvert(champ, valeur) || pasDeLaMontre) && (
-        <div className="kids">
-          <ListeDeChamps champs={champ.sousChamps} theme={theme} jour={jour} />
+      {RAYONS_DU_JOUR[nom] && montre(j, "biblio") && (
+        <OeuvresDuJour champ={nom} choix={(valeur as string[]) ?? []} jour={jour} cocher={changer} />
+      )}
+      {avecObjectifs && valeur == "Oui" && <ObjectifsDuJour jour={jour} />}
+      {!avecObjectifs &&
+        champ.sousChamps.length > 0 &&
+        nom != "Réveils nocturnes" &&
+        (estOuvert(champ, valeur) || pasDeLaMontre) && (
+          <div className="kids">
+            <ListeDeChamps champs={champ.sousChamps} theme={theme} jour={jour} />
+          </div>
+        )}
+      {nom == "Interactions" && (
+        <div className="row">
+          <AvecQui jour={jour} />
         </div>
       )}
     </>
@@ -109,9 +125,11 @@ const dejaRecus = (champ: Champ, recus: Record<string, unknown> = {}): boolean =
 /** États physiques trop ordinaires pour demander où, combien et depuis quand. */
 const SANS_DETAIL = ["En forme", "Fatigué", "Normal", "Léger", "Lourd", "Mou"];
 
-function estOuvert({ type }: Champ, valeur: Reponse | undefined) {
+function estOuvert({ type, nom }: Champ, valeur: Reponse | undefined) {
   if (type == "case") return !!valeur;
   if (type == "ouiNon") return valeur == "Oui";
+  // Un film se regarde en entier : seul le temps passé à jouer ou à flâner s'écrit.
+  if (nom == "Écrans") return Array.isArray(valeur) && valeur.some(x => x == "Jeu vidéo" || x == "Loisir");
   if (type == "choixMultiple") return Array.isArray(valeur) && valeur.some(x => !SANS_DETAIL.includes(x));
   return type == "nombre" && valeur != null;
 }

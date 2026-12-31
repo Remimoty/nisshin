@@ -420,7 +420,7 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Un fichier CSV à emporter dans une autre appli, rangé là où la personne le choisit. */
+        /** Un fichier CSV ou texte à emporter dans une autre appli, rangé là où la personne le choisit. */
         @JavascriptInterface
         public void exporter(String name, String content) {
             runOnUiThread(() -> {
@@ -428,7 +428,7 @@ public class MainActivity extends Activity {
                 try {
                     startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
                             .addCategory(Intent.CATEGORY_OPENABLE)
-                            .setType("text/csv")
+                            .setType(name.endsWith(".txt") ? "text/plain" : "text/csv")
                             .putExtra(Intent.EXTRA_TITLE, name), EXPORT);
                 } catch (ActivityNotFoundException e) {
                     toExport = null;

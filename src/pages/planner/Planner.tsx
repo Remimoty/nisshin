@@ -6,6 +6,7 @@ import { aujourdhui, nomDuMois } from "../../outils/dates";
 import { useJournal, type Journal } from "../../outils/journal";
 import { enPhrase, frEn, tr } from "../../outils/langue";
 import { lieu, PLANNER, reculer } from "../../outils/navigation";
+import { useADecouvrir } from "../../outils/nouveautes";
 import { montre, type PartieDuPlanner } from "../../outils/panneaux";
 import { moment, ouvrirLaPartie, PARTIES, usePartie } from "../../outils/planner";
 import { Affirmations } from "./Affirmations";
@@ -28,6 +29,7 @@ const PAGES: Record<PartieDuPlanner, () => React.ReactNode> = {
 export function Planner() {
   const j = useJournal(),
     partie = usePartie(),
+    aDecouvrir = useADecouvrir(j),
     visibles = PARTIES.filter(([cle]) => montre(j, cle)),
     ouverte = visibles.find(([cle]) => cle == partie);
   if (ouverte) {
@@ -54,6 +56,7 @@ export function Planner() {
               {tr(nom)}
               <small>{resume(j, cle)}</small>
             </span>
+            {aDecouvrir(cle) && <i className="a-decouvrir" />}
           </Bouton>
         ))}
       </div>

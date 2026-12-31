@@ -6,6 +6,7 @@ import { tr } from "../../outils/langue";
 import { protection, telephone, useTelephone } from "../../outils/telephone";
 import { Famille, Menu } from "./Menu";
 import { CapsuleScellee, RepartirDeZero } from "./Remise";
+import { Emporter } from "./Emporter";
 import { AppliRecentes, Verrou } from "./Protection";
 import { Archives, CopieDuJournal, CopieParMail, dateDe, MotDePasseDeLaCopie } from "./Sauvegarde";
 
@@ -44,6 +45,9 @@ export function Donnees() {
         )}
         <Menu nom="Revenir en arrière">
           <Archives />
+        </Menu>
+        <Menu nom="Export en texte">
+          <Emporter />
         </Menu>
       </Famille>
       {telephone && (

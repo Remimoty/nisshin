@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bouton, BoutonIcone, LienExterne, Message, teinte } from "../../composants/Base";
-import { Dessin, Picto } from "../../composants/Picto";
+import { Dessin, DessinNeuf, Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { useBalayage } from "../../outils/balayage";
 import { couleurDeRang } from "../../outils/couleurs";
@@ -42,7 +42,7 @@ export function MesPays({ allerALaCarte }: { allerALaCarte: () => void }) {
   return (
     <>
       <EnTeteDePartie titre="Mes pays">
-        <Dessin nom={tr("Mes voyages et la carte")} picto="avion" onClick={allerALaCarte} />
+        <DessinNeuf cle="voyages" nom={tr("Mes voyages et la carte")} picto="avion" onClick={allerALaCarte} />
         <Dessin nom={tr("Choisir mes pays")} picto="ecrire" actif={regle} onClick={() => setRegle(!regle)} />
       </EnTeteDePartie>
       {echec && <p>{tr("La carte n'a pas pu s'ouvrir.")}</p>}

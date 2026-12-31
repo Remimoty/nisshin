@@ -12,7 +12,7 @@ import android.util.Base64;
 import java.io.IOException;
 import java.io.OutputStream;
 
-/** Le film d'une saison, rangé dans la galerie. Il arrive de la page par morceaux ; inachevé, il disparaît. */
+/** Le film d'une saison ou une affiche, rangés dans la galerie. Il arrive de la page par morceaux ; inachevé, il disparaît. */
 class Video {
     private final ContentResolver resolver;
     private Uri file;
@@ -32,13 +32,15 @@ class Video {
             switch (step) {
                 case "debut":
                     drop();
-                    if (!possible() || !type.startsWith("video/")) return false;
+                    if (!possible() || !type.matches("(video|image)/[a-z0-9]+")) return false;
+                    boolean film = type.startsWith("video/");
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.MediaColumns.DISPLAY_NAME, content.replaceAll("[/\\\\:*?\"<>|]", "-"));
                     v.put(MediaStore.MediaColumns.MIME_TYPE, type);
-                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Nisshin");
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, (film ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES) + "/Nisshin");
                     v.put(MediaStore.MediaColumns.IS_PENDING, 1);
-                    file = resolver.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+                    file = resolver.insert(film ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                            : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
                     out = file == null ? null : resolver.openOutputStream(file, "w");
                     return out != null;
                 case "suite":

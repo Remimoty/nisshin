@@ -5,7 +5,7 @@ import { EnTete } from "../composants/EnTete";
 import { Evolution } from "../composants/Evolution";
 import { Extraits } from "../composants/Extraits";
 import { Musique } from "../composants/Musique";
-import { Dessin, Picto } from "../composants/Picto";
+import { DessinNeuf, Picto } from "../composants/Picto";
 import { EN_PLUS } from "../donnees/statistiques";
 import { themeDe, type Theme, type Tuile } from "../donnees/themes";
 import { terminee } from "../outils/avancement";
@@ -20,7 +20,6 @@ import { useGarde } from "../outils/magasin";
 import { allerVoirLaPartie } from "../outils/planner";
 import { allerVoir, ATLAS, basculerCourbe, glisserVers, useNavigation } from "../outils/navigation";
 import { champsDe, jamaisRemplies, montre, tuilesDe, type TuileVisible } from "../outils/panneaux";
-import { EnCours } from "./Fiches";
 import { Question } from "./Question";
 import { Statistiques } from "./Statistiques";
 
@@ -32,7 +31,7 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
     <>
       <EnTete page={tuile.nom} titre={tuile.titre}>
         {tuile.themes.includes("som") && !courbe && (
-          <Dessin nom={tr("Atlas des rêves")} picto="reve" onClick={() => allerVoir(ATLAS)} />
+          <DessinNeuf cle="atlas" nom={tr("Atlas des rêves")} picto="reve" onClick={() => allerVoir(ATLAS)} />
         )}
         <Musique />
         <BoutonIcone
@@ -42,14 +41,18 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
         />
       </EnTete>
       <Voisines nom={tuile.nom} />
-      {tuile.nom == "Découvertes" && !courbe && montre(j, "biblio") && <EnCours />}
       {tuile.themes.map(id => (
         <Panneau key={id} couleur={couleurDeTheme(j, id)} marge>
           {tuile.themes.length > 1 && (
             <h3 className="ttl">
               {tr(themeDe(id).nom)}
               {id == "fin" && !courbe && montre(j, "planner") && montre(j, "plBudget") && (
-                <Dessin nom={tr("Ouvrir mon budget")} picto="argent" onClick={() => allerVoirLaPartie("plBudget")} />
+                <DessinNeuf
+                  cle="budget"
+                  nom={tr("Ouvrir mon budget")}
+                  picto="argent"
+                  onClick={() => allerVoirLaPartie("plBudget")}
+                />
               )}
             </h3>
           )}

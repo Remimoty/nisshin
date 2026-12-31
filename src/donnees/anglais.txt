@@ -192,15 +192,11 @@ Série|Series
 Documentaire|Documentary
 Éducatif|Educational
 Titre|Title
-Durée visionnage|Viewing time
 Note|Rating
 Lecture|Reading
 Livre|Book
 BD|Comic
 Article|Article
-Livre commencé|Book started
-Livre terminé|Book finished
-Titre et impression|Title and impression
 Pages|Pages
 Durée lecture|Reading time
 Musique|Music
@@ -211,9 +207,6 @@ Album intégral|Full album
 Pratique|Practice
 Concert|Concert
 Artiste, album, commentaire|Artist, album, comment
-J'ai joué|Video games
-Jeu, progression, succès|Game, progress, achievements
-Durée jeu|Gaming time
 Créativité|Creativity
 Vidéo|Video
 Écriture|Writing
@@ -348,9 +341,6 @@ Arrêté|Stopped
 En cours|In progress
 Reprendre|Resume
 Continué|Continued
-Pas aujourd'hui|Not today
-Rien en cours. Ajoute un livre ou une série dans la bibliothèque.|Nothing in progress. Add a book or a series in the library.
-Ouvrir la bibliothèque|Open the library
 Bibliothèque|Library
 Ajouter|Add
 Confirmer la suppression|Confirm deletion
@@ -654,8 +644,6 @@ Pour le Cercle, l'orbe de Raconte, et l'ouverture du logo d'origine.|For the Cir
 heures|hours
 minutes|minutes
 Widget|Widget
-Un cercle qui se complète avec tes tuiles, à ton style, et un micro pour raconter. Rien de ton journal n'y apparaît.|A circle that fills up with your tiles, in your style, and a microphone to tell your day. Nothing from your journal shows there.
-Grand, avec le mot du jour|Large, with the word of the day
 Petit|Small
 Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.|Your home screen wants you to do it: long-press an empty space, then Widgets.
 À choisir|To choose
@@ -1722,3 +1710,103 @@ Calcium (mg)|Calcium (mg)
 Magnésium (mg)|Magnesium (mg)
 Potassium (mg)|Potassium (mg)
 Zinc (mg)|Zinc (mg)
+Durée visionnage|Time spent
+Ton portrait de goûts a bougé ce mois-ci|Your portrait of tastes moved this month
+Pas une résolution : une direction. Tu le choisis une fois, il se cache, et il revient fin décembre avec ce que l'année en a gardé.|Not a resolution: a direction. You choose it once, it hides, and it comes back in late December with what the year kept of it.
+Ou le tien|Or your own
+Mon mot de l'année|My word of the year
+Mot de l'année|Word of the year
+Le cacher jusqu'en décembre|Hide it until December
+Pas cette année|Not this year
+Il est passé par là|It passed through here
+Tu ne l'as jamais écrit. L'as-tu quand même suivi ?|You never wrote it down. Did you follow it all the same?
+Le ranger|Put it away
+œuvres finies|works finished
+objectifs finis|goals finished
+Oser|Dare
+Finir|Finish
+Apprendre|Learn
+Lâcher prise|Let go
+M'ouvrir aux autres|Open up to others
+Un autre objectif|Another goal
+Ton premier objectif|Your first goal
+Ouvrir mes objectifs|Open my goals
+Hier|Yesterday
+Ce que j'ai fait, et la suite|What I did, and what comes next
+Compter aussi dans ma journée|Count it in my day too
+Retirer de ma journée|Remove from my day
+J'ai continué|I kept going
+Quel film ?|Which film?
+Quelle série ?|Which series?
+Quel animé ?|Which anime?
+Quel jeu ?|Which game?
+Quel livre ?|Which book?
+Quel album ?|Which album?
+Jeu vidéo|Video game
+Loisir|Leisure
+Temps ensemble|Time together
+Moins d'une heure|Less than an hour
+Quelques heures|A few hours
+Matinée|Morning
+Après-midi|Afternoon
+J'ai avancé|I made progress
+Mes avancées|My progress
+Thème|Theme
+Question|Question
+Réponse|Answer
+Tout mon journal|My whole journal
+Ma bibliothèque|My library
+Mon portrait de goûts|My portrait of tastes
+Mes goûts|My tastes
+Ce qui te reste le plus : |What stays with you most: 
+Tes genres|Your genres
+Tes époques|Your eras
+Ceux qui reviennent|Those who come back
+Active les affiches dans la bibliothèque pour avoir les genres, les époques et les vraies jaquettes.|Turn on covers in the library to get genres, eras and the real covers.
+Garder l'affiche|Keep the poster
+Ton affiche est rangée avec tes images.|Your poster is saved with your pictures.
+L'affiche n'a pas pu être rangée.|The poster could not be saved.
+film|film
+films|films
+série|series
+séries|series
+animé|anime
+animés|anime
+jeu|game
+jeux|games
+livre|book
+livres|books
+album|album
+albums|albums
+L'élan avant tout|Momentum above all
+Le trait, et ce qu'il permet|The line, and what it allows
+Partir, toujours|Always setting off
+Rire, c'est sérieux|Laughing is serious
+Du côté de l'ombre|On the shadow side
+Le vrai, sans détour|The truth, plain and simple
+Les gens, de tout près|People, up close
+La douceur des liens|The gentleness of ties
+Un pas hors du monde|One step out of the world
+Ce que l'histoire a coûté|What history cost
+Le passé, bien vivant|The past, very much alive
+Regarder la peur en face|Looking fear in the face
+La question plutôt que la réponse|The question rather than the answer
+Le cœur devant|Heart first
+Sur le fil|On the edge
+Demain, et les étoiles|Tomorrow, and the stars
+Le silence et l'horizon|Silence and the horizon
+Tout est rythme|Everything is rhythm
+Export en texte|Text export
+Tes journées dans un fichier que n'importe quel ordinateur sait lire, sans l'app.|Your days in a file any computer can read, without the app.
+Mes œuvres et leurs notes|My works and their ratings
+Mes finances|My money
+Les prénoms du Cercle|Names from the Circle
+Période|Period
+Tout|Everything
+Texte simple|Plain text
+Tableur|Spreadsheet
+Ce fichier n'est pas chiffré : range-le dans un endroit sûr. Il ne remplace pas ta copie, qui seule peut être restaurée.|This file is not encrypted: keep it somewhere safe. It does not replace your backup, the only one that can be restored.
+Créer le fichier|Create the file
+Ma couleur|My colour
+Clarté|Lightness
+En soirée|Evening

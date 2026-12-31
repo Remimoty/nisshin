@@ -129,6 +129,7 @@ const PLANNER: Record<string, Convertisseur> = {
           .filter(o => estObjet(o) && [o.id, o.nom].every(estTexte) && Array.isArray(o.etapes))
           .map(o => ({
             ...trier(o, texte),
+            ...(estObjet(o.log) && { log: trier(o.log, texte, estJour) }),
             etapes: liste("x")(o.etapes, ""),
           }))
       : undefined,
@@ -206,6 +207,10 @@ const FORME: Record<string, Convertisseur> = {
           .map(w => ({ ...trier(w, texte), dans: textes(w.dans, "") }))
           .slice(0, 6)
       : undefined,
+  annees: objet(
+    siBon(a => estObjet(a) && estTexte(a.x)),
+    cle => /^\d{4}$/.test(cle),
+  ),
   reves: objet(textes, cle => cle == "non" || cle == "mots"),
   capsule: siBon(x => estObjet(x) && estTexte(x.x) && [x.le, x.ouvre].every(d => estTexte(d) && estJour(d as string))),
   essai: siBon(

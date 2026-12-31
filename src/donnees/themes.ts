@@ -221,7 +221,7 @@ k:Solde bancaire (€)`,
     `
 m:Ressenti des relations=Normal,Joie,Colère,Amour
 m:Interactions=Rencontre,Appel,Messages,Famille,Amis,Nouvelle rencontre,Conversation importante,Moment de qualité,Aide apportée,Aide reçue
->d:Durée
+>o:Temps ensemble=Moins d'une heure,Quelques heures,Matinée,Après-midi,En soirée,Journée
 >n:Qualité du moment
 y:Moment marquant
 >x:Qui, quoi, émotion`,
@@ -238,21 +238,14 @@ o:Rangement=Aucun,Léger,Moyen,Important`,
     "Loisirs",
     "#c25b9c",
     `
-m:Écrans=Film,Série,Animé,Documentaire,Éducatif
->x:Titre
+m:Écrans=Film,Série,Animé,Jeu vidéo,Loisir,Documentaire,Éducatif
 >d:Durée visionnage
->n:Note
->x:Commentaire
 o:Quantité de lecture=Pas du tout,Peu,Normal,Beaucoup
-m:Lecture=Livre,BD,Article,Livre commencé,Livre terminé
->x:Titre et impression
+m:Lecture=Livre,BD,Article
 >k:Pages
 >d:Durée lecture
 m:Musique=Nouvel artiste,Nouvel album,Nouveau morceau,Album intégral,Pratique,Concert
 >x:Artiste, album, commentaire
-c:J'ai joué
->x:Jeu, progression, succès
->d:Durée jeu
 m:Créativité=Photo,Vidéo,Montage,Écriture,Dessin,Création,Nouvelle idée
 >x:Ce que j'ai fait
 >d:Durée création`,
@@ -310,7 +303,6 @@ m:Déplacements=Voiture,Transports,Vélo,Marche,Avion,Train
     `
 y:Avancée sur un objectif
 >x:Projet, domaine, action
->d:Durée
 >x:Progression et prochaine étape
 y:Nouveau projet
 >x:Lequel
@@ -371,7 +363,7 @@ export const CHAMPS_PRINCIPAUX: Record<string, string[]> = {
   men: ["Émotions", "Esprit", "Petit bonheur du jour", "Exercice pour le cerveau", "Anxiété", "Événement émotionnel"],
   soc: ["Ressenti des relations", "Interactions", "Moment marquant"],
   sor: ["Cadre de la journée", "Type de sortie", "Sortie dehors", "Nouvel endroit"],
-  loi: ["Écrans", "J'ai joué", "Quantité de lecture", "Lecture", "Musique", "Créativité"],
+  loi: ["Écrans", "Quantité de lecture", "Lecture", "Musique", "Créativité"],
   dev: ["Découvertes"],
   tec: ["Temps d'écran total", "Comportements"],
   ali: ["Quantité mangée", "Repas"],

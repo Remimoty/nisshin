@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Bouton, BoutonIcone, Choix, Message, teinte } from "../../composants/Base";
 import { Camembert } from "../../composants/Camembert";
-import { Dessin, Picto } from "../../composants/Picto";
+import { Dessin, DessinNeuf, Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { Volet } from "../../composants/Volet";
 import {
@@ -157,7 +157,7 @@ export function Budget() {
   return (
     <>
       <EnTeteDePartie titre="Budget">
-        <Dessin nom={tr("Mon relevé de banque")} picto="importer" onClick={() => setVolet("releve")} />
+        <DessinNeuf cle="releve" nom={tr("Mon relevé de banque")} picto="importer" onClick={() => setVolet("releve")} />
         {mode == "dep" && (
           <Dessin nom={tr("Filtrer et trier")} picto="filtres" actif={filtres} onClick={() => setFiltres(!filtres)}>
             {regardee && <i>1</i>}
@@ -352,6 +352,21 @@ export function Budget() {
           </div>
         )}
       </div>
+      {mode == "dep" && (
+        <Bouton
+          classe="btn wide"
+          onClick={() =>
+            setVolet({
+              op: {
+                ...{ id: nouvelIdentifiant(), x: "", n: 0, c: une || noms[0] },
+                j: mois == ceMois ? aujourdhui() : mois + "-01",
+              },
+            })
+          }
+        >
+          {tr("Noter une dépense ou une rentrée")}
+        </Bouton>
+      )}
       <div className="g panel enveloppes">
         <h3>{tr(mode == "dep" ? "Mes dépenses" : "Dépenses prévues")}</h3>
         {parts
@@ -389,21 +404,6 @@ export function Budget() {
           </small>
         </p>
       </div>
-      {mode == "dep" && (
-        <Bouton
-          classe="btn wide"
-          onClick={() =>
-            setVolet({
-              op: {
-                ...{ id: nouvelIdentifiant(), x: "", n: 0, c: une || noms[0] },
-                j: mois == ceMois ? aujourdhui() : mois + "-01",
-              },
-            })
-          }
-        >
-          {tr("Noter une dépense ou une rentrée")}
-        </Bouton>
-      )}
       {mode == "dep" && ops.length > 0 && (
         <div className="g panel lignes">
           <h3>

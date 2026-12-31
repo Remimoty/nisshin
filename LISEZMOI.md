@@ -54,6 +54,9 @@ Pour changer…
 | le film de saison | `src/film` (scénario, dessin, lecteur) et `src/pages/Film.tsx` |
 | les widgets composés | `src/widget/mien.ts`, `src/pages/reglages/MesWidgets.tsx` et `Mien.java` |
 | le temps d'écran, les repas | `Ecran.java`, `Sante.java` et `src/outils/sante.ts` |
+| le mot de l'année, le portrait de goûts | `src/outils/annee.ts` et `gouts.ts`, `src/composants/MotDeLAnnee.tsx`, `src/pages/Gouts.tsx` |
+| ce que « Loisirs » range dans la bibliothèque | `src/outils/bibliotheque.ts` et `src/composants/OeuvresDuJour.tsx` |
+| l'export en texte | `src/outils/emporter.ts` |
 | les curiosités des pays | `src/donnees/pays.txt` et `src/outils/pays.ts` ; l'Écosse a son tracé à part, `src/donnees/ecosse.ts` |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
 | les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |

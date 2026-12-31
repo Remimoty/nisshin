@@ -21,6 +21,7 @@ import {
   FILM,
   HABITUDES,
   glisserVers,
+  GOUTS,
   lieu,
   LIVRE,
   PLANNER,
@@ -42,6 +43,7 @@ import { Livre } from "./pages/Livre";
 import { PorteDuCercle } from "./pages/PorteDuCercle";
 import { Atlas } from "./pages/Atlas";
 import { Film } from "./pages/Film";
+import { Gouts } from "./pages/Gouts";
 import { Habitudes } from "./pages/Habitudes";
 import { PageDeTuile } from "./pages/PageDeTuile";
 import { quitterLeFictif } from "./outils/fictif";
@@ -123,6 +125,8 @@ export function App() {
             <Atlas />
           ) : page == FILM ? (
             <Film />
+          ) : page == GOUTS ? (
+            <Gouts />
           ) : page == HABITUDES ? (
             <Habitudes />
           ) : page == PLANNER ? (

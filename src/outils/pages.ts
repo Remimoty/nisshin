@@ -9,6 +9,8 @@ export const RACONTE = "Raconte",
   PLANNER = "Planner",
   /** Ce qui revient dans les rêves. */
   ATLAS = "Atlas des rêves",
+  /** Ce que ma bibliothèque dit de moi. */
+  GOUTS = "Mes goûts",
   /** Une saison en images, en musique. */
   FILM = "Film de saison",
   /** Une saison ou une année à relire. */

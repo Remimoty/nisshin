@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Bouton, teinte } from "../composants/Base";
 import { Dessin } from "../composants/Picto";
 import { activerLesAffiches, apprendre, useAffiches } from "../outils/affiches";
+import { aujourdhui } from "../outils/dates";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { proposer, type Proposition } from "../outils/propositions";
@@ -55,7 +56,7 @@ export function EnLigne({ type, nom, voulu }: { type: string; nom: string; voulu
     );
   const ajouter = (p: Proposition, status: string) => {
     const oeuvre: Oeuvre = {
-      ...{ type, title: p.titre, status, log: {} },
+      ...{ type, title: p.titre, status, log: {}, le: aujourdhui() },
       ...(p.an && { an: p.an }),
       ...(p.par[0] && { par: p.par[0] }),
       ...(p.ref && { ref: p.ref }),
