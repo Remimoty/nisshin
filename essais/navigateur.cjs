@@ -2332,6 +2332,35 @@ const PHRASE_DITE = () => {
     await page.waitForTimeout(200);
     assert(Math.abs((await livre.boundingBox()).y - hauteur) < 3, "La bulle a bougé");
 
+    // Le doigt glisse sur la barre du bas : le trait suit, la page se nomme, et s'ouvre quand il se lève. Loin de la barre, rien.
+    const menu = await page.locator("nav").boundingBox(),
+      bouton = async nom => {
+        const b = await page.locator(`nav [aria-label="${nom}"]`).boundingBox();
+        return [b.x + b.width / 2, b.y + b.height / 2];
+      },
+      [depuisX, y] = await bouton("Accueil"),
+      [cercleX] = await bouton("Cercle"),
+      [biblioX] = await bouton("Bibliothèque");
+    await page.mouse.move(depuisX, y);
+    await page.mouse.down();
+    await page.mouse.move(cercleX, y, { steps: 6 });
+    await page.locator('.nom-du-menu:text-is("Cercle")').waitFor();
+    await page.mouse.move(biblioX, y, { steps: 4 });
+    await page.mouse.up();
+    await page.locator('nav .on[aria-label="Bibliothèque"]').waitFor();
+    assert.equal(await page.locator(".nom-du-menu").count(), 0);
+    await page.waitForFunction(x => {
+      const b = document.querySelector(".trait-du-menu").getBoundingClientRect();
+      return Math.abs(b.x + b.width / 2 - x) < 3;
+    }, biblioX);
+    await page.mouse.down();
+    await page.mouse.move(cercleX, y, { steps: 4 });
+    await page.mouse.move(cercleX, menu.y - 200, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    assert.equal(await page.locator('nav .on[aria-label="Bibliothèque"]').count(), 1);
+    await tuile("Découvertes");
+
     // Au cinéma, avec Léa : elle compte aussi parmi les personnes vues, et repart avec le film.
     await page.click('.ligne-rangee:has-text("Stalker")');
     const film = page.locator(".row > .oeuvre-du-jour");

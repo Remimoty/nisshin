@@ -103,6 +103,7 @@ personne, ici comme dans les messages d'enregistrement.
 - « Loisirs » (`OeuvresDuJour.tsx`) : chercher, remplir, valider, et il n'en reste qu'une ligne. Une seule fiche ouverte à la fois (`oeuvre ouverte`).
   Refermer une fiche corrige le défilement, pour que la bulle touchée ne fuie pas. La date où une œuvre a été vue se lit par `dateDe` : `quand`
   (année, mois ou jour), sinon le dernier jour « Terminé » ; jamais `le`, qui est aussi le jour où elle est entrée.
+- La barre du bas se glisse au doigt (`TraitDuMenu.tsx`) : tout se dessine hors de React, une image à la fois, et s'arrête quand le trait est posé.
 - Une question d'un panneau a sa teinte (`couleurDeQuestion`) : elle glisse vers le bleu, et pas avec « Une seule couleur ».
 - Un panneau plus haut que l'écran (`long`) n'a pas de flou : le téléphone laissait un trou en défilant.
 - « Loisirs » n'écrit que les réponses cochées : titre, état, note et avis vont dans la bibliothèque (`outils/bibliotheque.ts`), avec le jour dans
@@ -131,9 +132,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 1. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
    gros chantier, à ouvrir seulement quand la version actuelle sera peaufinée, et à titre de personnalisation. Ne pas y toucher d'ici là.
 
-**Attend un choix** : glisser le doigt sur la barre du bas pour changer de page, en bulle de verre ou en trait d'encre (maquette vidéo montrée).
-
-**Acceptées, sans ordre** : lecteur d'écran essayé pour de vrai ; écouter un souvenir.
+**Acceptées, sans ordre** : lecteur d'écran essayé pour de vrai ; écouter un souvenir (maquette montrée : garder sa voix dans Raconte, la réentendre un an après ; attend l'accord).
 
 **Mises de côté** : la vitesse (journal réenregistré à chaque lettre ; `enTexte` a retiré la moitié du coût, le reste est
 l'écriture elle-même) ; prévenir quand un journal

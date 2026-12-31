@@ -50,6 +50,9 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+[data-s="cyber"] .trait-du-menu {
+  display: none;
+}
 [data-s="cyber"] nav button.on {
   color: #00e5ff;
   box-shadow: inset 0 -2px #00e5ff;

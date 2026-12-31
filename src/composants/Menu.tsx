@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
 import {
@@ -15,6 +16,7 @@ import { useTelephone } from "../outils/telephone";
 import { montre, type Morceau } from "../outils/panneaux";
 import { fermerLaPartie } from "../outils/planner";
 import { Bouton, Icone } from "./Base";
+import { TraitDuMenu } from "./TraitDuMenu";
 
 const ENTREES: [string, Page][] = [
   ["Accueil", null],
@@ -36,9 +38,11 @@ export function Menu() {
     aCopier = etatDeLaCopie();
   useCopie();
   useTelephone();
+  const barre = useRef<HTMLElement>(null),
+    entrees = ENTREES.filter(([nom]) => !FACULTATIVES[nom] || montre(j, FACULTATIVES[nom]));
   return (
-    <nav>
-      {ENTREES.filter(([nom]) => !FACULTATIVES[nom] || montre(j, FACULTATIVES[nom])).map(([nom, destination]) => (
+    <nav ref={barre}>
+      {entrees.map(([nom, destination]) => (
         <Bouton
           key={nom}
           classe=""
@@ -53,6 +57,7 @@ export function Menu() {
           {nom == REGLAGES && aCopier && <i className="pastille" />}
         </Bouton>
       ))}
+      <TraitDuMenu barre={barre} active={entrees.findIndex(([, destination]) => destination == page)} />
     </nav>
   );
 }
