@@ -1836,3 +1836,21 @@ Date de visionnage|Date watched
 Date de lecture|Date read
 Date de jeu|Date played
 Date d'écoute|Date listened
+Garder ma voix|Keep my voice
+Garder ma voix, sans l'écrire|Keep my voice, without writing it down
+Ma voix|My voice
+Garde ta voix|Keep your voice
+C'est dans la boîte|Got it
+Deux minutes au plus, gardées telles quelles.|Two minutes at most, kept as they are.
+Elle reste sur ce téléphone, sans passer par Google. Réglages, Données : de quoi l'emporter ailleurs.|It stays on this phone, without going through Google. Settings, Data: how to take it elsewhere.
+Plus assez de place sur ce téléphone.|Not enough space left on this phone.
+Illisible|Unreadable
+Effacer cette voix|Delete this recording
+Lire cette journée|Read this day
+Mes voix|My recordings
+Trop lourdes pour ta copie, elles ne vivent que sur ce téléphone. Emporte-les avant d'en changer, ou de réinstaller l'app.|Too heavy for your backup, they only live on this phone. Take them with you before changing phones, or reinstalling the app.
+Les mettre dans un fichier|Put them in a file
+Reprendre un fichier|Restore from a file
+Reprendre mes voix|Restore my recordings
+Rien de nouveau dans ce fichier.|Nothing new in this file.
+Ce fichier ne contient pas de voix.|This file contains no recordings.

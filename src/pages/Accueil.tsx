@@ -4,6 +4,7 @@ import { MotDeLAnnee } from "../composants/MotDeLAnnee";
 import { CapsuleDuJour } from "../composants/Capsule";
 import { FilmTermine, GoutsDuMois, LivreTermine } from "../composants/Invitations";
 import { Logo } from "../composants/Logo";
+import { VoixRevenue } from "../composants/VoixRevenue";
 import { Volet } from "../composants/Volet";
 import { Picto } from "../composants/Picto";
 import { Musique } from "../composants/Musique";
@@ -60,6 +61,7 @@ export function Accueil() {
           </div>
         )}
       </div>
+      <VoixRevenue />
       <Anniversaires />
       <CapsuleDuJour />
       <MotDeLAnnee />

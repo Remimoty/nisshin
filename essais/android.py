@@ -769,6 +769,23 @@ def sounds():
         tap(find(name))
     tap(find("Pause"))
     find("Musique")
+    # Garder sa voix : Android demande le micro, la page enregistre, et le son se relit.
+    tap(find("Raconte"))
+    tap(find("Garder ma voix, sans l'écrire"))
+    tap(find("Parler"))
+    allow = find("While using the app", seconds=10, required=False, foreign=True)
+    if allow is not None:
+        tap(allow)
+    find("Touche l’orbe quand tu as fini.")
+    time.sleep(4)
+    tap(find("Arrêter"))
+    find("C'est dans la boîte")
+    shot("voix")
+    tap(find("Garder"))
+    tap(find("Écouter"))
+    time.sleep(2)
+    assert find("Illisible", seconds=3, required=False) is None, "La voix gardée ne se relit pas"
+    print("Voix gardée et relue", flush=True)
     assert before and pid() == before, "L'app s'est fermée pendant les sons"
     print("Sons et musique joués, app toujours là", flush=True)
 

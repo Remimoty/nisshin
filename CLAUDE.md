@@ -104,6 +104,11 @@ personne, ici comme dans les messages d'enregistrement.
   Refermer une fiche corrige le défilement, pour que la bulle touchée ne fuie pas. La date où une œuvre a été vue se lit par `dateDe` : `quand`
   (année, mois ou jour), sinon le dernier jour « Terminé » ; jamais `le`, qui est aussi le jour où elle est entrée.
 - La barre du bas se glisse au doigt (`TraitDuMenu.tsx`) : tout se dessine hors de React, une image à la fois, et s'arrête quand le trait est posé.
+- Une voix gardée (`souvenirs.ts`, `enregistreur.ts`) vit dans la base de ce téléphone, jamais dans la copie : trop lourde. Elle s'emporte par un fichier.
+- Ce qui est tapé ne s'enregistre qu'à la pause (`remplacer`, dans `journal.ts`) ; tout le reste, aussitôt. Un essai lit le journal par `garde`,
+  qui force l'écriture.
+- Une fenêtre (`Volet`) prend la main et la rend 150 ms après : plus tôt, la touche qui la ferme la rouvrait.
+- `role="group"` porte le nom de la question sur les choix seulement : sur un champ, il ferait double emploi avec le sien.
 - Une question d'un panneau a sa teinte (`couleurDeQuestion`) : elle glisse vers le bleu, et pas avec « Une seule couleur ».
 - Un panneau plus haut que l'écran (`long`) n'a pas de flou : le téléphone laissait un trou en défilant.
 - « Loisirs » n'écrit que les réponses cochées : titre, état, note et avis vont dans la bibliothèque (`outils/bibliotheque.ts`), avec le jour dans
@@ -132,11 +137,9 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 1. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
    gros chantier, à ouvrir seulement quand la version actuelle sera peaufinée, et à titre de personnalisation. Ne pas y toucher d'ici là.
 
-**Acceptées, sans ordre** : lecteur d'écran essayé pour de vrai ; écouter un souvenir (maquette montrée : garder sa voix dans Raconte, la réentendre un an après ; attend l'accord).
+**Acceptées, sans ordre** : lecteur d'écran essayé pour de vrai, par la personne.
 
-**Mises de côté** : la vitesse (journal réenregistré à chaque lettre ; `enTexte` a retiré la moitié du coût, le reste est
-l'écriture elle-même) ; prévenir quand un journal
-illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
+**Mises de côté** : prévenir quand un journal illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 

@@ -4,6 +4,7 @@ import { App } from "./App";
 import { Secours } from "./composants/Secours";
 import { archiverLaSemaine } from "./outils/archives";
 import { chargerLesPhotos } from "./outils/photos";
+import { chargerLesSouvenirs } from "./outils/souvenirs";
 import { verifierLIa } from "./outils/ia";
 import { lireLaSante, lireLEcran } from "./outils/sante";
 import { relireAgenda } from "./outils/agenda";
@@ -78,7 +79,7 @@ createRoot(document.getElementById("racine")!).render(
 // Les photos et les archives partent avec la copie : on les relit d'abord, sans jamais l'attendre plus de cinq secondes.
 void Promise.race([
   // Le filet d'abord : l'archive et la copie doivent partir du journal le plus récent.
-  rattraperLeJournal().then(() => Promise.all([chargerLesPhotos(), archiverLaSemaine()])),
+  rattraperLeJournal().then(() => Promise.all([chargerLesPhotos(), chargerLesSouvenirs(), archiverLaSemaine()])),
   new Promise(fin => setTimeout(fin, 5_000)),
 ]).then(reprendreLaCopie);
 lireLaSante();

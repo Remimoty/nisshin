@@ -23,6 +23,7 @@ export type Morceau =
   | "capsule"
   | "essai"
   | "voyages"
+  | "voix"
   | "annee"
   | "planner"
   | PartieDuPlanner;

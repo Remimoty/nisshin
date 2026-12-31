@@ -38,3 +38,9 @@ export async function lireLaFamille<T>(debut: string): Promise<Record<string, T>
     ]);
   return Object.fromEntries(cles.map((cle, i) => [String(cle).slice(debut.length), valeurs[i]]));
 }
+
+/** Les clés seules, sans relire ce qu'elles gardent. */
+export const clesDeLaFamille = async (debut: string) =>
+  (await demander("readonly", rayon => rayon.getAllKeys(IDBKeyRange.bound(debut, debut + "\uffff")))).map(cle =>
+    String(cle).slice(debut.length),
+  );

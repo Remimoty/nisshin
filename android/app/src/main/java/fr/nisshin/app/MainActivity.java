@@ -28,6 +28,7 @@ import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
+import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -49,6 +50,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.JulianFields;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -63,7 +65,7 @@ public class MainActivity extends Activity {
             "static.tvmaze.com", "openlibrary.org", "covers.openlibrary.org", "musicbrainz.org", "coverartarchive.org");
     // Même si un texte piégé arrivait dans la page, elle ne pourrait parler qu'à ces adresses.
     private static final String CSP = "default-src 'none'; script-src 'self'; "
-            + "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org "
+            + "style-src 'self' 'unsafe-inline'; font-src 'self'; media-src blob:; img-src 'self' data: https://upload.wikimedia.org "
             // Open Library et MusicBrainz rangent leurs images chez Internet Archive.
             + "https://image.tmdb.org https://static.tvmaze.com https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; "
             + "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://en.wikipedia.org https://fr.wikipedia.org "
@@ -77,12 +79,15 @@ public class MainActivity extends Activity {
     private static final int ASK_REMIND = 6;
     private static final int EXPORT = 7;
     private static final int ASK_HEALTH = 8;
+    private static final int ASK_VOICE = 9;
 
     private WebView web;
     private AudioManager audio;
     private ValueCallback<Uri[]> fileCallback;
     private LocalDate loadedOn;
     private long askedAt;
+    /** La page veut le micro ; elle attend la réponse de la personne. */
+    private PermissionRequest micro;
     private Dictee dictee;
     private Copie copie;
     private Sante sante;
@@ -719,18 +724,47 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
-        if (request != ASK_CALENDAR && request != ASK_MIC && request != ASK_REMIND && request != ASK_HEALTH) return;
+        if (request != ASK_CALENDAR && request != ASK_MIC && request != ASK_REMIND && request != ASK_HEALTH && request != ASK_VOICE) return;
         boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         // Après deux refus, Android ne pose plus la question : on ouvre la page de réglages de l'app.
         if (!granted && SystemClock.elapsedRealtime() - askedAt < 500) {
             if (request != ASK_HEALTH || !start(Sante.settings(getPackageName()))) openAppSettings();
+        }
+        if (request == ASK_VOICE) {
+            if (micro != null) answerMicro(micro, granted);
+            micro = null;
+            return;
         }
         if (request != ASK_MIC) web.evaluateJavascript("window.revenir&&revenir()", null);
         else if (granted) listen();
         else tell("voix", "erreur", "permission");
     }
 
+    private static void answerMicro(PermissionRequest request, boolean yes) {
+        if (yes) request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        else request.deny();
+    }
+
     private class Chrome extends WebChromeClient {
+        /** Le micro seul, et seulement pour notre page : un souvenir s'enregistre sans passer par le service vocal. */
+        @Override
+        public void onPermissionRequest(PermissionRequest request) {
+            boolean ours = HOST.equals(request.getOrigin().getHost())
+                    && Arrays.equals(request.getResources(), new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            if (!ours || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                answerMicro(request, ours);
+                return;
+            }
+            micro = request;
+            askedAt = SystemClock.elapsedRealtime();
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, ASK_VOICE);
+        }
+
+        @Override
+        public void onPermissionRequestCanceled(PermissionRequest request) {
+            micro = null;
+        }
+
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (fileCallback != null) fileCallback.onReceiveValue(null);

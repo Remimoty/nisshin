@@ -25,6 +25,7 @@ const PAGES: [Morceau, string][] = [
     ["cercle", "Cercle"],
     ["biblio", "Bibliothèque"],
     ["question", "La question du jour"],
+    ["voix", "Garder ma voix"],
     ["capsule", "Capsule temporelle"],
     ["annee", "Mot de l'année"],
     ["voyages", "Mes voyages"],

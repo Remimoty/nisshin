@@ -67,7 +67,8 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
     pasDeLaMontre = type == "case" && dejaRecus(champ, j.montre?.[jour]);
   return (
     <>
-      <div className="row">
+      {/* Des choix sans nom propre : un lecteur d'écran dit alors la question avant eux. */}
+      <div className="row" {...(/^(choix|ouiNon)/.test(type) && { role: "group", "aria-label": tr(nom) })}>
         {avecOeuvres ? (
           <>
             <label className="lab">{tr(nom)}</label>

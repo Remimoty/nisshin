@@ -70,7 +70,7 @@ export const MESURES: Record<string, Mesure> = {
 const AGREABLES = "Joie,Bonheur,Sérénité,Reconnaissance,Fierté,Motivation,En forme,Léger".split(","),
   NEUTRES = "Neutre,Nostalgie,Normal".split(",");
 /** Un mot devient un nombre : agréable 10, neutre 5, pénible 0. « Autre » ne dit rien. */
-const climat = (mots: unknown): number | null => {
+export const climat = (mots: unknown): number | null => {
   const dits = Array.isArray(mots) ? mots.filter(m => m != "Autre") : [];
   return dits.length
     ? dits.reduce((s, m) => s + (AGREABLES.includes(m) ? 10 : NEUTRES.includes(m) ? 5 : 0), 0) / dits.length

@@ -1,12 +1,15 @@
 import { Bouton } from "../../composants/Base";
 import { essayerLeFictif, quitterLeFictif } from "../../outils/fictif";
 import { lieuDeCopie, useCopie } from "../../outils/copie";
-import { FICTIF } from "../../outils/journal";
+import { FICTIF, useJournal } from "../../outils/journal";
+import { montre } from "../../outils/panneaux";
+import { useSouvenirs } from "../../outils/souvenirs";
 import { tr } from "../../outils/langue";
 import { protection, telephone, useTelephone } from "../../outils/telephone";
 import { Famille, Menu } from "./Menu";
 import { CapsuleScellee, RepartirDeZero } from "./Remise";
 import { Emporter } from "./Emporter";
+import { MesVoix } from "./MesVoix";
 import { AppliRecentes, Verrou } from "./Protection";
 import { Archives, CopieDuJournal, CopieParMail, dateDe, MotDePasseDeLaCopie } from "./Sauvegarde";
 
@@ -14,7 +17,9 @@ import { Archives, CopieDuJournal, CopieParMail, dateDe, MotDePasseDeLaCopie } f
 export function Donnees() {
   useTelephone();
   useCopie();
-  const { verrou, discret } = protection(),
+  const j = useJournal(),
+    combienDeVoix = Object.keys(useSouvenirs()).length,
+    { verrou, discret } = protection(),
     lieu = lieuDeCopie();
   // Avec les données fictives, rien ne doit être copié ni restauré : ce n'est pas le vrai journal.
   if (FICTIF)
@@ -46,6 +51,11 @@ export function Donnees() {
         <Menu nom="Revenir en arrière">
           <Archives />
         </Menu>
+        {montre(j, "voix") && (
+          <Menu nom="Mes voix" valeur={combienDeVoix ? String(combienDeVoix) : undefined}>
+            <MesVoix />
+          </Menu>
+        )}
         <Menu nom="Export en texte">
           <Emporter />
         </Menu>

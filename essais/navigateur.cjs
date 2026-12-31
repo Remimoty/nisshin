@@ -102,7 +102,12 @@ const PHRASE_DITE = () => {
 };
 
 (async () => {
-  const navigateur = await playwright[MOTEUR].launch(),
+  const navigateur = await playwright[MOTEUR].launch(
+      // Un faux micro, qui fait bip.
+      MOTEUR == "chromium"
+        ? { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] }
+        : undefined,
+    ),
     { defaultBrowserType, ...iphone } = playwright.devices["iPhone 14"],
     erreurs = [];
   /** phrase : la laisser s'écrire. Sinon elle est notée comme déjà dite, pour ne pas attendre cinq secondes à chaque essai. */
@@ -121,7 +126,12 @@ const PHRASE_DITE = () => {
     if (!avant) await page.click("text=Juste essayer");
     return page;
   }
-  const garde = page => page.evaluate(() => JSON.parse(localStorage["nisshin2.journal"]));
+  /** Ce qui est tapé ne s'enregistre qu'à la pause : on fait comme si l'app passait derrière. */
+  const garde = page =>
+    page.evaluate(() => {
+      dispatchEvent(new Event("pagehide"));
+      return JSON.parse(localStorage["nisshin2.journal"]);
+    });
 
   /** Première utilisation, copie, restauration et marche hors ligne. */
   async function usage() {
@@ -2412,6 +2422,101 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Garder sa voix, l'écouter, la retrouver un mois et un an plus tard, l'emporter ; et une phrase tapée ne s'écrit qu'à la pause. */
+  async function voix() {
+    if (MOTEUR != "chromium") return;
+    const page = await ouvrir(
+      { reducedMotion: "reduce", serviceWorkers: "block", permissions: ["microphone"] },
+      { ...journal, d: { "2026-03-10": { bil: { "Note de la journée": 8 } } }, annees: {} },
+    );
+    const aller = async jour => {
+      await page.clock.setFixedTime(new Date(jour + "T21:00:00"));
+      await page.reload();
+      await page.click("text=Juste essayer");
+    };
+    await aller("2026-03-10");
+    await page.click(".start");
+    await page.click('[aria-label="Raconte"]');
+
+    // Une phrase tapée d'un trait : une seule écriture, à la pause ; et rien ne se perd si l'app passe derrière avant.
+    await page.evaluate(() => {
+      window.ecritures = 0;
+      const vraie = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (cle, x) {
+        if (cle == "nisshin2.journal") window.ecritures++;
+        vraie.call(this, cle, x);
+      };
+    });
+    const zone = page.locator(".talk textarea");
+    await zone.pressSequentially("Une phrase entière", { delay: 15 });
+    assert.equal(await page.evaluate(() => window.ecritures), 0);
+    assert.equal((await garde(page)).draft, "Une phrase entière");
+    await zone.pressSequentially(" et la suite", { delay: 15 });
+    await page.waitForFunction(
+      () => JSON.parse(localStorage["nisshin2.journal"]).draft == "Une phrase entière et la suite",
+    );
+    assert.equal(await page.evaluate(() => window.ecritures), 2);
+    await zone.fill("");
+
+    // Le micro s'ouvre, puis se ferme pour de vrai ; on garde.
+    await page.click("text=Garder ma voix, sans l'écrire");
+    await page.click(".orb");
+    await page.locator('text="Je t’écoute…"').waitFor();
+    // L'horloge est figée, mais pas celle du son.
+    await page.waitForTimeout(1500);
+    await page.click(".orb.live");
+    await page.locator(".talk .lecteur-de-voix").waitFor();
+    await page.click('text="Garder"');
+    await page.locator(".voix-du-jour .onde i").first().waitFor();
+    assert.equal(await page.locator("text=Garder ma voix, sans l'écrire").count(), 0);
+    await page.click('.voix-du-jour [aria-label="Écouter"]');
+    await page.locator('.voix-du-jour [aria-label="Pause"], .voix-du-jour [aria-label="Écouter"]').waitFor();
+    assert.equal(await page.locator("text=Illisible").count(), 0);
+
+    // Un mois plus tard, puis un an, elle revient ; entendue, elle repart. Entre les deux, rien.
+    await aller("2026-03-20");
+    assert.equal(await page.locator(".voix-revenue").count(), 0);
+    await aller("2026-04-11");
+    await page.click('.voix-revenue:has-text("Il y a un mois, tu disais")');
+    await page.locator('[role="dialog"][aria-label="Mardi 10 mars 2026"]').waitFor();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop().click());
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    assert.equal(await page.locator(".voix-revenue").count(), 0);
+    await aller("2027-03-12");
+    await page.click('.voix-revenue:has-text("Il y a un an, tu disais")');
+    await page.click('text="Lire cette journée"');
+    await page.locator('.tete-du-jour h3:text-is("Mardi 10 mars")').waitFor();
+
+    // L'emporter, l'effacer, la reprendre.
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Données")');
+    await page.click('summary:has-text("Mes voix")');
+    await page.evaluate(() => delete Navigator.prototype.canShare);
+    const [fichier] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click('text="Les mettre dans un fichier"'),
+    ]);
+    const chemin = await fichier.path();
+    await page.click('[aria-label="Raconte"]');
+    await page.click("text=Effacer cette voix");
+    await page.click("text=Confirmer la suppression");
+    await page.locator(".voix-du-jour").waitFor({ state: "detached" });
+    await page.click('[aria-label="Réglages"]');
+    await page.setInputFiles('[aria-label="Reprendre mes voix"]', {
+      name: "voix.json",
+      mimeType: "application/json",
+      buffer: fs.readFileSync(chemin),
+    });
+    await page.locator('text="1 voix reprise."').waitFor();
+    await page.setInputFiles('[aria-label="Reprendre mes voix"]', {
+      name: "autre.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{}"),
+    });
+    await page.locator('text="Ce fichier ne contient pas de voix."').waitFor();
+    await page.context().close();
+  }
+
   /** Un doigt qui fait défiler la page en passant sur un curseur ne change rien ; et un curseur d'argent se tient par son rond. */
   async function curseurs() {
     if (MOTEUR != "chromium") return;
@@ -3084,6 +3189,7 @@ const PHRASE_DITE = () => {
       nouveautes,
       liaisons,
       suites,
+      voix,
       ia,
       monNisshin,
       sons,
@@ -3120,6 +3226,7 @@ const PHRASE_DITE = () => {
     await nouveautes();
     await liaisons();
     await suites();
+    await voix();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();

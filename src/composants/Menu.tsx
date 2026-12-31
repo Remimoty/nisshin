@@ -48,6 +48,8 @@ export function Menu() {
           classe=""
           actif={page == destination}
           aria-label={tr(nom)}
+          aria-pressed={undefined}
+          aria-current={page == destination ? "page" : undefined}
           onClick={() => {
             if (destination == PLANNER) fermerLaPartie();
             ouvrir(destination);

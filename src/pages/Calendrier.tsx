@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bouton, BoutonIcone, Choix, Icone, teinte } from "../composants/Base";
 import { PhotoDuJour } from "../composants/PhotoDuJour";
 import { Picto } from "../composants/Picto";
+import { VoixDuJour } from "../composants/GarderMaVoix";
 import { EnTete } from "../composants/EnTete";
 import { joursNotes, resumeDuJour, vuesDuCalendrier, type Vue } from "../outils/bilan";
 import { age, anniversairesDu, anniversairesDuMois } from "../outils/anniversaires";
@@ -11,6 +12,7 @@ import { aujourdhui, decaler, jourEcrit, moisDe, nomDuMois } from "../outils/dat
 import { heureDite } from "../outils/heures";
 import { oeuvreDuJour } from "../outils/duJour";
 import { usePhotos } from "../outils/photos";
+import { useSouvenirs } from "../outils/souvenirs";
 import { useBalayage } from "../outils/balayage";
 import { faite } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
@@ -248,13 +250,15 @@ function Jour() {
     evenements = evenementsDu(jour),
     fetes = anniversairesDu(j, jour),
     rencontres = j.meet?.[jour] ?? [],
-    recits = j.told?.[jour] ?? [];
+    recits = j.told?.[jour] ?? [],
+    voix = useSouvenirs()[jour];
   return (
     <div className="g panel" style={teinte("#8b6fc0", { marginTop: 12 })}>
       <div className="tete-du-jour">
         <h3>{jourEcrit(jour)}</h3>
         <PhotoDuJour jour={jour} />
       </div>
+      <VoixDuJour key={jour} jour={jour} />
       {habitudes.length > 0 && (
         <div className="chips">
           {habitudes.map(h => (
@@ -305,7 +309,7 @@ function Jour() {
           </dl>
         </details>
       ))}
-      {!themes.length && !habitudes.length && !recits.length && (
+      {!themes.length && !habitudes.length && !recits.length && !voix && (
         <p>{tr(jour > aujourdhui() ? "Pas encore vécu." : "Rien de noté ce jour-là.")}</p>
       )}
       <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => allerVoir(null)}>
