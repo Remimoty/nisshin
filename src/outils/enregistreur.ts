@@ -24,6 +24,28 @@ function dessinerLOnde(mesures: number[]) {
   }).join("");
 }
 
+/** Le micro s'est coupé avant d'avoir pris quoi que ce soit. */
+export class PriseVide extends Error {}
+
+/** Faux si ce son est vide, ou si le téléphone refuse de le lire. Dans le doute, vrai : on ne jette jamais une voix. */
+const seRelit = (son: Blob) =>
+  new Promise<boolean>(bien => {
+    if (!son.size) return bien(false);
+    const lecteur = new Audio(),
+      adresse = URL.createObjectURL(son),
+      finir = (oui: boolean) => {
+        clearTimeout(attente);
+        lecteur.onloadeddata = lecteur.onerror = null;
+        URL.revokeObjectURL(adresse);
+        bien(oui);
+      },
+      attente = setTimeout(() => finir(true), 2_000);
+    lecteur.preload = "auto";
+    lecteur.onloadeddata = () => finir(true);
+    lecteur.onerror = () => finir(false);
+    lecteur.src = adresse;
+  });
+
 /** Ouvre le micro. La promesse rendue par « fin » arrive quand on arrête, ou au bout du temps permis. */
 export async function enregistrer(avancer: (secondes: number) => void) {
   const flux = await navigator.mediaDevices.getUserMedia({
@@ -53,15 +75,19 @@ export async function enregistrer(avancer: (secondes: number) => void) {
   const fin = new Promise<Prise>((bien, mal) => {
     machine.ondataavailable = e => morceaux.push(e.data);
     machine.onerror = () => mal(Error("micro"));
-    machine.onstop = () => {
+    machine.onstop = async () => {
       clearInterval(minuterie);
       niveau.set(0);
       // Le micro se ferme pour de vrai : Android éteint alors son témoin vert.
       flux.getTracks().forEach(piste => piste.stop());
       void son.close();
+      const s = Math.max(1, Math.round((performance.now() - depart) / 1000)),
+        voix = new Blob(morceaux, { type: machine.mimeType || "audio/webm" });
+      // Coupé aussitôt ouvert, le micro ne laisse rien : mieux vaut le dire maintenant qu'à la réécoute, des mois après.
+      if (!(await seRelit(voix))) return mal(new PriseVide());
       bien({
-        son: new Blob(morceaux, { type: machine.mimeType || "audio/webm" }),
-        s: Math.max(1, Math.round((performance.now() - depart) / 1000)),
+        son: voix,
+        s,
         onde: dessinerLOnde(mesures),
       });
     };

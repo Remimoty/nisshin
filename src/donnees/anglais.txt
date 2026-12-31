@@ -1167,8 +1167,8 @@ Ta copie automatique reste intacte : l'app s'en déconnecte, pour ne pas l'écra
 Tu n'as pas de copie automatique : ce sera définitif, sauf si tu en as une par mail ou dans un fichier.|You have no automatic copy: this will be final, unless you have one by email or in a file.
 Effacer pour de bon|Erase for good
 Je range…|Sorting…
-Rangé par l'IA de ton téléphone : elle peut se tromper.|Sorted by your phone's AI: it can make mistakes.
-IA du téléphone|Phone AI
+Rangé par Shin. Il peut se tromper.|Sorted by Shin. It can make mistakes.
+Shin, l'IA de ton téléphone|Shin, your phone's AI
 Android doit d'abord télécharger le modèle. Il est lourd : fais-le en wifi.|Android must download the model first. It's heavy: use wifi.
 Télécharger le modèle|Download the model
 Téléchargement en cours…|Downloading…
@@ -1938,8 +1938,9 @@ Retraits|Cash
 Frais, impôts|Fees, taxes
 Non, garder|No, keep
 Voir la dernière|Show the last one
-Proposées par l'IA du téléphone|Suggested by the phone's AI
-L'IA du téléphone cherche pour les autres…|The phone's AI is looking into the others…
+Proposées par Shin|Suggested by Shin
+Shin cherche pour les autres…|Shin is looking into the others…
+Rien n'a été enregistré : le micro s'est coupé. Touche l'orbe pour recommencer.|Nothing was recorded: the microphone cut out. Tap the orb to try again.
 Relire et ranger|Review and sort
 Proposées|Suggested
 Ranger mes récits et mes relevés|Sort my stories and statements

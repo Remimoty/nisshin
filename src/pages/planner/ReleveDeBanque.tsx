@@ -211,7 +211,7 @@ export function ReleveDeBanque({
             ["Période", jourEtMois(jours[0]) + " → " + jourEtMois(jours.at(-1)!)],
             ["Déjà dans ton budget", releve.deja && releve.deja + tr(", laissées de côté")],
             ["Rangées toutes seules", faites - aRelire.length],
-            ["Proposées par l'IA du téléphone", aRelire.length],
+            ["Proposées par Shin", aRelire.length],
             ["À ranger", aRanger.length ? aRanger.length + chez(enGroupes(aRanger, "nom", false).length) : "0"],
           ] as const
         ).map(
@@ -223,7 +223,7 @@ export function ReleveDeBanque({
               </p>
             ),
         )}
-        {cherche && <p role="status">{tr("L'IA du téléphone cherche pour les autres…")}</p>}
+        {cherche && <p role="status">{tr("Shin cherche pour les autres…")}</p>}
         <small>{tr("Rien n'entre dans ton budget avant que tu valides, à la fin.")}</small>
       </div>
       <Bouton
