@@ -1,6 +1,6 @@
 import { lireCsv } from "./csv";
 import { nouvelIdentifiant } from "./planner";
-import { operationsDu } from "./budget";
+import { chargesDu, operationsDu } from "./budget";
 import { moisDe } from "./dates";
 import type { Depense, Planner } from "./journal";
 
@@ -83,6 +83,9 @@ const commercant = (x: string) =>
     .slice(0, 2)
     .join(" ");
 
+/** Le dessin qui va à une charge fixe. */
+export const pictoDeCharge = (x: string) =>
+  GENRES.find(([noms, achats]) => noms.test(simple(x)) || achats.test(simple(x)))?.[2] ?? "boucle";
 /** Le dessin qui va à une enveloppe, d'après son nom. */
 export const pictoDEnveloppe = ({ nom, ico }: { nom: string; ico?: string }) =>
   ico ?? GENRES.find(([noms]) => noms.test(simple(nom)))?.[2] ?? "argent";
@@ -138,7 +141,7 @@ export function lireLeReleve(contenu: string, plan: Planner): Releve | null {
     const mois = [...new Set(lues.map(o => moisDe(o.j)))];
     return sansLesDoublons(
       lues,
-      mois.flatMap(m => operationsDu(plan, m)),
+      mois.flatMap(m => [...operationsDu(plan, m).filter(o => !o.l), ...chargesDu(plan, m)]),
     );
   }
   return null;

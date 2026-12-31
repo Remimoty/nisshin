@@ -49,6 +49,7 @@ Pour changer…
 | l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel), `budget.ts` et `releve.ts` (banque) |
 | les affirmations toutes prêtes | `src/donnees/affirmations.ts` (le texte français sert de nom de rangement) |
 | la carte du monde | `public/monde/pays.json`, fait par `essais/outils/carte.mjs` |
+| les curiosités des pays | `src/donnees/pays.txt` et `src/outils/pays.ts` ; l'Écosse a son tracé à part, `src/donnees/ecosse.ts` |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
 | les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |
 | les emblèmes et leur ouverture | `src/animations/logos` ; les couleurs du daruma dans `src/donnees/darumas.ts` |

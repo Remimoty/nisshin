@@ -12,7 +12,7 @@ import type { PartieDuPlanner } from "./panneaux";
 export const PARTIES: [PartieDuPlanner, string, string, string][] = [
   ["plObj", "Objectifs", "cible", "#ee5a3f"],
   ["plRoue", "Roue de la vie", "lotus", "#8b6fc0"],
-  ["plMonde", "Carte du monde", "avion", "#3fa9c9"],
+  ["plMonde", "Mes pays", "avion", "#3fa9c9"],
   ["plMots", "Mes affirmations", "ecrire", "#c25b9c"],
   ["plCiel", "Ciel et nombres", "lune", "#5b7fd6"],
   ["plBudget", "Budget", "argent", "#c9973f"],

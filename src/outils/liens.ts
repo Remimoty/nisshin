@@ -1,5 +1,9 @@
 import type { Personne } from "./journal";
-import { frEn, tr } from "./langue";
+import { anglais, frEn, tr } from "./langue";
+
+/** La recherche mène droit à la page quand son titre est exact, et propose des voisines sinon : aucun lien mort. */
+export const wikipedia = (titre: string, langue = anglais() ? "en" : "fr") =>
+  `https://${langue}.wikipedia.org/w/index.php?search=${encodeURIComponent(titre)}`;
 
 /** Les liens possibles avec une personne du Cercle, et leur couleur. */
 export const COULEURS_DES_LIENS: Record<string, string> = {

@@ -151,6 +151,11 @@ const PLANNER: Record<string, Convertisseur> = {
           .filter(e => estObjet(e) && estTexte(e.nom) && e.nom && (e.max as number) >= 0)
           .map(({ nom, max, ico }) => ({ nom, max, ...(estTexte(ico) && String(ico).length < 12 && { ico }) }))
       : undefined,
+  suivis: textes,
+  avoirs: objet(
+    siBon(n => (n as number) >= 0 && estNombre(n)),
+    estMois,
+  ),
   fixes: x =>
     Array.isArray(x)
       ? x

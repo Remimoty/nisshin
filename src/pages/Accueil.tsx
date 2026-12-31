@@ -14,7 +14,8 @@ import { direLaPhrase, preparerLesTraits } from "../outils/phrases";
 import { motDuJour, oeuvreDuJour, type OeuvreDuJour } from "../outils/duJour";
 import { heureDite } from "../outils/heures";
 import { modifier, useJournal } from "../outils/journal";
-import { anglais, frEn, saluer, tr } from "../outils/langue";
+import { frEn, saluer, tr } from "../outils/langue";
+import { wikipedia } from "../outils/liens";
 import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
 import { auMur, preparerLeMur, tirerUneAutre, useMur } from "../outils/mur";
 import { montre } from "../outils/panneaux";
@@ -219,15 +220,7 @@ function OeuvreEncadree() {
         {peintre}, {annee}
       </small>
       <p>
-        {anecdote}{" "}
-        <LienExterne
-          vers={
-            `https://${anglais() ? "en" : "fr"}.wikipedia.org/w/index.php?search=` +
-            encodeURIComponent(titre + " " + peintre)
-          }
-        >
-          {tr("En savoir plus")}
-        </LienExterne>
+        {anecdote} <LienExterne vers={wikipedia(titre + " " + peintre)}>{tr("En savoir plus")}</LienExterne>
       </p>
       <div className="chips">
         <BoutonsDAvis fichier={fichier} />

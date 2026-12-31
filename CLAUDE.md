@@ -83,6 +83,11 @@ personne, ici comme dans les messages d'enregistrement.
 - Une couleur posée par `var(--k)` sur un parent qui n'a pas `--k` ne s'hérite pas : l'écrire sur l'élément qui la porte.
 - Les signes du zodiaque sont dessinés (`signes.ts`) : en texte, Samsung en ferait des emojis.
 - Une dépense qui revient (`fixes`) n'est jamais recopiée de mois en mois : `operationsDu` (`budget.ts`) la calcule.
+- Un curseur se règle par `useCurseur` (`Curseur.tsx`) : rien ne s'enregistre tant que le doigt est posé, et un défilement annule tout. Dans
+  le budget, seul le rond se saisit (`CurseurRond`).
+- Budget : les charges fixes sont retirées dès le premier jour et ne sont pas dans la liste ; « À la louche » (`l`) complète les dépenses
+  notées, et un relevé la réduit d'autant, comme « Ce que j'ai » (`avoirs`).
+- Les curiosités de `pays.txt` se vérifient sur Wikipédia une par une (`index.php?action=raw`, lentement), l'API bloque vite.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal. Une page qui s'allonge peut
   aussi perdre l'essai : ses gestes sont lents exprès, et cherchent dans les deux sens. Une seule partie se relance sur la branche :
   `gh api -X POST …/dispatches -f ref=<branche> -f 'inputs[partie]=protection' -F 'inputs[complet]=true'`, sans rien publier.

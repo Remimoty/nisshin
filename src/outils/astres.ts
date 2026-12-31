@@ -147,13 +147,44 @@ export const MANIERES = [
   "à ta manière, pas comme les autres.",
   "au feeling, les yeux à moitié dans un rêve.",
 ];
-/** Selon l'élément le plus présent : feu, terre, air, eau. */
-export const TEMPERAMENTS = [
-  "Le feu domine : tu avances à l'élan. Pense à garder des braises pour demain.",
-  "La terre domine : tu avances pas à pas, et ce que tu bâtis tient.",
-  "L'air domine : tu avances par les idées et les rencontres. Choisis-en une, et pose-la.",
-  "L'eau domine : tu avances au ressenti. Ce que tu devines est souvent juste.",
-];
+/** Ce que porte chaque élément, puis ce qu'on dit de lui quand il est discret, présent ou très présent. */
+export const ELEMENTS: { nom: string; couleur: string; picto: string; sens: string; dit: [string, string, string] }[] =
+  [
+    {
+      ...{ nom: "Feu", couleur: "#ee5a3f", picto: "flamme", sens: "L'élan, l'envie, le courage de commencer." },
+      dit: [
+        "Tu t'enflammes rarement sans étincelle. Quelqu'un, une date, un projet : cherche la tienne.",
+        "Assez pour te lancer, sans te brûler. L'envie vient, et elle sait attendre.",
+        "Tu démarres vite et fort. Garde des braises pour la suite : finir demande un autre feu.",
+      ],
+    },
+    {
+      ...{ nom: "Terre", couleur: "#2a9d8f", picto: "montagne", sens: "La patience, le concret, ce qui dure." },
+      dit: [
+        "Le quotidien peut te peser. Un petit rituel vaut mieux qu'un grand plan.",
+        "Tu sais poser les choses quand il le faut, sans t'y enfermer.",
+        "Ce que tu bâtis tient. Laisse un peu de place à ce qui n'est pas prévu.",
+      ],
+    },
+    {
+      ...{ nom: "Air", couleur: "#f2a541", picto: "etoile", sens: "Les idées, la parole, le recul." },
+      dit: [
+        "Tu préfères sentir ou faire plutôt qu'en parler. Mettre des mots, parfois, allège.",
+        "Tu prends du recul sans quitter le sol. Les idées servent, elles ne commandent pas.",
+        "Tu comprends vite et tu imagines beaucoup. Le piège : penser au lieu de faire.",
+      ],
+    },
+    {
+      ...{ nom: "Eau", couleur: "#3fa9c9", picto: "eau", sens: "Le ressenti, la mémoire, l'intuition." },
+      dit: [
+        "Tu ne montres pas tout de suite ce que tu ressens. Ça ne veut pas dire qu'il n'y a rien.",
+        "Assez pour sentir les gens, sans te laisser emporter.",
+        "Tu devines avant qu'on te dise. Pense à rincer ce qui n'est pas à toi.",
+      ],
+    },
+  ];
+/** Discret, présent ou très présent : 0, 1 ou 2, selon la part des astres qui s'y trouvent. */
+export const force = (part: number) => (part < 0.2 ? 0 : part <= 0.3 ? 1 : 2);
 export const signe = (longitude: number) => Math.floor(longitude / 30);
 
 const PHASES = [
@@ -166,7 +197,20 @@ const PHASES = [
   "Dernier quartier",
   "Dernier croissant",
 ];
-export const phase = (instant: number) => PHASES[Math.round(age(instant) / 45) % 8];
+/** La phase, de 0 à 7. */
+export const numeroDePhase = (instant: number) => Math.round(age(instant) / 45) % 8;
+export const phase = (instant: number) => PHASES[numeroDePhase(instant)];
+/** Ce que la tradition dit de ces soirs-là, puis de ceux qui y sont nés. */
+export const SOIRS_DE_LUNE: [string, string][] = [
+  ["Un soir pour poser une intention, dit la tradition.", "l'heure de semer. On avance à l'instinct, sans tout voir."],
+  ["Un soir pour faire le premier pas.", "l'heure de se lancer. On apprend en route."],
+  ["Un soir pour trancher ce qui traîne.", "l'heure des choix. Un obstacle réveille plus qu'il n'arrête."],
+  ["Un soir pour peaufiner, avant de montrer.", "l'heure de parfaire. Le détail compte, parfois trop."],
+  ["Un soir pour voir clair, et pour partager.", "l'heure de la pleine lumière. On se comprend au contact des autres."],
+  ["Un soir pour transmettre ce que tu as appris.", "l'heure de donner. Ce qui est compris se raconte."],
+  ["Un bon soir pour trier et finir.", "l'heure du tri. On garde l'essentiel, on laisse le reste."],
+  ["Un soir pour ralentir et ranger.", "l'heure de ranger, juste avant de recommencer."],
+];
 
 /** L'élément d'une année japonaise : chacun dure deux ans. */
 export const elementDeLAnnee = (annee: number) =>
@@ -187,7 +231,6 @@ const ANIMAUX: [string, string][] = [
   ["Chien", "戌"],
   ["Sanglier", "亥"],
 ];
-export const EQUILIBRE = "Aucun ne domine : tu changes de façon de faire selon le moment.";
 /** Ce que l'on prête à chacun, au Japon. */
 export const CARACTERES: Record<string, string> = {
   子: "Malin et prévoyant, il trouve toujours un passage.",

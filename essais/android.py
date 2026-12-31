@@ -744,7 +744,8 @@ def sounds():
     before = pid()
     # La carte du monde se lit dans l'APK : la règle de sécurité d'Android doit le permettre.
     tap(find("Planner"))
-    tap(find("Carte du monde"))
+    tap(find("Mes pays"))
+    tap(find("Mes voyages et la carte"))
     find("Touche un pays")
     shot("carte-du-monde")
     for name in ("Cercle", "Bibliothèque", "Raconte", "Réglages", "Accueil") * 3:

@@ -1,22 +1,36 @@
-import { useState, type ChangeEvent, type CSSProperties } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Bouton, BoutonIcone, Choix, Message, teinte } from "../../composants/Base";
 import { Camembert } from "../../composants/Camembert";
 import { Dessin, Picto } from "../../composants/Picto";
+import { Saisie } from "../../composants/Saisie";
 import { Volet } from "../../composants/Volet";
-import { avanceeDuMois, bilanDu, moisVoisin, somme, trier, type Operation, type Tri } from "../../outils/budget";
+import {
+  ajouterLeReleve,
+  bilanDu,
+  moisVoisin,
+  regler,
+  reglerLAvoir,
+  reglerLObjectif,
+  somme,
+  trier,
+  type Operation,
+  type Tri,
+} from "../../outils/budget";
 import { couleurDeRang } from "../../outils/couleurs";
 import { aujourdhui, jourEtMois, moisDe, nomDuMois } from "../../outils/dates";
 import { useJournal, type Planner } from "../../outils/journal";
 import { frEn, langue, tr } from "../../outils/langue";
 import { useGarde } from "../../outils/magasin";
-import { nouvelIdentifiant, planifier } from "../../outils/planner";
-import { decoder, lireLeReleve, pictoDEnveloppe, type Releve } from "../../outils/releve";
-import { Enveloppes, UneOperation, Verifier } from "./BudgetFiches";
+import { nouvelIdentifiant } from "../../outils/planner";
+import { decoder, lireLeReleve, lireMontant, pictoDeCharge, pictoDEnveloppe, type Releve } from "../../outils/releve";
+import { Enveloppes, UneCharge, UneOperation, Verifier } from "./BudgetFiches";
+import { CurseurDEnveloppe, CurseurRond } from "./CurseurDEnveloppe";
 import { EnTeteDePartie } from "./Planner";
 
 const COULEUR = "#c9973f",
+  FIXE = "#8a9bb0",
   /** Pour commencer ; chacun change les noms et les montants. */
-  EXEMPLES = ["Courses", "Sorties", "Voyage", "Imprévus"],
+  EXEMPLES = ["Courses", "Sorties", "Transport", "Voyage", "Imprévus"],
   TRIS: [Tri, string, [string, string]][] = [
     ["date", "Date", ["Du plus récent", "Du plus ancien"]],
     ["montant", "Montant", ["Du plus grand", "Du plus petit"]],
@@ -30,25 +44,36 @@ export const enEuros = (n: number) =>
     minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
   });
 const rond = (n: number) => enEuros(Math.round(n)),
-  part = (n: number, sur: number) => (sur ? Math.round((n / sur) * 100) + " %" : "");
+  part = (n: number, sur: number) => (sur > 0 ? Math.round((n / sur) * 100) : 0) + " %";
 
-/** Des enveloppes par mois, et ce qu'on y a pris. Tout se note à la main ; le relevé de la banque est en option. */
+/** Ce que j'ai, mes charges fixes, puis une enveloppe par sorte de dépense. Le relevé de la banque est en option. */
 export function Budget() {
   const j = useJournal(),
     p = j.plan ?? {},
     ceMois = moisDe(aujourdhui()),
     [mois, setMois] = useState(ceMois),
+    [garde, setGarde] = useGarde("mode du budget", "dep" as "rep" | "dep"),
+    debute = !p.env?.length,
+    // On ne répartit pas un mois fini, et sans enveloppe il n'y a encore rien à dépenser.
+    mode = debute ? "rep" : mois < ceMois ? "dep" : garde,
+    /** Un curseur sous le doigt : tout suit, mais rien n'est encore enregistré. « total » : ce que j'ai. */
+    [glisse, setGlisse] = useState<{ nom: string; n: number } | null>(null),
+    [chargesOuvertes, setChargesOuvertes] = useState<boolean | null>(null),
+    [totalOuvert, setTotalOuvert] = useState(false),
     /** L'enveloppe regardée ; null : toutes. */
     [une, setUne] = useState<string | null>(null),
     [filtres, setFiltres] = useState(false),
-    [vue, setVue] = useGarde("tri du budget", { tri: "date" as Tri, inverse: false, fixes: false }),
+    [vue, setVue] = useGarde("tri du budget", { tri: "date" as Tri, inverse: false }),
     [releve, setReleve] = useState<Releve | null>(null),
     [message, setMessage] = useState(""),
-    [volet, setVolet] = useState<"env" | Operation | null>(null),
-    enveloppes = p.env ?? [],
-    { ops, recu, depense, base, reste } = bilanDu(p, mois),
+    [volet, setVolet] = useState<"env" | "releve" | { charge: Operation | null } | { op: Operation } | null>(null),
+    enveloppes = debute ? EXEMPLES.map(nom => ({ nom: tr(nom), max: 0 })) : p.env!,
+    { ops, charges, recu, fixe, prevu } = bilanDu(p, mois),
     noms = enveloppes.map(e => e.nom),
-    fermer = () => setVolet(null);
+    fermer = () => {
+      setVolet(null);
+      setMessage("");
+    };
 
   const importer = async (e: ChangeEvent<HTMLInputElement>) => {
     const fichier = e.target.files?.[0];
@@ -64,6 +89,7 @@ export function Budget() {
     );
     if (lu?.lignes.length) {
       setReleve(lu);
+      setVolet(null);
       scrollTo(0, 0);
     }
   };
@@ -72,10 +98,10 @@ export function Budget() {
     return (
       <Verifier
         releve={releve}
-        noms={noms}
+        noms={debute ? [] : noms}
         fermer={() => setReleve(null)}
         garder={lignes => {
-          planifier(p => void (p.ops ??= []).push(...lignes));
+          ajouterLeReleve(lignes);
           setMois(
             moisDe(
               lignes
@@ -88,60 +114,82 @@ export function Budget() {
         }}
       />
     );
-  if (!enveloppes.length)
-    return (
-      <>
-        <EnTeteDePartie titre="Budget" />
-        <div className="g panel">
-          <h3>{tr("Combien par mois ?")}</h3>
-          <Enveloppes depart={EXEMPLES.map(nom => ({ nom: tr(nom), max: 0 }))} />
-        </div>
-      </>
-    );
 
   const depenses = ops.filter(o => !o.g),
     orphelines = depenses.filter(o => !noms.includes(o.c)),
+    tire = (nom: string, sinon: number) => (glisse?.nom == nom ? glisse.n : sinon),
     /** Chaque enveloppe, puis ce qui n'en a pas : son dessin, sa couleur, et ce qu'on y a pris. */
     parts = [
-      ...enveloppes.map((e, i) => ({
-        ...{ nom: e.nom, titre: e.nom, max: e.max, ico: pictoDEnveloppe(e), couleur: couleurDeRang(j, i) },
-        pris: somme(depenses.filter(o => o.c == e.nom)),
-      })),
+      ...enveloppes.map((e, i) => {
+        const siennes = depenses.filter(o => o.c == e.nom);
+        return {
+          ...{ nom: e.nom, titre: e.nom, ico: pictoDEnveloppe(e), couleur: couleurDeRang(j, i) },
+          ...{ max: e.max, pris: somme(siennes), precis: somme(siennes.filter(o => !o.l)) },
+        };
+      }),
       ...(orphelines.length
         ? [
             {
-              ...{ nom: "", titre: tr("Sans enveloppe"), max: 0, ico: "argent", couleur: "#8a9bb0" },
-              pris: somme(orphelines),
+              ...{ nom: "", titre: tr("Sans enveloppe"), max: 0, ico: "argent", couleur: FIXE },
+              ...{ pris: somme(orphelines), precis: 0 },
             },
           ]
         : []),
     ],
+    // Ce que montre le haut de la page suit le curseur qu'on tient.
+    total = tire("total", recu),
+    vivre = total ? total - fixe : prevu,
+    pris = somme(parts.map(x => ({ n: mode == "dep" ? tire(x.nom, x.pris) : x.pris }))),
+    reparti = somme(enveloppes.map(e => ({ n: mode == "rep" ? tire(e.nom, e.max) : e.max }))),
+    reste = vivre - pris,
+    libre = total - fixe - reparti,
+    large = (n: number) => (n / Math.max(total, fixe + reparti, 1)) * 100 + "%",
     partDe = (o: Operation) => parts.find(x => x.nom == (noms.includes(o.c) ? o.c : "")),
     regardee = parts.find(x => x.nom == une),
     basculer = (nom: string) => setUne(une == nom ? null : nom),
     visibles = trier(
-      ops.filter(o => (!regardee || (!o.g && partDe(o) == regardee)) && (!vue.fixes || o.fixe)),
+      ops.filter(o => !regardee || (!o.g && partDe(o) == regardee)),
       vue.tri,
       vue.inverse,
     ),
     sens = TRIS.find(([cle]) => cle == vue.tri)![2][+vue.inverse],
-    repere = avanceeDuMois(mois);
+    ouvertes = chargesOuvertes ?? mode == "rep";
   return (
     <>
       <EnTeteDePartie titre="Budget">
-        <Dessin nom={tr("Filtrer et trier")} picto="filtres" actif={filtres} onClick={() => setFiltres(!filtres)}>
-          {(regardee || vue.fixes) && <i>{+!!regardee + +vue.fixes}</i>}
-        </Dessin>
+        <Dessin nom={tr("Mon relevé de banque")} picto="importer" onClick={() => setVolet("releve")} />
+        {mode == "dep" && (
+          <Dessin nom={tr("Filtrer et trier")} picto="filtres" actif={filtres} onClick={() => setFiltres(!filtres)}>
+            {regardee && <i>1</i>}
+          </Dessin>
+        )}
         <Dessin nom={tr("Régler mes enveloppes")} picto="ecrire" onClick={() => setVolet("env")} />
       </EnTeteDePartie>
-      {filtres && (
+      {!debute && mois == ceMois && (
+        <div className="deux-vues">
+          {(["rep", "dep"] as const).map(cle => (
+            <Bouton
+              key={cle}
+              classe="chip"
+              actif={mode == cle}
+              onClick={() => {
+                setGarde(cle);
+                setChargesOuvertes(null);
+              }}
+            >
+              {tr(cle == "rep" ? "Je répartis" : "Je dépense")}
+            </Bouton>
+          ))}
+        </div>
+      )}
+      {filtres && mode == "dep" && (
         <div className="g panel">
           <span className="lab">{tr("Trier par")}</span>
           <div className="tri">
             <Choix
               options={TRIS.map(([cle, nom]) => [cle, tr(nom)] as const)}
               valeur={vue.tri}
-              choisir={tri => setVue({ ...vue, tri, inverse: false })}
+              choisir={tri => setVue({ tri, inverse: false })}
             />
             <Dessin
               nom={tr(sens)}
@@ -151,9 +199,6 @@ export function Budget() {
           </div>
           <span className="lab">{tr("Montrer")}</span>
           <div className="chips">
-            <Bouton classe="chip" actif={vue.fixes} onClick={() => setVue({ ...vue, fixes: !vue.fixes })}>
-              {tr("Tous les mois")}
-            </Bouton>
             {parts.map(x => (
               <Bouton
                 key={x.nom}
@@ -168,83 +213,198 @@ export function Budget() {
           </div>
         </div>
       )}
-      <div className="g panel">
-        <div className="entre">
-          <BoutonIcone icone="Retour" nom={tr("Mois précédent")} onClick={() => setMois(moisVoisin(mois, -1))} />
-          <span>{nomDuMois(mois)}</span>
-          <BoutonIcone
-            icone="Avancer"
-            nom={tr("Mois suivant")}
-            disabled={mois >= ceMois}
-            onClick={() => setMois(moisVoisin(mois, 1))}
-          />
-        </div>
-        <Camembert
-          parts={parts.map(x => ({ cle: x.nom, nom: x.titre, valeur: x.pris, couleur: x.couleur }))}
-          choisie={regardee ? une : null}
-          choisir={basculer}
-          titre={regardee ? part(regardee.pris, depense) || "0 %" : part(depense, base) || "0 %"}
-          texte={regardee ? regardee.titre : tr(recu ? "de ce que tu as reçu" : "de ce que tu as prévu")}
-          valeur={enEuros(regardee ? regardee.pris : depense)}
-        />
-        <div className="legende-du-budget">
-          {parts.map(x => (
+      <div className="g panel haut-du-budget">
+        {!debute && (
+          <div className="entre">
+            <BoutonIcone icone="Retour" nom={tr("Mois précédent")} onClick={() => setMois(moisVoisin(mois, -1))} />
+            <span>{nomDuMois(mois)}</span>
+            <BoutonIcone
+              icone="Avancer"
+              nom={tr("Mois suivant")}
+              disabled={mois >= ceMois}
+              onClick={() => setMois(moisVoisin(mois, 1))}
+            />
+          </div>
+        )}
+        {mode == "dep" ? (
+          <div className="ou-j-en-suis">
+            <Camembert
+              parts={parts.map(x => ({
+                ...{ cle: x.nom, nom: x.titre, couleur: x.couleur },
+                valeur: tire(x.nom, x.pris),
+              }))}
+              choisie={regardee ? une : null}
+              choisir={basculer}
+              titre={regardee ? part(regardee.pris, pris) : part(pris, vivre)}
+              texte={regardee ? regardee.titre : tr("dépensé")}
+              valeur={regardee ? rond(regardee.pris) : ""}
+            />
+            <div>
+              <b className={reste < 0 ? "de-trop" : ""}>{rond(Math.abs(reste))}</b>
+              <small>{tr(reste < 0 ? "de trop" : "restent pour vivre")}</small>
+              <p>
+                <small>{tr(total ? "J'ai" : "Prévu")}</small>
+                <span>{rond(total || prevu)}</span>
+              </p>
+              {total > 0 && (
+                <p>
+                  <small>{tr("Charges fixes")}</small>
+                  <span>{"− " + rond(fixe)}</span>
+                </p>
+              )}
+              <p>
+                <small>{tr("Dépensé")}</small>
+                <span>{"− " + rond(pris)}</span>
+              </p>
+            </div>
+          </div>
+        ) : (
+          <>
             <button
-              key={x.nom}
               type="button"
-              aria-pressed={une == x.nom}
-              className={regardee && regardee != x ? "eteinte" : ""}
-              style={teinte(x.couleur)}
-              onClick={() => basculer(x.nom)}
+              className="ligne-du-total"
+              aria-expanded={totalOuvert}
+              onClick={() => setTotalOuvert(!totalOuvert)}
             >
-              <Picto nom={x.ico} />
-              <span>{x.titre}</span>
-              <b>{part(x.pris, depense) || "0 %"}</b>
+              <span>{tr("Ce que j'ai")}</span>
+              <b>{total ? rond(total) : "? €"}</b>
+              <Picto nom="ecrire" />
             </button>
-          ))}
-        </div>
-      </div>
-      <div className="trois-chiffres">
-        <Chiffre nom={recu ? "Reçu" : "Prévu"} valeur={rond(base)} dessous={tr("ce mois-ci")} couleur="#2a9d8f" />
-        <Chiffre nom="Dépensé" valeur={rond(depense)} dessous={part(depense, base)} couleur="#ee5a3f" />
-        <Chiffre
-          nom={reste < 0 ? "En trop" : "Reste"}
-          valeur={rond(Math.abs(reste))}
-          dessous={part(Math.abs(reste), base)}
-          couleur={COULEUR}
-        />
-      </div>
-      <Bouton
-        classe="btn wide"
-        onClick={() =>
-          setVolet({
-            ...{ id: nouvelIdentifiant(), x: "", n: 0, c: une || noms[0] },
-            j: mois == ceMois ? aujourdhui() : mois + "-01",
-          })
-        }
-      >
-        {tr("Noter une dépense ou une rentrée")}
-      </Bouton>
-      <div className="g panel enveloppes">
-        <h3>{tr("Mes enveloppes")}</h3>
-        {mois == ceMois && <small>{tr("Le trait : où en est le mois.")}</small>}
-        {parts.map(x => (
-          <div key={x.nom} style={teinte(x.couleur)}>
-            <span>
-              <Picto nom={x.ico} />
-              {x.titre}
-              <small>{enEuros(x.pris) + (x.max ? frEn(" sur ", " of ") + enEuros(x.max) : "")}</small>
-            </span>
-            {x.max > 0 && (
-              <div className={"jauge" + (x.pris > x.max ? " depasse" : "")}>
-                <i style={{ width: Math.min(100, (x.pris / x.max) * 100) + "%" }} />
-                {mois == ceMois && <u style={{ left: repere * 100 + "%" } as CSSProperties} />}
+            {totalOuvert && (
+              <div className="regler-le-total" style={teinte(COULEUR)}>
+                <CurseurRond
+                  nom={tr("Ce que j'ai")}
+                  valeur={recu}
+                  max={Math.max(3_000, Math.ceil((recu * 1.3) / 100) * 100)}
+                  pas={10}
+                  plancher={somme(ops.filter(o => o.g))}
+                  bouger={n => setGlisse(n == null ? null : { nom: "total", n })}
+                  valider={n => reglerLAvoir(mois, n)}
+                />
+                <Saisie
+                  inputMode="decimal"
+                  valeur={recu || ""}
+                  saisir={x => reglerLAvoir(mois, Math.abs(lireMontant(x) ?? 0))}
+                  placeholder="1500 €"
+                  aria-label={tr("Le montant exact")}
+                />
+                <small>{tr("Le même chaque mois, jusqu'à ce que tu le changes.")}</small>
               </div>
             )}
-          </div>
-        ))}
+            <div className="pile" aria-hidden="true">
+              <i className="fixe" style={{ width: large(fixe) }} />
+              {parts
+                .filter(x => x.max || glisse?.nom == x.nom)
+                .map(x => (
+                  <i
+                    key={x.nom}
+                    style={teinte(x.couleur, {
+                      width: large(tire(x.nom, x.max)),
+                    })}
+                  />
+                ))}
+            </div>
+            <div className="bouts">
+              <small>
+                {frEn(`${rond(fixe)} fixes, ${rond(reparti)} prévus`, `${rond(fixe)} fixed, ${rond(reparti)} planned`)}
+              </small>
+              {total > 0 && (
+                <span className={libre < 0 ? "de-trop" : ""}>
+                  {rond(Math.abs(libre)) + " " + tr(libre < 0 ? "de trop" : "à répartir")}
+                </span>
+              )}
+            </div>
+          </>
+        )}
       </div>
-      {ops.length > 0 && (
+      <div className="g panel lignes charges" style={teinte(FIXE)}>
+        <button
+          type="button"
+          className="ligne-du-total"
+          aria-expanded={ouvertes}
+          onClick={() => setChargesOuvertes(!ouvertes)}
+        >
+          <span>
+            {tr("Charges fixes")}
+            <small>{tr("Reviennent seules chaque mois")}</small>
+          </span>
+          <b>{enEuros(fixe)}</b>
+          <u>{ouvertes ? "−" : "+"}</u>
+        </button>
+        {ouvertes &&
+          charges.map(o => (
+            <button key={o.id} type="button" onClick={() => setVolet({ charge: o })}>
+              <i>
+                <Picto nom={pictoDeCharge(o.x)} />
+              </i>
+              <span>
+                {o.x}
+                <small>{(o.j <= aujourdhui() ? tr("passé le ") : tr("prévu le ")) + jourEtMois(o.j)}</small>
+              </span>
+              <span className="montant">{enEuros(o.n)}</span>
+            </button>
+          ))}
+        {ouvertes && (
+          <div>
+            <Bouton classe="chip" onClick={() => setVolet({ charge: null })}>
+              {tr("+ Une charge fixe")}
+            </Bouton>
+          </div>
+        )}
+      </div>
+      <div className="g panel enveloppes">
+        <h3>{tr(mode == "dep" ? "Mes dépenses" : "Dépenses prévues")}</h3>
+        {parts
+          .filter(x => mode == "dep" || x.nom)
+          .map(x =>
+            x.nom ? (
+              <CurseurDEnveloppe
+                key={mode + mois + x.nom}
+                {...x}
+                mode={mode}
+                vivre={vivre}
+                valeur={tire(x.nom, mode == "dep" ? x.pris : x.max)}
+                bouger={n => setGlisse(n == null ? null : { nom: x.nom, n })}
+                valider={n => (mode == "dep" ? regler(x.nom, mois, n) : reglerLObjectif(enveloppes, x.nom, n))}
+              />
+            ) : (
+              <div key="" style={teinte(x.couleur)}>
+                <span>
+                  <Picto nom={x.ico} />
+                  <span>{x.titre}</span>
+                  <b>{enEuros(x.pris)}</b>
+                </span>
+              </div>
+            ),
+          )}
+        <p>
+          <small>
+            {tr(
+              mode == "dep"
+                ? "Le trait, c'est ton objectif. Glisse le rond à la louche, ou note chaque dépense : les deux marchent ensemble."
+                : debute
+                  ? "Glisse un rond pour commencer. Le crayon, en haut, change les noms."
+                  : "Ce que tu bouges ici devient l'objectif de « Je dépense ».",
+            )}
+          </small>
+        </p>
+      </div>
+      {mode == "dep" && (
+        <Bouton
+          classe="btn wide"
+          onClick={() =>
+            setVolet({
+              op: {
+                ...{ id: nouvelIdentifiant(), x: "", n: 0, c: une || noms[0] },
+                j: mois == ceMois ? aujourdhui() : mois + "-01",
+              },
+            })
+          }
+        >
+          {tr("Noter une dépense ou une rentrée")}
+        </Bouton>
+      )}
+      {mode == "dep" && ops.length > 0 && (
         <div className="g panel lignes">
           <h3>
             {regardee?.titre ?? tr("Les opérations")} <small>{tr(sens).toLowerCase()}</small>
@@ -252,13 +412,15 @@ export function Budget() {
           {visibles.map(o => {
             const x = partDe(o);
             return (
-              <button key={o.id} type="button" onClick={() => setVolet(o)}>
+              <button key={o.id} type="button" onClick={() => setVolet({ op: o })}>
                 <i style={teinte(o.g ? "#2a9d8f" : (x?.couleur ?? COULEUR))}>
                   <Picto nom={o.g ? "monte" : (x?.ico ?? "argent")} />
                 </i>
                 <span>
-                  {o.x}
-                  <small>{[jourEtMois(o.j), o.fixe && tr("tous les mois")].filter(Boolean).join(" · ")}</small>
+                  {o.l ? tr(o.x) : o.x}
+                  <small>
+                    {o.l ? x?.titre : [jourEtMois(o.j), o.fixe && tr("tous les mois")].filter(Boolean).join(" · ")}
+                  </small>
                 </span>
                 <span className={"montant" + (o.g ? " plus" : "")}>{(o.g ? "+ " : "") + enEuros(o.n)}</span>
               </button>
@@ -267,21 +429,6 @@ export function Budget() {
           {!visibles.length && <p>{tr("Rien avec ces filtres.")}</p>}
         </div>
       )}
-      <div className="g panel">
-        <h3>{tr("Mon relevé de banque")}</h3>
-        <p>
-          <small>
-            {tr(
-              "En option. Télécharge le fichier CSV sur le site de ta banque : l'app le lit ici, et rien ne quitte ton téléphone.",
-            )}
-          </small>
-        </p>
-        <label className="btn wide centre">
-          <input type="file" accept=".csv,text/csv" hidden aria-label={tr("Choisir mon relevé")} onChange={importer} />
-          {tr("Choisir mon relevé")}
-        </label>
-        <Message>{message && tr(message)}</Message>
-      </div>
       {volet && (
         <Volet fermer={fermer} style={teinte(COULEUR)}>
           {volet == "env" ? (
@@ -289,31 +436,43 @@ export function Budget() {
               <h3>{tr("Mes enveloppes")}</h3>
               <Enveloppes depart={enveloppes} fermer={fermer} />
             </>
+          ) : volet == "releve" ? (
+            <>
+              <h3>{tr("Mon relevé de banque")}</h3>
+              <p>
+                <small>
+                  {tr(
+                    "En option. Télécharge le fichier CSV sur le site de ta banque : l'app le lit ici, et rien ne quitte ton téléphone.",
+                  )}
+                </small>
+              </p>
+              <Message>{message && tr(message)}</Message>
+              <div className="chips fin">
+                <label className="btn">
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    hidden
+                    aria-label={tr("Choisir mon relevé")}
+                    onChange={importer}
+                  />
+                  {tr("Choisir mon relevé")}
+                </label>
+                {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
+                <Bouton id="back" onClick={fermer}>
+                  {tr("Fermer")}
+                </Bouton>
+              </div>
+            </>
+          ) : "op" in volet ? (
+            <UneOperation depart={volet.op} noms={noms} fermer={fermer} />
           ) : (
-            <UneOperation depart={volet} noms={noms} fermer={fermer} />
+            <UneCharge depart={volet.charge} mois={mois} fermer={fermer} />
           )}
         </Volet>
       )}
     </>
   );
 }
-
-const Chiffre = ({
-  nom,
-  valeur,
-  dessous,
-  couleur,
-}: {
-  nom: string;
-  valeur: string;
-  dessous: string;
-  couleur: string;
-}) => (
-  <div className="g panel" style={teinte(couleur)}>
-    <small>{tr(nom)}</small>
-    <b>{valeur}</b>
-    <small>{dessous}</small>
-  </div>
-);
 
 export const resteDuMois = (p: Planner, mois: string) => bilanDu(p, mois).reste;

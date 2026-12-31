@@ -100,3 +100,37 @@ export function Pinceau({ mots }: { mots: string }) {
   useEffect(() => void preparerLesTraits().then(() => setPret(true)), []);
   return ecrire(mots, 90, 200)[0];
 }
+
+/** Le même mot déjà écrit, sans animation : pour une liste. */
+export function Calligraphie({ haut, bas }: { haut: string; bas: string }) {
+  const [, setPret] = useState(!!lesTraits());
+  useEffect(() => void preparerLesTraits().then(() => setPret(true)), []);
+  const traits = lesTraits(),
+    // Court, il tient sur une ligne ; long, il se coupe là où il respire.
+    lignes = haut.length + bas.length > 8 ? [haut, bas] : [haut + bas];
+  return (
+    <span className="calligraphie" lang="ja">
+      {lignes.map(mots => {
+        const signes = [...mots];
+        if (!signes.every(s => traits?.[s])) return <i key={mots}>{mots}</i>;
+        return (
+          <svg
+            key={mots}
+            viewBox={`-30 -30 ${signes.length * COTE + 60} ${HAUT}`}
+            style={{ aspectRatio: `${signes.length * COTE + 60} / ${HAUT}` }}
+            role="img"
+            aria-label={mots}
+          >
+            {signes.map((s, i) => (
+              <path
+                key={i}
+                transform={`translate(${i * COTE} 880) scale(1 -1)`}
+                d={traits![s].map(([contour]) => contour).join("")}
+              />
+            ))}
+          </svg>
+        );
+      })}
+    </span>
+  );
+}

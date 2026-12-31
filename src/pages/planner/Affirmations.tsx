@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Bouton, Choix } from "../../composants/Base";
 import { Dessin } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
+import { Calligraphie } from "../../composants/Pinceau";
 import { AFFIRMATIONS } from "../../donnees/affirmations";
 import { useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
+import { japonais } from "../../outils/phrases";
 import { planifier } from "../../outils/planner";
 import { EnTeteDePartie } from "./Planner";
 
@@ -17,10 +19,10 @@ export function Affirmations() {
     [filtre, setFiltre] = useState(TOUTES),
     [filtres, setFiltres] = useState(false),
     [neuve, setNeuve] = useState(""),
-    // Les miennes d'abord. Seules celles de l'app se traduisent.
+    // Les miennes d'abord. Seules celles de l'app se traduisent, et ont leur adage.
     toutes = [
-      ...mots.map(x => ({ x, sorte: A_MOI })),
-      ...AFFIRMATIONS.flatMap(([sorte, textes]) => textes.map(x => ({ x, sorte }))),
+      ...mots.map(x => ({ x, sorte: A_MOI, ja: undefined })),
+      ...AFFIRMATIONS.flatMap(([sorte, textes]) => textes.map(([x, cle]) => ({ x, sorte, ja: japonais(cle) }))),
     ],
     visibles = toutes.filter(a => filtre == TOUTES || a.sorte == filtre);
   const ajouter = () => {
@@ -53,9 +55,9 @@ export function Affirmations() {
         <h3>{tr("Le matin, me dire")}</h3>
         <AuReveil />
       </div>
-      <div className="g panel lignes">
+      <div className="g panel lignes affirmations">
         <small>{tr("Touche celle qui t'accompagne en ce moment.")}</small>
-        {visibles.map(({ x, sorte }) => (
+        {visibles.map(({ x, sorte, ja }) => (
           <div key={sorte + x}>
             <button
               type="button"
@@ -67,10 +69,9 @@ export function Affirmations() {
                 })
               }
             >
-              <span>
-                {sorte == A_MOI ? x : tr(x)}
-                <small>{tr(sorte)}</small>
-              </span>
+              {ja && <Calligraphie {...ja} />}
+              <span>{sorte == A_MOI ? x : tr(x)}</span>
+              <small>{ja?.lu ?? tr(A_MOI)}</small>
               {mot == x && <b>{tr("choisie")}</b>}
             </button>
             {sorte == A_MOI && filtre == A_MOI && (
@@ -89,6 +90,11 @@ export function Affirmations() {
           </div>
         ))}
         {!visibles.length && <p>{tr("Rien ici. Écris la première.")}</p>}
+        <small>
+          {tr(
+            "Le japonais est un vrai adage, le français le dit à la première personne : la même idée, pas mot à mot.",
+          )}
+        </small>
       </div>
       <div className="g panel">
         <h3>{tr("En écrire une")}</h3>

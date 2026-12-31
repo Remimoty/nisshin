@@ -1311,7 +1311,6 @@ Ce soir|Tonight
 Ma naissance|My birth
 Heure (facultatif)|Time (optional)
 Ce que je veux voir|What I want to see
-Le ciel ce soir|Tonight's sky
 Ascendant|Rising sign
 Animal japonais|Japanese animal
 Chemin de vie|Life path
@@ -1383,7 +1382,6 @@ Appelle quelqu'un qui te manque.|Call someone you miss.
 Lis, marche, cherche. Rien ne presse.|Read, walk, search. There's no rush.
 Finis, et demande ce qui t'est dû.|Finish, and ask for what you are owed.
 Laisse partir ce qui est terminé.|Let go of what is over.
-Combien par mois ?|How much a month?
 Courses|Groceries
 Imprévus|Unexpected
 Régler mes enveloppes|Set my envelopes
@@ -1418,7 +1416,6 @@ Ma carte du ciel|My birth chart
 Mes éléments|My elements
 Mes nombres|My numbers
 Mon animal japonais|My Japanese animal
-Touche un astre.|Tap a planet.
 pleine lune aujourd'hui|full moon today
 Pour le plaisir : un miroir, pas une prédiction. Les positions sont calculées, les textes sont écrits d'avance.|Just for fun: a mirror, not a prediction. The positions are calculated, the texts are written in advance.
 Ajoute ta ville de naissance pour voir ton ascendant.|Add your birthplace to see your rising sign.
@@ -1453,10 +1450,6 @@ Feu|Fire
 Terre|Earth
 Air|Air
 Eau|Water
-Le feu domine : tu avances à l'élan. Pense à garder des braises pour demain.|Fire leads: you run on momentum. Keep some embers for tomorrow.
-La terre domine : tu avances pas à pas, et ce que tu bâtis tient.|Earth leads: you go step by step, and what you build lasts.
-L'air domine : tu avances par les idées et les rencontres. Choisis-en une, et pose-la.|Air leads: you move through ideas and encounters. Pick one, and set it down.
-L'eau domine : tu avances au ressenti. Ce que tu devines est souvent juste.|Water leads: you go by feeling. What you sense is often right.
 Le fil de toute une vie|The thread of a whole life
 Ce que ton prénom met en avant|What your name brings forward
 Ce qui te vient sans effort|What comes to you without effort
@@ -1498,23 +1491,109 @@ Du plus petit|Smallest first
 Montrer|Show
 Tous les mois|Every month
 tous les mois|every month
-de ce que tu as reçu|of what you received
-de ce que tu as prévu|of what you planned
-Reçu|Received
 Prévu|Planned
 Dépensé|Spent
 Reste|Left
-En trop|Over
 ce mois-ci|this month
 Noter une dépense ou une rentrée|Add an expense or income
-Le trait : où en est le mois.|The mark: how far into the month.
 Les opérations|Transactions
 Une rentrée|Income
 Rentrée|Income
 rentrée|income
 Salaire|Salary
-Loyer, abonnement, salaire… Noté une fois, il revient tout seul.|Rent, subscription, salary… Noted once, it comes back by itself.
 Changer vaut à partir de ce mois-ci. Arrêter garde ce mois-ci et coupe la suite.|A change applies from this month on. Stopping keeps this month and ends the rest.
-Aucun ne domine : tu changes de façon de faire selon le moment.|None leads: you change your ways with the moment.
 Cette page n'a pas pu s'ouvrir|This page could not open
 Ton journal n'a rien perdu. Reviens en arrière, et montre cette ligne à Claude si ça recommence.|Your journal has lost nothing. Go back, and show this line to Claude if it happens again.
+En savoir plus : |Learn more: 
+Le japonais est un vrai adage, le français le dit à la première personne : la même idée, pas mot à mot.|The Japanese is a real saying; the English puts it in the first person: the same idea, not word for word.
+Ma lune de naissance|My birth moon
+La lune|The moon
+Côté science : aucun effet démontré de la lune sur le caractère. Sur le sommeil, quelques études voient un petit effet, discuté.|On the science side: no proven effect of the moon on character. On sleep, a few studies see a small, debated effect.
+Astre précédent|Previous body
+Astre suivant|Next body
+plutôt discret chez toi|rather quiet in you
+bien présent chez toi|well present in you
+très présent chez toi|very present in you
+L'élan, l'envie, le courage de commencer.|Drive, desire, the courage to begin.
+La patience, le concret, ce qui dure.|Patience, the concrete, what lasts.
+Les idées, la parole, le recul.|Ideas, speech, perspective.
+Le ressenti, la mémoire, l'intuition.|Feeling, memory, intuition.
+Tu t'enflammes rarement sans étincelle. Quelqu'un, une date, un projet : cherche la tienne.|You rarely catch fire without a spark. Someone, a date, a project: look for yours.
+Assez pour te lancer, sans te brûler. L'envie vient, et elle sait attendre.|Enough to get going without burning out. Desire comes, and it knows how to wait.
+Tu démarres vite et fort. Garde des braises pour la suite : finir demande un autre feu.|You start fast and strong. Keep some embers for later: finishing takes another kind of fire.
+Le quotidien peut te peser. Un petit rituel vaut mieux qu'un grand plan.|Everyday life can weigh on you. A small ritual beats a big plan.
+Tu sais poser les choses quand il le faut, sans t'y enfermer.|You can settle things when needed, without locking yourself in.
+Ce que tu bâtis tient. Laisse un peu de place à ce qui n'est pas prévu.|What you build holds. Leave some room for the unplanned.
+Tu préfères sentir ou faire plutôt qu'en parler. Mettre des mots, parfois, allège.|You would rather feel or do than talk about it. Finding words sometimes lightens the load.
+Tu prends du recul sans quitter le sol. Les idées servent, elles ne commandent pas.|You step back without leaving the ground. Ideas serve; they do not rule.
+Tu comprends vite et tu imagines beaucoup. Le piège : penser au lieu de faire.|You understand fast and imagine a lot. The trap: thinking instead of doing.
+Tu ne montres pas tout de suite ce que tu ressens. Ça ne veut pas dire qu'il n'y a rien.|You do not show what you feel right away. That does not mean there is nothing.
+Assez pour sentir les gens, sans te laisser emporter.|Enough to sense people without being swept away.
+Tu devines avant qu'on te dise. Pense à rincer ce qui n'est pas à toi.|You guess before you are told. Remember to rinse off what is not yours.
+Un soir pour poser une intention, dit la tradition.|A night to set an intention, tradition says.
+Un soir pour faire le premier pas.|A night to take the first step.
+Un soir pour trancher ce qui traîne.|A night to settle what has been dragging on.
+Un soir pour peaufiner, avant de montrer.|A night to polish before showing.
+Un soir pour voir clair, et pour partager.|A night to see clearly, and to share.
+Un soir pour transmettre ce que tu as appris.|A night to pass on what you have learnt.
+Un bon soir pour trier et finir.|A good night to sort and finish.
+Un soir pour ralentir et ranger.|A night to slow down and tidy up.
+l'heure de semer. On avance à l'instinct, sans tout voir.|time to sow. You move by instinct, without seeing everything.
+l'heure de se lancer. On apprend en route.|time to set off. You learn on the way.
+l'heure des choix. Un obstacle réveille plus qu'il n'arrête.|time to choose. An obstacle wakes you more than it stops you.
+l'heure de parfaire. Le détail compte, parfois trop.|time to refine. Details matter, sometimes too much.
+l'heure de la pleine lumière. On se comprend au contact des autres.|time of full light. You understand yourself through others.
+l'heure de donner. Ce qui est compris se raconte.|time to give. What is understood gets told.
+l'heure du tri. On garde l'essentiel, on laisse le reste.|time to sort. You keep the essential and leave the rest.
+l'heure de ranger, juste avant de recommencer.|time to tidy up, just before starting again.
+Je répartis|Planning
+Je dépense|Spending
+dépensé|spent
+de trop|too much
+restent pour vivre|left to live on
+J'ai|I have
+Charges fixes|Fixed costs
+Ce que j'ai|What I have
+Le montant exact|The exact amount
+Le même chaque mois, jusqu'à ce que tu le changes.|The same every month, until you change it.
+à répartir|to share out
+Reviennent seules chaque mois|Come back by themselves each month
+passé le |went out on 
+prévu le |due on 
++ Une charge fixe|+ A fixed cost
+Mes dépenses|My spending
+Dépenses prévues|Planned spending
+À la louche|Rough estimate
+Transport|Transport
+Le trait, c'est ton objectif. Glisse le rond à la louche, ou note chaque dépense : les deux marchent ensemble.|The line is your target. Slide the knob for a rough figure, or note each expense: the two work together.
+Glisse un rond pour commencer. Le crayon, en haut, change les noms.|Slide a knob to begin. The pencil at the top changes the names.
+Ce que tu bouges ici devient l'objectif de « Je dépense ».|What you move here becomes the target in "Spending".
+Objectif|Target
+reste |left: 
+objectif |target 
+Notée une fois, elle revient toute seule.|Noted once, it comes back by itself.
+Elle passe dans les charges fixes, et revient seule.|It moves to fixed costs, and comes back by itself.
+Charge fixe|Fixed cost
+Quoi|What
+Loyer|Rent
+Le combien du mois|Day of the month
+Vaut à partir du mois affiché. Les mois d'avant ne changent pas.|Applies from the month shown. Earlier months do not change.
+Mes pays|My countries
+Revenir à mes pays|Back to my countries
+Mes voyages et la carte|My travels and the map
+Choisir mes pays|Choose my countries
+Pays précédent|Previous country
+Pays suivant|Next country
+Bonnes nouvelles : |Good news: 
+Aucun pays suivi. Touche le crayon, en haut, pour en choisir.|No country followed. Touch the pencil at the top to choose some.
+Rien d'écrit sur ce pays pour l'instant|Nothing written about this country yet
+Sa page de Wikipédia est à un toucher.|Its Wikipedia page is one touch away.
+Aucun pays à ce nom.|No country by that name.
+Je les suis. Toucher pour enlever|Followed. Touch to remove
+Aussi avec des curiosités|Also with curiosities
+Je reste, et la pierre se réchauffe.|I stay, and the stone grows warm.
+Je laisse demain à demain.|I leave tomorrow to tomorrow.
+Quand l'idée vient, je m'y mets le jour même.|When the idea comes, I start the same day.
+Je me laisse le temps de devenir bon.|I give myself time to grow good at it.
+J'ai ma couleur, et je laisse aux autres la leur.|I have my colour, and I let others have theirs.
+J'ouvre ma porte à la joie.|I open my door to joy.

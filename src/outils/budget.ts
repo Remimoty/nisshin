@@ -18,39 +18,109 @@ const joursDuMois = (mois: string) => {
   return new Date(Date.UTC(a, m, 0)).getUTCDate();
 };
 
-/** Tout ce qui est passé ce mois-ci, y compris ce qui revient ; pour le mois en cours, seulement ce dont le jour est venu. */
-export function operationsDu(p: Planner, mois: string): Operation[] {
-  const revenues = (p.fixes ?? [])
-    .filter(f => f.depuis <= mois && (!f.fin || mois <= f.fin))
-    .map(f => ({
-      ...{ id: f.id + mois, x: f.x, n: f.n, c: f.c, fixe: f },
-      ...(f.g && { g: true }),
-      // Le 31 devient le 28, le 29 ou le 30 dans un mois plus court.
-      j: mois + "-" + String(Math.min(f.jour, joursDuMois(mois))).padStart(2, "0"),
-    }))
-    .filter(o => o.j <= aujourdhui());
-  return [...(p.ops ?? []).filter(o => moisDe(o.j) == mois), ...revenues];
-}
+/** Une ligne qui revient, telle qu'elle tombe ce mois-ci. */
+const poser = (f: Fixe, mois: string): Operation => ({
+  ...{ id: f.id + mois, x: f.x, n: f.n, c: f.c, fixe: f },
+  ...(f.g && { g: true }),
+  // Le 31 devient le 28, le 29 ou le 30 dans un mois plus court.
+  j: mois + "-" + String(Math.min(f.jour, joursDuMois(mois))).padStart(2, "0"),
+});
+const enCours = (p: Planner, mois: string) =>
+  (p.fixes ?? []).filter(f => f.depuis <= mois && (!f.fin || mois <= f.fin)).map(f => poser(f, mois));
+
+/** Les charges fixes du mois : toutes, même celles dont le jour n'est pas encore venu. */
+export const chargesDu = (p: Planner, mois: string) =>
+  enCours(p, mois)
+    .filter(o => !o.g)
+    .sort((a, b) => (a.j < b.j ? -1 : 1));
+
+/** Ce qui est noté ce mois-ci, et les rentrées qui reviennent. Les charges fixes sont à part. */
+export const operationsDu = (p: Planner, mois: string): Operation[] => [
+  ...(p.ops ?? []).filter(o => moisDe(o.j) == mois),
+  ...enCours(p, mois).filter(o => o.g),
+];
 
 /** En centimes pendant l'addition : 0,1 + 0,2 ne tombe pas juste. */
 export const somme = (ops: { n: number }[]) => ops.reduce((s, o) => s + Math.round(o.n * 100), 0) / 100;
+const net = (n: number) => Math.round(n * 100) / 100;
+
+/** Ce que j'ai, réglé ce mois-ci ou avant : il vaut jusqu'au prochain changement. */
+export const avoirDu = ({ avoirs = {} }: Planner, mois: string) =>
+  avoirs[
+    Object.keys(avoirs)
+      .filter(m => m <= mois)
+      .sort()
+      .at(-1)!
+  ] ?? 0;
+/** Le total voulu, rentrées comprises. Il vaut à partir de ce mois ; les mois d'avant gardent leur montant. */
+export const reglerLAvoir = (mois: string, total: number) =>
+  planifier(
+    p => void ((p.avoirs ??= {})[mois] = Math.max(0, net(total - somme(operationsDu(p, mois).filter(o => o.g))))),
+  );
 
 export function bilanDu(p: Planner, mois: string) {
   const ops = operationsDu(p, mois),
-    recu = somme(ops.filter(o => o.g)),
+    charges = chargesDu(p, mois),
+    /** Ce que j'ai, avec les rentrées notées en plus. */
+    recu = net(avoirDu(p, mois) + somme(ops.filter(o => o.g))),
+    fixe = somme(charges),
     depense = somme(ops.filter(o => !o.g)),
     prevu = somme((p.env ?? []).map(e => ({ n: e.max }))),
-    // Sans rentrée notée, on compare à ce que l'on a prévu.
-    base = recu || prevu;
-  return { ops, recu, depense, prevu, base, reste: Math.round((base - depense) * 100) / 100 };
+    // Les charges fixes sont retirées dès le premier jour : ce qui reste est vraiment à dépenser.
+    vivre = recu ? net(recu - fixe) : prevu;
+  return { ops, charges, recu, fixe, depense, prevu, vivre, reste: net(vivre - depense) };
 }
 
-/** Où en est le mois, de 0 à 1 : le repère sur chaque enveloppe. */
-export const avanceeDuMois = (mois: string, jour = aujourdhui()) =>
-  mois < moisDe(jour) ? 1 : mois > moisDe(jour) ? 0 : +jour.slice(8) / joursDuMois(mois);
+/** Règle au curseur ce qu'on a dépensé dans une enveloppe. Ce qui est noté ligne par ligne reste : seul le complément bouge. */
+export const regler = (c: string, mois: string, voulu: number) =>
+  planifier(p => {
+    const siennes = (p.ops ?? []).filter(o => !o.g && o.c == c && moisDe(o.j) == mois),
+      louche = siennes.find(o => o.l),
+      n = net(voulu - somme(siennes.filter(o => !o.l)));
+    if (n <= 0) p.ops = p.ops?.filter(o => o != louche);
+    else if (louche) louche.n = n;
+    else
+      (p.ops ??= []).push({
+        ...{ id: nouvelIdentifiant(), x: "À la louche", n, c, l: true },
+        j: mois == moisDe(aujourdhui()) ? aujourdhui() : mois + "-01",
+      });
+  });
+/** liste : les enveloppes à l'écran, qui ne sont encore que des exemples la toute première fois. */
+export const reglerLObjectif = (liste: Enveloppe[], c: string, max: number) =>
+  planifier(p => void (p.env = liste.map(e => (e.nom == c ? { ...e, max } : e))));
+
+/** Le relevé de la banque précise ce qui était compté à la louche, dépenses comme rentrées : les deux ne s'ajoutent pas. */
+export const ajouterLeReleve = (lignes: Depense[]) =>
+  planifier(p => {
+    const ops = (p.ops ??= []);
+    for (const o of lignes.filter(o => !o.g)) {
+      const louche = ops.find(x => x.l && x.c == o.c && moisDe(x.j) == moisDe(o.j));
+      if (louche) louche.n = net(Math.max(0, louche.n - o.n));
+    }
+    for (const o of lignes.filter(o => o.g)) {
+      const mois = moisDe(o.j),
+        avant = avoirDu(p, mois);
+      if (!avant) continue;
+      // Le mois d'après retrouve le montant d'avant.
+      const avoirs = (p.avoirs ??= {});
+      avoirs[moisVoisin(mois, 1)] ??= avant;
+      avoirs[mois] = net(Math.max(0, avant - o.n));
+    }
+    p.ops = [...ops.filter(o => o.n > 0), ...lignes];
+  });
+
+/** Enregistre une charge fixe, ou son nouveau montant à partir de ce mois. */
+export const garderLaCharge = ({ x, n, jour }: { x: string; n: number; jour: number }, mois: string, ancienne?: Fixe) =>
+  planifier(p => {
+    const fin = ancienne?.fin;
+    if (ancienne) arreter(p, ancienne, mois);
+    (p.fixes ??= []).push({ id: nouvelIdentifiant(), x, n, c: "", jour, depuis: mois, ...(fin && { fin }) });
+  });
+/** L'enlève à partir de ce mois. */
+export const oterLaCharge = (f: Fixe, mois: string) => planifier(p => arreter(p, f, mois));
 
 /** Enregistre une dépense ou une rentrée. chaqueMois : elle reviendra, à partir de ce mois-ci. */
-export function garderLOperation({ fixe, ...o }: Operation, chaqueMois: boolean, mois = moisDe(o.j)) {
+export function garderLOperation({ fixe, l: _, ...o }: Operation, chaqueMois: boolean, mois = moisDe(o.j)) {
   const etaitFixe = fixe;
   planifier(p => {
     // On repart de zéro pour cette ligne, puis on la repose telle qu'elle est maintenant.
