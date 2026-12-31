@@ -1670,7 +1670,10 @@ const PHRASE_DITE = () => {
     const avantLui = await plan();
     await page.click('.wide:text-is("Vérifier")');
     const verifie = async () =>
-      (await page.locator(".lignes > button").allInnerTexts()).map(t => t.replace(/\s+/g, " "));
+      (await page.locator(".lignes > button").allInnerTexts()).map(t =>
+        // Safari finit ses textes par un retour à la ligne.
+        t.replace(/\s+/g, " ").trim(),
+      );
     assert.deepEqual(await verifie(), [
       "Courses 1 opération 122,10 €",
       "Sorties 1 opération 31 €",
@@ -1934,19 +1937,34 @@ const PHRASE_DITE = () => {
     await page.click("text=Juste essayer");
     await page.waitForFunction(() => /Joie/.test(localStorage["nisshin2.journal"]));
     assert.deepEqual((await garde(page)).d, apres);
-    // La page qui plante.
+    // Une bibliothèque abîmée s'ouvre quand même, réparée.
     await accueil.click();
     await page.click('[aria-label="Bibliothèque"]');
-    await page.locator('[role="alert"]').waitFor();
-    await page.click('[aria-label="Réglages"]');
-    await titre("Réglages");
-    await page.click('[aria-label="Bibliothèque"]');
-    await page.locator('[role="alert"]').waitFor();
-    await geste();
-    await page.locator(".tile").first().waitFor();
+    await titre("Bibliothèque");
+    assert.equal(await page.locator(".secours").count(), 0);
+    await page.context().close();
+    // La page qui plante, et que rien ne répare : un message prend sa place, le menu reste.
+    const lib = [{ type: "Livre", title: "Dune", status: "Terminé", log: {} }],
+      cassee = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, lib });
+    await cassee.evaluate(() => {
+      const vrai = Array.prototype.flatMap;
+      Array.prototype.flatMap = function (...x) {
+        if (/genres/.test(x[0])) throw new Error("essai");
+        return vrai.apply(this, x);
+      };
+    });
+    await cassee.click(".start");
+    await cassee.click('[aria-label="Bibliothèque"]');
+    await cassee.locator('[role="alert"]').waitFor();
+    await cassee.click('[aria-label="Réglages"]');
+    await cassee.locator('h1:text-is("Réglages")').waitFor();
+    await cassee.click('[aria-label="Bibliothèque"]');
+    await cassee.locator('[role="alert"]').waitFor();
+    await cassee.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    await cassee.locator(".tile").first().waitFor();
     // Ces erreurs-là étaient voulues.
     erreurs.length = 0;
-    await page.context().close();
+    await cassee.context().close();
   }
 
   /** Le « OK » au-dessus du clavier d'Android ne touche rien de ce qui est derrière lui, et la touche OK note une dépense. */
@@ -3005,6 +3023,123 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Les cinq univers : chacun ouvre chaque page, écrit dans le même journal, et s'éteint sans rien laisser derrière lui. */
+  async function univers() {
+    const leJour = n => new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv"),
+      jour = leJour(0),
+      hier = leJour(-1);
+    const depart = {
+        ...journal,
+        d: { [hier]: { bil: { "Note de la journée": 7 } } },
+        lib: [{ type: "Livre", title: "Dune", status: "Terminé", log: { [hier]: "Terminé" }, note: 4 }],
+        plan: {
+          obj: [{ id: "a", nom: "Exposer", etapes: [{ x: "Trier", ok: true }, { x: "Imprimer" }] }],
+          env: [{ nom: "Courses", max: 300 }],
+          ops: [{ id: "o", j: hier, x: "Marché", n: 42, c: "Courses" }],
+        },
+      },
+      options = { reducedMotion: "reduce", serviceWorkers: "block" },
+      apercu = page =>
+        page.evaluate(() => ({
+          attributs: { ...document.body.dataset },
+          tuiles: document.querySelector("main").innerHTML.replace(/<style.*?<\/style>/gs, ""),
+          fond: getComputedStyle(document.querySelector(".tile")).background,
+          police: getComputedStyle(document.body).fontFamily,
+          menu: document.querySelectorAll("nav button").length,
+        })),
+      temoin = await ouvrir(options, depart);
+    await temoin.click(".start");
+    await temoin.locator(".tile").first().waitFor();
+    const normal = await apercu(temoin);
+    await temoin.context().close();
+    const essayer = async cle => {
+      const page = await ouvrir(options, { ...depart, univ: cle, univOn: "1" }),
+        // Un menu peut être plus long que l'écran : on va droit au bouton.
+        aller = nom => page.locator(`nav [aria-label="${nom}"]`).first().dispatchEvent("click"),
+        ouverte = async nom => {
+          await page.waitForTimeout(120);
+          assert.equal(await page.locator(".secours").count(), 0, `${cle} : ${nom} ne s'ouvre pas`);
+          const trop = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          assert.ok(trop <= 0, `${cle} : ${nom} déborde de ${trop} px`);
+        };
+      await page.locator(`body[data-u="${cle}"]`).waitFor();
+      await page.locator(".piece.seuil").waitFor();
+      await ouverte("la bienvenue");
+      await page.click(".start");
+      // Une émotion touchée dans le dessin de l'univers s'écrit comme d'habitude, et s'enlève de même.
+      await page.click('[data-tuile="Mental"]');
+      const joie = page.locator('.piece [aria-label="Joie"], .piece button:has-text("Joie")').first(),
+        emotions = async () => (await garde(page)).d[jour] ?? {};
+      await joie.dispatchEvent("click");
+      await page.waitForFunction(() => /Joie/.test(document.querySelector('.piece [aria-pressed="true"]')?.outerHTML));
+      assert.ok(JSON.stringify(await emotions()).includes("Joie"), cle);
+      await joie.dispatchEvent("click");
+      assert.ok(!JSON.stringify(await emotions()).includes("Joie"), cle);
+      for (const nom of [
+        ...["Raconte", "Cercle", "Bibliothèque", "Planner", "Réglages", "Accueil"],
+        ...(cle == "sumi" ? [] : ["Calendrier", "Budget", "Ciel"]),
+      ]) {
+        await aller(nom);
+        await ouverte(nom);
+      }
+      await aller("Planner");
+      await page.click('.planner .tile:has-text("Objectifs")');
+      await page.locator('.piece:has-text("Exposer"), .piece [aria-label*="Exposer"]').first().waitFor();
+      if (cle == "pedalier") {
+        // Le bouton se tourne en glissant de côté ; rien ne s'enregistre avant que le doigt se lève.
+        await aller("Accueil");
+        await page.click('[data-tuile="Sommeil et rêves"]');
+        const potard = page.locator(".potard").first();
+        await potard.scrollIntoViewIfNeeded();
+        const { x, y } = await potard.boundingBox(),
+          lire = async () => JSON.stringify((await garde(page)).d[jour]?.som ?? {});
+        await page.mouse.move(x + 40, y + 40);
+        await page.mouse.down();
+        await page.mouse.move(x + 40 + 14 * 4, y + 42, { steps: 6 });
+        assert.equal(await lire(), "{}");
+        await page.mouse.up();
+        assert.match(await lire(), /:4\b/);
+      }
+      // Éteint : la même app, à l'attribut près, que si l'univers n'avait jamais existé.
+      await aller("Réglages");
+      await page.click('.onglet:has-text("Style")');
+      await page.locator('.bascule:has-text("Changer d\'univers")').click();
+      await page.locator("body:not([data-u])").waitFor();
+      const apres = await garde(page);
+      assert.ok(!("univOn" in apres));
+      assert.deepEqual({ lib: apres.lib, plan: apres.plan }, { lib: depart.lib, plan: depart.plan });
+      await page.evaluate(jour => {
+        const j = JSON.parse(localStorage["nisshin2.journal"]);
+        delete j.d[jour];
+        localStorage["nisshin2.journal"] = JSON.stringify(j);
+      }, jour);
+      await page.reload();
+      await page.click("text=Juste essayer");
+      await page.click(".start");
+      await page.locator(".tile").first().waitFor();
+      assert.deepEqual(await apercu(page), normal, cle);
+      await page.context().close();
+    };
+    const cles = ["sumi", "veille", "generique", "courbes", "pedalier"];
+    if (MOTEUR == "webkit") for (const cle of cles) await essayer(cle);
+    else await Promise.all(cles.map(essayer));
+    // Un univers qui ne se charge pas, ou un nom inconnu : l'app garde son allure habituelle, et s'ouvre.
+    const contexte = await navigateur.newContext({ ...iphone, ...options }),
+      page = await contexte.newPage();
+    await contexte.route(/veille-.*\.js/, r => r.abort());
+    await page.addInitScript(PHRASE_DITE);
+    await page.addInitScript(
+      j => (localStorage["nisshin2.journal"] ??= j),
+      JSON.stringify({ ...depart, univ: "veille", univOn: "1" }),
+    );
+    await page.goto(ADRESSE);
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.locator(".tile").first().waitFor();
+    assert.equal(await page.locator("body[data-u]").count(), 0);
+    await contexte.close();
+  }
+
   /** Une donnée abîmée n'empêche ni d'ouvrir l'app, ni une page : elle est écartée, le reste est intact, l'original gardé. */
   async function abime() {
     const depart = {
@@ -3721,6 +3856,7 @@ const PHRASE_DITE = () => {
       ia,
       japonais,
       abime,
+      univers,
       monNisshin,
       sons,
       usage,
@@ -3739,7 +3875,7 @@ const PHRASE_DITE = () => {
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
     safari3: ["planner", "curseurs", "nouveautes", "liaisons"],
-    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "monNisshin"],
+    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin"],
   };
   if (GROUPES[MOITIE])
     for (const nom of GROUPES[MOITIE]) {
@@ -3774,6 +3910,7 @@ const PHRASE_DITE = () => {
     await ia();
     await japonais();
     await abime();
+    await univers();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();

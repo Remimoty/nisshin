@@ -197,6 +197,7 @@ body[data-u="sumi"] {
     background: var(--sun);
   }
   nav .pastille {
+    right: 5px;
     background: #f0b429;
   }
   .actions-du-releve {
@@ -285,7 +286,7 @@ body[data-u="sumi"] {
     text-align: center;
     text-wrap: balance;
   }
-  .piece .sceau {
+  .piece .grand-sceau {
     display: flex;
     align-items: center;
     gap: 18px;
@@ -293,7 +294,7 @@ body[data-u="sumi"] {
     font-size: calc(19px * var(--fs, 1));
     line-height: 1.35;
   }
-  .sceau b {
+  .grand-sceau b {
     flex: none;
     display: grid;
     place-items: center;
@@ -309,10 +310,10 @@ body[data-u="sumi"] {
       inset 0 0 0 6.5px var(--ivoire);
     transition: transform 0.15s;
   }
-  .sceau:active b {
+  .grand-sceau:active b {
     transform: rotate(-3deg) scale(0.93);
   }
-  .sceau small {
+  .grand-sceau small {
     display: block;
     color: var(--soft);
   }
@@ -409,24 +410,24 @@ body[data-u="sumi"] {
     transform: rotate(-7deg);
   }
 
-  .enso {
+  .anneau-d-encre {
     width: max(150px, min(56vw, 250px));
     color: var(--ink);
   }
-  .enso g {
+  .anneau-d-encre g {
     fill: none;
     stroke: var(--ink);
     stroke-linecap: round;
     transform-origin: 0 0;
   }
-  .enso .blanc {
+  .anneau-d-encre .blanc {
     stroke: var(--bg);
   }
-  .enso circle {
+  .anneau-d-encre circle {
     fill: var(--sun);
     transform: scale(calc(1 + var(--lvl) * 1.1));
   }
-  .enso.live g {
+  .anneau-d-encre.live g {
     animation: enso-tourne 14s linear infinite;
   }
 
@@ -640,7 +641,7 @@ body[data-u="sumi"] {
     outline-offset: 3px;
   }
   .batons .debout {
-    height: 92px;
+    height: 104px;
     font-size: calc(15px * var(--fs, 1));
     white-space: nowrap;
     overflow: hidden;

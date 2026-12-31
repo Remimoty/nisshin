@@ -11,13 +11,14 @@ const DEPART = {
   w: {},
   name: "Alix",
 };
-const planner = nom => async p => {
-    await p.click('nav [aria-label="Planner"]');
+/** Un menu peut être plus long que l'écran : l'essai va droit à la page. */
+const page = nom => p => p.locator(`nav [aria-label="${nom}"]`).first().dispatchEvent("click"),
+  planner = nom => async p => {
+    await page("Planner")(p);
     await p.locator(`.planner .tile:has-text("${nom}")`).click();
   },
-  page = nom => p => p.click(`nav [aria-label="${nom}"]`),
   tuile = i => async p => {
-    await p.click('nav [aria-label="Accueil"]');
+    await page("Accueil")(p);
     await p.locator("[data-tuile], .grid .tile").nth(i).click();
   };
 const ETAPES = {
@@ -35,8 +36,38 @@ const ETAPES = {
   budget: planner("Budget"),
   ciel: planner("Ciel"),
   affirmations: planner("affirmations"),
+  roue: planner("Roue"),
+  pays: planner("pays"),
+  annee: async p => {
+    await page("Accueil")(p);
+    await p.click('[aria-label="Calendrier"] >> nth=0');
+    await p.click('main .segment >> text="Année"');
+  },
+  tendances: p => p.click('main .segment >> text="Tendances"'),
+  habitudes: async p => {
+    await page("Accueil")(p);
+    await p.click(".titre-lien");
+  },
+  proche: async p => {
+    await page("Cercle")(p);
+    await p.locator("main .piece [role=button], main .piece button").first().dispatchEvent("click");
+  },
+  loisirs: async p => {
+    await p.keyboard.press("Escape");
+    await page("Accueil")(p);
+    await p.click('[data-tuile="Découvertes"]');
+  },
+  fiche: async p => {
+    await page("Bibliothèque")(p);
+    await p.locator("main .piece button").first().click();
+  },
+  releve: async p => {
+    await p.keyboard.press("Escape");
+    await planner("Budget")(p);
+    await p.click('[aria-label="Mon relevé de banque"]');
+  },
   reglages: async p => {
-    await p.click('nav [aria-label="Réglages"]');
+    await page("Réglages")(p);
     await p.click('.onglet:has-text("Style")');
   },
 };
@@ -54,7 +85,11 @@ const ETAPES = {
     images = [];
   p.setDefaultTimeout(6_000);
   p.on("pageerror", e => console.log("ERREUR", e.message.slice(0, 200)));
-  p.on("console", m => m.type() == "error" && !/Failed to load|net::/.test(m.text()) && console.log("console", m.text().slice(0, 200)));
+  p.on(
+    "console",
+    m =>
+      m.type() == "error" && !/Failed to load|net::/.test(m.text()) && console.log("console", m.text().slice(0, 200)),
+  );
   await p.addInitScript(FAUX_TELEPHONE);
   await p.addInitScript(d => (localStorage["nisshin2.journal"] ??= JSON.stringify(d)), DEPART);
   await p.goto(adresse);

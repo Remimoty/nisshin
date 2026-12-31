@@ -1,0 +1,593 @@
+/* Courbes. Pré #c6dba6, encre #1d2b26, sentier #cf1467, panneaux #f7c600. */
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 400;
+  font-display: block;
+  src: url(/univers/alegreya.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 700 800;
+  font-display: block;
+  src: url(/univers/alegreya-gras.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-style: italic;
+  font-display: block;
+  src: url(/univers/alegreya-italique.woff2) format("woff2");
+}
+@keyframes courbes-pas {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes courbes-plante {
+  from {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+/* Tout le reste ne vaut que dans cet univers. */
+body[data-u="courbes"] {
+  & {
+    --bg: #c6dba6;
+    --ink: #1d2b26;
+    --soft: #44574f;
+    --glass: #ffffff;
+    --edge: #1d2b2638;
+    --sun: #b80f59;
+    --dawn: #b80f59;
+    --sentier: #cf1467;
+    --texte: "Alegreya Sans", sans-serif;
+    --titre: "Alegreya Sans", sans-serif;
+    --rayon: 6px;
+    --menu: 74px;
+    --fond: #c6dba6;
+    color-scheme: light;
+    font-size: calc(17px * var(--fs, 1));
+    line-height: 1.4;
+  }
+  :is(h1, h3) {
+    font-weight: 800;
+  }
+  h3 {
+    font-size: calc(21px * var(--fs, 1));
+  }
+  header h1:not(.logo) {
+    font-size: calc(clamp(25px, 7.8vw, 32px) * var(--fs, 1));
+  }
+  header .logo svg {
+    display: none;
+  }
+  text {
+    font-family: var(--texte);
+  }
+  .nom-de-lieu {
+    paint-order: stroke;
+    stroke: #ffffffd9;
+    stroke-width: 4px;
+    fill: var(--ink);
+  }
+  .mont path {
+    stroke: #a8743f;
+  }
+  .drapeau path {
+    fill: var(--sentier);
+    stroke: #fff;
+    stroke-width: 3;
+  }
+  .drapeau circle {
+    fill: #fff;
+  }
+  .chemin,
+  .chemin-blanc {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 9;
+  }
+  .chemin {
+    stroke: var(--sentier);
+    stroke-width: 5;
+    stroke-dasharray: 14 8;
+  }
+  .but {
+    fill: #fff;
+    stroke: var(--sentier);
+    stroke-width: 4;
+  }
+  .g:not(.panel, .chip, .btn) {
+    background: #ffffffb8;
+  }
+  .chip {
+    border: 1.5px solid #1d2b2652;
+    background: #f4f7ee;
+    border-radius: 20px;
+  }
+  .chip.on {
+    background: var(--c, var(--sentier));
+    border-color: var(--c, var(--sentier));
+    color: #fff;
+  }
+  .btn {
+    background: #fff;
+    border: 1.5px solid #1d2b2652;
+  }
+  :is(.btn.plein, .deux-vues .on) {
+    background: var(--sentier);
+    border-color: var(--sentier);
+    color: #fff;
+  }
+  :is(input:not([type="range"]), textarea) {
+    background: #f4f7ee;
+  }
+  .val {
+    color: var(--c, var(--sun));
+    font-weight: 800;
+  }
+  .slide input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    box-shadow: none;
+    background:
+      linear-gradient(90deg, var(--sentier) calc(var(--fill) * 100%), transparent 0),
+      repeating-linear-gradient(90deg, #1d2b2670 0 7px, transparent 7px 12px);
+  }
+  .slide input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+    margin-top: -9px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--sentier);
+    box-shadow: 0 0 0 2px var(--sentier);
+  }
+
+  /* Le sentier du bas. */
+  nav {
+    display: flex;
+    justify-content: flex-start;
+    height: calc(var(--menu) + var(--bas));
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: #fff;
+    border-top: 3px solid var(--ink);
+    padding-inline: 8px;
+  }
+  nav button {
+    width: 74px;
+    height: 70px;
+    padding-top: 30px;
+    color: var(--ink);
+    font-size: 15px;
+    text-align: center;
+  }
+  nav button::before {
+    content: "";
+    position: absolute;
+    inset: 18px 0 auto;
+    border-top: 4px dashed var(--sentier);
+  }
+  nav button::after {
+    content: "";
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    border: 4px solid var(--sentier);
+    border-radius: 50%;
+    background: #fff;
+  }
+  nav [aria-current] {
+    font-weight: 800;
+  }
+  nav [aria-current]::after {
+    top: 7px;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    border-color: #fff;
+    background: var(--sentier);
+    box-shadow: 0 0 0 3px var(--sentier);
+  }
+  nav .pastille {
+    z-index: 1;
+    top: 5px;
+    right: 18px;
+    background: var(--ink);
+  }
+
+  /* L'accueil : une carte, un poteau, une carte postale. */
+  .carte {
+    width: calc(100% + 32px);
+    height: min(80vw, 340px);
+    margin: -14px -16px 0;
+  }
+  .carte text {
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .ici circle {
+    fill: var(--sentier);
+    stroke: #fff;
+    stroke-width: 4;
+  }
+  .home .seuil h1 {
+    margin: 14px 0 0;
+    font-size: calc(30px * var(--fs, 1));
+    line-height: 1.1;
+  }
+  .home .seuil p {
+    margin: 0;
+    font-size: inherit;
+  }
+  .poteau {
+    position: relative;
+    display: grid;
+    gap: 7px;
+    margin-top: 16px;
+    padding-bottom: 16px;
+  }
+  .poteau::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    bottom: 0;
+    left: 76px;
+    width: 13px;
+    background: #8d939a;
+  }
+  .home .panneau-jaune {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    width: min(100%, 290px);
+    min-height: 48px;
+    margin: 0 0 0 26px;
+    padding: 0 32px 0 15px;
+    background: #f7c600;
+    color: #161616;
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
+    font-size: calc(19px * var(--fs, 1));
+  }
+  .home .panneau-jaune.gauche {
+    width: 210px;
+    margin-left: 0;
+    padding: 0 15px 0 32px;
+    clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 50%);
+  }
+  .home p.panneau-jaune:not(.gauche) {
+    width: 190px;
+  }
+  .ecriteau {
+    margin: 14px 0;
+    padding: 12px 15px;
+    border-radius: var(--rayon);
+    background: #fff;
+  }
+  .home .seuil .ecriteau {
+    margin: 0 0 14px;
+    padding: 12px 15px;
+    font-style: italic;
+    font-size: calc(19px * var(--fs, 1));
+  }
+  .carte-postale {
+    height: 230px;
+    margin: 0 6px 20px;
+    padding: 9px;
+    background: #fff;
+    box-shadow: 0 4px 0 #1d2b2626;
+    transform: rotate(-1.4deg);
+  }
+
+  /* Le profil et ses étapes. */
+  .titre-de-carte {
+    margin: 14px 0 0;
+    text-align: center;
+  }
+  .profil {
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+  }
+  .profil polyline {
+    fill: none;
+    stroke: var(--sentier);
+    stroke-width: 5;
+  }
+  .profil [role="button"] path {
+    fill: #fff;
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .profil .f path {
+    fill: var(--sentier);
+  }
+  .paliers {
+    margin: 0 -16px;
+    background: #fff;
+  }
+  .palier {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 58px;
+    padding: 9px 16px;
+    border-bottom: 1.5px solid #1d2b2622;
+    color: var(--ink);
+  }
+  .palier > :is(b, span:first-child) {
+    flex: 1;
+    min-width: 0;
+  }
+  .palier b {
+    font-size: calc(19px * var(--fs, 1));
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .palier small {
+    display: block;
+    color: var(--soft);
+  }
+  .palier > b + span {
+    max-width: 46%;
+    color: var(--soft);
+    text-align: right;
+  }
+  .palier > i:not(.a-decouvrir) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e8eee0;
+  }
+  .palier > i svg {
+    width: 21px;
+    height: 21px;
+  }
+  .palier > .f {
+    background: var(--sentier) !important;
+    color: #fff;
+  }
+
+  /* La carte des émotions. */
+  .carte-des-emotions {
+    width: calc(100% + 32px);
+    margin: 4px -16px 6px;
+  }
+  .carte-des-emotions text {
+    font-size: 17px;
+    text-anchor: middle;
+  }
+  .carte-des-emotions [aria-pressed="true"] text {
+    font-weight: 800;
+  }
+  .point {
+    fill: var(--ink);
+  }
+  .lac {
+    fill: #79b9dc;
+    stroke: #3f86b0;
+    stroke-width: 2;
+  }
+  .pointilles {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-dasharray: 3 6;
+  }
+
+  /* Le carnet de terrain. */
+  &[data-v="t"] textarea {
+    min-height: 196px;
+    padding: 2px 14px 2px 58px;
+    border: 0;
+    border-radius: 0;
+    background:
+      linear-gradient(90deg, transparent 45px, #cf146755 45px 47px, transparent 47px),
+      repeating-linear-gradient(#fff 0 31px, #9ec3da 31px 32px) local;
+    box-shadow: 0 5px 0 #0002;
+    line-height: 32px;
+    font-size: calc(19px * var(--fs, 1));
+  }
+  .balise {
+    display: grid;
+    place-items: center;
+    padding: 8px 0 14px;
+  }
+  .balise span {
+    display: grid;
+    place-items: center;
+    width: 124px;
+    height: 124px;
+    border: 7px solid #fff;
+    border-radius: 50%;
+    background: var(--sentier);
+    box-shadow: 0 0 0 calc(3px + var(--lvl) * 20px) var(--sentier);
+    color: #fff;
+    font-size: calc(21px * var(--fs, 1));
+    font-weight: 800;
+  }
+  .balise.live span {
+    background: var(--ink);
+  }
+
+  /* L'archipel. */
+  &[data-v="c"] .hud {
+    padding: 0;
+    background: none;
+  }
+  .archipel {
+    width: calc(100% + 32px);
+    max-width: none;
+    margin: 0 -16px;
+  }
+  .archipel text {
+    font-size: 18px;
+    font-weight: 800;
+    text-anchor: middle;
+  }
+
+  /* Les tampons. */
+  .tampons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 12px;
+  }
+  .tampons button {
+    display: grid;
+    place-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 20px;
+    border: 3px solid var(--k);
+    border-radius: 50%;
+    background: none;
+    box-shadow:
+      inset 0 0 0 5px #fff,
+      inset 0 0 0 6.5px var(--k);
+    color: var(--k);
+    line-height: 1.1;
+    text-align: center;
+    transform: rotate(var(--r));
+  }
+  .tampons b {
+    font-size: calc(17px * var(--fs, 1));
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+  .tampons :is(small, small span) {
+    display: block;
+    color: inherit;
+  }
+
+  /* Les crêtes du mois. */
+  .cretes svg,
+  .cretes .lettres {
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+  }
+  .cretes .lettres {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    color: var(--soft);
+    text-align: center;
+  }
+  .crete {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .cretes text {
+    fill: var(--ink);
+    font-size: 17px;
+    text-anchor: middle;
+  }
+  .cretes .ce-jour {
+    font-weight: 800;
+    text-decoration: underline;
+  }
+  .cretes .rond {
+    fill: var(--sentier);
+  }
+  .cretes [aria-pressed="true"] text {
+    fill: #fff;
+    font-weight: 800;
+  }
+
+  /* Les sommets, le sol. */
+  .sommets {
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+    border-radius: 0;
+  }
+  .sommets circle {
+    fill: #fff;
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .sommets .f {
+    fill: var(--sentier);
+  }
+  .terrain {
+    width: calc(100% + 32px);
+    max-width: none;
+    margin: 6px -16px;
+  }
+  .terrain text {
+    fill: #fff;
+    font-size: 19px;
+  }
+  .terrain .clair text {
+    fill: var(--ink);
+  }
+  .terrain text:first-of-type {
+    font-weight: 800;
+  }
+  .terrain [aria-pressed="true"] text {
+    text-decoration: underline;
+  }
+
+  /* La nuit. */
+  .planner > .panel.nuit {
+    background: #12233f !important;
+  }
+  .nuit .etoiles {
+    display: none;
+  }
+  .bivouac {
+    width: calc(100% + 32px);
+    margin: -12px -16px 0;
+    border-radius: 6px 6px 0 0;
+  }
+  .bivouac > circle {
+    fill: #fff;
+  }
+  .bivouac .ombre-de-lune {
+    fill: #1d3358;
+  }
+  .lune-claire {
+    fill: #f3ead2;
+  }
+  .cretes-de-nuit {
+    fill: #0a1629;
+  }
+
+  /* L'ouverture. */
+  .ouverture-courbes {
+    position: absolute;
+    inset: 0;
+  }
+  .ouverture-courbes svg {
+    width: 100%;
+    height: 100%;
+  }
+  .ouverture-courbes b {
+    position: absolute;
+    inset: auto 0 16%;
+    font-size: 46px;
+    font-weight: 800;
+    text-align: center;
+    animation: courbes-pas 0.3s 1.2s both;
+  }
+  .pas {
+    animation: courbes-pas 0.22s both;
+  }
+  .pas.p0 {
+    animation-delay: 0.2s;
+  }
+  .pas.p1 {
+    animation-delay: 0.55s;
+  }
+  .pas.p2 {
+    animation-delay: 0.9s;
+  }
+  .ouverture-courbes .drapeau {
+    animation: courbes-plante 0.2s 1.05s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+}

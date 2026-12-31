@@ -145,6 +145,7 @@ export interface PropsDuCiel {
 export interface PropsDuBouton {
   min: number;
   max: number;
+  pas: number;
   valeur: number | undefined;
   titre: string;
   changer: (n: number) => void;

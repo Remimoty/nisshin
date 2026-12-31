@@ -87,7 +87,7 @@ function Seuil({ cadre, phrase, commencer, date, temps, salut }: Pieces["Seuil"]
         <i />
       </div>
       <p className="adage">{phrase.texte}</p>
-      <button type="button" className="start sceau" onClick={commencer}>
+      <button type="button" className="start grand-sceau" onClick={commencer}>
         <b>
           <Signe c="始" />
         </b>
@@ -155,7 +155,7 @@ function Orbe({ ecoute, toucher: agir }: Pieces["Orbe"]) {
     <button
       ref={bouton}
       type="button"
-      className={"piece orb-d-univers enso" + (ecoute ? " live" : "")}
+      className={"piece orb-d-univers anneau-d-encre" + (ecoute ? " live" : "")}
       aria-label={tr(ecoute ? "Arrêter" : "Parler")}
       onClick={agir}
     >

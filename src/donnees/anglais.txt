@@ -1954,3 +1954,27 @@ Changer la catégorie|Change the category
 C'est bon|Looks right
 Le micro|The microphone
 En bas à droite. Le toucher ouvre Raconte.|Bottom right. Tapping it opens “Tell me”.
+Tuiles|Tiles
+Jours écrits|Days written
+désagréable|unpleasant
+agréable|pleasant
+terminée|done
+commencée|started
+tuiles remplies aujourd'hui|tiles filled in today
+Rien de dépensé ce mois-ci.|Nothing spent this month.
+aujourd'hui|today
+Univers|Worlds
+Changer d'univers|Change worlds
+Biblio|Library
+Personne encore. Commence par quelqu'un qui compte.|No one yet. Start with someone who matters.
+Cinq façons de redessiner toute l'app, avec les mêmes écrans et les mêmes données. Éteins, et tu retrouves la tienne telle quelle.|Five ways to redraw the whole app, with the same screens and the same data. Turn it off and yours comes back as it was.
+Sumi|Sumi
+Une estampe, de l'encre et des sceaux|A print, ink and seals
+Veille|Watch
+Un ordinateur de bord qui veille sur toi|An onboard computer watching over you
+Générique|Credits
+Ta journée est un film, et tu en fais le montage|Your day is a film, and you edit it
+Courbes|Contours
+Une carte de randonnée de ta vie|A hiking map of your life
+Pédalier|Pedalboard
+Tes journées se branchent comme une guitare|Your days plug in like a guitar

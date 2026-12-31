@@ -55,7 +55,7 @@ function Menu({ entrees }: Pieces["Menu"]) {
       onClickCapture={e => doigt.current?.bouge && e.stopPropagation()}
     >
       <svg viewBox="-235 -235 470 470">
-        <g className="fil">
+        <g className="traits">
           <circle r="232" opacity=".5" />
           <circle r="172" opacity=".35" />
           <path d={graduer(120, 222, 231)} opacity=".45" />
@@ -78,6 +78,8 @@ function Menu({ entrees }: Pieces["Menu"]) {
           );
         })}
       </svg>
+      {/* Celles qui sont passées sous l'horizon restent là pour le clavier et les lecteurs d'écran. */}
+      {entrees.map((e, i) => Math.abs(ecart(i)) > VUES && <button key={e.cle} {...entree(e)} className="cache" />)}
     </nav>
   );
 }
@@ -93,11 +95,12 @@ function Seuil({ salut, date, temps, phrase, cadre, commencer, faites, total, so
         <svg viewBox="-160 -160 320 320" aria-hidden="true">
           <radialGradient id="noyau">
             <stop stopColor="#eafaff" />
-            <stop offset=".35" stopColor="#7fd4f5" />
+            <stop offset=".6" stopColor="#a5e3f9" />
+            <stop offset=".82" stopColor="#5fb9dc" />
             <stop offset="1" stopColor="#0c4a66" stopOpacity="0" />
           </radialGradient>
           <circle r="64" fill="url(#noyau)" className="coeur" />
-          <g className="fil">
+          <g className="traits">
             <g className="lent">
               <path d={graduer(72, 126, 138)} strokeWidth="1.5" opacity=".55" />
               <path d={arcDe(0, 0, 148, 10, 96)} strokeWidth="3" />
@@ -158,7 +161,7 @@ function Tuiles({ tuiles }: Pieces["Tuiles"]) {
   return (
     <div className="piece">
       <svg className="radar" viewBox="-160 -160 320 320">
-        <g className="fil" opacity=".4">
+        <g className="traits" opacity=".4">
           {[40, 80, 120, 154].map(r => (
             <circle key={r} r={r} />
           ))}
@@ -303,7 +306,7 @@ function Cercle({ proches, fete }: Pieces["Cercle"]) {
         role="group"
         aria-label={tr("Carte de mon cercle")}
       >
-        <g className="fil">
+        <g className="traits">
           {rangs.map((_, k) => (
             <ellipse
               key={k}
@@ -374,7 +377,7 @@ function Mois({ cases, choisir }: Pieces["Mois"]) {
     ecrits = jours.filter(c => c.part != null).length;
   return (
     <svg className="piece cadran" viewBox="-165 -165 330 330" role="group">
-      <g className="fil" opacity=".22">
+      <g className="traits" opacity=".22">
         {[60, 100, 140].map(r => (
           <circle key={r} r={r} />
         ))}
@@ -480,7 +483,7 @@ const Ciel = ({ age }: Pieces["Ciel"]) => (
         opacity={0.2 + alea(i, 9.1) * 0.5}
       />
     ))}
-    <g className="fil">
+    <g className="traits">
       <circle r="104" opacity=".5" />
       <path d={graduer(72, 98, 104)} opacity=".6" />
       <path d={arcDe(0, 0, 88, 0, Math.max(1, Math.min(359, age)))} strokeWidth="3" className="ambre" />

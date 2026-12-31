@@ -41,6 +41,7 @@ body[data-u="veille"] {
     --dawn: #ffb04d;
     --cyan: #9fe0f7;
     --ambre: #ffb04d;
+    --fiche: #0a1720;
     --texte: "B612 Mono", monospace;
     --titre: "Michroma", sans-serif;
     --rayon: 0px;
@@ -52,11 +53,11 @@ body[data-u="veille"] {
     color-scheme: dark;
     font-size: calc(14.5px * var(--fs, 1));
   }
-  .fil {
+  .traits {
     fill: none;
     stroke: var(--cyan);
   }
-  .fil .ambre {
+  .traits .ambre {
     stroke: var(--ambre);
   }
   em {
@@ -81,9 +82,6 @@ body[data-u="veille"] {
   :is(.panel, .crochets, .card) {
     position: relative;
     background: #0a1720b3;
-  }
-  .card {
-    background: #0a1720;
   }
   .home > .panel {
     background: #0a1720b3;
@@ -179,7 +177,7 @@ body[data-u="veille"] {
     margin-left: -235px;
     stroke: none;
   }
-  nav .fil {
+  nav .traits {
     stroke: var(--cyan);
     stroke-width: 1;
   }
@@ -231,12 +229,9 @@ body[data-u="veille"] {
     transform-origin: 0 0;
   }
   .noyau text {
-    fill: #fff;
-    font: 13.5px var(--titre);
+    fill: #04121b;
+    font: 12px var(--titre);
     text-anchor: middle;
-    paint-order: stroke;
-    stroke: #06283a;
-    stroke-width: 4px;
   }
   .noyau:active .coeur {
     transform: scale(1.12);
@@ -349,6 +344,11 @@ body[data-u="veille"] {
     font-size: calc(12.5px * var(--fs, 1));
     transform: translate(-50%, -50%);
     white-space: nowrap;
+  }
+  .plan button::after {
+    content: "";
+    position: absolute;
+    inset: -7px -3px;
   }
   .plan [aria-pressed="true"] {
     color: #04121b;

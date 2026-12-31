@@ -94,7 +94,7 @@ export function Curseur(p: Proprietes) {
       {max - min <= 10 && (
         <Piece
           nom="Potard"
-          {...{ min, max, valeur, titre: p.nom }}
+          {...{ min, max, pas, valeur, titre: p.nom }}
           changer={v => {
             p.bouger?.(v);
             p.valider?.(v);

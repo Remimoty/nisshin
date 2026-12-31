@@ -1,26 +1,35 @@
 // Parcourt l'app toute seule : ouvre chaque page, touche chaque bouton, puis fait Retour. Signale les erreurs, ce qui déborde, les
 // fenêtres sans Retour, et les Retours qui ramènent ailleurs. À lancer quand beaucoup de choses ont bougé (environ une minute).
-// Usage, après la fabrication : node essais/outils/parcourir.cjs [390x844] [fr|en] [120 : taille du texte] [style]
+// Usage, après la fabrication : node essais/outils/parcourir.cjs [390x844] [fr|en] [120 : taille du texte] [style, ou univers : sumi, veille…]
 const { servir, FAUX_TELEPHONE } = require("./serveur.cjs"),
   { chromium } = require("playwright"),
   path = require("path");
 const [, , TAILLE = "390x844", LANGUE = "fr", TEXTE = "100", STYLE = ""] = process.argv,
-  [width, height] = TAILLE.split("x").map(Number);
+  [width, height] = TAILLE.split("x").map(Number),
+  UNIVERS = ["sumi", "veille", "generique", "courbes", "pedalier"].includes(STYLE),
+  EN = LANGUE == "en",
+  menu = (fr, en) => `nav [aria-label="${EN ? en : fr}"]`,
+  RACONTE = menu("Raconte", "Tell me"),
+  CERCLE = menu("Cercle", "Circle"),
+  BIBLIO = menu("Bibliothèque", "Library"),
+  PLANNER = menu("Planner", "Planner"),
+  REGLAGES = menu("Réglages", "Settings"),
+  TUILE = UNIVERS ? "[data-tuile]" : ".tile";
 
 const CHEMINS = [
   ["accueil"],
   ["tuiles", ".start"],
-  ...[...Array(8).keys()].map(i => ["tuile " + i, ".start", `.tile >> nth=${i}`]),
-  ...[...Array(3).keys()].map(i => ["courbes " + i, ".start", `.tile >> nth=${i * 2}`, "header .btn >> nth=-1"]),
+  ...[...Array(8).keys()].map(i => ["tuile " + i, ".start", `${TUILE} >> nth=${i}`]),
+  ...[...Array(3).keys()].map(i => ["courbes " + i, ".start", `${TUILE} >> nth=${i * 2}`, "header .btn >> nth=-1"]),
   ["habitudes", ".start", ".titre-lien"],
   ...[0, 1, 2].map(i => ["calendrier " + i, ".start", ".btn.cal", `main .segment button >> nth=${i}`]),
-  ["raconte", ".start", "nav button >> nth=1"],
-  ["cercle", ".start", "nav button >> nth=2"],
-  ["biblio", ".start", "nav button >> nth=3"],
-  ...[0, 1, 2, 3, 4].map(i => [`biblio ${i}`, ".start", "nav button >> nth=3", `main .rayons button >> nth=${i}`]),
-  ["planner", ".start", "nav button >> nth=4"],
-  ...[...Array(6).keys()].map(i => ["planner " + i, ".start", "nav button >> nth=4", `.tile >> nth=${i}`]),
-  ...[0, 1, 2, 3, 4].map(i => ["réglages " + i, ".start", "nav button >> nth=5", `.onglet >> nth=${i}`]),
+  ["raconte", ".start", RACONTE],
+  ["cercle", ".start", CERCLE],
+  ["biblio", ".start", BIBLIO],
+  ...[0, 1, 2, 3, 4].map(i => [`biblio ${i}`, ".start", BIBLIO, `main .rayons button >> nth=${i}`]),
+  ["planner", ".start", PLANNER],
+  ...[...Array(6).keys()].map(i => ["planner " + i, ".start", PLANNER, `.tile >> nth=${i}`]),
+  ...[0, 1, 2, 3, 4].map(i => ["réglages " + i, ".start", REGLAGES, `.onglet >> nth=${i}`]),
 ];
 /** Ces boutons quittent l'app, effacent tout ou ouvrent un sélecteur du système : pas ici. */
 const PAS_TOUCHER = /fictif|langue/,
@@ -46,7 +55,11 @@ const PAS_TOUCHER = /fictif|langue/,
   await depart.click('text="Voir avec des données fictives"');
   await depart.waitForSelector(".fictif");
   const journal = await depart.evaluate(() => JSON.parse(localStorage["nisshin2.journalFictif"]));
-  Object.assign(journal, { lang: LANGUE, skin: STYLE, ...(TEXTE != "100" && { fs: +TEXTE }) });
+  Object.assign(journal, {
+    lang: LANGUE,
+    ...(UNIVERS ? { univ: STYLE, univOn: "1" } : { skin: STYLE }),
+    ...(TEXTE != "100" && { fs: +TEXTE }),
+  });
   await depart.close();
 
   const ouvrir = async ([nom, ...etapes]) => {
@@ -70,7 +83,12 @@ const PAS_TOUCHER = /fictif|langue/,
     }, JSON.stringify(journal));
     const revenir = async () => {
       await page.goto(adresse);
-      for (const etape of etapes) await page.locator(etape).first().click();
+      for (const etape of etapes) {
+        const bouton = page.locator(etape).first();
+        // Un menu plus long que l'écran cache ses dernières pages : on va droit au bouton.
+        if (etape.startsWith("nav")) await bouton.dispatchEvent("click");
+        else await bouton.click();
+      }
       await page.waitForTimeout(60);
     };
     await revenir();
@@ -103,10 +121,11 @@ const PAS_TOUCHER = /fictif|langue/,
           e.scrollWidth > e.clientWidth + 2 &&
           s.overflowX == "hidden" &&
           s.textOverflow != "ellipsis" &&
-          e.textContent.trim()
+          e.textContent.trim() &&
+          !e.matches(".cache")
         )
           vus.push(`texte coupé : ${e.tagName} ${nom}`);
-        if (e.matches("button, a.btn, label.btn, select") && c.height < 30 && !e.matches(".fictif"))
+        if (e.matches("button, a.btn, label.btn, select") && c.height < 30 && !e.matches(".fictif, .cache"))
           vus.push(`petit à toucher (${Math.round(c.height)} px) : ${nom}`);
       }
       return vus;
