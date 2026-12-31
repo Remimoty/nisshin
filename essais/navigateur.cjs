@@ -2815,6 +2815,31 @@ const PHRASE_DITE = () => {
     await page.click("text=Garder ma voix, sans l'écrire");
     await page.click(".orb");
     await page.locator('text="Je t’écoute…"').waitFor();
+    await page.waitForTimeout(1000);
+    await page.click(".orb.live");
+    await page.locator(".talk .lecteur-de-voix").waitFor();
+    // Un micro coupé aussitôt ne laisse rien, ou rien de lisible : l'app le dit, et on recommence.
+    await page.evaluate(() => {
+      const prise = Object.getOwnPropertyDescriptor(MediaRecorder.prototype, "ondataavailable");
+      Object.defineProperty(MediaRecorder.prototype, "ondataavailable", {
+        ...prise,
+        set(fn) {
+          prise.set.call(this, e => fn(window.coupe == null ? e : { data: new Blob([window.coupe]) }));
+        },
+      });
+    });
+    for (const coupe of ["", "rien de lisible"]) {
+      await page.evaluate(x => (window.coupe = x), coupe);
+      await page.click(".orb");
+      await page.locator('text="Je t’écoute…"').waitFor();
+      await page.click(".orb.live");
+      await page.locator("text=Rien n'a été enregistré").waitFor();
+      assert.equal(await page.locator(".talk .lecteur-de-voix").count(), 0);
+      assert.equal(await page.locator('text="Garder"').isDisabled(), true);
+    }
+    await page.evaluate(() => delete window.coupe);
+    await page.click(".orb");
+    await page.locator('text="Je t’écoute…"').waitFor();
     // L'horloge est figée, mais pas celle du son.
     await page.waitForTimeout(1500);
     await page.click(".orb.live");
@@ -3022,7 +3047,7 @@ const PHRASE_DITE = () => {
       const lignes = await page
         .locator("main div.told:has(select)")
         .evaluateAll(l => l.map(d => d.querySelector("select").value + ":" + d.firstElementChild.textContent));
-      const parIa = await page.locator("text=Rangé par l'IA").count();
+      const parIa = await page.locator("text=Rangé par Shin").count();
       return { lignes, parIa };
     };
     const annuler = () => page.click('text="Annuler"');
@@ -3114,7 +3139,7 @@ const PHRASE_DITE = () => {
     assert(!/10,00|2027|Lidl/.test(consigne), consigne);
     await repondre("reponse", "1 : Restaurant\n2. Trucmuche : **Loisirs**\n3 : Astrologie\n9 : Santé");
     await page.locator('.wide:text-is("Relire et ranger")').waitFor();
-    assert.match(await lu(), /seules 1 Proposées par l'IA du téléphone 2 À ranger 1, chez 1/);
+    assert.match(await lu(), /seules 1 Proposées par Shin 2 À ranger 1, chez 1/);
     await page.click('.wide:text-is("Relire et ranger")');
     assert.match(await page.locator(".a-cocher").innerText(), /Bidule[^]*Restaurant[^]*Trucmuche[^]*Loisirs/);
     // Une proposition juste se confirme d'un toucher, l'autre se corrige : les deux restent sous les yeux.

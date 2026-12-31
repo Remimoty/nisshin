@@ -792,10 +792,16 @@ def sounds():
     if allow is not None:
         tap(allow)
     # L'émulateur n'a pas de micro : Android peut couper l'enregistrement de lui-même au bout de quelques secondes.
-    stop = find("Arrêter", seconds=8, required=False)
-    if stop is not None:
-        time.sleep(3)
-        tap(stop)
+    for _ in range(4):
+        stop = find("Arrêter", seconds=8, required=False)
+        if stop is not None:
+            time.sleep(3)
+            tap(stop)
+        # Coupé avant d'avoir rien pris, l'app doit le dire, et laisser recommencer.
+        if find("Rien n'a été enregistré", seconds=6, required=False) is None:
+            break
+        print("Micro coupé aussitôt : l'app le dit, on recommence", flush=True)
+        tap(find("Parler"))
     find("C'est dans la boîte")
     shot("voix")
     with open(f"{shots}/voix.png", "rb") as f:

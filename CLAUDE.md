@@ -69,7 +69,7 @@ personne, ici comme dans les messages d'enregistrement.
   passer par `themesEcrits`. Elle ne coche jamais « Marche ».
 - Repartir de zéro (`remise.ts`) lâche Drive **avant** d'effacer : sinon la première saisie écraserait la bonne copie. Un réglage
   nouveau s'ajoute à sa liste `REGLAGES`, sinon il se perd. Ce qui ne se rattrape pas passe par `MotCle.tsx`.
-- L'IA du téléphone (`ia.ts`, `Ia.java`) range bien et résume platement : elle recopie, elle n'écrit pas, et ne parle que si on
+- L'IA du téléphone s'appelle « Shin » à l'écran (新, la moitié de 日新) ; le mot « IA » ne reste que dans les réglages. Elle (`ia.ts`, `Ia.java`) range bien et résume platement : elle recopie, elle n'écrit pas, et ne parle que si on
   l'appelle. Une réponse qui invente ou oublie est jetée pour le tri par mots-clés. Ses statistiques vers Google sont coupées
   dans `AndroidManifest.xml` ; la fabrication échoue si elles reviennent. Aucun émulateur ne l'a.
 - `useJournal` rend le même objet, mais un résultat calculé (`decouverte()`…) est neuf à chaque dessin : dans un `useEffect`, dépendre

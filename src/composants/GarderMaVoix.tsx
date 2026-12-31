@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Orbe } from "../animations/Orbe";
 import { jourEcrit } from "../outils/dates";
-import { AU_PLUS, enregistrer, type Prise } from "../outils/enregistreur";
+import { AU_PLUS, enregistrer, PriseVide, type Prise } from "../outils/enregistreur";
 import { tr } from "../outils/langue";
 import { garderLaVoix, lireLaVoix, oterLaVoix, useSouvenirs } from "../outils/souvenirs";
 import { ambianceEnCours, jouerAmbiance } from "../sons/musique";
@@ -31,8 +31,12 @@ export function GarderMaVoix({ jour, fermer }: { jour: string; fermer: () => voi
       if (!ici.current) m.arreter();
       setEcoute(true);
       setPrise(await m.fin);
-    } catch {
-      setMessage("Le micro est refusé. Touche l'orbe pour l'autoriser.");
+    } catch (e) {
+      setMessage(
+        e instanceof PriseVide
+          ? "Rien n'a été enregistré : le micro s'est coupé. Touche l'orbe pour recommencer."
+          : "Le micro est refusé. Touche l'orbe pour l'autoriser.",
+      );
     } finally {
       occupe.current = false;
       setEcoute(false);

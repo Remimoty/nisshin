@@ -12,7 +12,7 @@ export function Ia() {
     actif = montre(j, "ia");
   if (etat == "absente") return null;
   return (
-    <Famille nom="IA du téléphone">
+    <Famille nom="Shin, l'IA de ton téléphone">
       <Bascule
         nom="Ranger mes récits et mes relevés"
         aide="Dans Raconte et dans le Budget. Rien ne quitte ton téléphone, et tu vérifies toujours avant d'enregistrer."

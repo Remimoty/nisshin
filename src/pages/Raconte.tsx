@@ -228,7 +228,7 @@ function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: R
   return (
     <Panneau couleur={COULEUR} marge>
       <h3>{tr("Vérifie, puis enregistre")}</h3>
-      {recit.ia && <small>{tr("Rangé par l'IA de ton téléphone : elle peut se tromper.")}</small>}
+      {recit.ia && <small>{tr("Rangé par Shin. Il peut se tromper.")}</small>}
       {phrases.map(({ texte, theme }, i) => (
         <div key={i} className="told">
           <div>{texte}</div>
