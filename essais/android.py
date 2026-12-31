@@ -871,6 +871,49 @@ def sante():
     print("Écran :", minutes, flush=True)
 
 
+def ask_page(code):
+    """Une ligne de JavaScript dans la page de l'app d'essai : quand l'arbre des lecteurs d'écran ne se rafraîchit plus."""
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "websocket-client"], check=True)
+    import urllib.request, websocket
+    pid = adb("shell", "pidof", APP).decode().split()[0]
+    adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid}")
+    page = next(p for p in json.load(urllib.request.urlopen("http://localhost:9333/json")) if p["type"] == "page")
+    line = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=400, suppress_origin=True)
+    line.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
+                          "params": {"expression": code, "awaitPromise": True, "returnByValue": True}}))
+    while True:
+        said = json.loads(line.recv())
+        if said.get("id") == 1:
+            line.close()
+            assert "exceptionDetails" not in said["result"], said
+            return said["result"]["result"].get("value")
+
+
+# Écrit une phrase dans la page comme le ferait une main, et attend ce qu'en dit le traducteur.
+WRITE = """(async () => {
+  const wait = async (what, seconds) => {
+    for (let i = 0; i < seconds * 5; i++) {
+      const found = what();
+      if (found) return found;
+      await new Promise(r => setTimeout(r, 200));
+    }
+    throw Error("Rien : " + what);
+  };
+  const button = text => [...document.querySelectorAll("button")].find(b => b.textContent == text);
+  const said = () => [...document.querySelectorAll("[role=status]")].map(p => p.textContent).find(t => /redit|pas réussi/.test(t));
+  const before = said();
+  const field = document.querySelector('[aria-label="Une nouvelle affirmation"]');
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "%s");
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  button("Ajouter").click();
+  if (%s) (await wait(() => button("Les écrire en japonais"), 10)).click();
+  const answer = await wait(() => said() != before && said(), 330);
+  window.scrollTo(0, 0);
+  return answer + " | " + [...document.querySelectorAll(".affirmations .calligraphie")].slice(0, 2)
+    .map(c => [...c.querySelectorAll("[aria-label]")].map(x => x.getAttribute("aria-label")).join("/") || c.textContent).join(" ; ");
+})()"""
+
+
 def translation():
     """Le vrai traducteur de Google : ses langues se téléchargent, puis une phrase à soi s'écrit en japonais."""
     adb("shell", "am", "force-stop", APP)
@@ -878,46 +921,20 @@ def translation():
     tap(find("Commencer la journée"))
     tap(find("Planner"))
     tap(find("Mes affirmations"))
-    # La liste repliée sur les siennes, le champ est tout près.
-    # Un appui pendant que la page arrive ne compte pas : on attend, et on insiste.
-    for turn in range(3):
-        time.sleep(4)
-        button = find("Filtrer")
-        print("Filtre :", button.get("bounds"), button.get("clickable"), flush=True)
-        tap(button)
-        shot(f"t0-filtre{turn}")
-        print("Relevé de l'écran :", adb("shell", "uiautomator dump /sdcard/ui.xml 2>&1", check=False).decode()[:200], flush=True)
-        mine = find("À moi", 15, required=False)
-        if mine is not None:
-            break
-        if turn < 2:
-            picture(f"t0-filtre{turn}")
-    tap(mine if mine is not None else find("À moi", 5))
-    tap_field()
-    adb("shell", "input", "text", "Je%svais%sau%sbout")
-    close_keyboard("Mes affirmations")
-    tap(find("Ajouter"))
-    tap(find("Les écrire en japonais"))
-    said = label(find("Le japonais redit", 300))
+    time.sleep(4)
+    said = ask_page(WRITE % ("Je vais au bout", "true"))
     print("Traduit :", said, flush=True)
-    print("À l'écran :", [label(n) for n in screen() if re.search("[぀-ヿ一-鿿]", label(n))], flush=True)
+    time.sleep(3)
     shot("t1-japonais")
+    assert re.search("redit.*[぀-ヿ一-鿿]", said), said
     # Sans réseau, tout doit encore marcher : rien ne sort du téléphone.
     adb("shell", "svc wifi disable; svc data disable")
     time.sleep(5)
-    tap_field()
-    adb("shell", "input", "text", "Je%scrois%sen%smoi")
-    close_keyboard("Mes affirmations")
-    tap(find("Ajouter"))
-    for _ in range(40):
-        again = [label(n) for n in screen() if label(n).startswith("Le japonais redit")]
-        if again and again[0] != said:
-            break
-        time.sleep(2)
-    else:
-        sys.exit("Pas de traduction sans réseau")
-    print("Sans réseau :", again, flush=True)
+    said = ask_page(WRITE % ("Je crois en moi", "false"))
+    print("Sans réseau :", said, flush=True)
+    time.sleep(3)
     shot("t2-sans-reseau")
+    assert re.search("redit.*[぀-ヿ一-鿿]", said), said
 
 
 time.sleep(8)
