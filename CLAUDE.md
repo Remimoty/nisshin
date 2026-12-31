@@ -77,6 +77,9 @@ personne, ici comme dans les messages d'enregistrement.
   doit rien laisser derrière lui. Un adage nouveau demande ses tracés : `essais/outils/pinceau.mjs`, et une vérification au dictionnaire.
 - Retour remonte `chemin` (`navigation.ts`) : `allerVoir` ajoute un pas, `ouvrir` (barre du bas) repart de zéro. Seul l'accueil n'a pas
   de `#back` : c'est de là qu'Android quitte l'app. Une page qui plante est remplacée par `Secours.tsx`, le menu reste.
+- Un `backdrop-filter` en plein écran sous une animation se recalcule à chaque image : c'est lui qui faisait ramer le pinceau. Les traits,
+  eux, s'écrivent sur une toile (`Pinceau.tsx`).
+- Un bouton qui disparaît dès qu'on le touche laisse l'appui tomber sur ce qui est derrière : agir au clic, pas au `pointerdown`.
 - Une couleur posée par `var(--k)` sur un parent qui n'a pas `--k` ne s'hérite pas : l'écrire sur l'élément qui la porte.
 - Les signes du zodiaque sont dessinés (`signes.ts`) : en texte, Samsung en ferait des emojis.
 - Une dépense qui revient (`fixes`) n'est jamais recopiée de mois en mois : `operationsDu` (`budget.ts`) la calcule.
@@ -100,7 +103,8 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 3. **Carte du monde plus fine** (Planner) : toucher un pays zoome dessus, avec ses régions et ses grandes villes. À peaufiner avec elle.
 
-4. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier) et neuf widgets, le choix lui revient.
+4. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
+   gros chantier, à ouvrir seulement quand la version actuelle sera peaufinée, et à titre de personnalisation. Ne pas y toucher d'ici là.
 
 **Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
 40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; thème de l'année ; carte postale ; portrait de

@@ -76,6 +76,17 @@ export function suivreLaTaille() {
   let largeur = 0,
     hauteur = 0;
   const mesurer = () => {
+    // Le clavier vient de s'ouvrir : le champ où l'on écrit remonte au milieu de ce qui reste.
+    const champ = document.activeElement;
+    if (
+      telephone &&
+      innerWidth == largeur &&
+      innerHeight < hauteur &&
+      champ?.matches("textarea,input:not([type=range])")
+    )
+      champ.scrollIntoView({ block: "center" });
+    // La barre du bas remonterait avec le clavier et mangerait la place : elle s'efface tant qu'il est ouvert.
+    document.body.toggleAttribute("data-clavier", !!telephone && innerWidth == largeur && innerHeight < hauteur - 120);
     if (innerWidth == largeur && innerHeight <= hauteur) return;
     largeur = innerWidth;
     hauteur = innerHeight;

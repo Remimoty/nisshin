@@ -1,52 +1,97 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { auCalme } from "../animations/reglage";
 import { lesTraits, preparerLesTraits } from "../outils/phrases";
 
-/** Écrit ces signes trait par trait : un pinceau large suit chaque chemin, et le contour du trait en garde la forme. */
+/** Un trait : son contour, le chemin du pinceau et sa longueur, puis sa place dans le mot et dans le temps. */
+interface Trait {
+  contour: Path2D;
+  chemin: [number, number][];
+  long: number;
+  place: number;
+  debut: number;
+}
+/** Chaque signe tient dans un carré de 1 000, avec un peu d'air autour du mot. */
+const COTE = 1000,
+  AIR = 30,
+  HAUT = COTE + 2 * AIR;
+
+/** Écrit ces signes trait par trait. Rend le dessin, et le moment où le dernier trait commence. */
 export function ecrire(mots: string, pas: number, depart: number): [ReactNode, number] {
   const traits = lesTraits(),
     signes = [...mots];
   if (!signes.every(s => traits?.[s])) return [<i className="sans-pinceau">{mots}</i>, depart + 600];
-  let quand = depart;
-  const dessin = signes.map((signe, place) => (
-    // Les tracés sont posés tête en bas, dans un carré de 1 000.
-    <g key={place} transform={`translate(${place * 1000} 880) scale(1 -1)`}>
-      {traits![signe].map(([contour, chemin], i) => {
-        const nom = `trait-${depart}-${place}-${i}`,
-          longueur = chemin.slice(1).reduce((n, [x, y], k) => n + Math.hypot(x - chemin[k][0], y - chemin[k][1]), 260),
-          debut = quand;
-        quand += pas;
-        return (
-          <g key={i}>
-            <clipPath id={nom}>
-              <path d={contour} />
-            </clipPath>
-            <polyline
-              clipPath={`url(#${nom})`}
-              points={chemin.join(" ")}
-              style={
-                {
-                  "--l": Math.round(longueur),
-                  animationDelay: debut + "ms",
-                  animationDuration: pas * 2.4 + "ms",
-                } as CSSProperties
-              }
-            />
-          </g>
-        );
-      })}
-    </g>
-  ));
-  return [
-    <svg
+  const combien = signes.reduce((n, s) => n + traits![s].length, 0);
+  return [<Toile key={mots} mots={mots} pas={pas} depart={depart} />, depart + combien * pas];
+}
+
+/**
+ * Le pinceau, sur une toile. Seuls les traits en cours se redessinent, les autres sont déjà posés : en SVG, le téléphone
+ * recalculait tout l'adage à chaque image, et l'écriture ramait.
+ */
+function Toile({ mots, pas, depart }: { mots: string; pas: number; depart: number }) {
+  const toile = useRef<HTMLCanvasElement>(null),
+    signes = [...mots],
+    largeur = signes.length * COTE + 2 * AIR;
+  useLayoutEffect(() => {
+    const c = toile.current!,
+      echelle = (c.clientWidth * Math.min(3, devicePixelRatio || 1)) / largeur,
+      x = c.getContext("2d")!,
+      pose = document.createElement("canvas"),
+      y = pose.getContext("2d")!,
+      dure = pas * 2.4;
+    c.width = pose.width = Math.round(largeur * echelle);
+    c.height = pose.height = Math.round(HAUT * echelle);
+    const encre = getComputedStyle(c).color;
+    let n = 0;
+    const attendus: Trait[] = [...mots].flatMap((signe, place) =>
+      lesTraits()![signe].map(([contour, chemin]) => ({
+        ...{ contour: new Path2D(contour), chemin, place, debut: depart + pas * n++ },
+        long: chemin.slice(1).reduce((l, [a, b], k) => l + Math.hypot(a - chemin[k][0], b - chemin[k][1]), 260),
+      })),
+    );
+    /** Un pinceau large suit le chemin, et le contour du trait en garde la forme. */
+    const tracer = (ou: CanvasRenderingContext2D, { contour, chemin, long, place }: Trait, part: number) => {
+      ou.save();
+      // Les tracés sont posés tête en bas.
+      ou.setTransform(echelle, 0, 0, -echelle, (AIR + place * COTE) * echelle, (AIR + 880) * echelle);
+      ou.clip(contour);
+      ou.strokeStyle = encre;
+      ou.lineWidth = 190;
+      ou.lineCap = ou.lineJoin = "round";
+      ou.setLineDash([long * part, long * 2]);
+      ou.beginPath();
+      chemin.forEach(([a, b], i) => (i ? ou.lineTo(a, b) : ou.moveTo(a, b)));
+      ou.stroke();
+      ou.restore();
+    };
+    if (auCalme()) return attendus.forEach(t => tracer(x, t, 1));
+    const debut = performance.now();
+    let image = requestAnimationFrame(function avancer(maintenant) {
+      const t = maintenant - debut;
+      while (attendus[0] && t >= attendus[0].debut + dure) tracer(y, attendus.shift()!, 1);
+      x.clearRect(0, 0, c.width, c.height);
+      x.drawImage(pose, 0, 0);
+      for (const trait of attendus) {
+        if (t <= trait.debut) break;
+        tracer(x, trait, (t - trait.debut) / dure);
+      }
+      if (attendus.length) image = requestAnimationFrame(avancer);
+    });
+    return () => cancelAnimationFrame(image);
+  }, [mots, pas, depart, largeur]);
+  return (
+    <canvas
+      ref={toile}
       className="pinceau"
-      viewBox={`-30 -30 ${signes.length * 1000 + 60} 1060`}
-      style={{ width: `min(${signes.length * 15.5}vw, ${signes.length * 64}px, 100%)` }}
+      style={
+        {
+          aspectRatio: `${largeur} / ${HAUT}`,
+          width: `min(${signes.length * 15.5}vw, ${signes.length * 64}px, 100%)`,
+        } as CSSProperties
+      }
       aria-hidden="true"
-    >
-      {dessin}
-    </svg>,
-    quand,
-  ];
+    />
+  );
 }
 
 /** Un mot japonais qui s'écrit au pinceau en arrivant. */

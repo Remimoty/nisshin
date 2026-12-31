@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { Bouton, Choix } from "../../composants/Base";
 import { ChoixDePicto, Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
@@ -33,7 +33,7 @@ export function Enveloppes({ depart, fermer }: { depart: Enveloppe[]; fermer?: (
       .map(e => ({ ...e, nom: e.nom.trim() }))
       .filter((e, i, toutes) => e.nom && toutes.findIndex(x => x.nom == e.nom) == i);
   return (
-    <div className="reglage-des-enveloppes">
+    <div className="reglage-des-enveloppes avec-son-bouton">
       {liste.map((e, i) => (
         <div key={i}>
           <Bouton
@@ -108,6 +108,17 @@ export function UneOperation({ depart, noms, fermer }: { depart: Operation; noms
   const [o, setO] = useState(depart),
     [chaqueMois, setChaqueMois] = useState(!!depart.fixe),
     connue = !!depart.n;
+  const noter = () => {
+    if (!o.n) return;
+    garderLOperation({ ...o, x: o.x.trim() || o.c || tr(o.g ? "Rentrée" : "Dépense") }, chaqueMois);
+    fermer();
+  };
+  /** La touche OK du clavier note la dépense, dès qu'elle a un montant. */
+  const auClavier = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key != "Enter") return;
+    if (o.n) noter();
+    else e.currentTarget.blur();
+  };
   return (
     <>
       <Choix
@@ -129,6 +140,7 @@ export function UneOperation({ depart, noms, fermer }: { depart: Operation; noms
             valeur={o.n || ""}
             saisir={x => setO({ ...o, n: Math.abs(lireMontant(x) ?? 0) })}
             placeholder="12"
+            onKeyDown={auClavier}
           />
         </label>
         <label>
@@ -143,7 +155,12 @@ export function UneOperation({ depart, noms, fermer }: { depart: Operation; noms
       </div>
       <label className="question">
         <span className="lab">{tr("Quoi (facultatif)")}</span>
-        <Saisie valeur={o.x} saisir={x => setO({ ...o, x })} placeholder={tr(o.g ? "Salaire" : "Café")} />
+        <Saisie
+          valeur={o.x}
+          saisir={x => setO({ ...o, x })}
+          placeholder={tr(o.g ? "Salaire" : "Café")}
+          onKeyDown={auClavier}
+        />
       </label>
       {!o.g && <Choix options={noms.map(n => [n, n] as const)} valeur={o.c} choisir={c => setO({ ...o, c })} />}
       <Bouton classe="bascule" role="switch" aria-checked={chaqueMois} onClick={() => setChaqueMois(!chaqueMois)}>
@@ -154,13 +171,7 @@ export function UneOperation({ depart, noms, fermer }: { depart: Operation; noms
         <i />
       </Bouton>
       <div className="chips fin">
-        <Bouton
-          disabled={!o.n}
-          onClick={() => {
-            garderLOperation({ ...o, x: o.x.trim() || o.c || tr(o.g ? "Rentrée" : "Dépense") }, chaqueMois);
-            fermer();
-          }}
-        >
+        <Bouton disabled={!o.n} onClick={noter}>
           {tr("Noter")}
         </Bouton>
         {connue && (

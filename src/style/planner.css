@@ -9,11 +9,27 @@
   place-items: center;
   padding: calc(24px + var(--haut)) 28px calc(24px + var(--bas));
   border: 0;
-  background: color-mix(in srgb, var(--bg) 58%, transparent);
-  backdrop-filter: blur(18px);
+  background: color-mix(in srgb, var(--bg) 30%, transparent);
   text-align: center;
   transition: opacity 0.4s;
   animation: apparaitre 0.45s both;
+}
+/* La page s'efface derrière la phrase, et il ne reste que le décor, déjà flou. La flouter à chaque image coûtait à elle seule un
+   tiers du dessin, et le pinceau ramait. */
+#racine {
+  transition:
+    visibility 0s,
+    opacity 0.4s;
+}
+body:has(.phrase:not(.part)) #racine {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+body:has(.phrase):after {
+  display: none;
 }
 .phrase.part {
   opacity: 0;
@@ -48,22 +64,7 @@
 }
 .pinceau {
   display: block;
-  height: auto;
-}
-/* Un trait large, caché derrière son propre contour, qui se déroule. Sans animation, il est déjà là. */
-.pinceau polyline {
-  fill: none;
-  stroke: var(--sun);
-  stroke-width: 190;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: var(--l) 9999;
-  animation: peindre linear both;
-}
-@keyframes peindre {
-  from {
-    stroke-dashoffset: var(--l);
-  }
+  color: var(--sun);
 }
 .phrase-relue {
   margin-bottom: 6px;

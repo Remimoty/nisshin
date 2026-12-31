@@ -311,6 +311,13 @@ body:has(.fond-de-fiche):after {
   background: color-mix(in srgb, var(--c) 9%, var(--bg));
   border-radius: 0 0 22px 22px;
 }
+/* Hors d'une fenêtre, rien ne défile derrière : pas de fond ni d'accroche. */
+.panel .fin {
+  position: static;
+  margin: 14px 0 0;
+  padding: 0;
+  background: none;
+}
 .zoomer .btn:disabled {
   opacity: 0.35;
 }
