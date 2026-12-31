@@ -1,13 +1,13 @@
 /* La base du navigateur : bien plus de place que la mémoire où vit le journal. Elle garde les photos et les archives. */
 
-const demander = <T>(mode: IDBTransactionMode, question: (rayon: IDBObjectStore) => IDBRequest<T>) =>
+const demander = <T>(mode: IDBTransactionMode, question: (rayon: IDBObjectStore) => IDBRequest<T>, sur = false) =>
   new Promise<T>((bien, mal) => {
     const ouverture = indexedDB.open("nisshin2", 1);
     ouverture.onupgradeneeded = () => ouverture.result.createObjectStore("rayon");
     ouverture.onerror = () => mal(ouverture.error);
     ouverture.onsuccess = () => {
       const base = ouverture.result,
-        echange = base.transaction("rayon", mode),
+        echange = base.transaction("rayon", mode, sur ? { durability: "strict" } : undefined),
         demande = question(echange.objectStore("rayon"));
       // Attendre la fin de l'échange : avant, l'écriture peut encore échouer faute de place.
       echange.oncomplete = () => {
@@ -23,8 +23,9 @@ const demander = <T>(mode: IDBTransactionMode, question: (rayon: IDBObjectStore)
 
 export const lireDeLaBase = <T>(cle: string) =>
   demander<T | undefined>("readonly", rayon => rayon.get(cle) as IDBRequest<T | undefined>);
-export const mettreDansLaBase = (cle: string, valeur: unknown) =>
-  demander("readwrite", rayon => rayon.put(valeur, cle));
+/** sur : attendre que ce soit vraiment sur le disque. */
+export const mettreDansLaBase = (cle: string, valeur: unknown, sur = false) =>
+  demander("readwrite", rayon => rayon.put(valeur, cle), sur);
 export const viderLaBase = () => demander("readwrite", rayon => rayon.clear());
 export const oterDeLaBase = (cle: string) => demander("readwrite", rayon => rayon.delete(cle));
 

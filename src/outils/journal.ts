@@ -1,4 +1,5 @@
 import { produce } from "immer";
+import { rattraper, tendreLeFilet } from "./filet";
 import { creerMagasin } from "./magasin";
 import { lireLAncienJournal, retenir, seRappeler } from "./memoire";
 
@@ -344,11 +345,26 @@ function enTexte(x: object, profondeur = 0): string {
   return texte;
 }
 
+/** Combien de fois le journal a été enregistré : voir filet.ts. */
+const numero = () => Number(seRappeler("numero")) || 0;
+/** Au démarrage : si l'app a été tuée avant d'écrire sur le disque, reprend ce que le filet a retenu. */
+export async function rattraperLeJournal() {
+  if (FICTIF) return;
+  const sauve = lire(await rattraper(numero()));
+  if (sauve) remplacer(sauve);
+}
+
 /** Remplace tout le journal, par exemple par une sauvegarde. */
 export function remplacer(nouveau: Journal) {
   magasin.ecrire(nouveau);
   try {
-    retenir(CLE, enTexte(nouveau));
+    const texte = enTexte(nouveau);
+    retenir(CLE, texte);
+    if (!FICTIF) {
+      const n = numero() + 1;
+      retenir("numero", n);
+      tendreLeFilet(texte, n);
+    }
   } catch {
     memoirePleine();
     return;
