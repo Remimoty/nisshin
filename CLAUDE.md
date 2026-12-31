@@ -32,6 +32,8 @@ personne, ici comme dans les messages d'enregistrement.
 - Clé `nisshin2.journal`, identifiant `fr.nisshin.app2`, adresse de la page dans `MainActivity.java`, intitulés français des
   questions, noms des dessins de `pictos.ts`, nom de `.github/workflows/v2.yml` (il donne le numéro de version).
 - Un champ nouveau du journal entre aussi dans `src/outils/nettoyage.ts`, sinon une copie restaurée le perd.
+- Le journal s'écrit deux fois : dans la mémoire de la page, et dans la base par `filet.ts`. Android écrit la première sur le disque quand il
+  veut, parfois une minute après : tuée d'un coup, l'app perdait la dernière saisie.
 - Ce qui pèse (photos, archives) va dans `src/outils/base.ts`, pas dans le journal : sa mémoire est petite.
 - L'APK a sa propre règle de sécurité (`CSP` de `MainActivity.java`), plus stricte que celle d'`index.html` : la carte et le pinceau y ont été
   bloqués une version entière. `essais/navigateur.cjs` applique maintenant les deux ; ne pas l'enlever.

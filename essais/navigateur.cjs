@@ -1621,6 +1621,23 @@ const PHRASE_DITE = () => {
     await page.locator(".tile").first().waitFor();
     await geste();
     await accueil.waitFor();
+    // L'app tuée d'un coup : la mémoire de la page a perdu la dernière saisie, le filet la rend au démarrage.
+    const memoire = () => page.evaluate(() => ({ ...localStorage })),
+      avant = await memoire();
+    await accueil.click();
+    await page.locator(".tile").nth(2).click();
+    await page.locator('.chip:text-is("Joie")').first().click();
+    const apres = (await garde(page)).d;
+    assert.match(JSON.stringify(apres), /Joie/);
+    await page.waitForTimeout(1_200);
+    await page.evaluate(m => {
+      localStorage.clear();
+      Object.assign(localStorage, m);
+    }, avant);
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.waitForFunction(() => /Joie/.test(localStorage["nisshin2.journal"]));
+    assert.deepEqual((await garde(page)).d, apres);
     // La page qui plante.
     await accueil.click();
     await page.click('[aria-label="Bibliothèque"]');

@@ -10,7 +10,7 @@ import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
 import { aujourdhui } from "./outils/dates";
-import { quandMemoirePleine } from "./outils/journal";
+import { quandMemoirePleine, rattraperLeJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
 import { rafraichirMeteo } from "./outils/meteo";
 import { ouvrirDepuisLeWidget } from "./outils/navigation";
@@ -76,7 +76,8 @@ createRoot(document.getElementById("racine")!).render(
 );
 // Les photos et les archives partent avec la copie : on les relit d'abord, sans jamais l'attendre plus de cinq secondes.
 void Promise.race([
-  Promise.all([chargerLesPhotos(), archiverLaSemaine()]),
+  // Le filet d'abord : l'archive et la copie doivent partir du journal le plus récent.
+  rattraperLeJournal().then(() => Promise.all([chargerLesPhotos(), archiverLaSemaine()])),
   new Promise(fin => setTimeout(fin, 5_000)),
 ]).then(reprendreLaCopie);
 lireLaSante();
