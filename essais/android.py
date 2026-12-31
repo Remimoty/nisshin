@@ -560,6 +560,11 @@ def protection():
             if result is not None:
                 break
         else:
+            shot("echec")
+            picture("echec")
+            print("Visible :", [(label(n), n.get("bounds"), n.get("enabled")) for n in screen() if label(n) or "Edit" in n.get("class")])
+            print("Dans la page :", ask_page("""JSON.stringify([...document.querySelectorAll("input, [role=status], .message, small")]
+                .map(e => [e.tagName, e.type, (e.value ?? "").length, e.textContent.slice(0, 90)]))"""))
             sys.exit(f"Pas de réponse au mot de passe : {answer}")
     tap(result)
     leave_welcome()
