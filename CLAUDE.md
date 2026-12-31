@@ -11,7 +11,8 @@ personne, ici comme dans les messages d'enregistrement.
   image, et attendre l'accord.
 - Pendant le travail, une phrase quand une étape importante est franchie, pas plus. À la fin : les deux liens, ce qui change, quoi vérifier.
 - « Ne code rien pour l'instant » se respecte à la lettre : répondre, proposer, attendre.
-- Regrouper toutes les demandes d'un message dans une seule publication : chacune prend environ une demi-heure d'essais.
+- Regrouper toutes les demandes d'un message dans une seule publication. `publier.sh` choisit seul : une dizaine de minutes si seuls des écrans ont
+  changé (`[rapide]`), un quart d'heure ou plus si Android ou les données sont touchés. Un fichier qui garde ou envoie des données s'ajoute à `sensible`.
 - Un essai complet se demande avant de le lancer. Il vaut la peine quand on touche à la copie, au chiffrement, au verrou ou
   au Java ; une fois par mois au plus si le dépôt est privé.
 - Une idée paraît mauvaise ou de trop : le dire en deux phrases et attendre qu'elle tranche, sans coder cette partie. Le but

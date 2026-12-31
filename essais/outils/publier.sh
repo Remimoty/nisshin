@@ -1,7 +1,7 @@
 #!/bin/bash
 # Publie : enregistre, pousse sur la branche de travail, fusionne dans main, puis attend la fin des essais de GitHub.
 # Usage : essais/outils/publier.sh "Ce qui change" [complet]
-# À lancer en tâche de fond : de 15 minutes à plus d'une heure avec « complet ».
+# À lancer en tâche de fond : 10 minutes si seuls des écrans ont changé, 15 sinon, plus d'une heure avec « complet ».
 cd "$(dirname "$0")/../.." || exit 1
 message=$1; branche=$(git branch --show-current); depot=repos/remimoty/nisshin
 [ -n "$message" ] && [ "$branche" != main ] || { echo "Il faut un message, et une branche autre que main"; exit 1; }
@@ -12,8 +12,18 @@ git diff --cached --quiet || git commit -qm "$message [skip ci]${signature:+
 
 $signature}" || exit 1
 git push -q -u origin "$branche" || exit 1
-git fetch -q origin main && git checkout -q main && git merge -q --ff-only origin/main \
-  && git merge -q --no-ff "$branche" -m "$message${2:+ [essai complet]}${signature:+
+git fetch -q origin main
+# Ce qui parle à Android, ou garde les données, passe toujours par tous les essais du téléphone.
+sensible='^(android/|\.github/|essais/|index\.html|public/|package|vite\.config|src/main\.tsx|src/composants/(GarderMaVoix|LecteurDeVoix)|src/widget/|src/sons/|src/film/|src/outils/(telephone|sante|agenda|rappels|messages|copie|filet|base|journal|memoire|nettoyage|archives|photos|souvenirs|enregistreur|voix|fichiers|remise|ia)\.ts)'
+# Et une fois sur six, même les autres : ce qu'un navigateur ne montre pas ne doit pas s'accumuler.
+suite=$(git log --first-parent -5 --format=%s origin/main | grep -c '\[rapide\]')
+rapide=
+if [ -z "$2" ] && [ "$suite" -lt 5 ] && ! git diff --name-only origin/main "$branche" | grep -v '^essais/navigateur\.cjs$' | grep -qE "$sensible"; then
+  rapide=" [rapide]"
+fi
+echo "Chemin : ${rapide:-tous les essais}"
+git checkout -q main && git merge -q --ff-only origin/main \
+  && git merge -q --no-ff "$branche" -m "$message$rapide${2:+ [essai complet]}${signature:+
 
 $signature}" && git push -q origin main || { git checkout -q "$branche"; exit 1; }
 git checkout -q "$branche"
