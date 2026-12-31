@@ -1993,8 +1993,7 @@ const PHRASE_DITE = () => {
     // Le clavier s'ouvre : la barre du bas lui laisse la place, et le champ reste visible.
     const { width: large, height: haut } = page.viewportSize();
     await page.setViewportSize({ width: large, height: haut - 300 });
-    await page.waitForTimeout(200);
-    assert.equal(await page.locator("nav").isVisible(), false);
+    await page.locator("nav").waitFor({ state: "hidden" });
     const { x, y, width, height } = await ok.boundingBox();
     await page.evaluate(
       ([x, y, l, h]) => {
@@ -2010,8 +2009,7 @@ const PHRASE_DITE = () => {
     await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => window.pris), undefined);
     await page.setViewportSize({ width: large, height: haut });
-    await page.waitForTimeout(200);
-    assert.equal(await page.locator("nav").isVisible(), true);
+    await page.locator("nav").waitFor();
     // Une dépense : montant, OK du clavier, c'est noté.
     await page.click("#back");
     await page.click('.tile:has-text("Budget")');
