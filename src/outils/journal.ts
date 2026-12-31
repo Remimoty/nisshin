@@ -178,6 +178,8 @@ export interface MonWidget {
   /** Fond « perso » : teinte de 0 à 360, puis clarté de 0 à 100, « 210,30 ». */
   teinte?: string;
   phrase?: string;
+  /** Le micro, en bas à droite, qui ouvre « Raconte » : « non » l'enlève. */
+  micro?: string;
 }
 /** Tout l'onglet Planner : voir outils/planner.ts. */
 export interface Planner {

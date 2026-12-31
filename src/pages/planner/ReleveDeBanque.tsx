@@ -53,7 +53,9 @@ function correspond(o: Depense, cherche: string) {
     : simple(o.x + " " + o.c).includes(mots);
 }
 
-type Filtre = "propose" | "ranger" | "tout" | "rentrees" | "categorie";
+const lesCategories = (g: Groupe) => [...new Set(g.ops.map(o => o.c).filter(Boolean))].map(c => tr(c)).join(", ");
+
+type Filtre = "propose" | "ranger" | "rangees" | "tout" | "rentrees" | "categorie";
 const estARanger = (o: Depense) => !o.g && !o.c;
 
 /** Un relevé, avant d'entrer dans le budget : ce qui a été lu, le rangement, la vérification. Retour remonte d'une étape. */
@@ -79,6 +81,9 @@ export function ReleveDeBanque({
     aRanger = lignes.filter(estARanger),
     /** Ce que l'IA du téléphone a proposé, et si elle cherche encore. À relire : rien n'est sûr. */
     [proposees, setProposees] = useState<Set<string>>(new Set()),
+    /** Celles qu'elle avait proposées au départ, et ce que la personne a rangé elle-même : elles restent dans leur colonne, cochées. */
+    [parIa, setParIa] = useState<Set<string>>(new Set()),
+    [aLaMain, setALaMain] = useState<Set<string>>(new Set()),
     [cherche, setCherche] = useState(() => servir() && releve.lignes.some(estARanger)),
     aRelire = lignes.filter(o => proposees.has(o.id)),
     jours = lignes.map(o => o.j).sort(),
@@ -99,7 +104,9 @@ export function ReleveDeBanque({
       const pour = new Map(groupes.flatMap(g => g.ops.map(o => [o.id, trouvees.get(g.nom) ?? ""])));
       // Ce que la personne a rangé en attendant l'emporte.
       setLignes(l => l.map(o => (estARanger(o) && pour.get(o.id) ? { ...o, c: pour.get(o.id)! } : o)));
-      setProposees(new Set([...pour].filter(([, c]) => c).map(([id]) => id)));
+      const vues = new Set([...pour].filter(([, c]) => c).map(([id]) => id));
+      setProposees(vues);
+      setParIa(vues);
       setCherche(false);
     });
     return () => void (parti = true);
@@ -107,18 +114,22 @@ export function ReleveDeBanque({
     // eslint-disable-next-line
   }, []);
 
-  const ranger = (ids: Set<string>, c: string) => {
-    setLignes(lignes.map(o => (ids.has(o.id) && (!o.g || c == NEUTRE || !c) ? { ...o, c } : o)));
-    const appris = lignes.filter(o => ids.has(o.id) && (!o.g || c == NEUTRE)).map(o => commercant(o.x));
-    setRegles({ ...regles, ...Object.fromEntries(appris.filter(Boolean).map(qui => [qui, c])) });
+  /** Range ces opérations. Sans catégorie donnée, chacune garde la sienne : la proposition est bonne. */
+  const ranger = (ids: Set<string>, voulue?: string) => {
+    const vises = lignes.filter(o => ids.has(o.id) && (!o.g || (voulue ?? o.c) == NEUTRE)),
+      siens = new Set(vises.map(o => o.id));
+    setLignes(lignes.map(o => (siens.has(o.id) ? { ...o, c: voulue ?? o.c } : o)));
+    const appris = vises.map(o => [commercant(o.x), voulue ?? o.c]).filter(([qui]) => qui);
+    setRegles({ ...regles, ...Object.fromEntries(appris) });
     setProposees(new Set([...proposees].filter(id => !ids.has(id))));
-    if (c != NEUTRE && !categories.some(x => x.nom == c)) setMiennes([...miennes, c]);
+    setALaMain(new Set([...aLaMain, ...siens]));
+    if (voulue && voulue != NEUTRE && !categories.some(x => x.nom == voulue)) setMiennes([...miennes, voulue]);
   };
 
   if (etape == "ranger")
     return (
       <Ranger
-        {...{ lignes, filtre, categorie, categories, ranger, proposees }}
+        {...{ lignes, filtre, categorie, categories, ranger, proposees, parIa, aLaMain }}
         filtrer={f => {
           setFiltre(f);
           setCategorie("");
@@ -162,7 +173,7 @@ export function ReleveDeBanque({
           <small>{tr("Touche une ligne pour la corriger. Rien n'entre dans ton budget avant « Valider ».")}</small>
           {parts.map(({ c, ops }) => ligne(c, icoDe(c), ops, enEuros(somme(ops)), () => ouvrirLa("categorie", c)))}
           {ligne(tr("Sans catégorie"), "argent", aRanger, enEuros(somme(aRanger)), () => ouvrirLa("ranger"))}
-          {ligne(tr("Rentrées"), "monte", rentrees, "+ " + enEuros(somme(rentrees)), () => ouvrirLa("rentrees"))}
+          {ligne(tr("Argent reçu"), "monte", rentrees, "+ " + enEuros(somme(rentrees)), () => ouvrirLa("rentrees"))}
           {ligne(tr(NEUTRE), "echange", neutres, tr("non compté"), () => ouvrirLa("categorie", NEUTRE))}
         </div>
         <Bouton
@@ -251,6 +262,8 @@ function Ranger({
   categorie,
   categories,
   proposees,
+  parIa,
+  aLaMain,
   filtrer,
   ranger,
   ignorer,
@@ -262,8 +275,10 @@ function Ranger({
   categorie: string;
   categories: { nom: string; ico: string }[];
   proposees: Set<string>;
+  parIa: Set<string>;
+  aLaMain: Set<string>;
   filtrer: (f: Filtre) => void;
-  ranger: (ids: Set<string>, c: string) => void;
+  ranger: (ids: Set<string>, c?: string) => void;
   ignorer: (ids: Set<string>) => void;
   retour: () => void;
   suite: () => void;
@@ -274,6 +289,8 @@ function Ranger({
     /** Le commerçant dont on voit chaque opération. */
     [deplie, setDeplie] = useState(""),
     [choisir, setChoisir] = useState(false),
+    /** Une ligne déjà rangée, dont on reprend la catégorie. */
+    [reprise, setReprise] = useState<Depense[] | null>(null),
     aRanger = lignes.filter(estARanger).length,
     visibles = useMemo(
       () =>
@@ -283,6 +300,7 @@ function Ranger({
               ({
                 propose: proposees.has(o.id),
                 ranger: estARanger(o),
+                rangees: false,
                 tout: true,
                 rentrees: !!o.g,
                 categorie: o.c == categorie,
@@ -290,6 +308,24 @@ function Ranger({
           )
           .filter(o => !cherche.trim() || correspond(o, cherche)),
       [lignes, filtre, categorie, cherche, proposees],
+    ),
+    /** Ce qui a été traité ne disparaît pas : il descend en bas de sa colonne, coché, et se corrige d'un toucher. */
+    traitees = useMemo(
+      () =>
+        enGroupes(
+          lignes
+            .filter(o =>
+              filtre == "rangees"
+                ? !!o.c && !proposees.has(o.id)
+                : filtre == "propose"
+                  ? aLaMain.has(o.id) && parIa.has(o.id)
+                  : filtre == "ranger" && aLaMain.has(o.id) && !parIa.has(o.id),
+            )
+            .filter(o => !cherche.trim() || correspond(o, cherche)),
+          vue.tri,
+          vue.inverse,
+        ),
+      [lignes, filtre, cherche, vue, proposees, parIa, aLaMain],
     ),
     groupes = useMemo(() => enGroupes(visibles, vue.tri, vue.inverse), [visibles, vue]),
     // Ce qu'un filtre cache n'est plus coché : on ne range jamais ce qu'on ne voit pas.
@@ -317,10 +353,11 @@ function Ranger({
         />
         <Choix
           options={[
-            ...(proposees.size ? [["propose", tr("Proposées") + " · " + proposees.size] as const] : []),
+            ...(parIa.size ? [["propose", tr("Proposées") + " · " + proposees.size] as const] : []),
             ["ranger", tr("À ranger") + " · " + aRanger],
+            ["rangees", tr("Rangées") + " · " + lignes.filter(o => o.c && !proposees.has(o.id)).length],
             ["tout", tr("Tout")],
-            ["rentrees", tr("Rentrées")],
+            ["rentrees", tr("Argent reçu")],
             ...(categorie ? [["categorie", tr(categorie)] as const] : []),
           ]}
           valeur={filtre}
@@ -348,7 +385,7 @@ function Ranger({
         <div className="g panel a-cocher">
           {groupes.map(g => {
             const combien = g.ops.filter(o => coches.has(o.id)).length,
-              cats = [...new Set(g.ops.map(o => o.c).filter(Boolean))].map(c => tr(c)).join(", "),
+              cats = lesCategories(g),
               seule = g.ops.length == 1;
             return (
               <div key={g.cle} className={combien ? "on" : ""}>
@@ -407,9 +444,32 @@ function Ranger({
               </div>
             );
           })}
-          {!groupes.length && (
-            <p>{tr(filtre == "ranger" && !cherche.trim() ? "Tout est rangé." : "Rien avec ces filtres.")}</p>
+          {!groupes.length && filtre != "rangees" && (
+            <p>
+              {tr(
+                (filtre == "ranger" || filtre == "propose") && !cherche.trim()
+                  ? "Tout est rangé."
+                  : "Rien avec ces filtres.",
+              )}
+            </p>
           )}
+          {filtre == "rangees" && !traitees.length && <p>{tr("Rien avec ces filtres.")}</p>}
+          {traitees.map(g => (
+            <button
+              key={"fait" + g.cle}
+              type="button"
+              className="traitee"
+              aria-label={`${g.nom}, ${lesCategories(g)}. ${tr("Changer la catégorie")}`}
+              onClick={() => setReprise(g.ops)}
+            >
+              <i>✓</i>
+              <span>
+                {g.nom}
+                <small>{lesCategories(g) + (g.ops.some(o => aLaMain.has(o.id)) ? " · " + tr("à la main") : "")}</small>
+              </span>
+              <span className="montant">{enEuros(g.total)}</span>
+            </button>
+          ))}
         </div>
       </div>
       <div className="actions-du-releve g">
@@ -422,11 +482,12 @@ function Ranger({
             <div>
               <Bouton
                 onClick={() => {
-                  ignorer(ids());
+                  if (filtre == "propose") ranger(ids());
+                  else ignorer(ids());
                   setCoches(new Set());
                 }}
               >
-                {tr("Ignorer")}
+                {tr(filtre == "propose" ? "C'est bon" : "Ignorer")}
               </Bouton>
               <Bouton classe="btn plein" onClick={() => setChoisir(true)}>
                 {tr("Catégorie")}
@@ -441,15 +502,20 @@ function Ranger({
           </Bouton>
         )}
       </div>
-      {choisir && (
+      {(choisir || reprise) && (
         <ChoisirLaCategorie
-          choisies={choisies}
+          choisies={reprise ?? choisies}
           categories={categories}
-          fermer={() => setChoisir(false)}
-          garder={c => {
-            ranger(ids(), c);
-            setCoches(new Set());
+          fermer={() => {
             setChoisir(false);
+            setReprise(null);
+          }}
+          garder={c => {
+            ranger(new Set((reprise ?? choisies).map(o => o.id)), c);
+            // Reprendre une ligne ne décoche pas les autres.
+            if (!reprise) setCoches(new Set());
+            setChoisir(false);
+            setReprise(null);
           }}
         />
       )}

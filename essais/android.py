@@ -731,6 +731,14 @@ def widget():
     before = label(on_home())
     print("Widget :", before, flush=True)
     shot("w2-accueil")
+    # Le micro, en bas à droite, mène droit à « Raconte ».
+    mic = [n for n in screen() if label(n) in ("Tell my day", "Raconter ma journée")]
+    assert mic, "Pas de micro sur le widget"
+    tap(mic[0])
+    find("Raconte-moi ta journée", 60)
+    print("Le micro ouvre Raconte", flush=True)
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(3)
     # App fermée : le toucher l'ouvre quand même.
     adb("shell", "am", "kill", APP)
     time.sleep(3)

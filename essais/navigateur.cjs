@@ -1504,6 +1504,9 @@ const PHRASE_DITE = () => {
     await partie("Mes affirmations");
     await page.fill('[aria-label="Une nouvelle affirmation"]', "J'apprends à finir");
     await page.click('text="Ajouter"');
+    // La sienne en tête, toutes les autres dessous.
+    await page.locator(".affirmations > div").first().getByText("J'apprends à finir").waitFor();
+    assert((await page.locator(".affirmations > div").count()) > 20);
     await page.click('[aria-label="Filtrer"]');
     await page.click('.chip:text-is("Calme")');
     assert.equal(await page.locator(".lignes > div").count(), 6);
@@ -1671,7 +1674,7 @@ const PHRASE_DITE = () => {
     assert.deepEqual(await verifie(), [
       "Courses 1 opération 122,10 €",
       "Sorties 1 opération 31 €",
-      "Rentrées 1 opération + 1 500 €",
+      "Argent reçu 1 opération + 1 500 €",
     ]);
     await page.click('text="Valider"');
     // Le relevé précise la louche et ce que j'avais annoncé : rien ne compte deux fois, et le mois d'après repart comme avant.
@@ -1765,6 +1768,22 @@ const PHRASE_DITE = () => {
     await page.click('.actions-du-releve >> text="Catégorie"');
     await fiche.locator('.categories button:has-text("Achats perso")').click();
     await fiche.locator('text="Ranger ici"').click();
+    // Rangées, elles restent en bas de la colonne, cochées ; une erreur se reprend d'un toucher.
+    const traitee = nom => page.locator(`.a-cocher > .traitee:has-text("${nom}")`);
+    assert.match(
+      (await traitee("Bidule").innerText()).replace(/\s+/g, " "),
+      /✓ Bidule Machin Achats perso · à la main 30,50 €/,
+    );
+    await traitee("Trucmuche").click();
+    await fiche.locator('.categories button:has-text("Cadeaux")').click();
+    await fiche.locator('text="Ranger ici"').click();
+    assert.match(await traitee("Trucmuche").innerText(), /Cadeaux/);
+    await page.click('.chip:has-text("Rangées")');
+    assert.equal(await page.locator(".a-cocher > .traitee").count(), 3);
+    await traitee("Trucmuche").click();
+    await fiche.locator('.categories button:has-text("Achats perso")').click();
+    await fiche.locator('text="Ranger ici"').click();
+    await page.click('.chip:has-text("À ranger")');
     await cocher("Perdu").click();
     await page.click('.actions-du-releve >> text="Ignorer"');
     // Un virement entre ses comptes, dans les deux sens.
@@ -2108,6 +2127,11 @@ const PHRASE_DITE = () => {
     await page.locator(".apercu-du-widget canvas").waitFor();
     await page.click('.chip:text-is("Rond")');
     assert.deepEqual((await garde(page)).wid[0].dans, ["heure"]);
+    // Le micro est là d'office, et se coupe.
+    await page.waitForFunction(() => window.miens[0].micro === true);
+    await page.click('[role="switch"]:has-text("Le micro")');
+    await page.waitForFunction(() => window.miens[0].micro === false);
+    assert.equal((await garde(page)).wid[0].micro, "non");
     await page.click('text="Poser sur mon écran"');
     assert.deepEqual(await page.evaluate(() => window.pose), ["w", "rond"]);
     // Un écran d'accueil qui dit non tout en ouvrant sa fenêtre : rien à reprocher. Sans fenêtre, on explique.
@@ -3093,6 +3117,17 @@ const PHRASE_DITE = () => {
     assert.match(await lu(), /seules 1 Proposées par l'IA du téléphone 2 À ranger 1, chez 1/);
     await page.click('.wide:text-is("Relire et ranger")');
     assert.match(await page.locator(".a-cocher").innerText(), /Bidule[^]*Restaurant[^]*Trucmuche[^]*Loisirs/);
+    // Une proposition juste se confirme d'un toucher, l'autre se corrige : les deux restent sous les yeux.
+    await page.locator('.a-cocher > div:has-text("Bidule") [role="checkbox"]').click();
+    await page.click(`.actions-du-releve >> text="C'est bon"`);
+    await page.locator('.a-cocher > div:has-text("Trucmuche") [role="checkbox"]').click();
+    await page.click('.actions-du-releve >> text="Catégorie"');
+    await page.click('.categories button:has-text("Cadeaux")');
+    await page.click('text="Ranger ici"');
+    assert.deepEqual(
+      (await page.locator(".a-cocher > .traitee small").allInnerTexts()).map(t => t.trim()),
+      ["Restaurant · à la main", "Cadeaux · à la main"],
+    );
     await page.click(`text="C'est bon, ranger le reste"`);
     assert.match(await page.locator(".a-cocher").innerText(), /^\s*Zozo/);
     await page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
