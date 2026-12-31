@@ -1,9 +1,10 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Orbe } from "../animations/Orbe";
-import { Bouton, Message, Panneau, teinte } from "../composants/Base";
+import { Bouton, Icone, Message, Panneau, teinte } from "../composants/Base";
 import { Sceller } from "../composants/Capsule";
 import { EnTete } from "../composants/EnTete";
 import { Extraits } from "../composants/Extraits";
+import { GarderMaVoix, VoixDuJour } from "../composants/GarderMaVoix";
 import { Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
@@ -17,6 +18,8 @@ import { montre } from "../outils/panneaux";
 import { rangerLeRecit } from "../outils/ia";
 import { type Recit, type Trouvaille } from "../outils/recit";
 import { telephone } from "../outils/telephone";
+import { saitEnregistrer } from "../outils/enregistreur";
+import { useSouvenirs } from "../outils/souvenirs";
 import { Graines } from "./Graines";
 import { Recherche } from "./Recherche";
 import { arreterEcoute, assembler, direMessage, parler, useVoix } from "../outils/voix";
@@ -29,10 +32,14 @@ export function Raconte({ recit, setRecit }: { recit: Recit | null; setRecit: (r
     { jour } = useNavigation(),
     [voulu, setVoulu] = useGarde("recherche", ""),
     enRecherche = !!voulu.trim(),
-    [graines, setGraines] = useState(false);
+    [graines, setGraines] = useState(false),
+    /** Garder sa voix, au lieu de la faire écrire. */
+    [voix, setVoix] = useState(false),
+    avecVoix = montre(useJournal(), "voix") && saitEnregistrer(),
+    dejaDite = !!useSouvenirs()[jour];
   return (
     <>
-      <EnTete page={RACONTE} retour={graines ? () => setGraines(false) : undefined}>
+      <EnTete page={RACONTE} retour={graines ? () => setGraines(false) : voix ? () => setVoix(false) : undefined}>
         <Bouton classe="btn semis" aria-label={tr("Mes graines")} onClick={() => setGraines(true)}>
           <Picto nom="plante" />
         </Bouton>
@@ -47,11 +54,25 @@ export function Raconte({ recit, setRecit }: { recit: Recit | null; setRecit: (r
       )}
       {!recit && enRecherche ? null : recit ? (
         <Verification recit={recit} setRecit={setRecit} jour={jour} />
+      ) : voix ? (
+        <GarderMaVoix jour={jour} fermer={() => setVoix(false)} />
       ) : (
-        <Ecoute trier={setRecit} />
+        <Ecoute trier={setRecit}>
+          {avecVoix && !dejaDite && (
+            <Bouton classe="lien-discret avec-dessin" onClick={() => setVoix(true)}>
+              <Icone nom="Raconte" /> {tr("Garder ma voix, sans l'écrire")}
+            </Bouton>
+          )}
+        </Ecoute>
       )}
-      {!recit && <Recherche voulu={voulu} setVoulu={setVoulu} />}
-      {!enRecherche && !!told?.[jour]?.length && (
+      {!recit && !voix && avecVoix && !enRecherche && dejaDite && (
+        <Panneau couleur={COULEUR}>
+          <h3>{tr("Ma voix")}</h3>
+          <VoixDuJour key={jour} jour={jour} />
+        </Panneau>
+      )}
+      {!recit && !voix && <Recherche voulu={voulu} setVoulu={setVoulu} />}
+      {!enRecherche && !voix && !!told?.[jour]?.length && (
         <Panneau couleur={COULEUR}>
           <h3>{tr("Raconté ce jour-là")}</h3>
           <Extraits jour={jour} />
@@ -62,7 +83,7 @@ export function Raconte({ recit, setRecit }: { recit: Recit | null; setRecit: (r
 }
 export const useRecit = () => useGarde<Recit | null>("recit", null);
 
-function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
+function Ecoute({ trier, children }: { trier: (recit: Recit) => void; children: ReactNode }) {
   const j = useJournal(),
     { draft = "", people = [], capsule } = j,
     /** Le texte promis à la capsule, tant qu'on choisit sa date. */
@@ -165,6 +186,7 @@ function Ecoute({ trier }: { trier: (recit: Recit) => void }) {
           </Bouton>
         )}
       </div>
+      {children}
       {aSceller && <Sceller texte={aSceller} fermer={() => setASceller("")} />}
       <Message>{tr(message)}</Message>
       <small>

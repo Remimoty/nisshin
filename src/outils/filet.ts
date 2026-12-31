@@ -9,13 +9,13 @@ interface Filet {
   texte: string;
 }
 const CLE = "filet",
-  /** Une phrase tapée ne s'écrit qu'une fois, pas à chaque lettre. */
-  ATTENTE = 700;
+  ATTENTE = 300;
 
 let enAttente: Filet | null = null,
   minuterie: ReturnType<typeof setTimeout> | undefined;
 
-function poser() {
+/** Tout de suite, quand l'app passe derrière ou se ferme. */
+export function poser() {
   clearTimeout(minuterie);
   if (!enAttente) return;
   const filet = enAttente;
@@ -33,7 +33,6 @@ export function lacherLeFilet() {
   clearTimeout(minuterie);
   enAttente = null;
 }
-document.addEventListener("visibilitychange", () => document.hidden && poser());
 
 /** Le journal du filet, s'il est plus récent que celui de la page. */
 export async function rattraper(n: number): Promise<string | null> {

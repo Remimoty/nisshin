@@ -1,6 +1,6 @@
 import { viderLaBase } from "./base";
 import { lacherLeFilet } from "./filet";
-import { CLES_DE_STYLE, journal, type Journal } from "./journal";
+import { CLES_DE_STYLE, journal, oublierLAttente, type Journal } from "./journal";
 import { oublierTout, retenir } from "./memoire";
 import { telephone } from "./telephone";
 
@@ -18,6 +18,7 @@ export async function repartirDeZero(reglagesCompris: boolean) {
   if (telephone?.copieLieu()) telephone.copieOublier();
   const j = journal(),
     gardes = Object.fromEntries(REGLAGES.filter(cle => j[cle] != null).map(cle => [cle, j[cle]]));
+  oublierLAttente();
   lacherLeFilet();
   // Un vieux navigateur sans base n'a ni photos ni archives à effacer.
   await viderLaBase().catch(() => {});

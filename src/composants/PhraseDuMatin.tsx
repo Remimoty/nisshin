@@ -49,7 +49,7 @@ function Ecran({ fermer }: { fermer: () => void }) {
       type="button"
       id="back"
       className={"phrase" + (part ? " part" : "")}
-      aria-label={phrase.texte + ". " + tr("Toucher pour passer")}
+      aria-label={phrase.texte.replace(/[.!?…]$/, "") + ". " + tr("Toucher pour passer")}
       onClick={() => setPart(true)}
     >
       {pret && (

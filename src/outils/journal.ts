@@ -1,6 +1,6 @@
 import { produce } from "immer";
 import { ANIMES } from "../donnees/animes";
-import { rattraper, tendreLeFilet } from "./filet";
+import { poser, rattraper, tendreLeFilet } from "./filet";
 import { creerMagasin } from "./magasin";
 import { lireLAncienJournal, retenir, seRappeler } from "./memoire";
 
@@ -402,9 +402,54 @@ export async function rattraperLeJournal() {
   if (sauve) remplacer(sauve);
 }
 
+/* Une phrase tapée ne s'enregistre pas à chaque lettre, mais quand la main s'arrête. Une case cochée, un curseur lâché, l'app qui passe
+   derrière : tout de suite. */
+const PAUSE = 600,
+  /** Qui écrit sans jamais s'arrêter est enregistré quand même. */
+  AU_PLUS_TARD = 4000;
+let enFrappe = false,
+  attente: ReturnType<typeof setTimeout> | undefined,
+  enRetardDepuis = 0;
+addEventListener(
+  "input",
+  e => {
+    const { type } = e.target as HTMLInputElement;
+    enFrappe = type != "range" && type != "checkbox" && type != "file";
+    // La recette de React passe pendant cet évènement ; après lui, ce n'est plus de la frappe.
+    queueMicrotask(() => setTimeout(() => (enFrappe = false)));
+  },
+  true,
+);
+/** Écrit ce qui attend, sans attendre. */
+export function enregistrerMaintenant() {
+  if (!attente) return;
+  enregistrer();
+}
+/** Avant de tout effacer : ce qui attend ne doit pas se réécrire derrière. */
+export function oublierLAttente() {
+  clearTimeout(attente);
+  attente = undefined;
+}
+const partir = () => {
+  enregistrerMaintenant();
+  poser();
+};
+document.addEventListener("visibilitychange", () => document.hidden && partir());
+addEventListener("pagehide", partir);
+// En quittant un champ aussi : la suite peut relire la mémoire.
+addEventListener("focusout", enregistrerMaintenant);
+
 /** Remplace tout le journal, par exemple par une sauvegarde. */
 export function remplacer(nouveau: Journal) {
   magasin.ecrire(nouveau);
+  if (!enFrappe) return enregistrer();
+  if (!attente) enRetardDepuis = Date.now();
+  clearTimeout(attente);
+  attente = setTimeout(enregistrer, Math.max(0, Math.min(PAUSE, enRetardDepuis + AU_PLUS_TARD - Date.now())));
+}
+function enregistrer() {
+  oublierLAttente();
+  const nouveau = journal();
   try {
     const texte = enTexte(nouveau);
     retenir(CLE, texte);

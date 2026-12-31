@@ -59,7 +59,7 @@ export const Dessin = ({
   onClick: () => void;
   children?: ReactNode;
 }) => (
-  <Bouton classe={"dessin" + (neuf ? " invite" : "")} actif={actif} aria-label={nom} title={nom} onClick={onClick}>
+  <Bouton classe={"dessin" + (neuf ? " invite" : "")} actif={actif} aria-label={nom} onClick={onClick}>
     <Picto nom={picto} />
     {children}
   </Bouton>

@@ -33,7 +33,7 @@ export function PhotoDuJour({ jour }: { jour: string }) {
   if (!photo)
     return (
       <>
-        <label className="photo-du-jour" title={tr("Ma photo du jour")}>
+        <label className="photo-du-jour">
           {champ}
           <Picto nom="photo" />
         </label>

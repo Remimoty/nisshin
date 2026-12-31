@@ -88,9 +88,7 @@ function Voisines({ nom }: { nom: string }) {
   return (
     <div className="entre">
       <BoutonIcone icone="Retour" nom={tr("Avant")} onClick={() => aller(-1)} />
-      <small>
-        {place + 1} / {tuiles.length}
-      </small>
+      <small>{`${place + 1} / ${tuiles.length}`}</small>
       <BoutonIcone icone="Avancer" nom={tr("Après")} onClick={() => aller(1)} />
     </div>
   );

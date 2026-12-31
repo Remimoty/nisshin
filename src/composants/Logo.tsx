@@ -19,7 +19,7 @@ export function Logo({ court }: { court?: boolean }) {
       ) : (
         <>
           nisshin{" "}
-          <span lang="ja" style={{ fontSize: "calc(12px*var(--fs,1))", opacity: 0.6 }}>
+          <span lang="ja" aria-hidden="true" style={{ fontSize: "calc(12px*var(--fs,1))", opacity: 0.6 }}>
             日新
           </span>
         </>

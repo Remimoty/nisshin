@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { reculer } from "../outils/navigation";
@@ -18,17 +18,24 @@ export function EnTete({
   retour?: () => void;
   children?: ReactNode;
 }) {
-  const { skin } = useJournal();
+  const { skin } = useJournal(),
+    nom = useRef<HTMLHeadingElement>(null);
+  // Le bouton touché a disparu avec la page d'avant : un lecteur d'écran repart du titre, au lieu de se perdre.
+  useEffect(() => {
+    if (document.activeElement == document.body) nom.current?.focus({ preventScroll: true });
+  }, [page]);
   return (
     <header>
       {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
       <BoutonIcone id="back" icone="Retour" nom={tr("Retour")} onClick={retour} />
       {skin == "ultramin" ? (
-        <h1 className="ic" aria-label={tr(titre)}>
+        <h1 ref={nom} tabIndex={-1} className="ic" aria-label={tr(titre)}>
           <Icone nom={page} />
         </h1>
       ) : (
-        <h1>{tr(titre)}</h1>
+        <h1 ref={nom} tabIndex={-1}>
+          {tr(titre)}
+        </h1>
       )}
       {children}
     </header>

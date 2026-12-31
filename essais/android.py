@@ -1,5 +1,5 @@
 """Essai sur émulateur : saisir une émotion, mettre à jour l'app, vérifier qu'elle est toujours là."""
-import json, os, re, subprocess, sys, time
+import base64, json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 v1, v2, shots, part = sys.argv[1:]
@@ -769,6 +769,30 @@ def sounds():
         tap(find(name))
     tap(find("Pause"))
     find("Musique")
+    # Garder sa voix : Android demande le micro, la page enregistre, et le son se relit.
+    tap(find("Raconte"))
+    tap(find("Garder ma voix, sans l'écrire"))
+    tap(find("Parler"))
+    allow = find("While using the app", seconds=10, required=False, foreign=True)
+    if allow is not None:
+        tap(allow)
+    # L'émulateur n'a pas de micro : Android peut couper l'enregistrement de lui-même au bout de quelques secondes.
+    stop = find("Arrêter", seconds=8, required=False)
+    if stop is not None:
+        time.sleep(3)
+        tap(stop)
+    find("C'est dans la boîte")
+    shot("voix")
+    with open(f"{shots}/voix.png", "rb") as f:
+        print("IMAGE voix", base64.b64encode(f.read()).decode(), flush=True)
+    log = adb("logcat", "-d").decode(errors="replace").splitlines()
+    print("\n".join([l[:300] for l in log if re.search("CONSOLE|AudioRecord|MediaRecorder|cr_|AudioFlinger", l)][-40:]), flush=True)
+    print([(label(n), n.get("bounds")) for n in screen() if label(n)], flush=True)
+    tap(find("Garder"))
+    tap(find("Écouter"))
+    time.sleep(2)
+    assert find("Illisible", seconds=3, required=False) is None, "La voix gardée ne se relit pas"
+    print("Voix gardée et relue", flush=True)
     assert before and pid() == before, "L'app s'est fermée pendant les sons"
     print("Sons et musique joués, app toujours là", flush=True)
 
@@ -856,7 +880,6 @@ elif part == "protection":
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
 if part == "widget":
-    import base64
     for name in ("w1-proposition", "w2-accueil", "w3-lendemain"):
         with open(f"{shots}/{name}.png", "rb") as f:
             print("IMAGE", name, base64.b64encode(f.read()).decode(), flush=True)

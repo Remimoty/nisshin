@@ -62,13 +62,7 @@ export function PastilleDeDecouverte() {
   if (!gagnee && !phrase) return null;
   return (
     <>
-      <button
-        type="button"
-        className="pastille-de-decouverte"
-        aria-label={nom}
-        title={nom}
-        onClick={() => setOuverte(true)}
-      >
+      <button type="button" className="pastille-de-decouverte" aria-label={nom} onClick={() => setOuverte(true)}>
         <Picto nom="idee" />
         {gagnee && !vue && <i className="pastille" />}
       </button>
