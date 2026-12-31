@@ -873,7 +873,11 @@ def sante():
 
 def ask_page(code):
     """Une ligne de JavaScript dans la page de l'app d'essai : quand l'arbre des lecteurs d'écran ne se rafraîchit plus."""
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "websocket-client"], check=True)
+    # À part : un module installé pendant que Python tourne ne se trouve pas toujours tout seul.
+    tools = "/tmp/nisshin-outils"
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", tools, "--upgrade", "websocket-client"], check=True)
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
     import urllib.request, websocket
     pid = adb("shell", "pidof", APP).decode().split()[0]
     adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid}")
