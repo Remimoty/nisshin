@@ -650,6 +650,7 @@ def reminder():
     allow = find("Allow", seconds=20, required=False, foreign=True)
     if allow is not None:
         tap(allow)
+    tap(find("Faire vibrer"))
     find("Certains téléphones")
     adb("shell", "input", "keyevent", "HOME")
     adb("shell", "am", "kill", APP)
@@ -662,6 +663,8 @@ def reminder():
         if f"pkg={APP}" in shown:
             text = re.search(r"android.text=.*?\((.*?)\)\n", shown[shown.index(f"pkg={APP}"):])
             print("Rappel reçu :", text and text[1], flush=True)
+            if "rappels-vibre" not in shown[shown.index(f"pkg={APP}"):]:
+                sys.exit("Le rappel ne vibre pas")
             return
         time.sleep(5)
     print(adb("shell", "date").decode(), adb("shell", "dumpsys alarm | grep -A6 " + APP).decode()[:3000])

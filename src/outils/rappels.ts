@@ -21,12 +21,14 @@ interface Reglage {
   heures: string[];
   /** Ce que les rappels peuvent citer ; vide : des phrases neutres. */
   familles: Famille[];
+  /** Vibrer franchement, même si le téléphone ne le fait pas pour les autres : utile à qui n'entend pas. */
+  vibre?: boolean;
 }
 function charger(): Reglage {
   try {
-    const { actifs, heures, familles = [] } = JSON.parse(seRappeler("rappels") ?? "");
+    const { actifs, heures, familles = [], vibre } = JSON.parse(seRappeler("rappels") ?? "");
     if (Array.isArray(heures) && heures.length)
-      return { actifs: !!actifs, heures, familles: FAMILLES.filter(f => familles.includes(f)) };
+      return { actifs: !!actifs, heures, familles: FAMILLES.filter(f => familles.includes(f)), vibre: !!vibre };
   } catch {
     // Jamais réglé.
   }
@@ -82,12 +84,13 @@ let dernier = "";
 /** Donne à Android les heures, les textes, et la date si la journée est déjà faite. */
 export function envoyerLesRappels(j: Journal) {
   if (FICTIF || !telephone?.rappels) return;
-  const { actifs, heures, familles } = rappels.lire(),
+  const { actifs, heures, familles, vibre } = rappels.lire(),
     personnels = actifs && familles.length > 0,
     contenu = JSON.stringify({
       heures: actifs ? heures.slice(0, MAXIMUM) : [],
       faite: journeeFaite(j) ? aujourdhui() : "",
       canal: tr("Rappels"),
+      vibre: !!vibre,
       textes: TEXTES.map(tr),
       messages: personnels ? messagesAVenir(j, familles, heures.slice(0, MAXIMUM)) : {},
       images: personnels ? images : {},

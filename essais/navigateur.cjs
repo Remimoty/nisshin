@@ -2794,6 +2794,9 @@ const PHRASE_DITE = () => {
     await page.locator('[aria-label="Heure du rappel 1, heures"]').pressSequentially("2100");
     assert.deepEqual((await dernier()).heures, ["21:00", "08:00", "13:00"]);
     assert.equal((await dernier()).faite, "");
+    assert.equal((await dernier()).vibre, false);
+    await page.click('[role="switch"]:has-text("Faire vibrer")');
+    assert.equal((await dernier()).vibre, true);
     // Les phrases ne citent le journal et les proches que si on le demande.
     assert.deepEqual((await dernier()).messages, {});
     await page.click("text=Rappels personnels");
