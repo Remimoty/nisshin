@@ -776,11 +776,18 @@ def sounds():
     allow = find("While using the app", seconds=10, required=False, foreign=True)
     if allow is not None:
         tap(allow)
-    find("Touche l’orbe quand tu as fini.")
-    time.sleep(4)
-    tap(find("Arrêter"))
+    # L'émulateur n'a pas de micro : Android peut couper l'enregistrement de lui-même au bout de quelques secondes.
+    stop = find("Arrêter", seconds=8, required=False)
+    if stop is not None:
+        time.sleep(3)
+        tap(stop)
     find("C'est dans la boîte")
     shot("voix")
+    with open(f"{shots}/voix.png", "rb") as f:
+        print("IMAGE voix", base64.b64encode(f.read()).decode(), flush=True)
+    log = adb("logcat", "-d").decode(errors="replace").splitlines()
+    print("\n".join([l[:300] for l in log if re.search("CONSOLE|AudioRecord|MediaRecorder|cr_|AudioFlinger", l)][-40:]), flush=True)
+    print([(label(n), n.get("bounds")) for n in screen() if label(n)], flush=True)
     tap(find("Garder"))
     tap(find("Écouter"))
     time.sleep(2)

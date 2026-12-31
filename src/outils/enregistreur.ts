@@ -47,6 +47,8 @@ export async function enregistrer(avancer: (secondes: number) => void) {
     avancer(secondes);
     if (secondes >= AU_PLUS) arreter();
   }, MESURE);
+  // Le micro peut se couper sans nous : un appel qui arrive, une autre appli qui le prend. Ce qui est dit est gardé.
+  flux.getAudioTracks()[0].onended = () => arreter();
   const arreter = () => machine.state != "inactive" && machine.stop();
   const fin = new Promise<Prise>((bien, mal) => {
     machine.ondataavailable = e => morceaux.push(e.data);
