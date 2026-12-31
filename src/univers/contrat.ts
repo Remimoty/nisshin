@@ -169,6 +169,8 @@ export interface Pieces {
 }
 export interface Univers {
   pieces: { [N in keyof Pieces]?: ComponentType<Pieces[N]> };
+  /** Ses polices, attendues avant de le montrer : le texte n'apparaît pas en deux fois. */
+  polices: string[];
   /** L'ouverture : son dessin, et sa durée en millisecondes. */
   Ouverture: ComponentType;
   duree: number;

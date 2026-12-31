@@ -441,6 +441,7 @@ const Ouverture = () => (
 
 export default {
   pieces: { Menu, Seuil, Tuiles, Emotions, Orbe, Cercle, Etagere, Mois, Objectifs, Budget, Ciel, Potard },
+  polices: ['16px "Barlow Condensed"', "16px Yellowtail"],
   Ouverture,
   duree: 2_100,
 } satisfies Univers;

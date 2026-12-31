@@ -477,6 +477,7 @@ const Ouverture = () => (
 
 export default {
   pieces: { Menu, Seuil, Tuiles, Emotions, Orbe, Cercle, Etagere, Mois, Objectifs, Budget, Ciel },
+  polices: ['16px "Alegreya Sans"', '800 16px "Alegreya Sans"'],
   Ouverture,
   duree: 2_000,
 } satisfies Univers;

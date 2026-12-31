@@ -3125,6 +3125,28 @@ const PHRASE_DITE = () => {
     const cles = ["sumi", "veille", "generique", "courbes", "pedalier"];
     if (MOTEUR == "webkit") for (const cle of cles) await essayer(cle);
     else await Promise.all(cles.map(essayer));
+    // De l'un à l'autre, l'app ne repasse jamais par son allure habituelle ; et deux choix coup sur coup : le dernier gagne.
+    const passage = await ouvrir(options, { ...depart, univ: "sumi", univOn: "1" });
+    await passage.click(".start");
+    await passage.locator('nav [aria-label="Réglages"]').first().dispatchEvent("click");
+    await passage.click('.onglet:has-text("Style")');
+    await passage.evaluate(() => {
+      window.allures = [];
+      new MutationObserver(() => window.allures.push(document.body.dataset.u ?? "aucune")).observe(document.body, {
+        attributes: true,
+        attributeFilter: ["data-u"],
+      });
+    });
+    await passage.click(".carte-veille");
+    await passage.locator('body[data-u="veille"]').waitFor();
+    await passage.click(".carte-courbes");
+    await passage.click(".carte-generique");
+    await passage.locator('body[data-u="generique"]').waitFor();
+    await passage.waitForTimeout(600);
+    const allures = await passage.evaluate(() => [...window.allures, document.body.dataset.u]);
+    assert.ok(!allures.includes("aucune"), allures.join(" "));
+    assert.equal(allures.at(-1), "generique");
+    await passage.context().close();
     // Un univers qui ne se charge pas, ou un nom inconnu : l'app garde son allure habituelle, et s'ouvre.
     const contexte = await navigateur.newContext({ ...iphone, ...options }),
       page = await contexte.newPage();

@@ -60,12 +60,10 @@ export const CLES_DES_UNIVERS = Object.keys(UNIVERS) as CleDUnivers[];
 export const universChoisi = ({ univOn, univ }: Pick<Journal, "univ" | "univOn">): CleDUnivers | "" =>
   univOn != "1" ? "" : univ && Object.hasOwn(UNIVERS, univ) ? (univ as CleDUnivers) : "sumi";
 
-/** Celui dont les écrans sont là. Tant qu'il arrive, ou s'il ne vient pas, l'app garde son allure habituelle. */
+/** Celui dont les écrans sont là. Tant que le premier arrive, ou s'il ne vient pas, l'app garde son allure habituelle ; quand on en change,
+ *  l'ancien reste jusqu'à ce que le nouveau soit prêt. */
 export const enPlace = creerMagasin({ cle: "" as CleDUnivers | "" });
-export const universActif = (j: Pick<Journal, "univ" | "univOn">) => {
-  const voulu = universChoisi(j);
-  return voulu && enPlace.lire().cle == voulu ? voulu : "";
-};
+export const universActif = (j: Pick<Journal, "univ" | "univOn">) => (universChoisi(j) ? enPlace.lire().cle : "");
 
 /** Teinte et vivacité d'une couleur « #rrggbb ». */
 function teinteDe(couleur: string) {

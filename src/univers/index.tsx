@@ -13,22 +13,31 @@ const PORTES: Record<CleDUnivers, () => Promise<{ default: Univers }>> = {
 };
 const charges: Partial<Record<CleDUnivers, Univers>> = {};
 
-/** Fait venir l'univers voulu. S'il ne vient pas, l'app garde son allure : rien ne doit empêcher d'écrire. */
+/** Le dernier demandé : en changer vite ne doit pas laisser arriver le premier après le second. */
+let demande: CleDUnivers | "" = "";
+/** Fait venir l'univers voulu, avec ses polices ; en attendant, celui d'avant reste. S'il ne vient pas, l'app garde son allure : rien ne
+ *  doit empêcher d'écrire. */
 export async function faireVenir(cle: CleDUnivers | "") {
+  demande = cle;
   if (cle && !charges[cle])
     try {
-      charges[cle] = (await PORTES[cle]()).default;
+      const venu = (await PORTES[cle]()).default;
+      await Promise.race([
+        Promise.all(venu.polices.map(p => document.fonts.load(p, "é"))).catch(() => []),
+        new Promise(r => setTimeout(r, 500)),
+      ]);
+      charges[cle] = venu;
     } catch {
       return;
     }
-  enPlace.ecrire({ cle });
+  if (demande == cle) enPlace.ecrire({ cle });
 }
 
 /** L'univers en cours, ou null : l'app est alors celle de tous les jours. */
 export function useUnivers(): Univers | null {
   const voulu = universChoisi(useJournal()),
     { cle } = enPlace.utiliser();
-  return voulu && cle == voulu ? charges[voulu]! : null;
+  return voulu && cle ? charges[cle]! : null;
 }
 /** À poser une fois, en haut de l'app : suit le choix fait dans les réglages. */
 export function useVenueDeLUnivers() {

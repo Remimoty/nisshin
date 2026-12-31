@@ -395,6 +395,7 @@ const Ouverture = () => (
 
 export default {
   pieces: { Menu, Seuil, Tuiles, Emotions, Orbe, Cercle, Etagere, Mois, Objectifs, Budget, Ciel },
+  polices: ["16px Shippori", "600 16px Shippori"],
   Ouverture,
   duree: 2_100,
 } satisfies Univers;

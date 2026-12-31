@@ -1014,9 +1014,13 @@ WORLD = """(async () => {
   await wait(() => document.querySelector("[data-tuile]"));
   await document.fonts.ready;
   await rest(1500);
+  // Combien d'images en une seconde : l'émulateur dessine sans carte graphique, un téléphone fera bien mieux.
+  let frames = 0;
+  const start = performance.now();
+  while (performance.now() - start < 1000) await new Promise(r => requestAnimationFrame(r)), frames++;
   const missing = [...document.fonts].filter(f => f.status == "error").map(f => f.family);
   const broken = [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src);
-  return JSON.stringify({ missing, broken, wide: document.documentElement.scrollWidth - innerWidth });
+  return JSON.stringify({ missing, broken, frames, wide: document.documentElement.scrollWidth - innerWidth });
 })()"""
 
 
@@ -1027,12 +1031,17 @@ def worlds():
     for name in ("sumi", "veille", "generique", "courbes", "pedalier"):
         said = json.loads(ask_page(WORLD % (name, name)))
         print("Univers", name, said, flush=True)
+        # L'écran d'un émulateur a plusieurs secondes de retard sur la page.
+        time.sleep(5)
         shot("u-" + name)
         assert not said["missing"] and not said["broken"] and said["wide"] <= 0, said
     # Rouverte, l'app garde le sien, et son ouverture passe.
     adb("shell", "am", "force-stop", APP)
     launch()
     assert ask_page("document.body.dataset.u") == "pedalier"
+    shot("u-ouverture")
+    find("Commencer la journée")
+    time.sleep(5)
     shot("u-ouverte")
 
 
@@ -1056,7 +1065,7 @@ elif part == "protection":
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
 PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
-            "univers": ("u-sumi", "u-veille", "u-generique", "u-courbes", "u-pedalier", "u-ouverte")}
+            "univers": ("u-sumi", "u-veille", "u-generique", "u-courbes", "u-pedalier", "u-ouverture", "u-ouverte")}
 for name in PICTURES.get(part, ()):
     picture(name)
 

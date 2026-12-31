@@ -508,6 +508,7 @@ const Ouverture = () => (
 
 export default {
   pieces: { Menu, Seuil, Tuiles, Emotions, Orbe, Cercle, Etagere, Mois, Objectifs, Budget, Ciel },
+  polices: ['16px "B612 Mono"', "16px Michroma"],
   Ouverture,
   duree: 2_000,
 } satisfies Univers;

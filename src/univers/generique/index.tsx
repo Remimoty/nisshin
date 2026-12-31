@@ -364,6 +364,7 @@ const Ouverture = () => (
 
 export default {
   pieces: { Menu, Seuil, Tuiles, Emotions, Orbe, Cercle, Etagere, Mois, Objectifs, Budget, Ciel },
+  polices: ['16px "Archivo Large"', '800 16px "Archivo Large"'],
   Ouverture,
   duree: 2_000,
 } satisfies Univers;
