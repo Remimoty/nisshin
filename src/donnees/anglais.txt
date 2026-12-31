@@ -1732,8 +1732,6 @@ Ton premier objectif|Your first goal
 Ouvrir mes objectifs|Open my goals
 Hier|Yesterday
 Ce que j'ai fait, et la suite|What I did, and what comes next
-Compter aussi dans ma journée|Count it in my day too
-Retirer de ma journée|Remove from my day
 J'ai continué|I kept going
 Quel film ?|Which film?
 Quelle série ?|Which series?
@@ -1813,7 +1811,6 @@ Quelle BD ?|Which comic?
 Quel nouvel album ?|Which new album?
 Quel album en entier ?|Which full album?
 Ailleurs|Elsewhere
-+ Avec quelqu'un|+ With someone
 Chercher ou ajouter quelqu'un|Search or add someone
 Quel artiste|Which artist
 Quel morceau|Which track
@@ -1830,3 +1827,12 @@ la dernière fois|last time
 Aucun poids noté sur cette période. Une fois par mois suffit.|No weight logged in this period. Once a month is enough.
 Faire vibrer|Vibrate
 Trois vibrations franches, pour qui n'entend pas toujours son téléphone. « Ne pas déranger » reste respecté.|Three strong vibrations, for anyone who doesn't always hear their phone. Do Not Disturb is still respected.
+Ajouter la date|Add the date
+L'année suffit, si tu ne te souviens pas du reste.|The year is enough, if you don't remember the rest.
+Où|Where
+Quelqu'un d'autre|Someone else
++ Ajouter un autre titre|+ Add another title
+Date de visionnage|Date watched
+Date de lecture|Date read
+Date de jeu|Date played
+Date d'écoute|Date listened

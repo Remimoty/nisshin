@@ -1,3 +1,4 @@
+import { dateDe } from "./bibliotheque";
 import { THEMES } from "../donnees/themes";
 import { ecrireCsv } from "./csv";
 import { aujourdhui, jourEcrit } from "./dates";
@@ -53,7 +54,7 @@ export function ecrireLeJournal(j: Journal, e: Emport) {
       [tr("Date"), tr("Thème"), tr("Question"), tr("Réponse")],
       ...toutes,
       ...oeuvres.map(o => [
-        o.le ?? "",
+        dateDe(o) ?? o.le ?? "",
         tr("Bibliothèque"),
         tr(o.type),
         [o.title, o.note && o.note + "/5", o.avis].filter(Boolean).join(" · "),

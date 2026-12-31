@@ -4,6 +4,7 @@ import { Curseur } from "../composants/Curseur";
 import { Dessin } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { activerLesAffiches, chercherLesAffiches, connue, detailsDe, useAffiches } from "../outils/affiches";
+import { dateEnNombre } from "../outils/bibliotheque";
 import type { Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { retenir, seRappeler } from "../outils/memoire";
@@ -36,6 +37,7 @@ const DECROISSANT: [string, string] = ["Décroissant", "Croissant"],
     { cle: "", nom: "Ajout", sens: ["Récent d'abord", "Ancien d'abord"] },
     { cle: "note", nom: "Note", sens: DECROISSANT, valeur: o => o.note },
     { cle: "an", nom: "Année", sens: DECROISSANT, valeur: (_, an) => +(an || 0) || undefined },
+    { cle: "vu", nom: "Date", sens: ["Récent d'abord", "Ancien d'abord"], valeur: dateEnNombre },
     { cle: "titre", nom: "Titre", sens: ["De A à Z", "De Z à A"] },
   ];
 
@@ -65,6 +67,11 @@ function useVue() {
   return [vue, changer] as const;
 }
 
+/** Le nom de la date, selon le rayon. */
+const QUAND: Record<string, string> = {
+  ...{ Film: "Date de visionnage", Série: "Date de visionnage", Animé: "Date de visionnage" },
+  ...{ Livre: "Date de lecture", Jeu: "Date de jeu", Album: "Date d'écoute" },
+};
 const PAR_PAGE = 48;
 /** Au-dessous, la recherche est trop courte pour bloquer les filtres. */
 const PEU = 5;
@@ -121,7 +128,7 @@ export function Finies({
       noms: compter(tous.flatMap(d => (!genre || d?.genres.includes(genre) ? (d?.par ?? []) : []))),
     };
   }, [liste, details, genre, enTravaux]);
-  const tris = TRIS.filter(({ cle }) => !aVoir || cle != "note"),
+  const tris = TRIS.filter(({ cle }) => !aVoir || (cle != "note" && cle != "vu")),
     tri = tris.find(({ cle }) => cle == vue.tri) ?? TRIS[0],
     bonneNote = (!aVoir && NOTES.find(([cle]) => cle == vue.note)?.[2]) || NOTES[0][2],
     enPlace = [!aVoir && vue.note, genre, par].filter(Boolean).length,
@@ -179,7 +186,7 @@ export function Finies({
           <span className="lab">{tr("Trier par")}</span>
           <div className="tri">
             <Choix
-              options={tris.map(({ cle, nom }) => [cle, tr(nom)] as const)}
+              options={tris.map(({ cle, nom }) => [cle, tr(cle == "vu" ? QUAND[type] : nom)] as const)}
               valeur={tri.cle}
               choisir={tri => changer({ tri, inverse: false })}
             />

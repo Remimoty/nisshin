@@ -100,6 +100,11 @@ personne, ici comme dans les messages d'enregistrement.
 - Une question qui change de nom à l'écran s'ajoute à `RENOMMEES` (`langue.ts`) ; dans le journal, elle garde l'ancien.
 - Les régions des pays (3 Mo) ne se gardent pas hors ligne sur le web : elles se demandent pays par pays. Faites par `essais/outils/regions.mjs`.
 - L'accès au temps d'écran est un « paramètre restreint » d'Android pour une app installée hors du Play Store : l'écran l'explique.
+- « Loisirs » (`OeuvresDuJour.tsx`) : chercher, remplir, valider, et il n'en reste qu'une ligne. Une seule fiche ouverte à la fois (`oeuvre ouverte`).
+  Refermer une fiche corrige le défilement, pour que la bulle touchée ne fuie pas. La date où une œuvre a été vue se lit par `dateDe` : `quand`
+  (année, mois ou jour), sinon le dernier jour « Terminé » ; jamais `le`, qui est aussi le jour où elle est entrée.
+- Une question d'un panneau a sa teinte (`couleurDeQuestion`) : elle glisse vers le bleu, et pas avec « Une seule couleur ».
+- Un panneau plus haut que l'écran (`long`) n'a pas de flou : le téléphone laissait un trou en défilant.
 - « Loisirs » n'écrit que les réponses cochées : titre, état, note et avis vont dans la bibliothèque (`outils/bibliotheque.ts`), avec le jour dans
   `log`. De même, « Avancée sur un objectif » écrit dans les objectifs du Planner (`log`, et `le` sur chaque étape). Un panneau qui a un
   équivalent ailleurs l'utilise, il ne fait jamais saisir deux fois.
@@ -125,6 +130,8 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 1. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
    gros chantier, à ouvrir seulement quand la version actuelle sera peaufinée, et à titre de personnalisation. Ne pas y toucher d'ici là.
+
+**Attend un choix** : glisser le doigt sur la barre du bas pour changer de page, en bulle de verre ou en trait d'encre (maquette vidéo montrée).
 
 **Acceptées, sans ordre** : lecteur d'écran essayé pour de vrai ; écouter un souvenir.
 

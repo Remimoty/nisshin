@@ -1,8 +1,8 @@
 import type { ChangeEvent, ReactNode } from "react";
 import { Choix } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
+import { QuandVu } from "../composants/QuandVu";
 import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
-import { jourEtMois } from "../outils/dates";
 import { A_VOIR, modifier, type Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { useNavigation } from "../outils/navigation";
@@ -10,14 +10,7 @@ import { enVignette } from "../outils/vignette";
 
 /* La fiche d'une œuvre : où elle en est, sa note, son image. */
 
-export const FAITE: Record<string, string> = {
-  Livre: "Lu",
-  Film: "Vu",
-  Série: "Vue",
-  Animé: "Vu",
-  Jeu: "Joué",
-  Album: "Écouté",
-};
+export { FAITE } from "../outils/bibliotheque";
 const A_FAIRE: Record<string, string> = { Livre: "À lire", Album: "À écouter", Jeu: "À essayer" };
 export const aFaire = (type: string) => A_FAIRE[type] ?? A_VOIR;
 
@@ -27,20 +20,12 @@ export const noter = (place: number, jour: string, choix: string) =>
     const o = j.lib![place];
     if (choix == A_VOIR) delete o.log[jour];
     else o.log[jour] = choix;
-    if (choix == "Terminé") o.le = jour;
+    if (choix == "Terminé") {
+      o.le = jour;
+      delete o.quand;
+    }
     o.status = ["Terminé", "Arrêté", A_VOIR].includes(choix) ? choix : "En cours";
   });
-
-/** « Cinéma, avec Léa · 12/03 » */
-function derniereFois({ vu = {} }: Oeuvre) {
-  const [jour, { ou, avec }] = Object.entries(vu)
-    .filter(([, v]) => v.ou || v.avec?.length)
-    .sort()
-    .at(-1) ?? ["", {}];
-  if (!jour) return "";
-  const qui = avec?.length ? frEn("avec ", "with ") + avec.join(", ") : "";
-  return [ou && tr(ou), qui].filter(Boolean).join(", ") + " · " + jourEtMois(jour);
-}
 
 export function Fiche({
   oeuvre,
@@ -69,11 +54,12 @@ export function Fiche({
             .filter(Boolean)
             .join(" · ")}
         </small>
-        {derniereFois(oeuvre) && <small className="derniere-fois">{derniereFois(oeuvre)}</small>}
+        <QuandVu oeuvre={oeuvre} place={place} />
         <Choix
           options={options.map(o => [o, mot(o)] as const)}
           valeur={valeur}
-          choisir={choix => noter(place, jour, choix)}
+          // Retoucher ce qui est déjà choisi ne dit pas qu'on l'a revue aujourd'hui.
+          choisir={choix => choix != valeur && noter(place, jour, choix)}
         />
         {children}
       </div>

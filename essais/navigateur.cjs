@@ -2091,19 +2091,30 @@ const PHRASE_DITE = () => {
     await page.click('nav [aria-label="Accueil"]');
     assert.equal(await page.locator('.tile:has-text("Sommeil") .a-decouvrir').count(), 0);
 
-    // Loisirs : la série en cours s'offre, un film nouveau entre dans la bibliothèque, avec sa note et son avis.
+    // Loisirs : on cherche, on remplit, on valide ; il n'en reste qu'une ligne. La série en cours s'offre.
     await tuile("Découvertes");
+    const fichee = page.locator(".row > .oeuvre-du-jour"),
+      ligne = nom => page.locator(`.ligne-rangee:has-text("${nom}")`);
     await page.click('.chip:text-is("Série")');
-    await page.click('.oeuvres-du-jour .chip:text-is("Dark")');
-    await page.click('.oeuvre-du-jour .chip:text-is("Terminé")');
+    await page.click('.oeuvre-cherchee .chip:text-is("Dark")');
+    assert.equal(await page.locator(".oeuvre-cherchee").count(), 0);
+    await fichee.locator('.chip:text-is("Terminé")').click();
+    await fichee.locator('text="Valider"').click();
+    await fichee.waitFor({ state: "detached" });
+    await ligne("Dark").waitFor();
     await page.click('.chip:text-is("Film")');
     await page.fill('[aria-label="Quel film ?"]', "Stalker");
-    await page.click('.oeuvres-du-jour >> text="Ajouter"');
-    const avis = page.locator('.oeuvre-du-jour:has-text("Stalker") textarea');
-    await avis.fill("La zone, sous la pluie");
+    await page.click('.oeuvre-cherchee >> text="Ajouter"');
+    await fichee.locator('text="Stalker"').waitFor();
+    await fichee.locator("textarea").fill("La zone, sous la pluie");
     assert.equal(await page.locator(".dur input").count(), 0);
+    // Une autre réponse range la fiche toute seule, au même endroit.
     await page.click('.chip:text-is("Loisir")');
+    await ligne("Stalker").waitFor();
     assert.equal(await page.locator(".dur input").count(), 2);
+    await page.locator(".dur input").first().fill("2");
+    await fichee.locator('text="Valider"').click();
+    await ligne("2 h 00").waitFor();
     const lib = async () => (await garde(page)).lib;
     let toutes = await lib();
     assert.deepEqual(
@@ -2113,12 +2124,53 @@ const PHRASE_DITE = () => {
         ["Dark", "Terminé", "Terminé", undefined],
       ],
     );
-    // Un titre ajouté par erreur repart sans laisser de trace.
+    // Un titre ajouté par erreur repart sans laisser de trace, et la recherche revient. Une réponse déjà remplie ne s'éteint pas.
+    await page.click('.chip:text-is("Film")');
     await page.fill('[aria-label="Quel film ?"]', "Erreur");
     await page.keyboard.press("Enter");
     assert.equal((await lib()).length, 12);
-    await page.click('[aria-label="Retirer de ma journée : Erreur"]');
+    await fichee.locator('text="Supprimer"').click();
     assert.equal((await lib()).length, 11);
+    await page.locator('[aria-label="Quel film ?"]').waitFor();
+    await page.click('.chip:text-is("Film")');
+    assert((await garde(page)).d[jour].loi.Écrans.includes("Film"));
+    // Ouverte pour rien, puis refermée : elle s'éteint.
+    await page.click('.chip:text-is("Animé")');
+    await page.click('.chip:text-is("Animé")');
+    assert(!(await garde(page)).d[jour].loi.Écrans.includes("Animé"));
+
+    // Sa date : aujourd'hui, puis une année seule, un mois, un jour ; et la bibliothèque trie dessus.
+    await ligne("Stalker").click();
+    await fichee.locator('text="aujourd\'hui"').click();
+    const dater = async (nom, x) => page.fill(`[aria-label="Date, ${nom}"]`, x);
+    await dater("Jour", "");
+    await dater("Mois", "");
+    await dater("Année", "2019");
+    assert.equal((await lib())[0].quand, "2019");
+    await dater("Mois", "3");
+    await dater("Jour", "31");
+    assert.equal((await lib())[0].quand, "2019-03-31");
+    await fichee.locator("b").click();
+    await fichee.locator('text="le 31 mars 2019"').waitFor();
+    await page.click('[aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Films"');
+    await page.click('.vu:has-text("Film 3")');
+    await fiche.locator('text="Ajouter la date"').click();
+    await dater("Année", "2021");
+    await fiche.locator('.chip:text-is("Cinéma")').click();
+    await fiche.locator('.chip:text-is("Léa")').click();
+    await fiche.locator('text="Fermer"').click();
+    const vieux = (await lib()).find(o => o.title == "Film 3");
+    assert.deepEqual([vieux.quand, Object.values(vieux.vu)[0]], ["2021", { ou: "Cinéma", avec: ["Léa"] }]);
+    assert(!(await garde(page)).meet?.[jour]?.length, "Un vieux film a rempli les relations du jour");
+    await page.click('[aria-label="Filtrer et trier"]');
+    await page.click('.chip:text-is("Date de visionnage")');
+    assert.deepEqual((await page.locator(".vu > span:not(.affiche)").allInnerTexts()).slice(0, 2), [
+      "Film 3",
+      "Stalker",
+    ]);
+    await page.locator('.vu:has-text("Film 3") >> text="vu 2021"').waitFor();
+    await page.click('.chip:text-is("Ajout")');
 
     // Relations : les détails de l'interaction d'abord, « avec qui » ensuite, avec les personnes du Cercle.
     await tuile("Relations et sorties");
@@ -2245,13 +2297,16 @@ const PHRASE_DITE = () => {
 
     // Un livre et une BD : deux champs. Ce qui est tapé dans l'un n'empêche pas l'autre, et rien ne se perd en changeant de tuile.
     await tuile("Découvertes");
-    for (const nom of ["Livre", "BD", "Nouvel artiste", "Nouvel album", "Film"])
-      await page.click(`.chip:text-is("${nom}")`);
-    await page.fill('[aria-label="Quel livre ?"]', "Dune");
-    await page.fill('[aria-label="Quelle BD ?"]', "Blacksad");
-    await page.fill('[aria-label="Quel artiste"]', "Alcest");
-    await page.fill('[aria-label="Quel nouvel album ?"]', "Kodama");
-    await page.fill('[aria-label="Quel film ?"]', "Stalker");
+    const ecrire = async (reponse, question, titre) => {
+      await page.click(`.chip:text-is("${reponse}")`);
+      await page.fill(`[aria-label="${question}"]`, titre);
+    };
+    await ecrire("Livre", "Quel livre ?", "Dune");
+    await ecrire("BD", "Quelle BD ?", "Blacksad");
+    await ecrire("Nouvel artiste", "Quel artiste", "Alcest");
+    await ecrire("Nouvel album", "Quel nouvel album ?", "Kodama");
+    await ecrire("Film", "Quel film ?", "Stalker");
+    assert.equal(await page.locator(".oeuvre-cherchee").count(), 1);
     await page.click('[aria-label="Après"]');
     await page.waitForFunction(() => JSON.parse(localStorage["nisshin2.journal"]).lib.length == 4);
     assert.deepEqual((await lib()).map(o => [o.type, o.title, o.k]).sort(), [
@@ -2262,19 +2317,29 @@ const PHRASE_DITE = () => {
     ]);
     assert.equal((await garde(page)).d[jour].loi["Quel artiste"], "Alcest");
     await page.click('[aria-label="Avant"]');
-    await page.locator('.oeuvres-du-jour:has([aria-label="Quelle BD ?"]) >> text="Blacksad"').waitFor();
+    assert.equal(await page.locator(".ligne-rangee").count(), 5);
     // Décocher la réponse, c'est renoncer à ce qu'on tapait.
-    await page.fill('[aria-label="Quelle BD ?"]', "Erreur");
-    await page.click('.chip:text-is("BD")');
+    await ecrire("Album intégral", "Quel album en entier ?", "Erreur");
+    await page.click('.chip:text-is("Album intégral")');
     assert.equal((await lib()).length, 4);
 
+    // La bulle touchée ne fuit pas sous le doigt quand une fiche se referme au-dessus.
+    await page.click('.ligne-rangee:has-text("Stalker")');
+    const livre = page.locator('.chip:text-is("Livre")');
+    await livre.scrollIntoViewIfNeeded();
+    const hauteur = (await livre.boundingBox()).y;
+    await livre.click();
+    await page.waitForTimeout(200);
+    assert(Math.abs((await livre.boundingBox()).y - hauteur) < 3, "La bulle a bougé");
+
     // Au cinéma, avec Léa : elle compte aussi parmi les personnes vues, et repart avec le film.
-    const film = page.locator('.oeuvre-du-jour:has-text("Stalker")');
+    await page.click('.ligne-rangee:has-text("Stalker")');
+    const film = page.locator(".row > .oeuvre-du-jour");
     await film.locator('.chip:text-is("Cinéma")').click();
-    await film.locator("text=+ Avec quelqu'un").click();
     assert.equal(await film.locator(".personnes .chip").first().innerText(), "Léa");
-    assert.equal(await film.locator(".personnes .chip").count(), 8);
     await film.locator('.chip:text-is("Léa")').click();
+    await film.locator("[aria-label=\"Quelqu'un d'autre\"]").click();
+    assert.equal(await film.locator(".personnes .chip").count(), 8);
     await film.locator('[aria-label="Chercher ou ajouter quelqu\'un"]').fill("Noé");
     await film.locator('.chip:has-text("Amis proches")').click();
     assert.deepEqual((await lib()).find(o => o.title == "Stalker").vu[jour], { ou: "Cinéma", avec: ["Léa", "Noé"] });
@@ -2288,6 +2353,14 @@ const PHRASE_DITE = () => {
       (await garde(page)).meet[jour].map(v => v.name),
       ["Léa"],
     );
+    await film.locator('text="Valider"').click();
+    await page.locator('.ligne-rangee:has-text("Cinéma, avec Léa")').waitFor();
+
+    // Chaque question a sa teinte ; la première garde celle du panneau.
+    const teintes = await page
+      .locator(".panel >> nth=0 >> .row > .chips")
+      .evaluateAll(l => l.map(e => getComputedStyle(e).getPropertyValue("--c")));
+    assert(new Set(teintes).size == teintes.length && teintes.length > 2, teintes.join());
 
     // Relations : les plus vues d'abord, à leur couleur ; un prénom inconnu laissé là entre dans le Cercle.
     await tuile("Relations et sorties");
