@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bouton, BoutonIcone, LienExterne, teinte } from "../../composants/Base";
+import { Bouton, BoutonIcone, LienExterne, Message, teinte } from "../../composants/Base";
 import { Dessin, Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { useBalayage } from "../../outils/balayage";
@@ -19,6 +19,8 @@ import {
   type Pays,
 } from "../../outils/pays";
 import { planifier } from "../../outils/planner";
+import { Patience } from "../../outils/sources";
+import { surprendre, type Surprise } from "../../outils/surprise";
 import { EnTeteDePartie } from "./Planner";
 
 /** Au-delà, les points ne tiendraient plus entre les deux flèches. */
@@ -71,6 +73,7 @@ export function MesPays({ allerALaCarte }: { allerALaCarte: () => void }) {
               onClick={() => avancer(1)}
             />
           </div>
+          <Surprendre key={"s" + choisi[0]} pays={choisi} />
           <LienExterne
             className="btn wide centre avec-dessin"
             vers={
@@ -101,10 +104,11 @@ function UnPays({ pays, place }: { pays: Pays; place: string }) {
           <path d={pays[3]} />
         </svg>
       </div>
-      {curiosites.map(({ picto, titre, texte, page }) => (
+      {curiosites.map(({ picto, titre, texte, page }, i) => (
         <div key={titre} className="curiosite">
           <Picto nom={picto} />
           <div>
+            {!i && <small>{tr("Aujourd'hui")}</small>}
             <b>{titre}</b>
             <p>{texte}</p>
           </div>
@@ -118,12 +122,55 @@ function UnPays({ pays, place }: { pays: Pays; place: string }) {
           <Picto nom="idee" />
           <div>
             <b>{tr("Rien d'écrit sur ce pays pour l'instant")}</b>
-            <p>{tr("Sa page de Wikipédia est à un toucher.")}</p>
+            <p>{tr("Touche « Surprends-moi », ou ouvre sa page de Wikipédia.")}</p>
           </div>
           <LienExterne vers={wikipedia(nomDuPays(pays))} aria-label={tr("En savoir plus : ") + nomDuPays(pays)}>
             <Picto nom="ouvrir" />
           </LienExterne>
         </div>
+      )}
+    </>
+  );
+}
+
+/** Sous le bouton, l'article serait caché par la barre du bas. */
+const montrer = (e: HTMLElement | null) => e?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+/** Un article de Wikipédia au hasard sur ce pays, à lire ici ; un autre à chaque toucher. */
+function Surprendre({ pays }: { pays: Pays }) {
+  const [trouve, setTrouve] = useState<Surprise | null>(null),
+    [message, setMessage] = useState(""),
+    [cherche, setCherche] = useState(false);
+  const tirer = async () => {
+    setCherche(true);
+    setMessage("");
+    try {
+      const nouveau = await surprendre(pays);
+      if (nouveau) setTrouve(nouveau);
+      else setMessage("Rien de surprenant cette fois. Réessaie.");
+    } catch (e) {
+      setMessage(
+        e instanceof Patience
+          ? "Wikipédia demande une petite pause. Réessaie dans une minute."
+          : "Pas de connexion. Réessaie plus tard.",
+      );
+    }
+    setCherche(false);
+  };
+  return (
+    <>
+      <Bouton classe="btn wide" disabled={cherche} onClick={tirer}>
+        {tr(cherche ? "Je cherche…" : trouve ? "Surprends-moi encore" : "Surprends-moi")}
+      </Bouton>
+      <Message>{message && tr(message)}</Message>
+      {trouve && (
+        <article className="g panel surprise" key={trouve.lien} ref={montrer}>
+          {trouve.img && <img src={trouve.img} alt="" onError={e => e.currentTarget.remove()} />}
+          <small>{tr(trouve.sorte)}</small>
+          <h3>{trouve.titre}</h3>
+          <p>{trouve.texte}</p>
+          <LienExterne vers={trouve.lien}>{tr("Lire la suite sur Wikipédia")}</LienExterne>
+        </article>
       )}
     </>
   );

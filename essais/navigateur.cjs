@@ -1393,6 +1393,49 @@ const PHRASE_DITE = () => {
     await page.locator("text=Rien d'écrit sur ce pays").waitFor();
     await page.click('.chip:text-is("Suède")');
     assert.deepEqual((await plan()).suivis, ["392", "578", "352", "ECO", "076"]);
+    // « Surprends-moi » : un article qui parle du pays, en français, jamais un footballeur ; puis Wikipédia qui fait attendre.
+    await page.route("**/en.wikipedia.org/w/api.php**", r =>
+      r.fulfill({
+        json: {
+          query: {
+            pages: [
+              {
+                title: "Saci",
+                description: "Character in Brazilian folklore",
+                langlinks: [{ title: "Saci (folklore)" }],
+              },
+              {
+                title: "Someone",
+                description: "Brazilian footballer (born 1990)",
+                langlinks: [{ title: "Quelqu'un" }],
+              },
+              { title: "Troll", description: "Being in Nordic folklore", langlinks: [{ title: "Troll" }] },
+              { title: "Without", description: "Brazilian legend" },
+            ],
+          },
+        },
+      }),
+    );
+    let demande = "";
+    await page.route("**/fr.wikipedia.org/w/api.php**", r => {
+      demande = new URL(r.request().url()).searchParams.get("titles");
+      return r.fulfill({
+        json: { query: { pages: [{ extract: "Le Saci est un petit personnage farceur ".repeat(3) }] } },
+      });
+    });
+    await page.click('text="Surprends-moi"');
+    await page.locator('.surprise h3:text-is("Saci")').waitFor();
+    assert.equal(demande, "Saci (folklore)");
+    // Déjà vu : il ne revient pas.
+    await page.click('text="Surprends-moi encore"');
+    await page.locator("text=Rien de surprenant cette fois").waitFor();
+    await page.unroute("**/en.wikipedia.org/w/api.php**");
+    await page.route("**/en.wikipedia.org/w/api.php**", r => r.fulfill({ status: 429 }));
+    await page.click('[aria-label="Pays précédent"]');
+    assert.equal(await page.locator(".surprise").count(), 0);
+    await page.click('text="Surprends-moi"');
+    await page.locator("text=Wikipédia demande une petite pause").waitFor();
+    await page.click('[aria-label="Pays suivant"]');
     // L'avion ouvre la carte, l'app s'en souvient, et Retour revient aux pays, puis au Planner.
     await page.click('[aria-label="Mes voyages et la carte"]');
     await page.locator(".cadre-du-monde path").first().waitFor();

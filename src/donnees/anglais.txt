@@ -1587,7 +1587,6 @@ Pays suivant|Next country
 Bonnes nouvelles : |Good news: 
 Aucun pays suivi. Touche le crayon, en haut, pour en choisir.|No country followed. Touch the pencil at the top to choose some.
 Rien d'écrit sur ce pays pour l'instant|Nothing written about this country yet
-Sa page de Wikipédia est à un toucher.|Its Wikipedia page is one touch away.
 Aucun pays à ce nom.|No country by that name.
 Je les suis. Toucher pour enlever|Followed. Touch to remove
 Aussi avec des curiosités|Also with curiosities
@@ -1597,3 +1596,14 @@ Quand l'idée vient, je m'y mets le jour même.|When the idea comes, I start the
 Je me laisse le temps de devenir bon.|I give myself time to grow good at it.
 J'ai ma couleur, et je laisse aux autres la leur.|I have my colour, and I let others have theirs.
 J'ouvre ma porte à la joie.|I open my door to joy.
+Touche « Surprends-moi », ou ouvre sa page de Wikipédia.|Touch "Surprise me", or open its Wikipedia page.
+Rien de surprenant cette fois. Réessaie.|Nothing surprising this time. Try again.
+Wikipédia demande une petite pause. Réessaie dans une minute.|Wikipedia asks for a short pause. Try again in a minute.
+Surprends-moi encore|Surprise me again
+Surprends-moi|Surprise me
+Lire la suite sur Wikipédia|Read more on Wikipedia
+Légende|Legend
+À table|Food
+Lieu|Place
+Coutume|Custom
+Jeu|Game

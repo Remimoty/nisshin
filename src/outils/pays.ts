@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import curiosites from "../donnees/pays.txt?raw";
 import { ECOSSE } from "../donnees/ecosse";
+import { aujourdhui } from "./dates";
 import type { Planner } from "./journal";
 import { anglais } from "./langue";
 
@@ -44,10 +45,16 @@ const TOUTES = curiosites
   .split("\n")
   .map(ligne => ligne.split("|"));
 export const AVEC_CURIOSITES = [...new Set(TOUTES.map(([cle]) => cle))];
-export const curiositesDe = (cle: string) =>
-  TOUTES.filter(([de]) => de == cle).map(([, picto, titre, texte, title, text, page, pageEn]) =>
-    anglais() ? { picto, titre: title, texte: text, page: pageEn } : { picto, titre, texte, page },
+/** Celle du jour d'abord, puis celles des trois jours d'avant : chaque matin, une nouvelle entre et la plus vieille sort. */
+export function curiositesDe(cle: string, jour = aujourdhui()) {
+  const siennes = TOUTES.filter(([de]) => de == cle),
+    n = siennes.length,
+    rang = Math.floor(Date.parse(jour) / 86_400_000);
+  return Array.from({ length: Math.min(4, n) }, (_, i) => siennes[(((rang - i) % n) + n) % n]).map(
+    ([, picto, titre, texte, title, text, page, pageEn]) =>
+      anglais() ? { picto, titre: title, texte: text, page: pageEn } : { picto, titre, texte, page },
   );
+}
 
 /** Tant qu'on n'a rien choisi. */
 export const suivisDe = ({ suivis }: Planner = {}) => suivis ?? ["392", "578", "352", "ECO", "752"];
