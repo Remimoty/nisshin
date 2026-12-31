@@ -485,10 +485,20 @@ progress::-webkit-progress-value {
   max-height: 46dvh;
   object-fit: contain;
 }
+body[data-clavier] nav {
+  visibility: hidden;
+}
+/* Le champ où l'on écrit ne reste pas caché derrière les boutons du bas. */
+html {
+  scroll-padding-block: 70px 90px;
+}
+.defile {
+  scroll-padding-block: 16px 90px;
+}
 .clavier-fini {
   position: fixed;
   right: 16px;
-  bottom: calc(84px + var(--bas));
+  bottom: calc(14px + var(--bas));
   z-index: 8;
   padding: 10px 20px;
   border: 0;

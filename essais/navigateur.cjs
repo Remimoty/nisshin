@@ -1653,6 +1653,60 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Le « OK » au-dessus du clavier d'Android ne touche rien de ce qui est derrière lui, et la touche OK note une dépense. */
+  async function clavier() {
+    const depart = { ...journal, plan: { env: [{ nom: "Courses", max: 300 }] } };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart, () => {
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+      };
+    });
+    await page.click(".start");
+    await page.click('[aria-label="Planner"]');
+    await page.click('.tile:has-text("Carte du monde")');
+    await page.tap('[aria-label="Chercher un pays"]');
+    const ok = page.locator(".clavier-fini");
+    await ok.waitFor();
+    // Le clavier s'ouvre : la barre du bas lui laisse la place, et le champ reste visible.
+    const { width: large, height: haut } = page.viewportSize();
+    await page.setViewportSize({ width: large, height: haut - 300 });
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator("nav").isVisible(), false);
+    const { x, y, width, height } = await ok.boundingBox();
+    await page.evaluate(
+      ([x, y, l, h]) => {
+        const piege = document.createElement("button");
+        piege.style.cssText = `position:fixed;z-index:7;left:${x}px;top:${y}px;width:${l}px;height:${h}px`;
+        piege.onclick = () => (window.pris = true);
+        document.body.append(piege);
+      },
+      [x, y, width, height],
+    );
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+    await ok.waitFor({ state: "detached" });
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => window.pris), undefined);
+    await page.setViewportSize({ width: large, height: haut });
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator("nav").isVisible(), true);
+    // Une dépense : montant, OK du clavier, c'est noté.
+    await page.click("#back");
+    await page.click('.tile:has-text("Budget")');
+    await page.click('text="Noter une dépense ou une rentrée"');
+    await page.locator('[role="dialog"] input').first().fill("25");
+    await page.keyboard.press("Enter");
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    assert.deepEqual(
+      (await garde(page)).plan.ops.map(o => [o.x, o.n]),
+      [["Courses", 25]],
+    );
+    await page.context().close();
+  }
+
   /** L'IA du téléphone : elle range, et le tri par mots-clés la remplace dès qu'elle invente, oublie, échoue ou se tait. */
   async function ia() {
     const depart = { ...journal, people: [{ name: "Léa", rel: "Amis" }] };
@@ -2258,6 +2312,7 @@ const PHRASE_DITE = () => {
       projets,
       planner,
       retours,
+      clavier,
       ia,
       monNisshin,
       sons,
@@ -2289,6 +2344,7 @@ const PHRASE_DITE = () => {
     await projets();
     await planner();
     await retours();
+    await clavier();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();

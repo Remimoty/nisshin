@@ -633,7 +633,8 @@ body[data-p="mono"][data-s="mono"]:before {
 /* Un titre long en gros caractères laisse leur place aux boutons. */
 header h1:not(.logo) {
   min-width: 0;
-  overflow: hidden;
+  /* Coupé sur les côtés seulement : « hidden » effaçait le trait rouge sous les titres. */
+  overflow-x: clip;
   text-overflow: ellipsis;
 }
 .figure > div {
