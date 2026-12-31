@@ -703,7 +703,11 @@ def widget():
 
     def on_home():
         """Le widget dit son adage, puis la phase de la lune."""
-        for _ in range(20):
+        for turn in range(20):
+            # Faute de place, ou par caprice, l'écran d'accueil le range parfois sur la page suivante.
+            if turn in (8, 14):
+                adb("shell", "input", "swipe", "900", "1100", "150", "1100", "300")
+                time.sleep(2)
             nodes = screen()
             # L'app est encore devant : la touche Accueil a été pressée trop tôt.
             if any(label(n) == "Bibliothèque" for n in nodes):
