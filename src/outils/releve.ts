@@ -78,7 +78,7 @@ const GENRES: [RegExp, RegExp, string][] = [
 
 /** Ce que la banque ajoute autour du nom, et la forme d'une société. */
 const BRUIT =
-    /^(cb|carte|paiement|paiements|achat|achats|prlv|prelevement|prelevements|sepa|vir|virement|virt|inst|instantane|recu|emis|du|le|par|vers|pour|de|des|facture|fact|ref|europeen|recurrent|permanent|sas|sarl|sasu|eurl|sa|paypal|sumup|sum|up|zettle|stripe|google pay|fr|eu|france|web|www|com|internet|sans|contact|en|a|au|date|no|num|clt|client)$/,
+    /^(cb|carte|paiement|paiements|achat|achats|prlv|prelevement|prelevements|sepa|vir|virement|virt|inst|instantane|recu|emis|du|le|par|vers|pour|de|des|facture|fact|ref|europeen|recurrent|permanent|sas|sarl|sasu|eurl|sa|paypal|sumup|sum|up|zettle|stripe|google pay|fr|eu|france|www|com|internet|sans|contact|en|a|au|date|no|num|clt|client|votre|faveur|benefice|web|mobile|distributeur)$/,
   /** Trop courant pour désigner quelqu'un à lui seul : on garde aussi le mot qui suit. */
   VAGUE =
     /^(la|les|l|chez|aux|grand|grande|petit|petite|saint|st|ste|super|hyper|bon|bonne|mr|mme|m|the|au|aux|city|my|mon|ma|big|new|uber|air|feu|just|too|leroy)$/;
@@ -175,12 +175,15 @@ export function lireLeReleve(contenu: string, plan: Planner): Releve | null {
       // Des lignes de présentation précèdent souvent les titres.
       titres = lignes.findIndex(
         l =>
-          l.length > 2 && l.some(c => /^"?date/.test(simple(c))) && l.some(c => /montant|debit|amount/.test(simple(c))),
+          l.length > 2 &&
+          l.some(c => /^"?date|date$/.test(simple(c))) &&
+          l.some(c => /montant|debit|amount/.test(simple(c))),
       );
     if (titres < 0) continue;
     const noms = lignes[titres].map(simple),
       ou = (...essais: RegExp[]) => essais.map(e => noms.findIndex(n => e.test(n))).find(i => i >= 0) ?? -1,
-      date = ou(/^date/),
+      // Revolut en anglais dit « Started Date ».
+      date = ou(/^date/, /date$/),
       debit = ou(/debit/),
       credit = ou(/credit/),
       montant = debit >= 0 ? debit : ou(/montant|amount/),
