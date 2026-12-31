@@ -1,5 +1,6 @@
 import { encreSur, estClair } from "../outils/couleurs";
 import type { Journal } from "../outils/journal";
+import { universActif } from "../outils/univers";
 
 /** Une couleur du thème, en « #rrggbb » pour Android. */
 export function enHexa(couleur: string) {
@@ -16,7 +17,7 @@ export function teintes(j: Journal) {
   const style = getComputedStyle(document.body),
     lire = (nom: string) => enHexa(style.getPropertyValue(nom)),
     accent = lire("--sun"),
-    papier = j.mouv == "encre" && !j.skin;
+    papier = j.mouv == "encre" && !j.skin && !universActif(j);
   return {
     // Le papier de l'ouverture à l'encre, sauf si un autre style est choisi.
     fond: !papier ? enHexa(style.backgroundColor) : estClair(j) ? "#e4d8bf" : "#1a1816",

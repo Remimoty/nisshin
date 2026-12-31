@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bouton, Icone, LienExterne, teinte } from "../composants/Base";
 import { MotDeLAnnee } from "../composants/MotDeLAnnee";
 import { CapsuleDuJour } from "../composants/Capsule";
@@ -25,6 +25,8 @@ import { CERCLE, commencer, allerVoir, ouvrirReglage } from "../outils/navigatio
 import { ActionsDuJour } from "./ActionsDuJour";
 import { Appui } from "./Etagere";
 import { protection, telephone } from "../outils/telephone";
+import { Piece, useUnivers } from "../univers";
+import { useSeuil } from "../univers/vues";
 
 /** Page de bienvenue : météo, agenda, œuvre et mot du jour. */
 export function Accueil() {
@@ -36,13 +38,20 @@ export function Accueil() {
     commencer();
     direLaPhrase();
   };
+  const univers = useUnivers();
   return (
     <div className="home">
-      <Logo />
+      {!univers && <Logo />}
       <div className="tools">
         <SorteDeJour jour={aujourdhui()} />
         <Musique />
       </div>
+      {univers &&
+        (montre(j, "oeuvre") ? (
+          <SeuilAvecOeuvre commencer={commencerLaJournee} />
+        ) : (
+          <Seuil commencer={commencerLaJournee} cadre={null} />
+        ))}
       {/* L'agenda n'est lisible que dans l'app Android ; ailleurs, sa place revient à la météo. */}
       <div className={"g panel " + (avecAgenda ? "duo" : "")} style={teinte("#f2a541")}>
         <div>
@@ -68,11 +77,13 @@ export function Accueil() {
       <LivreTermine />
       <FilmTermine />
       <GoutsDuMois />
-      {montre(j, "oeuvre") && <OeuvreEncadree />}
+      {!univers && montre(j, "oeuvre") && <OeuvreEncadree />}
       {montre(j, "mot") && <MotDuJour />}
-      <Bouton classe="btn start" onClick={commencerLaJournee}>
-        {tr("Commencer la journée")}
-      </Bouton>
+      {!univers && (
+        <Bouton classe="btn start" onClick={commencerLaJournee}>
+          {tr("Commencer la journée")}
+        </Bouton>
+      )}
     </div>
   );
 }
@@ -167,7 +178,8 @@ const NOMS_DU_JOUR: Record<string, [string, string]> = {
   album: ["L’album du jour", "L’album d’hier"],
 };
 
-function OeuvreEncadree() {
+/** L'œuvre du jour, son cadre qui se touche ou se tient, et les fenêtres qu'il ouvre. */
+function useOeuvre() {
   const [hier, setHier] = useState(false),
     [agrandie, setAgrandie] = useState(false),
     [tenue, setTenue] = useState(false),
@@ -181,45 +193,70 @@ function OeuvreEncadree() {
     // Pas de réseau, ou pas d'image : le tableau du jour, qui est dans l'app, prend la place.
     remplacee = voulue.genre && (adresse == null ? echec : !adresse || ratees.includes(adresse)),
     oeuvre = remplacee ? oeuvreDuJour(jour) : voulue,
-    { fichier, titre, peintre, annee, anecdote, genre = "" } = oeuvre,
+    { genre = "" } = oeuvre,
     image = genre ? adresse : undefined,
     enAttente = !!genre && !image;
   useEffect(() => void preparerLeMur(aujourdhui()), [mur, autre]);
-  return (
-    <div className={"g panel art " + genre} style={teinte("#ee5a3f")}>
-      <h3>{tr(NOMS_DU_JOUR[genre][+hier])}</h3>
-      {!hier && !autre?.[jour] && (
-        <button
-          type="button"
-          className="des"
-          aria-label={tr("Tirer une autre œuvre")}
-          onClick={() => tirerUneAutre(jour)}
-        >
-          <Picto nom="des" />
-        </button>
-      )}
+  return {
+    ...{ oeuvre, genre, hier, setHier },
+    autreTirage: !hier && !autre?.[jour] ? () => tirerUneAutre(jour) : null,
+    cadre: (
       <Appui
         classe="frame"
         disabled={enAttente}
-        aria-label={frEn("Agrandir : ", "Enlarge: ") + titre}
+        aria-label={frEn("Agrandir : ", "Enlarge: ") + oeuvre.titre}
         toucher={() => setAgrandie(true)}
         tenir={() => setTenue(true)}
         onErrorCapture={() => image && setRatees([...ratees, image])}
       >
         {enAttente ? <span className="en-attente" /> : <Tableau oeuvre={oeuvre} image={image} />}
       </Appui>
-      {tenue && (
-        <Volet fermer={() => setTenue(false)} style={teinte("#ee5a3f")}>
-          <ActionsDuJour oeuvre={oeuvre} image={image} />
-          <div className="chips fin">
-            {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
-            <Bouton id="back" onClick={() => setTenue(false)}>
-              {tr("Fermer")}
-            </Bouton>
-          </div>
-        </Volet>
+    ),
+    volets: (
+      <>
+        {tenue && (
+          <Volet fermer={() => setTenue(false)} style={teinte("#ee5a3f")}>
+            <ActionsDuJour oeuvre={oeuvre} image={image} />
+            <div className="chips fin">
+              {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
+              <Bouton id="back" onClick={() => setTenue(false)}>
+                {tr("Fermer")}
+              </Bouton>
+            </div>
+          </Volet>
+        )}
+        {agrandie && <PleinEcran oeuvre={oeuvre} image={image} fermer={() => setAgrandie(false)} />}
+      </>
+    ),
+  };
+}
+
+function OeuvreEncadree() {
+  return <LegendeDeLOeuvre {...useOeuvre()} />;
+}
+
+/** sansCadre : l'univers a déjà accroché l'image plus haut. */
+function LegendeDeLOeuvre({
+  oeuvre,
+  genre,
+  hier,
+  setHier,
+  autreTirage,
+  cadre,
+  volets,
+  sansCadre,
+}: ReturnType<typeof useOeuvre> & { sansCadre?: boolean }) {
+  const { fichier, titre, peintre, annee, anecdote } = oeuvre;
+  return (
+    <div className={"g panel art " + genre} style={teinte("#ee5a3f")}>
+      <h3>{tr(NOMS_DU_JOUR[genre][+hier])}</h3>
+      {autreTirage && (
+        <button type="button" className="des" aria-label={tr("Tirer une autre œuvre")} onClick={autreTirage}>
+          <Picto nom="des" />
+        </button>
       )}
-      {agrandie && <PleinEcran oeuvre={oeuvre} image={image} fermer={() => setAgrandie(false)} />}
+      {!sansCadre && cadre}
+      {volets}
       <div style={{ fontWeight: 500 }}>{titre}</div>
       <small>
         {peintre}, {annee}
@@ -243,6 +280,32 @@ function OeuvreEncadree() {
     </div>
   );
 }
+
+/** Le haut de la page dans un univers : son dessin, l'œuvre du jour dedans, et de quoi commencer. */
+function SeuilAvecOeuvre({ commencer }: { commencer: () => void }) {
+  const o = useOeuvre();
+  return (
+    <>
+      <Seuil commencer={commencer} cadre={o.cadre} />
+      <LegendeDeLOeuvre {...o} sansCadre />
+    </>
+  );
+}
+const Seuil = ({ commencer, cadre }: { commencer: () => void; cadre: ReactNode }) => (
+  <Piece
+    nom="Seuil"
+    {...useSeuil(commencer)}
+    cadre={cadre}
+    sinon={
+      <>
+        {cadre}
+        <Bouton classe="btn start" onClick={commencer}>
+          {tr("Commencer la journée")}
+        </Bouton>
+      </>
+    }
+  />
+);
 
 /** Aimer une œuvre ou non ; toucher encore retire l'avis. */
 export function BoutonsDAvis({ fichier }: { fichier: string }) {

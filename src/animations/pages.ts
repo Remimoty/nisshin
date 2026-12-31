@@ -1,5 +1,6 @@
 import { animate } from "motion/react";
 import { journal, type Style } from "../outils/journal";
+import { habiller } from "../outils/univers";
 import { hasard } from "./pinceau";
 import { auCalme } from "./reglage";
 import { faireDeferler } from "./vague";
@@ -13,7 +14,7 @@ export const animationChoisie = ({ anim, mouv }: Style) => anim ?? (mouv == "enc
 /** Animation entre les pages, au choix dans les réglages. sens : 1 vers la suite, -1 en arrière. */
 export function animerLaPage(sens: number) {
   const page = document.querySelector("main")!,
-    anim = animationChoisie(journal());
+    anim = animationChoisie(habiller(journal()));
   document.querySelectorAll(".pane, .voile").forEach(e => e.remove());
   page.getAnimations().forEach(a => a.cancel());
   if (auCalme() || anim == "none") return;

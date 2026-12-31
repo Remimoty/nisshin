@@ -703,6 +703,7 @@ nav button,
 /* La date où on l'a vue : une petite ligne, qui se touche. */
 .quand {
   display: block;
+  min-height: 40px;
   padding: 5px 0;
   border: 0;
   background: none;

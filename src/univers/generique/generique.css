@@ -1,0 +1,716 @@
+/* Générique. Noir, blanc, sous-titres #ffe14a, rouge #ff3a2d. */
+@font-face {
+  font-family: "Archivo Large";
+  font-weight: 400 800;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url(/univers/archivo.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Courier Prime";
+  font-display: block;
+  src: url(/univers/courier.woff2) format("woff2");
+}
+@keyframes generique-clap {
+  0%,
+  45% {
+    transform: rotate(-13deg);
+  }
+  70% {
+    transform: none;
+  }
+  82% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes generique-defile {
+  to {
+    transform: translateY(-900%);
+  }
+}
+@keyframes generique-coupe {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes generique-titre {
+  from {
+    visibility: hidden;
+  }
+}
+/* Tout le reste ne vaut que dans cet univers. */
+body[data-u="generique"] {
+  & {
+    --bg: #000;
+    --ink: #fff;
+    --soft: #b4b4b4;
+    --glass: #161616;
+    --edge: #ffffff36;
+    --sun: #ffe14a;
+    --dawn: #ffe14a;
+    --rouge: #ff3a2d;
+    --papier: #f1f0ec;
+    --fiche: #1b1b1b;
+    --texte: "Archivo Large", sans-serif;
+    --titre: "Archivo Large", sans-serif;
+    --rayon: 3px;
+    --menu: 74px;
+    --fond: #000;
+    color-scheme: dark;
+  }
+  :is(h1, h3) {
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: -0.015em;
+  }
+  h3 {
+    font-stretch: 100%;
+  }
+  header h1:not(.logo) {
+    font-size: calc(clamp(22px, 7.4vw, 30px) * var(--fs, 1));
+    line-height: 1.02;
+  }
+  header .logo svg {
+    display: none;
+  }
+  .gris {
+    color: #b4b4b4;
+  }
+  .sous-titre {
+    color: #ffe14a;
+    font-style: italic;
+    font-weight: 500;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .piece img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .chip {
+    border: 1px solid #ffffff4d;
+    border-radius: 3px;
+    background: none;
+  }
+  .chip.on {
+    background: #ffe14a;
+    border-color: #ffe14a;
+    color: #111;
+  }
+  :is(.btn.plein, .deux-vues .on) {
+    background: #ffe14a;
+    border-color: #ffe14a;
+    color: #111;
+  }
+  .val {
+    color: #ffe14a;
+    font-weight: 800;
+  }
+  .slide input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 0;
+    box-shadow: none;
+    background: linear-gradient(90deg, #ffe14a calc(var(--fill) * 100%), #2c2c2c 0);
+  }
+  .slide input[type="range"]::-webkit-slider-thumb {
+    width: 5px;
+    height: 28px;
+    margin-top: -9px;
+    border: 0;
+    border-radius: 0;
+    background: var(--rouge);
+    box-shadow: none;
+  }
+
+  /* La pellicule du bas. */
+  nav {
+    display: flex;
+    justify-content: flex-start;
+    height: calc(var(--menu) + var(--bas));
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: #141414;
+    border-top: 1px solid #333;
+  }
+  nav button {
+    width: 88px;
+    height: 74px;
+    border-right: 2px solid #000;
+    color: #c9c9c9;
+    font-size: 13px;
+    text-align: left;
+  }
+  nav button img {
+    display: block;
+    width: 100%;
+    height: 46px;
+    object-fit: cover;
+    opacity: 0.55;
+  }
+  nav button span {
+    display: block;
+    padding: 5px 0 0 7px;
+  }
+  nav [aria-current] {
+    color: #fff;
+  }
+  nav [aria-current] img {
+    opacity: 1;
+  }
+  nav [aria-current]::before,
+  nav [aria-current]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 48px;
+    margin-left: -1px;
+    background: var(--rouge);
+  }
+  nav [aria-current]::after {
+    width: 0;
+    height: 0;
+    margin-left: -7px;
+    border: 7px solid transparent;
+    border-top-color: var(--rouge);
+    background: none;
+  }
+
+  /* L'accueil : le jour en titre, sur l'œuvre. */
+  .seuil {
+    text-align: center;
+  }
+  .home .seuil p {
+    margin: 0 0 12px;
+  }
+  .home .seuil .gris:first-child {
+    padding-top: 12px;
+  }
+  .titre-du-jour {
+    position: relative;
+    height: min(66vw, 300px);
+    margin: 0 -16px 12px;
+  }
+  .titre-du-jour h1 {
+    position: absolute;
+    inset: auto 8px 12px;
+    margin: 0;
+    font-size: calc(clamp(38px, 12.6vw, 54px) * var(--fs, 1));
+    font-stretch: 125%;
+    line-height: 1;
+    color: #fff;
+    text-shadow:
+      0 1px 3px #0009,
+      0 2px 22px #000c;
+    pointer-events: none;
+  }
+  .home .seuil .sous-titre {
+    margin: 20px 0 18px;
+    font-size: calc(19px * var(--fs, 1));
+    line-height: 1.35;
+  }
+  .moteur {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 0 auto 26px;
+    color: #fff;
+    font-size: calc(19px * var(--fs, 1));
+    font-weight: 700;
+  }
+  .rouge {
+    width: 58px;
+    height: 58px;
+    fill: var(--rouge);
+    stroke: none;
+  }
+  .rouge :first-child {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.5;
+  }
+  .moteur:active .rouge :last-child {
+    r: 15px;
+  }
+
+  /* Le clap et ses plans. */
+  .clap {
+    margin: 26px 0 12px;
+  }
+  .clap i {
+    display: block;
+    height: 32px;
+    background: repeating-linear-gradient(115deg, #111 0 30px, var(--papier) 30px 60px);
+    outline: 1px solid #333;
+  }
+  .clap i:first-child {
+    transform-origin: 0 100%;
+  }
+  .clap i + i {
+    background: repeating-linear-gradient(65deg, #111 0 30px, var(--papier) 30px 60px);
+  }
+  .clap :is(dl, p) {
+    margin: 0;
+    background: var(--papier);
+    color: #111;
+  }
+  .clap dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: solid #111;
+    border-width: 3px 0 2px;
+  }
+  .clap dl div {
+    display: block;
+    padding: 6px 12px;
+    border: 0;
+  }
+  .clap dt {
+    color: #333;
+  }
+  .clap dl div + div {
+    border-left: 2px solid #111;
+  }
+  .clap dd {
+    margin: 0;
+    text-align: left;
+    font-size: calc(25px * var(--fs, 1));
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 1.05;
+  }
+  .clap p {
+    padding: 8px 12px 10px;
+    border-radius: 0 0 6px 6px;
+  }
+  .scene {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 60px;
+    padding: 9px 0;
+    border-bottom: 1px solid #2b2b2b;
+    color: #fff;
+  }
+  .scene > span {
+    flex: 1;
+    min-width: 0;
+  }
+  .scene > .vignette {
+    flex: none;
+    width: 84px;
+    height: 40px;
+    overflow: hidden;
+    background: #1d1d1d;
+    outline: 1px solid #555;
+  }
+  .scene b {
+    display: block;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .scene small {
+    color: #b4b4b4;
+  }
+  .scene em {
+    flex: none;
+    font-style: normal;
+    color: #ff6a5f;
+  }
+  .scene .f {
+    color: #fff;
+  }
+
+  /* L'humeur, en lumière. */
+  .ecran {
+    position: relative;
+    height: min(74vw, 320px);
+    margin: 4px 0 10px;
+    overflow: hidden;
+  }
+  .ecran img {
+    object-position: 50% 30%;
+  }
+  .ecran p {
+    position: absolute;
+    inset: auto 12px 10px;
+    margin: 0;
+    text-shadow:
+      0 0 3px #000,
+      0 1px 8px #000;
+  }
+  .essais {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px 5px;
+  }
+  .essais button {
+    min-width: 0;
+    color: #fff;
+    font-size: calc(12.5px * var(--fs, 1));
+    font-stretch: 78%;
+    text-align: center;
+  }
+  .essais img {
+    height: 46px;
+    margin-bottom: 4px;
+    object-position: 50% 35%;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+  .essais [aria-pressed="true"] {
+    color: #ffe14a;
+    font-weight: 700;
+  }
+  .essais [aria-pressed="true"] img {
+    outline-color: #ffe14a;
+  }
+
+  /* Le récit, sur une page de scénario. */
+  &[data-v="t"] textarea {
+    min-height: 210px;
+    padding: 24px 20px;
+    border: 0;
+    background: #f7f6f1;
+    color: #151515;
+    font-family: "Courier Prime", monospace;
+    line-height: 1.45;
+    caret-color: var(--rouge);
+  }
+  &[data-v="t"] textarea::placeholder {
+    color: #6a6a66;
+    opacity: 1;
+  }
+  .prise {
+    display: grid;
+    place-items: center;
+    padding: 10px 0;
+  }
+  .prise span {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 calc(var(--lvl) * 22px) #ff3a2d52;
+  }
+  .prise i {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: var(--rouge);
+    transition:
+      width 0.2s,
+      height 0.2s,
+      border-radius 0.2s;
+  }
+  .prise.live i {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+  }
+
+  /* La distribution. */
+  &[data-v="c"] .hud {
+    padding: 0;
+    background: none;
+  }
+  .piece > .bandeau {
+    height: 128px;
+    width: calc(100% + 32px);
+    max-width: none;
+    margin: 0 -16px 22px;
+    -webkit-mask: linear-gradient(#000 55%, transparent);
+    mask: linear-gradient(#000 55%, transparent);
+  }
+  .distribution {
+    text-align: center;
+  }
+  .vedette {
+    display: block;
+    width: 100%;
+    padding: 3px 0;
+    color: #fff;
+    font: 800 calc(clamp(32px, 11vw, 46px) * var(--fs, 1)) / 1.06 var(--titre);
+    font-stretch: 122%;
+    letter-spacing: -0.02em;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .second-role {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: baseline;
+    width: 100%;
+    min-height: 40px;
+    padding: 7px 0;
+    color: #fff;
+    font-size: calc(17px * var(--fs, 1));
+  }
+  .vedette + .second-role {
+    margin-top: 16px;
+  }
+  .second-role b {
+    text-align: left;
+  }
+  .second-role span {
+    color: #b4b4b4;
+    text-align: right;
+  }
+  .distribution .sous-titre {
+    margin: 22px 0 8px;
+  }
+
+  /* Les billets : deux encoches, un pointillé. */
+  .billet {
+    --coupe: calc(100% - 82px);
+    display: grid;
+    grid-template-columns: 1fr 82px;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    color: #111;
+    text-align: left;
+    mask:
+      radial-gradient(circle 9px at var(--coupe) 0, #0000 98%, #000) 0 0/100% 51% no-repeat,
+      radial-gradient(circle 9px at var(--coupe) 100%, #0000 98%, #000) 0 100%/100% 50% no-repeat;
+  }
+  .billet > span {
+    min-width: 0;
+    padding: 12px 14px;
+  }
+  .billet > span + span {
+    border-left: 2px dashed #0006;
+    padding-inline: 4px;
+    text-align: center;
+  }
+  .billet b {
+    display: block;
+    font-size: calc(20px * var(--fs, 1));
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+  }
+  .billet small {
+    color: #222;
+  }
+
+  /* Les rushs du mois. */
+  .rushs {
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+  }
+  .lettres,
+  .semaine {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .lettres span {
+    color: #b4b4b4;
+    text-align: center;
+  }
+  .semaine {
+    position: relative;
+    margin-bottom: 7px;
+    padding: 14px 3px;
+    background: #0c0c0c;
+  }
+  .semaine::before,
+  .semaine::after {
+    content: "";
+    position: absolute;
+    inset: 3px 0 auto;
+    height: 8px;
+    background: repeating-linear-gradient(90deg, #000 0 5px, #e9e4d6 5px 14px, #000 14px 19px);
+  }
+  .semaine::after {
+    inset: auto 0 3px;
+  }
+  .semaine button {
+    position: relative;
+    height: 48px;
+    overflow: hidden;
+    background: #1b1b1b;
+  }
+  .semaine button span {
+    position: absolute;
+    left: 4px;
+    bottom: 1px;
+    color: #ffe14a;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 0 3px #000;
+  }
+  .semaine .ce-jour {
+    box-shadow: inset 0 0 0 1px #ffe14a;
+  }
+  .semaine [aria-pressed="true"] {
+    outline: 2.5px solid var(--rouge);
+  }
+  .semaine button i {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--rouge);
+  }
+
+  /* Les planches. */
+  .planches {
+    display: block;
+    width: 100%;
+    margin-bottom: 24px;
+    color: #fff;
+  }
+  .planches > span {
+    display: flex;
+    gap: 5px;
+    margin: 0 -16px 9px 0;
+    overflow: hidden;
+  }
+  .planches i {
+    flex: none;
+    width: 112px;
+    height: 62px;
+    overflow: hidden;
+    background: #111;
+    border: 1px solid #888;
+  }
+  .planches path {
+    fill: none;
+    stroke: #8a8a8a;
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+  .planches b {
+    display: block;
+    font-size: calc(21px * var(--fs, 1));
+    font-weight: 800;
+    font-stretch: 92%;
+    line-height: 1.12;
+  }
+  .planches small {
+    color: #c6c6c6;
+  }
+
+  /* Le budget en pistes. */
+  .pistes {
+    display: grid;
+    gap: 7px;
+  }
+  .pistes button {
+    display: grid;
+    grid-template-columns: minmax(74px, 30%) 1fr;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    color: #fff;
+  }
+  .pistes i {
+    position: relative;
+    height: 42px;
+    background: #1f1f1f;
+    font-style: normal;
+  }
+  .pistes u {
+    position: absolute;
+    inset: 0 auto 0 0;
+    min-width: 5px;
+    border-radius: 3px;
+  }
+  .pistes b {
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #000c;
+    transform: translateY(-50%);
+  }
+  .pistes .trop i {
+    box-shadow: inset -4px 0 0 var(--rouge);
+  }
+  .pistes [aria-pressed="true"] span {
+    color: #ffe14a;
+    font-weight: 700;
+  }
+
+  /* La nuit. */
+  .planner > .panel.nuit {
+    background: #161616 !important;
+  }
+  .nuit .etoiles {
+    display: none;
+  }
+  .nuit-claire {
+    position: relative;
+    height: min(82vw, 360px);
+    width: calc(100% + 32px);
+    margin: -12px -16px 14px;
+    overflow: hidden;
+  }
+  .nuit-claire svg {
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    width: 27%;
+    transform: translateX(-50%);
+  }
+  .nuit-claire circle {
+    fill: #0b2c55;
+  }
+  .nuit-claire path {
+    fill: #fdf6dc;
+  }
+
+  /* L'ouverture : la pellicule passe, on coupe, le titre. */
+  .ouverture-generique {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #000;
+  }
+  .ouverture-generique > * {
+    grid-area: 1 / 1;
+  }
+  .ouverture-generique div {
+    width: 100%;
+    height: 56vw;
+    max-height: 340px;
+    overflow: hidden;
+    animation: generique-coupe 0s 1.12s both;
+  }
+  .ouverture-generique img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: generique-defile 0.99s 0.05s steps(9) both;
+  }
+  .ouverture-generique b {
+    font-size: 46px;
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
+    animation: generique-titre 0s 1.12s both;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .clap i:first-child {
+      animation: generique-clap 0.9s both;
+    }
+  }
+}

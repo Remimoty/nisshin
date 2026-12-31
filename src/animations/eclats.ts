@@ -1,5 +1,6 @@
 import { animate } from "motion/react";
 import { journal } from "../outils/journal";
+import { habiller } from "../outils/univers";
 import { galet } from "./formes";
 import { point } from "./particules";
 import { hasard } from "./pinceau";
@@ -89,7 +90,7 @@ const ECLATS: Record<string, Eclat> = {
 };
 
 export function eclater(bouton: Element, x: number, y: number) {
-  const mouvement = journal().mouv || "organique",
+  const mouvement = habiller(journal()).mouv || "organique",
     eclat = ECLATS[mouvement];
   if (!eclat || auCalme()) return;
   const touche: Touche = {

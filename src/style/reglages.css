@@ -33,6 +33,8 @@
 }
 .segment {
   display: flex;
+  /* Quatre mots longs, en grands caractères : la fin passe dessous au lieu de sortir de l'écran. */
+  flex-wrap: wrap;
   gap: 4px;
   margin-top: 10px;
   padding: 4px;
@@ -545,4 +547,43 @@ body[data-ct] .cadre-du-monde path[data-marque="r"] {
 }
 body[data-ct] :is(.btn, .chip, input, textarea):not([type="range"]) {
   border-color: var(--ink);
+}
+body[data-m="light"] .fictif {
+  color: #8a5a10;
+}
+/* Les cinq univers, chacun à ses couleurs. Le rond de droite s'allume sur celui qui est choisi. */
+.cartes-d-univers {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.cartes-d-univers button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+.cartes-d-univers b {
+  font-size: calc(19px * var(--fs, 1));
+  font-weight: 500;
+}
+.cartes-d-univers small {
+  grid-column: 1;
+  opacity: 0.85;
+}
+.cartes-d-univers i {
+  grid-area: 1 / 2 / 3;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+.cartes-d-univers .on i {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, currentColor 0%, transparent);
 }

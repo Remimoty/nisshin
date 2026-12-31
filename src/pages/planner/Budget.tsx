@@ -25,6 +25,7 @@ import { nouvelIdentifiant } from "../../outils/planner";
 import { decoder, lireLeReleve, lireMontant, pictoDeCharge, pictoDEnveloppe, type Releve } from "../../outils/releve";
 import { Enveloppes, UneCharge, UneOperation } from "./BudgetFiches";
 import { CurseurDEnveloppe, CurseurRond } from "./CurseurDEnveloppe";
+import { Piece } from "../../univers";
 import { EnTeteDePartie } from "./Planner";
 import { Avancee, MesReleves, ReleveDeBanque } from "./ReleveDeBanque";
 
@@ -240,16 +241,28 @@ export function Budget() {
         )}
         {mode == "dep" ? (
           <div className="ou-j-en-suis">
-            <Camembert
+            <Piece
+              nom="Budget"
               parts={parts.map(x => ({
-                ...{ cle: x.nom, nom: x.titre, couleur: x.couleur },
-                valeur: tire(x.nom, x.pris),
+                ...{ cle: x.nom, nom: x.titre, couleur: x.couleur, max: x.max },
+                pris: tire(x.nom, x.pris),
               }))}
               choisie={regardee ? une : null}
               choisir={basculer}
-              titre={regardee ? part(regardee.pris, pris) : part(pris, vivre)}
-              texte={regardee ? regardee.titre : tr("dépensé")}
-              valeur={regardee ? rond(regardee.pris) : ""}
+              {...{ pris, vivre, reste }}
+              sinon={
+                <Camembert
+                  parts={parts.map(x => ({
+                    ...{ cle: x.nom, nom: x.titre, couleur: x.couleur },
+                    valeur: tire(x.nom, x.pris),
+                  }))}
+                  choisie={regardee ? une : null}
+                  choisir={basculer}
+                  titre={regardee ? part(regardee.pris, pris) : part(pris, vivre)}
+                  texte={regardee ? regardee.titre : tr("dépensé")}
+                  valeur={regardee ? rond(regardee.pris) : ""}
+                />
+              }
             />
             <div>
               <b className={reste < 0 ? "de-trop" : ""}>{rond(Math.abs(reste))}</b>

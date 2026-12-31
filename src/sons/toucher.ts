@@ -1,4 +1,5 @@
 import { journal } from "../outils/journal";
+import { habiller } from "../outils/univers";
 import { telephone } from "../outils/telephone";
 import { allumer, eteindreDans } from "./sortie";
 import { ambianceEnCours } from "./musique";
@@ -60,7 +61,7 @@ function jouer(grave: boolean) {
     aLaKalimba = journal().clic == "kalimba",
     // La kalimba, elle, doit rester juste : une octave plus bas pour un grand bouton.
     hauteur = aLaKalimba ? (grave ? 0.5 : 1) : (grave ? 0.72 : 1) * (0.96 + Math.random() * 0.08),
-    gouttes = aLaKalimba ? kalimba() : SONS[journal().mouv || "organique"];
+    gouttes = aLaKalimba ? kalimba() : SONS[habiller(journal()).mouv || "organique"];
   for (const { de, a, duree, volume, forme = "sine", retard = 0 } of gouttes) {
     const source = son.createOscillator(),
       enveloppe = son.createGain(),

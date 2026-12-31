@@ -1,0 +1,746 @@
+/* Pédalier. Tolex #5c1420, crème #e9d9ae, laiton #e0b252, voyant #ff4a2f. */
+@font-face {
+  font-family: "Yellowtail";
+  font-display: block;
+  src: url(/univers/yellowtail.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 400 800;
+  font-display: block;
+  src: url(/univers/barlow.woff2) format("woff2");
+}
+@keyframes pedalier-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pedalier-bascule {
+  from {
+    transform: translateY(21px);
+  }
+}
+@keyframes pedalier-allume {
+  from {
+    color: #7c3a2c;
+    text-shadow: none;
+  }
+}
+@keyframes pedalier-vibre {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(1.6px);
+  }
+  40% {
+    transform: translateY(-1.4px);
+  }
+  60% {
+    transform: translateY(1px);
+  }
+  80% {
+    transform: translateY(-0.6px);
+  }
+}
+/* Tout le reste ne vaut que dans cet univers. */
+body[data-u="pedalier"] {
+  & {
+    --bg: #5c1420;
+    --ink: #fbeed8;
+    --soft: #e3c9b4;
+    --glass: #3f0d16;
+    --edge: #fbeed83d;
+    --sun: #e0b252;
+    --dawn: #e0b252;
+    --laiton: #e0b252;
+    --voyant: #ff4a2f;
+    --encre: #1f1712;
+    --fiche: #dccb99;
+    --texte: "Barlow Condensed", sans-serif;
+    --titre: "Yellowtail", cursive;
+    --rayon: 9px;
+    --menu: 92px;
+    --fond:
+      radial-gradient(#0003 1.5px, transparent 2px) 0 0/7px 7px,
+      radial-gradient(#ffffff0c 1px, transparent 1.5px) 3px 3px/7px 7px, #5c1420;
+    color-scheme: dark;
+    font-size: calc(18px * var(--fs, 1));
+    font-weight: 500;
+    line-height: 1.32;
+  }
+  :is(h1, h3) {
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  header h1:not(.logo) {
+    color: var(--laiton);
+    font-size: calc(clamp(28px, 8.8vw, 37px) * var(--fs, 1));
+    line-height: 1.05;
+  }
+  header .logo svg {
+    display: none;
+  }
+  h3 {
+    font-size: calc(26px * var(--fs, 1));
+    line-height: 1.1;
+  }
+
+  /* Tout panneau est une façade d'ampli : crème, bordée de laiton. */
+  :is(.panel, .tile, .card, .facade, .actions-du-releve):not(.nuit) {
+    --bg: #efe3c0;
+    --ink: #1f1712;
+    --soft: #57462f;
+    --glass: #f7f2e4;
+    --edge: #1f171247;
+    --sun: #a82315;
+    --dawn: #8a3a10;
+    border: 2px solid var(--laiton);
+    background: linear-gradient(#eadbb2, #dccb99);
+    box-shadow: inset 0 0 0 1.5px #1f1712;
+    color: var(--ink);
+    color-scheme: light;
+  }
+  /* Hors d'un panneau, on lit sur du bordeaux. */
+  .trier-le-releve button {
+    color: var(--laiton);
+  }
+  .chip {
+    border: 1.5px solid var(--edge);
+    border-radius: 6px;
+    background: var(--glass);
+  }
+  .chip.on {
+    background: var(--c, #a82315);
+    border-color: #1f1712;
+    color: #fff;
+  }
+  .btn {
+    border: 1.5px solid var(--edge);
+    background: var(--glass);
+  }
+  :is(.btn.plein, .deux-vues .on) {
+    background: linear-gradient(#d53a2c, #a82315);
+    border-color: #1f1712;
+    color: #fff;
+  }
+  :is(input:not([type="range"]), textarea) {
+    border: 1.5px solid var(--edge);
+    background: var(--glass);
+  }
+  .val {
+    color: var(--ink);
+    font-size: 1.2em;
+  }
+  .slide input[type="range"]::-webkit-slider-runnable-track {
+    height: 7px;
+    box-shadow: none;
+    background: linear-gradient(90deg, #a82315 calc(var(--fill) * 100%), #1f1712 0);
+  }
+  .slide input[type="range"]::-webkit-slider-thumb {
+    width: 18px;
+    height: 30px;
+    margin-top: -12px;
+    border: 0;
+    border-radius: 4px;
+    background: linear-gradient(90deg, transparent 44%, #fff 44% 56%, transparent 56%), #26292d;
+    box-shadow: 0 2px 3px #0006;
+  }
+  .potard {
+    flex: none;
+    width: 86px;
+    height: 86px;
+    margin: -4px 0 -4px -6px;
+    overflow: visible;
+    /* De haut en bas, le doigt fait défiler la page ; de côté, il tourne le bouton. */
+    touch-action: pan-y;
+  }
+  .potard text {
+    fill: var(--ink);
+    font-size: 14px;
+    text-anchor: middle;
+  }
+  .potard g {
+    transition: transform 0.12s;
+  }
+  .potard g > path:first-child {
+    fill: #15110f;
+  }
+  .potard.eteint {
+    opacity: 0.6;
+  }
+
+  /* Les commutateurs au pied. */
+  nav {
+    display: flex;
+    justify-content: flex-start;
+    height: calc(var(--menu) + var(--bas));
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: 4px;
+    background: linear-gradient(#34383d, #1c1f22);
+    border-top: 4px solid #0f1011;
+  }
+  nav button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 5px;
+    width: 72px;
+    height: 88px;
+    color: #e8e8e6;
+    font-size: 16px;
+  }
+  nav button::before {
+    content: "";
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #fff, #a9afb5 38%, #5b6168 72%, #33383d);
+    box-shadow: 0 0 0 4px #14161899;
+  }
+  nav [aria-current] {
+    color: var(--laiton);
+  }
+  nav [aria-current]::before {
+    box-shadow:
+      0 0 0 4px var(--voyant),
+      0 0 16px 3px #ff4a2f99;
+  }
+  nav button:active::before {
+    transform: scale(0.93);
+  }
+  nav .pastille {
+    background: var(--voyant);
+  }
+
+  /* L'accueil : un ampli. */
+  .home .seuil h1 {
+    margin: 0;
+    color: var(--laiton);
+    font-size: calc(40px * var(--fs, 1));
+    line-height: 1.1;
+  }
+  .home .seuil > p {
+    margin: 0 0 14px;
+    font-size: inherit;
+  }
+  .facade {
+    display: grid;
+    grid-template-columns: 1fr 104px auto;
+    align-items: end;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+  }
+  .facade > span {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+  }
+  .facade > span > b {
+    font: calc(25px * var(--fs, 1)) / 1 var(--titre);
+  }
+  .allumer {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    color: var(--encre);
+    line-height: 1.12;
+  }
+  .allumer svg {
+    width: 40px;
+    height: 62px;
+  }
+  .allumer:active svg {
+    transform: scaleY(-1);
+  }
+  .vumetre {
+    width: 100%;
+    fill: none;
+  }
+  .vumetre text {
+    fill: #1a1411;
+    /* L'aiguille passe derrière le mot. */
+    paint-order: stroke;
+    stroke: #f6dfa0;
+    stroke-width: 5px;
+    font-size: 17px;
+  }
+  .vumetre path:last-of-type {
+    transform-origin: 75px 96px;
+    transition: transform 0.15s;
+  }
+  .baffle {
+    position: relative;
+    height: clamp(270px, 44vh, 430px);
+    margin: 14px 0 16px;
+    border: 5px solid var(--laiton);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .baffle.toile {
+    background:
+      repeating-linear-gradient(45deg, transparent 0 5px, #8a6a3855 5px 6px),
+      repeating-linear-gradient(-45deg, transparent 0 5px, #3a261455 5px 6px),
+      radial-gradient(circle at 27% 46%, #6e5332 0 68px, transparent 69px),
+      radial-gradient(circle at 73% 46%, #6e5332 0 68px, transparent 69px), #96794a;
+  }
+  .baffle > b {
+    position: absolute;
+    left: 16px;
+    top: 10px;
+    color: #fff;
+    font: 44px/1.1 var(--titre);
+    text-shadow:
+      2px 2px 0 #1f1712,
+      0 0 12px #0009;
+    pointer-events: none;
+  }
+  .scotch {
+    margin: 16px 0;
+    padding: 10px 14px;
+    background: #f7f2e4;
+    color: #16110d;
+    transform: rotate(-0.8deg);
+  }
+  .home .baffle .scotch {
+    position: absolute;
+    right: 12px;
+    bottom: 13px;
+    max-width: 78%;
+    margin: 0;
+    font-size: calc(19px * var(--fs, 1));
+    line-height: 1.25;
+    transform: rotate(-1.6deg);
+    pointer-events: none;
+  }
+
+  /* Les pédales. */
+  .pedales {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px 14px;
+    margin-top: 4px;
+  }
+  .pedales button {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    height: 186px;
+    padding: 13px 10px 15px;
+    border-radius: 11px;
+    background: linear-gradient(100deg, #fff3, transparent 30%), var(--k);
+    box-shadow:
+      inset 0 -5px 0 #0004,
+      0 6px 0 #0006;
+    color: #fff;
+    text-align: center;
+  }
+  .pedales button:active {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 -5px 0 #0004,
+      0 3px 0 #0006;
+  }
+  .pedales b {
+    align-self: start;
+    font: 400 calc(26px * var(--fs, 1)) / 1.02 var(--titre);
+  }
+  .pedales i:not(.a-decouvrir) {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #4a0d0a;
+    box-shadow: 0 0 0 2px #0007;
+  }
+  .pedales .on i:not(.a-decouvrir) {
+    background: var(--voyant);
+    box-shadow:
+      0 0 0 2px #0007,
+      0 0 18px 5px #ff4a2faa;
+  }
+  .pedales .mi i:not(.a-decouvrir) {
+    background: #b8402c;
+  }
+  .pedales u {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 124px;
+    min-height: 46px;
+    padding: 4px 6px;
+    border-radius: 7px;
+    background: linear-gradient(#e6e8ea, #9ba1a7);
+    box-shadow: inset 0 0 0 2px #0003;
+    color: #1d2023;
+    font-size: calc(16px * var(--fs, 1));
+    line-height: 1.12;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  /* Les interrupteurs. */
+  .inters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 12px 4px;
+    margin-top: 6px;
+  }
+  .inters button {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    min-width: 0;
+    color: var(--ink);
+    font-size: calc(15.5px * var(--fs, 1));
+    line-height: 1.1;
+    text-align: center;
+  }
+  .inters i {
+    position: relative;
+    width: 27px;
+    height: 46px;
+    border-radius: 14px;
+    background: #1f1712;
+  }
+  .inters i::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    bottom: 5px;
+    width: 17px;
+    height: 20px;
+    border-radius: 8px;
+    background: linear-gradient(#fff, #9aa0a6);
+    transition: transform 0.12s;
+  }
+  .inters [aria-pressed="true"] {
+    font-weight: 700;
+  }
+  .inters [aria-pressed="true"] i {
+    background: #c8261b;
+  }
+  .inters [aria-pressed="true"] i::after {
+    transform: translateY(-16px);
+  }
+
+  /* Le magnétophone, et le texte sur une feuille. */
+  .magneto {
+    padding: 14px;
+    border: 3px solid var(--laiton);
+    border-radius: 9px;
+    background: linear-gradient(#3a3f45, #23272b);
+    color: #fff;
+  }
+  .magneto > span {
+    display: grid;
+    grid-template-columns: 1fr auto 68px;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .magneto .vumetre {
+    max-width: 128px;
+  }
+  .magneto b {
+    font-size: calc(21px * var(--fs, 1));
+    font-weight: 500;
+  }
+  .magneto > span > i {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #c8261b;
+    box-shadow:
+      inset 0 -6px 0 #0004,
+      0 0 0 4px #0f1011;
+  }
+  .magneto.live > span > i {
+    background: var(--voyant);
+    box-shadow:
+      0 0 0 4px #0f1011,
+      0 0 20px 6px #ff4a2f88;
+  }
+  .bobine {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  &[data-v="t"] textarea {
+    background: #f7f2e4;
+    color: #16110d;
+    border-radius: 2px;
+  }
+  &[data-v="t"] textarea::placeholder {
+    color: #6a5a47;
+    opacity: 1;
+  }
+
+  /* Les câbles. */
+  &[data-v="c"] .hud {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    --ink: #fbeed8;
+    --soft: #e3c9b4;
+    --glass: #3f0d16;
+    --edge: #fbeed83d;
+    color: var(--ink);
+  }
+  .patch {
+    margin-bottom: 12px;
+    border: 4px solid #0f1011;
+    border-radius: 12px;
+    background: #26292d;
+  }
+  .patch text {
+    fill: #fbeed8;
+    font-size: 18px;
+    text-anchor: middle;
+  }
+  .patch .moi {
+    font: 22px var(--titre);
+  }
+
+  /* Les pochettes. */
+  .pochettes button {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 88px;
+    margin-bottom: -16px;
+    padding: 11px 15px 26px;
+    border: 0;
+    box-shadow: 0 -3px 9px #0005;
+    text-align: left;
+  }
+  .pochettes button:last-child {
+    margin-bottom: 0;
+  }
+  .pochettes b {
+    display: block;
+    font-size: calc(23px * var(--fs, 1));
+    font-weight: 500;
+    line-height: 1.05;
+  }
+  .pochettes small {
+    color: inherit;
+    font-size: calc(16px * var(--fs, 1));
+  }
+  .pochettes em {
+    flex: none;
+    font-size: calc(20px * var(--fs, 1));
+    font-style: normal;
+  }
+
+  /* La tablature. */
+  .tablature > div {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+  }
+  .tablature svg {
+    margin-bottom: 7px;
+    background: #f7f2e4;
+  }
+  .tablature .case {
+    fill: #f7f2e4;
+  }
+  .tablature text {
+    fill: #16110d;
+    font-size: 21px;
+    text-anchor: middle;
+  }
+  .tablature .muet text {
+    fill: #7a6a55;
+    font-size: 17px;
+  }
+  .tablature .ce-jour text {
+    font-weight: 800;
+    text-decoration: underline;
+  }
+  .tablature [aria-pressed="true"] .case {
+    fill: #c8261b;
+  }
+  .tablature [aria-pressed="true"] text {
+    fill: #fff;
+  }
+
+  /* La liste des morceaux. */
+  .setlist {
+    margin: 4px 0 20px;
+    padding: 10px 20px;
+    background: #f7f2e4;
+    color: #16110d;
+    box-shadow: 5px 7px 0 #0004;
+    transform: rotate(-0.8deg);
+  }
+  .setlist button {
+    display: block;
+    width: 100%;
+    padding: 12px 0;
+    color: inherit;
+  }
+  .setlist button + button {
+    border-top: 2px solid #16110d22;
+  }
+  .setlist b {
+    display: block;
+    font: 400 calc(28px * var(--fs, 1)) / 1.1 var(--titre);
+  }
+  .setlist small {
+    display: block;
+    color: #4d4032;
+    font-size: calc(17px * var(--fs, 1));
+  }
+  .setlist span {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .setlist i {
+    flex: 1;
+    height: 12px;
+    background: #16110d22;
+  }
+  .setlist .f {
+    background: #c8261b;
+  }
+
+  /* La table de mixage. */
+  .faders {
+    display: flex;
+    gap: 4px;
+    margin: 6px 0 12px;
+    padding: 13px 6px;
+    overflow-x: auto;
+    border: 2px solid #0f1011;
+    border-radius: 10px;
+    background: #26292d;
+    scrollbar-width: none;
+  }
+  .faders button {
+    display: grid;
+    grid-template-rows: 14px 22px 180px 38px auto;
+    justify-items: center;
+    gap: 6px;
+    flex: 1 0 60px;
+    max-width: 110px;
+    color: #fbeed8;
+    font-size: calc(16px * var(--fs, 1));
+    line-height: 1.12;
+    text-align: center;
+  }
+  .faders small {
+    color: inherit;
+    font-size: inherit;
+  }
+  .faders u {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #143a1c;
+  }
+  .faders .rouge u {
+    background: var(--voyant);
+    box-shadow: 0 0 12px 3px #ff4a2f99;
+  }
+  .faders i {
+    position: relative;
+    width: 6px;
+    border-radius: 3px;
+    background: #0a0b0c;
+  }
+  .faders i::after {
+    content: "";
+    position: absolute;
+    left: -15px;
+    bottom: calc(var(--v) * 142px);
+    width: 36px;
+    height: 38px;
+    border-radius: 5px;
+    background: linear-gradient(transparent 47%, #fff 47% 53%, transparent 53%), linear-gradient(var(--k), var(--k));
+    box-shadow:
+      0 0 0 1px #fff3,
+      0 3px 4px #0008;
+  }
+  .faders b {
+    font-weight: 500;
+  }
+  .faders [aria-pressed="true"] span {
+    color: var(--laiton);
+    text-decoration: underline;
+  }
+  .aiguilles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  /* La nuit : un disque. */
+  .planner > .panel.nuit {
+    border: 2px solid var(--laiton);
+    background: #26292d !important;
+  }
+  .nuit .etoiles {
+    display: none;
+  }
+  .vinyle {
+    max-width: 310px;
+    margin: 0 auto;
+  }
+
+  /* L'ouverture. */
+  .ouverture-pedalier {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 34px;
+    background: var(--fond);
+  }
+  .ouverture-pedalier b {
+    color: var(--laiton);
+    font: 74px/1 var(--titre);
+    text-shadow: 0 0 34px #ff9a3caa;
+    animation: pedalier-allume 0.7s 0.32s both;
+  }
+  .cordes {
+    width: 72vw;
+    max-width: 330px;
+    fill: none;
+    stroke: #d9d2c2;
+  }
+  .cordes path {
+    animation: pedalier-vibre 0.09s linear 9 both;
+    animation-delay: 0.86s;
+  }
+  .cordes path:nth-child(2) {
+    animation-delay: 0.885s;
+  }
+  .cordes path:nth-child(3) {
+    animation-delay: 0.91s;
+  }
+  .cordes path:nth-child(4) {
+    animation-delay: 0.935s;
+  }
+  .bouton-du-secteur {
+    width: 46px;
+  }
+  .levier {
+    animation: pedalier-bascule 0.06s 0.28s both;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .magneto.live .bobine {
+      animation: pedalier-tourne 3s linear infinite;
+    }
+  }
+}

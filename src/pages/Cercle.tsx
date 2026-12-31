@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
 import { Carte, type Selection } from "../animations/Carte";
 import { prioriteDe } from "../animations/plan";
 import { Bouton, Choix, Message, teinte } from "../composants/Base";
@@ -16,6 +16,8 @@ import { direLAnniversaire, ecrireNaissance, lireNaissance, prochainAnniversaire
 import { rappelsPossibles } from "../outils/rappels";
 import { memeNom } from "../outils/recit";
 import { enVignette } from "../outils/vignette";
+import { Piece, useUnivers } from "../univers";
+import { useProches } from "../univers/vues";
 import { Bascule } from "./reglages/Menu";
 
 const COULEUR = "#d0607e";
@@ -53,7 +55,10 @@ export function Cercle() {
       {/* Fiche ouverte, le bouton Retour la referme d'abord. */}
       <EnTete page={CERCLE} retour={ouverte ? fermer : undefined} />
       <div className="g panel hud" style={teinte(COULEUR)}>
-        <Carte personnes={people} selection={{ ...selection, lien }} changer={changer} jeter={jeter} />
+        <CarteDuCercle
+          changer={changer}
+          sinon={<Carte personnes={people} selection={{ ...selection, lien }} changer={changer} jeter={jeter} />}
+        />
         {jetee && (
           <div className="annuler" role="status">
             <span>{jetee.personne.name + frEn(" n'est plus dans ton cercle.", " has left your circle.")}</span>
@@ -77,6 +82,26 @@ export function Cercle() {
           )}
         </Volet>
       )}
+    </>
+  );
+}
+
+/** Dans un univers, sa façon à lui de montrer mes proches ; et toujours de quoi en ajouter un. */
+function CarteDuCercle({ changer, sinon }: { changer: Changer; sinon: ReactNode }) {
+  const vus = useProches(p => changer({ personne: p.name, ajout: null }));
+  if (!useUnivers()) return sinon;
+  return (
+    <>
+      {vus.proches.length > 0 ? (
+        <Piece nom="Cercle" {...vus} sinon={sinon} />
+      ) : (
+        <p>{tr("Personne encore. Commence par quelqu'un qui compte.")}</p>
+      )}
+      <div className="chips fin">
+        <Bouton classe="chip" onClick={() => changer({ ajout: {}, personne: null })}>
+          {tr("+ Ajouter quelqu’un")}
+        </Bouton>
+      </div>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { Mouvement } from "../animations/reglage";
 import { lireFinesse } from "../animations/reglage";
 import { aujourdhui, decaler } from "../outils/dates";
+import { habiller } from "../outils/univers";
 import { motDuJour } from "../outils/duJour";
 import { CLES_DE_STYLE, FICTIF, type Journal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
@@ -24,7 +25,7 @@ async function preparer(j: Journal) {
     total = avancement.length,
     faites = avancement.filter(Boolean).length,
     bref = estBref(j, jour),
-    mouvement = (j.mouv || "organique") as Mouvement,
+    mouvement = (habiller(j).mouv || "organique") as Mouvement,
     couleurs = teintes(j),
     { quantite, taille } = lireFinesse(),
     dessiner = (part: number) =>

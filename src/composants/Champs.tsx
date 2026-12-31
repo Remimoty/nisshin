@@ -14,6 +14,7 @@ import { Heure } from "./Heure";
 import { ObjectifsDuJour } from "./ObjectifsDuJour";
 import { OeuvresDuJour, RAYONS_DU_JOUR } from "./OeuvresDuJour";
 import { montre } from "../outils/panneaux";
+import { Piece } from "../univers";
 import { PlusieursFois } from "./PlusieursFois";
 import { finirAvecEntree, Saisie } from "./Saisie";
 
@@ -240,7 +241,7 @@ function Options({
     const autres = (choisies as string[]).filter(x => x != option);
     changer(deja ? autres : [...autres, option]);
   };
-  return (
+  const bulles = (
     <div className="chips">
       {options.flatMap(option => [
         RETOURS_A_LA_LIGNE[champ.nom]?.includes(option) && <span key={"ligne " + option} className="br" />,
@@ -250,6 +251,11 @@ function Options({
       ])}
       {children}
     </div>
+  );
+  return champ.nom == "Émotions" ? (
+    <Piece nom="Emotions" options={options} choisies={choisies as string[]} basculer={toucher} sinon={bulles} />
+  ) : (
+    bulles
   );
 }
 

@@ -89,6 +89,11 @@ export function phraseDuJour(jour = aujourdhui()): Phrase | null {
     a = ADAGES.find(a => a.cle == cle);
   return a ? { texte: anglais() ? a.en : a.fr, ...japonais(cle) } : null;
 }
+/** Celle qu'un univers montre dès la page de bienvenue : la même que « Commencer la journée » écrira. */
+export function phraseDuSeuil(jour = aujourdhui()): Phrase {
+  const a = () => ADAGES.find(a => a.cle == adageQuiVient(jour))!;
+  return laMienne() ?? phraseDuJour(jour) ?? { texte: anglais() ? a().en : a().fr, haut: a().haut, bas: a().bas };
+}
 /** L'adage qui va à ce matin-là : parmi eux, celui qui attend depuis le plus longtemps. */
 function adageQuiVient(jour: string) {
   const passees = dites(),

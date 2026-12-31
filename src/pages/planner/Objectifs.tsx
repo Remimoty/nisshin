@@ -8,6 +8,7 @@ import { ouvrirJour } from "../../outils/navigation";
 import { frEn, tr } from "../../outils/langue";
 import { garder, useGarde } from "../../outils/magasin";
 import { nouvelIdentifiant, planifier } from "../../outils/planner";
+import { Piece } from "../../univers";
 import { EnTeteDePartie } from "./Planner";
 
 const AU_PLUS = 3,
@@ -45,9 +46,18 @@ export function Objectifs() {
       {!enCours.length && !fiche && (
         <p>{tr("Un objectif, c'est une envie, une raison, et une première petite étape.")}</p>
       )}
-      {enCours.map(o => (
-        <Ligne key={o.id} o={o} ouvrir={() => setOuvert(o.id)} />
-      ))}
+      {enCours.length > 0 && (
+        <Piece
+          nom="Objectifs"
+          objectifs={enCours.map(o => ({
+            ...{ id: o.id, nom: o.nom, quand: o.quand ?? "", faites: faites(o), total: o.etapes.length },
+            ...{ suite: o.etapes.find(e => !e.ok)?.x ?? "", ouvrir: () => setOuvert(o.id) },
+          }))}
+          sinon={enCours.map(o => (
+            <Ligne key={o.id} o={o} ouvrir={() => setOuvert(o.id)} />
+          ))}
+        />
+      )}
       {enCours.length < AU_PLUS ? (
         <Bouton classe="btn wide" onClick={() => setFiche(vide())}>
           {tr("Un nouvel objectif")}

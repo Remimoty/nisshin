@@ -3,6 +3,7 @@ import { Orbe } from "../animations/Orbe";
 import { Bouton, Icone, Message, Panneau, teinte } from "../composants/Base";
 import { Sceller } from "../composants/Capsule";
 import { EnTete } from "../composants/EnTete";
+import { useUnivers } from "../univers";
 import { Extraits } from "../composants/Extraits";
 import { GarderMaVoix, VoixDuJour } from "../composants/GarderMaVoix";
 import { Picto } from "../composants/Picto";
@@ -142,15 +143,21 @@ function Ecoute({ trier, children }: { trier: (recit: Recit) => void; children: 
     trier(recit);
     scrollTo(0, 0);
   };
+  /** Un univers remplace l'orbe : une onde, un magnétophone… Le mot n'irait plus. */
+  const dessine = !!useUnivers()?.pieces.Orbe;
   return (
     <div className="talk" style={teinte(COULEUR)}>
       <h3>{tr(ecoute ? "Je t’écoute…" : "Raconte-moi ta journée")}</h3>
       <small>
         {tr(
           ecoute
-            ? "Touche l’orbe quand tu as fini."
+            ? dessine
+              ? "Touche encore quand tu as fini."
+              : "Touche l’orbe quand tu as fini."
             : telephone
-              ? "Touche l’orbe et parle, ou écris."
+              ? dessine
+                ? "Touche pour parler, ou écris."
+                : "Touche l’orbe et parle, ou écris."
               : "Touche l’orbe, puis le micro du clavier. Ou écris.",
         )}
       </small>

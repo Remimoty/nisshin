@@ -60,7 +60,7 @@ export function auMur(jour: string): OeuvreDuJour {
     if (trouvee) return trouvee;
   }
   const murs = mursChoisis(mur),
-    sorte = murs[Math.round(Date.parse(jour) / 86_400_000) % (murs.length || 1)];
+    sorte = murs[Math.abs(Math.round(Date.parse(jour) / 86_400_000)) % (murs.length || 1)];
   return sorte == "f"
     ? decrireLeFilm(duJour(FILMS, jour))
     : sorte == "a"

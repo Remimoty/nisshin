@@ -2,6 +2,8 @@ import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useEffect, type ReactNode } from "react";
 import { useJournal } from "../outils/journal";
 import { sonnerLOuverture } from "../sons/ouverture";
+import { enPlace } from "../outils/univers";
+import { useUnivers } from "../univers";
 import { ANNEAU, TRAITS } from "./kanji";
 import { Encre } from "./OuvertureEncre";
 import { Jarvis } from "./OuvertureJarvis";
@@ -20,18 +22,34 @@ export function Ouverture() {
     mouvement = useMouvement(),
     // Le logo d'origine s'ouvre selon les mouvements choisis ; les autres ont leur propre animation.
     { logo } = useJournal(),
-    dOrigine = logo == "origine";
+    dOrigine = logo == "origine",
+    univers = useUnivers(),
+    nomDUnivers = enPlace.lire().cle;
   useEffect(() => {
     if (!visible) return;
-    const minuterie = setTimeout(fermer, dOrigine ? DUREES[mouvement] : 3300);
+    const minuterie = setTimeout(fermer, univers ? univers.duree : dOrigine ? DUREES[mouvement] : 3300);
     // À la fin aussi : la dernière note s'éteint pendant que l'app paraît.
-    const taire = sonnerLOuverture(dOrigine ? mouvement : logo == "daruma" ? "daruma" : "eveil");
+    const taire = sonnerLOuverture(
+      univers && nomDUnivers ? nomDUnivers : dOrigine ? mouvement : logo == "daruma" ? "daruma" : "eveil",
+    );
     return () => {
       clearTimeout(minuterie);
       taire();
     };
     // fermer ne change jamais de rôle ; seul un nouveau départ relance la minuterie.
   }, [numero, visible, mouvement, dOrigine]);
+  if (univers)
+    return (
+      <AnimatePresence>
+        {visible && (
+          <Ecran key={numero} fermer={fermer} sortie={0.45}>
+            <div className="ouverture-d-univers" aria-hidden="true">
+              <univers.Ouverture />
+            </div>
+          </Ecran>
+        )}
+      </AnimatePresence>
+    );
   const Dessin = !dOrigine
     ? OuvertureEmbleme
     : { classique: Classique, organique: Organique, encre: Encre, jarvis: Jarvis }[mouvement];

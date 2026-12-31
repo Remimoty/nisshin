@@ -1,0 +1,722 @@
+/* Sumi. Papier #eee3cb, encre #1c1916, indigo #2a4263, vermillon #c42f1c. */
+@font-face {
+  font-family: "Shippori";
+  font-weight: 400;
+  font-display: block;
+  src: url(/univers/mincho.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Shippori";
+  font-weight: 600;
+  font-display: block;
+  src: url(/univers/mincho-gras.woff2) format("woff2");
+}
+@keyframes enso-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sumi-coup {
+  from {
+    stroke-dashoffset: 960;
+  }
+}
+@keyframes sumi-parait {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sumi-sceau {
+  from {
+    opacity: 0;
+    transform: scale(1.9) rotate(9deg);
+  }
+  to {
+    transform: rotate(-4deg);
+  }
+}
+/* Tout le reste ne vaut que dans cet univers. */
+body[data-u="sumi"] {
+  & {
+    --bg: #eee3cb;
+    --ink: #1c1916;
+    --soft: #66594a;
+    --glass: #f6eedb;
+    --edge: #1c191638;
+    --sun: #c42f1c;
+    --dawn: #9c3b16;
+    --indigo: #2a4263;
+    --ivoire: #fbeedd;
+    --texte: "Shippori", serif;
+    --titre: "Shippori", serif;
+    --rayon: 3px;
+    --menu: 0px;
+    /* Le ruban du menu, sur le côté. */
+    --ruban: 52px;
+    --fond: radial-gradient(#0000000b 1px, transparent 1.4px) 0 0/5px 7px, #eee3cb;
+    color-scheme: light;
+  }
+  &:has(nav) main,
+  &[data-v="h"] main,
+  &[data-v="c"] main {
+    padding-right: calc(var(--ruban) + 14px);
+  }
+  :is(h1, h3, b) {
+    font-weight: 600;
+  }
+  .signe {
+    display: block;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    stroke: none;
+  }
+  /* Des feuilles posées, avec un trait d'encre du côté de la reliure. */
+  .panel {
+    background: #f6eedb;
+    border-left: 3px solid var(--c, var(--ink));
+    box-shadow: 3px 4px 0 #0000000d;
+  }
+  .tile:not(.end) {
+    background: #f6eedb;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  :is(.chip, .btn) {
+    border: 1.2px solid color-mix(in srgb, var(--c, var(--ink)) 60%, transparent);
+    border-radius: 5px 7px 4px 8px / 7px 4px 8px 5px;
+    background: none;
+  }
+  .btn {
+    border-color: #1c191655;
+  }
+  .chip.on {
+    background: var(--c, var(--sun));
+    border-color: var(--c, var(--sun));
+    color: var(--ivoire);
+  }
+  :is(.btn.plein, .btn.wide:not(:disabled)) {
+    border-color: var(--ink);
+  }
+  .btn.plein {
+    background: var(--sun);
+    border-color: var(--sun);
+    color: var(--ivoire);
+  }
+  .tile svg {
+    background: none;
+    stroke: var(--ink);
+  }
+  header h1:not(.logo) {
+    font-size: calc(clamp(17px, 5.1vw, 21px) * var(--fs, 1));
+  }
+  header .logo svg {
+    display: none;
+  }
+  .ranger .btn {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  /* Le haut de l'écran s'estompe, mais pas le ruban. */
+  &:has(nav) #racine::before {
+    right: var(--ruban);
+  }
+  /* On écrit sur la ligne, pas dans une boîte. */
+  input:not([type="range"]) {
+    border-width: 0 0 1.5px;
+    border-color: #1c191666;
+    border-radius: 0;
+    background: none;
+  }
+  textarea {
+    border: 0;
+    border-bottom: 1.5px solid #1c191644;
+    border-radius: 0;
+    padding: 0 2px;
+    line-height: 2;
+    background: repeating-linear-gradient(transparent 0 calc(2em - 1px), #1c191630 calc(2em - 1px) 2em) local;
+  }
+  /* Un trait de pinceau qu'on remplit d'encre. */
+  .slide input[type="range"]::-webkit-slider-runnable-track {
+    height: 20px;
+    border-radius: 0;
+    box-shadow: none;
+    background:
+      linear-gradient(var(--ink) 0 0) 0 0 / calc(8px + (100% - 16px) * var(--fill)) 100% no-repeat,
+      #1c191624;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 24' preserveAspectRatio='none'%3E%3Cpath d='M2 13C40 2 150 4 270 7L264 10 277 12 262 14 274 17C160 22 60 24 7 18Z'/%3E%3C/svg%3E")
+      0 0/100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 24' preserveAspectRatio='none'%3E%3Cpath d='M2 13C40 2 150 4 270 7L264 10 277 12 262 14 274 17C160 22 60 24 7 18Z'/%3E%3C/svg%3E")
+      0 0/100% 100% no-repeat;
+  }
+  .slide input[type="range"]::-webkit-slider-thumb {
+    width: 16px;
+    height: 30px;
+    margin-top: -5px;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .slide.unset input {
+    opacity: 0.55;
+  }
+  .slide .val {
+    color: var(--ink);
+    font-size: calc(23px * var(--fs, 1));
+  }
+
+  /* Le ruban indigo, du haut en bas. */
+  nav {
+    inset: 0 max(0px, calc((100vw - 520px) / 2)) 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: var(--ruban);
+    padding: var(--haut) 0 var(--bas);
+    background: var(--indigo);
+    color: #f3ead6;
+    box-shadow: -3px 0 0 #0000001f;
+    touch-action: auto;
+  }
+  nav button {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 5px;
+    border-bottom: 1px solid #ffffff20;
+    font-size: 23px;
+  }
+  nav .signe {
+    margin: 0;
+  }
+  nav span {
+    font-size: 11px;
+    line-height: 1;
+  }
+  nav [aria-current] {
+    background: var(--sun);
+  }
+  nav .pastille {
+    right: 5px;
+    background: #f0b429;
+  }
+  .actions-du-releve {
+    right: calc(var(--ruban) + 12px);
+    left: 12px;
+    bottom: calc(14px + var(--bas));
+  }
+
+  /* Le seuil : une peinture suspendue, l'adage dessus, et le sceau pour commencer. */
+  .seuil .salut {
+    margin: 0 0 16px;
+    font-size: calc(25px * var(--fs, 1));
+  }
+  .home .seuil {
+    margin-bottom: 26px;
+  }
+  .kakemono {
+    position: relative;
+    width: min(66vw, 250px);
+    margin: 40px auto 0;
+    filter: drop-shadow(5px 7px 0 #00000018);
+  }
+  .kakemono::before {
+    content: "";
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    width: 58px;
+    height: 58px;
+    border: solid var(--sun);
+    border-width: 2px 0 0 2px;
+    transform: translateX(-50%) rotate(45deg) skew(12deg, 12deg);
+  }
+  .kakemono > i {
+    position: relative;
+    display: block;
+    height: 14px;
+    margin: 0 -13px;
+    border-radius: 3px;
+    background: linear-gradient(#6d4a2b, #3d2716);
+  }
+  .kakemono > div {
+    padding: 22px 14px 28px;
+    background: var(--indigo);
+  }
+  .peinture {
+    position: relative;
+    height: clamp(240px, 42vh, 400px);
+    background: #f6eedb;
+  }
+  .colonnes {
+    position: absolute;
+    top: 0;
+    right: 9px;
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 5px;
+    padding: 11px 7px 13px;
+    background: #f6eedb;
+    box-shadow: 2px 3px 0 #0002;
+    pointer-events: none;
+  }
+  .colonnes span {
+    display: grid;
+    align-content: start;
+    gap: 1px;
+  }
+  .colonnes span + span {
+    margin-top: 26px;
+  }
+  .colonnes svg {
+    width: 23px;
+    height: 23px;
+    fill: var(--ink);
+  }
+  .colonnes i {
+    font-size: 20px;
+    font-style: normal;
+    line-height: 1.2;
+  }
+  .home .adage {
+    max-width: 21em;
+    margin: 22px auto 20px;
+    font-size: calc(17px * var(--fs, 1));
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .piece .grand-sceau {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    font-size: calc(19px * var(--fs, 1));
+    line-height: 1.35;
+  }
+  .grand-sceau b {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 13px;
+    background: var(--sun);
+    color: var(--ivoire);
+    font-size: 44px;
+    transform: rotate(-3deg);
+    box-shadow:
+      inset 0 0 0 5px var(--sun),
+      inset 0 0 0 6.5px var(--ivoire);
+    transition: transform 0.15s;
+  }
+  .grand-sceau:active b {
+    transform: rotate(-3deg) scale(0.93);
+  }
+  .grand-sceau small {
+    display: block;
+    color: var(--soft);
+  }
+
+  /* Huit portes peintes ; celles qui sont faites portent leur sceau. */
+  .portes {
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    border: 3px solid var(--ink);
+    background: var(--ink);
+    gap: 2px;
+  }
+  .portes button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    height: clamp(212px, 31vh, 290px);
+    padding: 13px 0 0;
+    background: #f7efdd;
+    color: var(--ink);
+    font-size: 37px;
+    overflow: hidden;
+  }
+  .debout {
+    writing-mode: vertical-rl;
+    font-size: calc(16px * var(--fs, 1));
+    line-height: 1.25;
+  }
+  .portes .debout {
+    max-height: calc(100% - 92px);
+    overflow: hidden;
+  }
+  .portes small {
+    display: block;
+    font-size: calc(13px * var(--fs, 1));
+    color: var(--soft);
+  }
+  .portes .faite {
+    background: linear-gradient(#f7efdd 26%, #cfc6b3 62%, #9b958a);
+  }
+  .portes .faite:nth-child(3n) {
+    background: linear-gradient(200deg, #f7efdd 34%, #bfc8cd 72%, #7f95a4);
+  }
+  .portes .faite small {
+    color: #4a4036;
+  }
+  .portes em {
+    position: absolute;
+    bottom: 9px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ivoire);
+    font-size: 17px;
+  }
+
+  /* Des sceaux, à poser quand ils ressemblent à la journée. */
+  .sceaux {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 12px 4px;
+    margin-top: 6px;
+  }
+  .sceaux button {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 5px;
+    min-width: 0;
+    font-size: calc(clamp(11.5px, 3.3vw, 13px) * var(--fs, 1));
+    line-height: 1.15;
+    text-align: center;
+  }
+  .sceaux b {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1.5px solid #0000003d;
+    border-radius: 50%;
+    color: #000000a6;
+    font-size: 29px;
+    transition: transform 0.15s;
+  }
+  .sceaux [aria-pressed="true"] b {
+    border-color: var(--sun);
+    background: var(--sun);
+    color: var(--ivoire);
+    transform: rotate(-7deg);
+  }
+
+  .anneau-d-encre {
+    width: max(150px, min(56vw, 250px));
+    color: var(--ink);
+  }
+  .anneau-d-encre g {
+    fill: none;
+    stroke: var(--ink);
+    stroke-linecap: round;
+    transform-origin: 0 0;
+  }
+  .anneau-d-encre .blanc {
+    stroke: var(--bg);
+  }
+  .anneau-d-encre circle {
+    fill: var(--sun);
+    transform: scale(calc(1 + var(--lvl) * 1.1));
+  }
+  .anneau-d-encre.live g {
+    animation: enso-tourne 14s linear infinite;
+  }
+
+  /* Le sable ratissé et ses pierres. */
+  &[data-v="c"] .hud {
+    padding: 0 0 14px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .sable {
+    background: #e2d5b8;
+  }
+  .sable path {
+    fill: none;
+  }
+  .rateau path,
+  .sable .sillon {
+    stroke: #b9a884;
+    stroke-width: 1.5;
+  }
+  .sable .sillon {
+    fill: #e2d5b8;
+  }
+  .sable .ombre {
+    fill: #0003;
+  }
+  .sable .p0 {
+    fill: #3b3a37;
+  }
+  .sable .p1 {
+    fill: #57534c;
+  }
+  .sable .p2 {
+    fill: #45484a;
+  }
+  .sable .reflet {
+    fill: #ffffff24;
+  }
+  .sable text {
+    fill: var(--ink);
+    stroke: #e2d5b8;
+    stroke-width: 5px;
+    paint-order: stroke;
+    font-size: calc(14px * var(--fs, 1));
+    text-anchor: middle;
+  }
+  .sous-le-dessin {
+    margin: 12px 0;
+    color: var(--soft);
+  }
+
+  /* Des tranches de livres, qu'on fait défiler. */
+  .rayonnage {
+    border-bottom: 13px solid #4a3320;
+  }
+  .rayonnage > div {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: clamp(270px, 42vh, 380px);
+    padding: 0 2px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .rayonnage button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 42px;
+    padding: 13px 3px;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    overflow: hidden;
+    box-shadow: inset -4px 0 #00000026;
+  }
+  .rayonnage b {
+    font-size: calc(17px * var(--fs, 1));
+  }
+  .rayonnage small {
+    color: inherit;
+  }
+
+  /* Le mois, en taches d'encre. */
+  .taches {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px 1px;
+  }
+  .taches .jour-de-semaine {
+    display: grid;
+    place-items: center;
+    color: var(--sun);
+    font-size: 17px;
+  }
+  .taches button {
+    position: relative;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    font-size: calc(14px * var(--fs, 1));
+  }
+  .taches button svg {
+    position: absolute;
+    inset: 0;
+    fill: var(--ink);
+  }
+  .taches button > span {
+    position: relative;
+  }
+  .taches :is(.pleine, .avec-image) > span {
+    color: #fbf3e2;
+  }
+  .taches .avec-image > span {
+    font-weight: 600;
+    text-shadow:
+      0 0 3px #000,
+      0 1px 4px #000;
+  }
+  .taches .cerne {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .taches .ce-jour > span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .taches button > i {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sun);
+  }
+
+  /* Des plaquettes de bois, accrochées. */
+  .plaquettes button {
+    display: block;
+    width: 100%;
+    margin-bottom: 18px;
+    padding: 28px 18px 15px;
+    background: linear-gradient(95deg, #d9b27c, #e9cc9c 40%, #d3a86e);
+    color: var(--ink);
+    clip-path: polygon(0 20px, 50% 0, 100% 20px, 100% 100%, 0 100%);
+  }
+  .plaquettes b {
+    display: block;
+    font-size: calc(19px * var(--fs, 1));
+  }
+  .plaquettes i {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .plaquettes u {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+  }
+  .plaquettes .f {
+    background: var(--ink);
+  }
+
+  /* Un bâton d'encre par dépense. */
+  .batons {
+    display: flex;
+    gap: 8px;
+    height: clamp(250px, 36vh, 340px);
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .batons button {
+    flex: 1 0 44px;
+    max-width: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink);
+  }
+  .batons small {
+    min-height: 1.3em;
+    white-space: nowrap;
+  }
+  .batons i {
+    flex: 1;
+    position: relative;
+    width: 30px;
+    border: 1.5px solid var(--ink);
+    background: #f7efdd;
+  }
+  .batons u {
+    position: absolute;
+    inset: auto 0 0;
+    background: linear-gradient(90deg, #000, #3a342e 30%, #14110f);
+  }
+  .batons .trop u {
+    background: linear-gradient(90deg, #7d1a0d, #c42f1c 35%, #8f2012);
+  }
+  .batons [aria-pressed="true"] i {
+    outline: 2px solid var(--sun);
+    outline-offset: 3px;
+  }
+  .batons .debout {
+    height: 104px;
+    font-size: calc(15px * var(--fs, 1));
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* La lune derrière les herbes. */
+  .planner > .panel.nuit {
+    border: 0;
+    background: var(--indigo) !important;
+  }
+  .lune-et-herbes {
+    grid-column: 1 / -1;
+    margin: -12px -16px 0;
+    width: calc(100% + 32px);
+  }
+  .lune-et-herbes .ombre-de-lune {
+    fill: #ffffff14;
+  }
+  .lune-et-herbes .lune-claire {
+    fill: #f3e6c4;
+  }
+  .lune-et-herbes g {
+    fill: none;
+    stroke: #e8dcc0;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  /* L'ouverture : un coup de pinceau, le nom, le sceau. */
+  .ouverture-sumi {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--fond);
+    color: var(--ink);
+  }
+  .dawn .ouverture-sumi svg {
+    stroke: none;
+    fill: currentColor;
+  }
+  .dawn .ouverture-sumi > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .dawn .ouverture-sumi .coup {
+    fill: none;
+    stroke: var(--indigo);
+    stroke-width: 118;
+    stroke-dasharray: 960;
+    animation: sumi-coup 0.85s 0.1s cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+  .ouverture-sumi div {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    font-size: 104px;
+    color: var(--ivoire);
+    animation: sumi-parait 0.4s 0.62s both;
+  }
+  .ouverture-sumi b {
+    position: absolute;
+    top: calc(50% + 142px);
+    left: calc(50% + 34px);
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 10px;
+    background: var(--sun);
+    color: var(--ivoire);
+    font-size: 34px;
+    animation: sumi-sceau 0.28s 0.96s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+}

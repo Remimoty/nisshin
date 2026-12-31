@@ -12,11 +12,13 @@ import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
 import { aujourdhui } from "./outils/dates";
 import { APERCU, essayerLeFictif } from "./outils/fictif";
-import { FICTIF, quandMemoirePleine, rattraperLeJournal } from "./outils/journal";
+import { FICTIF, journal, quandMemoirePleine, rattraperLeJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
 import { oublier } from "./outils/memoire";
 import { rafraichirMeteo } from "./outils/meteo";
 import { ouvrirDepuisLeWidget } from "./outils/navigation";
+import { UNIVERS, universChoisi } from "./outils/univers";
+import { faireVenir } from "./univers";
 import { brancher, relireLeTelephone, telephone } from "./outils/telephone";
 import "./style/base.css";
 import "./style/elements.css";
@@ -39,6 +41,7 @@ import "./style/bibliotheque.css";
 import "./style/carnet.css";
 import "./style/planner.css";
 import "./style/matiere.css";
+import "./univers/base.css";
 
 const ouvertLe = aujourdhui();
 
@@ -80,11 +83,25 @@ if (APERCU && !FICTIF) {
   oublier("bienvenue");
   void essayerLeFictif();
 }
-createRoot(document.getElementById("racine")!).render(
-  <Secours revenir={() => location.reload()}>
-    <App />
-  </Secours>,
-);
+const montrer = () =>
+  createRoot(document.getElementById("racine")!).render(
+    <Secours revenir={() => location.reload()}>
+      <App />
+    </Secours>,
+  );
+// L'univers choisi arrive avant le premier dessin, pour ne pas changer d'allure sous les yeux. Sans lui, on n'attend rien.
+const univers = universChoisi(journal());
+if (univers) {
+  // Sa couleur de fond tout de suite : le décor habituel ne passe pas devant, même une seconde.
+  const { style, dataset } = document.body;
+  style.background = UNIVERS[univers].apercu[0];
+  dataset.attente = "";
+  void Promise.race([faireVenir(univers), new Promise(fin => setTimeout(fin, 1_200))]).then(() => {
+    style.background = "";
+    delete dataset.attente;
+    montrer();
+  });
+} else montrer();
 // Les photos et les archives partent avec la copie : on les relit d'abord, sans jamais l'attendre plus de cinq secondes.
 void Promise.race([
   // Le filet d'abord : l'archive et la copie doivent partir du journal le plus récent.

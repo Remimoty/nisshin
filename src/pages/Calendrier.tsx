@@ -21,6 +21,7 @@ import { garder, useGarde } from "../outils/magasin";
 import { allerVoir, CALENDRIER, choisirJour, LIVRE, useNavigation } from "../outils/navigation";
 import { montre } from "../outils/panneaux";
 import { enVoyage } from "../outils/voyages";
+import { Piece, useUnivers } from "../univers";
 import { Segment } from "./reglages/Menu";
 import { Tendances } from "./Tendances";
 import { Voyages } from "./Voyages";
@@ -141,6 +142,7 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
   const balayage = useBalayage(sens => setMois(moisSuivant(mois, sens))),
     j = useJournal(),
     { jour } = useNavigation(),
+    univers = useUnivers(),
     fetes = anniversairesDuMois(j, mois),
     photos = usePhotos(),
     /** Ma photo, ou l'œuvre du jour si la journée est écrite, selon le réglage. */
@@ -159,33 +161,67 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
         apres={() => setMois(moisSuivant(mois, 1))}
         detail={notes(joursNotes(j, mois))}
       />
-      <div key={mois} className="mois" {...balayage}>
-        {lettres.map((lettre, i) => (
-          <small key={i}>{lettre}</small>
-        ))}
-        {casesDuMois(mois).map((d, i) => {
-          if (!d) return <span key={i} />;
-          const part = vue.part(d),
-            image = vue.cle ? undefined : imageDuJour(d, part != null);
-          return (
-            <button
-              key={d}
-              type="button"
-              className={
-                (d == jour ? "choisi" : "") + (d == aujourdhui() ? " ce-jour" : "") + (image ? " illustre" : "")
-              }
-              aria-label={jourEcrit(d) + (fetes.has(d) ? ", " + tr("Anniversaire") : "")}
-              aria-pressed={d == jour}
-              style={
-                image ? { backgroundImage: `url("${image}")` } : part == null ? undefined : { background: nuance(part) }
-              }
-              onClick={() => choisirJour(d)}
-            >
-              {+d.slice(8)}
-              {fetes.has(d) && <Picto nom="gateau" />}
-            </button>
-          );
-        })}
+      <div key={mois} {...(univers && balayage)}>
+        <Piece
+          nom="Mois"
+          mois={mois}
+          lettres={lettres}
+          choisir={choisirJour}
+          cases={
+            univers
+              ? casesDuMois(mois).map(d => {
+                  if (!d) return null;
+                  const part = vue.part(d);
+                  return {
+                    ...{
+                      jour: d,
+                      n: +d.slice(8),
+                      part,
+                      choisi: d == jour,
+                      aujourdhui: d == aujourdhui(),
+                      fete: fetes.has(d),
+                    },
+                    image: vue.cle ? undefined : imageDuJour(d, part != null),
+                    dit: jourEcrit(d) + (fetes.has(d) ? ", " + tr("Anniversaire") : ""),
+                  };
+                })
+              : []
+          }
+          sinon={
+            <div className="mois" {...(!univers && balayage)}>
+              {lettres.map((lettre, i) => (
+                <small key={i}>{lettre}</small>
+              ))}
+              {casesDuMois(mois).map((d, i) => {
+                if (!d) return <span key={i} />;
+                const part = vue.part(d),
+                  image = vue.cle ? undefined : imageDuJour(d, part != null);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    className={
+                      (d == jour ? "choisi" : "") + (d == aujourdhui() ? " ce-jour" : "") + (image ? " illustre" : "")
+                    }
+                    aria-label={jourEcrit(d) + (fetes.has(d) ? ", " + tr("Anniversaire") : "")}
+                    aria-pressed={d == jour}
+                    style={
+                      image
+                        ? { backgroundImage: `url("${image}")` }
+                        : part == null
+                          ? undefined
+                          : { background: nuance(part) }
+                    }
+                    onClick={() => choisirJour(d)}
+                  >
+                    {+d.slice(8)}
+                    {fetes.has(d) && <Picto nom="gateau" />}
+                  </button>
+                );
+              })}
+            </div>
+          }
+        />
       </div>
     </>
   );

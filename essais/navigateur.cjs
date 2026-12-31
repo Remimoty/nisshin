@@ -111,14 +111,18 @@ const PHRASE_DITE = () => {
     ),
     { defaultBrowserType, ...iphone } = playwright.devices["iPhone 14"],
     erreurs = [];
+  let enCours = "";
   /** phrase : la laisser s'écrire. Sinon elle est notée comme déjà dite, pour ne pas attendre cinq secondes à chaque essai. */
   async function ouvrir({ phrase, ...options }, depart, avant) {
     const contexte = await navigateur.newContext({ ...iphone, acceptDownloads: true, ...options }),
       page = await contexte.newPage();
     if (!phrase) await page.addInitScript(PHRASE_DITE);
     page.setDefaultTimeout(20_000);
-    page.on("pageerror", e => erreurs.push(e.message));
-    page.on("console", m => m.type() == "error" && erreurs.push(m.text()));
+    // D'où vient l'erreur : l'essai en cours, et le chemin dans le code fabriqué.
+    page.on("pageerror", e =>
+      erreurs.push(`${enCours} : ${e.message} ${(e.stack ?? "").split("\n").slice(0, 7).join(" < ")}`),
+    );
+    page.on("console", m => m.type() == "error" && erreurs.push(`${enCours} : ${m.text()}`));
     // La machine d'essai n'a pas de sortie audio, et le moteur de Safari s'y fige au premier son.
     if (MOTEUR == "webkit") await page.addInitScript(() => delete window.AudioContext);
     if (depart) await page.addInitScript(j => (localStorage["nisshin2.journal"] ??= j), JSON.stringify(depart));
@@ -1670,7 +1674,10 @@ const PHRASE_DITE = () => {
     const avantLui = await plan();
     await page.click('.wide:text-is("Vérifier")');
     const verifie = async () =>
-      (await page.locator(".lignes > button").allInnerTexts()).map(t => t.replace(/\s+/g, " "));
+      (await page.locator(".lignes > button").allInnerTexts()).map(t =>
+        // Safari finit ses textes par un retour à la ligne.
+        t.replace(/\s+/g, " ").trim(),
+      );
     assert.deepEqual(await verifie(), [
       "Courses 1 opération 122,10 €",
       "Sorties 1 opération 31 €",
@@ -1934,19 +1941,34 @@ const PHRASE_DITE = () => {
     await page.click("text=Juste essayer");
     await page.waitForFunction(() => /Joie/.test(localStorage["nisshin2.journal"]));
     assert.deepEqual((await garde(page)).d, apres);
-    // La page qui plante.
+    // Une bibliothèque abîmée s'ouvre quand même, réparée.
     await accueil.click();
     await page.click('[aria-label="Bibliothèque"]');
-    await page.locator('[role="alert"]').waitFor();
-    await page.click('[aria-label="Réglages"]');
-    await titre("Réglages");
-    await page.click('[aria-label="Bibliothèque"]');
-    await page.locator('[role="alert"]').waitFor();
-    await geste();
-    await page.locator(".tile").first().waitFor();
+    await titre("Bibliothèque");
+    assert.equal(await page.locator(".secours").count(), 0);
+    await page.context().close();
+    // La page qui plante, et que rien ne répare : un message prend sa place, le menu reste.
+    const lib = [{ type: "Livre", title: "Dune", status: "Terminé", log: {} }],
+      cassee = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, lib });
+    await cassee.evaluate(() => {
+      const vrai = Array.prototype.flatMap;
+      Array.prototype.flatMap = function (...x) {
+        if (/genres/.test(x[0])) throw new Error("essai");
+        return vrai.apply(this, x);
+      };
+    });
+    await cassee.click(".start");
+    await cassee.click('[aria-label="Bibliothèque"]');
+    await cassee.locator('[role="alert"]').waitFor();
+    await cassee.click('[aria-label="Réglages"]');
+    await cassee.locator('h1:text-is("Réglages")').waitFor();
+    await cassee.click('[aria-label="Bibliothèque"]');
+    await cassee.locator('[role="alert"]').waitFor();
+    await cassee.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    await cassee.locator(".tile").first().waitFor();
     // Ces erreurs-là étaient voulues.
     erreurs.length = 0;
-    await page.context().close();
+    await cassee.context().close();
   }
 
   /** Le « OK » au-dessus du clavier d'Android ne touche rien de ce qui est derrière lui, et la touche OK note une dépense. */
@@ -1971,8 +1993,7 @@ const PHRASE_DITE = () => {
     // Le clavier s'ouvre : la barre du bas lui laisse la place, et le champ reste visible.
     const { width: large, height: haut } = page.viewportSize();
     await page.setViewportSize({ width: large, height: haut - 300 });
-    await page.waitForTimeout(200);
-    assert.equal(await page.locator("nav").isVisible(), false);
+    await page.locator("nav").waitFor({ state: "hidden" });
     const { x, y, width, height } = await ok.boundingBox();
     await page.evaluate(
       ([x, y, l, h]) => {
@@ -1988,8 +2009,7 @@ const PHRASE_DITE = () => {
     await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => window.pris), undefined);
     await page.setViewportSize({ width: large, height: haut });
-    await page.waitForTimeout(200);
-    assert.equal(await page.locator("nav").isVisible(), true);
+    await page.locator("nav").waitFor();
     // Une dépense : montant, OK du clavier, c'est noté.
     await page.click("#back");
     await page.click('.tile:has-text("Budget")');
@@ -3005,6 +3025,222 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Les cinq univers : chacun ouvre chaque page, écrit dans le même journal, et s'éteint sans rien laisser derrière lui. */
+  async function univers() {
+    const leJour = n => new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv"),
+      jour = leJour(0),
+      hier = leJour(-1);
+    const depart = {
+        ...journal,
+        d: { [hier]: { bil: { "Note de la journée": 7 } } },
+        lib: [{ type: "Livre", title: "Dune", status: "Terminé", log: { [hier]: "Terminé" }, note: 4 }],
+        plan: {
+          obj: [{ id: "a", nom: "Exposer", etapes: [{ x: "Trier", ok: true }, { x: "Imprimer" }] }],
+          env: [{ nom: "Courses", max: 300 }],
+          ops: [{ id: "o", j: hier, x: "Marché", n: 42, c: "Courses" }],
+        },
+      },
+      options = { reducedMotion: "reduce", serviceWorkers: "block" },
+      apercu = page =>
+        page.evaluate(() => ({
+          attributs: { ...document.body.dataset },
+          tuiles: document.querySelector("main").innerHTML.replace(/<style.*?<\/style>/gs, ""),
+          fond: getComputedStyle(document.querySelector(".tile")).background,
+          police: getComputedStyle(document.body).fontFamily,
+          menu: document.querySelectorAll("nav button").length,
+        })),
+      temoin = await ouvrir(options, depart);
+    await temoin.click(".start");
+    await temoin.locator(".tile").first().waitFor();
+    const normal = await apercu(temoin);
+    await temoin.context().close();
+    const essayer = async cle => {
+      const page = await ouvrir(options, { ...depart, univ: cle, univOn: "1" }),
+        // Un menu peut être plus long que l'écran : on va droit au bouton.
+        aller = nom => page.locator(`nav [aria-label="${nom}"]`).first().dispatchEvent("click"),
+        ouverte = async nom => {
+          await page.waitForTimeout(120);
+          assert.equal(await page.locator(".secours").count(), 0, `${cle} : ${nom} ne s'ouvre pas`);
+          const trop = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          assert.ok(trop <= 0, `${cle} : ${nom} déborde de ${trop} px`);
+        };
+      await page.locator(`body[data-u="${cle}"]`).waitFor();
+      await page.locator(".piece.seuil").waitFor();
+      await ouverte("la bienvenue");
+      await page.click(".start");
+      // Une émotion touchée dans le dessin de l'univers s'écrit comme d'habitude, et s'enlève de même.
+      await page.click('[data-tuile="Mental"]');
+      const joie = page.locator('.piece [aria-label="Joie"], .piece button:has-text("Joie")').first(),
+        emotions = async () => (await garde(page)).d[jour] ?? {};
+      await joie.dispatchEvent("click");
+      await page.waitForFunction(() => /Joie/.test(document.querySelector('.piece [aria-pressed="true"]')?.outerHTML));
+      assert.ok(JSON.stringify(await emotions()).includes("Joie"), cle);
+      await joie.dispatchEvent("click");
+      assert.ok(!JSON.stringify(await emotions()).includes("Joie"), cle);
+      for (const nom of [
+        ...["Raconte", "Cercle", "Bibliothèque", "Planner", "Réglages", "Accueil"],
+        ...(cle == "sumi" ? [] : ["Calendrier", "Budget", "Ciel"]),
+      ]) {
+        await aller(nom);
+        await ouverte(nom);
+      }
+      await aller("Planner");
+      await page.click('.planner .tile:has-text("Objectifs")');
+      await page.locator('.piece:has-text("Exposer"), .piece [aria-label*="Exposer"]').first().waitFor();
+      if (cle == "pedalier") {
+        // Le bouton se tourne en glissant de côté ; rien ne s'enregistre avant que le doigt se lève.
+        await aller("Accueil");
+        await page.click('[data-tuile="Sommeil et rêves"]');
+        const potard = page.locator(".potard").first();
+        await potard.scrollIntoViewIfNeeded();
+        const { x, y } = await potard.boundingBox(),
+          lire = async () => JSON.stringify((await garde(page)).d[jour]?.som ?? {});
+        await page.mouse.move(x + 40, y + 40);
+        await page.mouse.down();
+        await page.mouse.move(x + 40 + 14 * 4, y + 42, { steps: 6 });
+        assert.equal(await lire(), "{}");
+        await page.mouse.up();
+        assert.match(await lire(), /:4\b/);
+      }
+      // Éteint : la même app, à l'attribut près, que si l'univers n'avait jamais existé.
+      await aller("Réglages");
+      await page.click('.onglet:has-text("Style")');
+      await page.locator('.bascule:has-text("Changer d\'univers")').click();
+      await page.locator("body:not([data-u])").waitFor();
+      const apres = await garde(page);
+      assert.ok(!("univOn" in apres));
+      assert.deepEqual({ lib: apres.lib, plan: apres.plan }, { lib: depart.lib, plan: depart.plan });
+      await page.evaluate(jour => {
+        const j = JSON.parse(localStorage["nisshin2.journal"]);
+        delete j.d[jour];
+        localStorage["nisshin2.journal"] = JSON.stringify(j);
+      }, jour);
+      await page.reload();
+      await page.click("text=Juste essayer");
+      await page.click(".start");
+      await page.locator(".tile").first().waitFor();
+      assert.deepEqual(await apercu(page), normal, cle);
+      await page.context().close();
+    };
+    const cles = ["sumi", "veille", "generique", "courbes", "pedalier"];
+    if (MOTEUR == "webkit") for (const cle of cles) await essayer(cle);
+    else await Promise.all(cles.map(essayer));
+    // De l'un à l'autre, l'app ne repasse jamais par son allure habituelle ; et deux choix coup sur coup : le dernier gagne.
+    const passage = await ouvrir(options, { ...depart, univ: "sumi", univOn: "1" });
+    await passage.click(".start");
+    await passage.locator('nav [aria-label="Réglages"]').first().dispatchEvent("click");
+    await passage.click('.onglet:has-text("Style")');
+    await passage.evaluate(() => {
+      window.allures = [];
+      new MutationObserver(() => window.allures.push(document.body.dataset.u ?? "aucune")).observe(document.body, {
+        attributes: true,
+        attributeFilter: ["data-u"],
+      });
+    });
+    await passage.click(".carte-veille");
+    await passage.locator('body[data-u="veille"]').waitFor();
+    await passage.click(".carte-courbes");
+    await passage.click(".carte-generique");
+    await passage.locator('body[data-u="generique"]').waitFor();
+    await passage.waitForTimeout(600);
+    const allures = await passage.evaluate(() => [...window.allures, document.body.dataset.u]);
+    assert.ok(!allures.includes("aucune"), allures.join(" "));
+    assert.equal(allures.at(-1), "generique");
+    await passage.context().close();
+    // Un univers qui ne se charge pas, ou un nom inconnu : l'app garde son allure habituelle, et s'ouvre.
+    const contexte = await navigateur.newContext({ ...iphone, ...options }),
+      page = await contexte.newPage();
+    await contexte.route(/veille-.*\.js/, r => r.abort());
+    await page.addInitScript(PHRASE_DITE);
+    await page.addInitScript(
+      j => (localStorage["nisshin2.journal"] ??= j),
+      JSON.stringify({ ...depart, univ: "veille", univOn: "1" }),
+    );
+    await page.goto(ADRESSE);
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.locator(".tile").first().waitFor();
+    assert.equal(await page.locator("body[data-u]").count(), 0);
+    await contexte.close();
+    // Un téléphone dont l'horloge s'est remise à zéro : la veille tombe avant 1970, et l'œuvre d'hier s'ouvre quand même.
+    const vieux = await navigateur.newContext({ ...iphone, ...options }),
+      p70 = await vieux.newPage();
+    p70.on("pageerror", e => erreurs.push("1970 : " + e.message));
+    await p70.clock.setFixedTime(new Date("1970-01-01T12:00:00"));
+    await p70.addInitScript(j => (localStorage["nisshin2.journal"] ??= j), JSON.stringify(depart));
+    await p70.goto(ADRESSE);
+    await p70.click("text=Juste essayer");
+    await p70.locator(".start").waitFor();
+    await p70.locator('.chip:has-text("Hier")').click();
+    await p70.locator('.chip:has-text("Aujourd")').waitFor();
+    await vieux.close();
+    // De grands caractères sur un petit écran : quatre choix côte à côte passent à la ligne, avec ou sans univers.
+    for (const plus of [{}, { univ: "sumi", univOn: "1" }]) {
+      const petit = await ouvrir(
+        { ...options, viewport: { width: 360, height: 640 } },
+        { ...depart, fs: 130, ...plus },
+      );
+      await petit.click(".start");
+      await petit.locator('nav [aria-label="Réglages"]').first().dispatchEvent("click");
+      await petit.click('.onglet:has-text("Sons")');
+      const sortis = await petit.locator(".segment").evaluateAll(l =>
+        l.flatMap(s => {
+          const bord = s.getBoundingClientRect().right;
+          return [...s.children].filter(b => b.getBoundingClientRect().right > bord).map(b => b.textContent);
+        }),
+      );
+      assert.deepEqual(sortis, []);
+      await petit.context().close();
+    }
+  }
+
+  /** Une donnée abîmée n'empêche ni d'ouvrir l'app, ni une page : elle est écartée, le reste est intact, l'original gardé. */
+  async function abime() {
+    const depart = {
+      ...journal,
+      d: { "2027-01-05": { bil: { "Note de la journée": 7 } } },
+      plan: { env: [{ nom: "Courses", max: 100 }], ops: [], mots: ["J'avance"] },
+    };
+    for (const [ou, valeur] of [
+      ["people", "x"],
+      ["people", [null]],
+      ["annees", null],
+      ["plan", { ...depart.plan, obj: "x" }],
+    ]) {
+      const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...depart, [ou]: valeur });
+      await page.click(".start");
+      for (const nom of ["Cercle", "Planner", "Accueil"]) {
+        await page.click(`nav [aria-label="${nom}"]`);
+        await page.waitForTimeout(150);
+        assert.equal(await page.locator(".secours").count(), 0, `${ou} : ${nom} ne s'ouvre pas`);
+      }
+      const apres = await garde(page);
+      assert.equal(apres.d["2027-01-05"].bil["Note de la journée"], 7);
+      if (ou == "plan") assert.deepEqual(apres.plan, depart.plan);
+      assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage["nisshin2.journalAbime"]))[ou], valeur);
+      await page.context().close();
+    }
+    // La même personne notée deux fois : son prénom ne s'écrit qu'une fois.
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, journal);
+    await page.evaluate(() => {
+      const d = new Date(),
+        jour = new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10),
+        j = JSON.parse(localStorage["nisshin2.journal"]);
+      j.d[jour] = { soc: { Interactions: ["Rencontre"] } };
+      j.meet = { [jour]: [1, 2].map(() => ({ name: "Léa", how: "En vrai", ok: true })) };
+      localStorage["nisshin2.journal"] = JSON.stringify(j);
+      addEventListener("pagehide", e => e.stopImmediatePropagation(), true);
+    });
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.click('.tile:has-text("Relations")');
+    assert.match(await page.locator(".ligne-rangee").first().innerText(), /^\s*Léa\s*\n/);
+    await page.context().close();
+    // React dit tout haut ce que l'app vient de réparer : ces erreurs-là étaient attendues.
+    erreurs.length = 0;
+  }
+
   /** L'IA du téléphone : elle range, et le tri par mots-clés la remplace dès qu'elle invente, oublie, échoue ou se tait. */
   async function ia() {
     const depart = { ...journal, people: [{ name: "Léa", rel: "Amis" }] };
@@ -3673,6 +3909,8 @@ const PHRASE_DITE = () => {
       fois,
       ia,
       japonais,
+      abime,
+      univers,
       monNisshin,
       sons,
       usage,
@@ -3686,12 +3924,26 @@ const PHRASE_DITE = () => {
     styles2: () => styles(STYLES.slice(8)),
     mouvements: () => mouvements("encre"),
   };
-  if (SEULS[MOITIE]) await SEULS[MOITIE]();
+  /** Les mêmes essais, répartis : le moteur de Safari les passe tous sur GitHub, en quatre machines à la fois. */
+  const GROUPES = {
+    safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
+    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
+    safari3: ["planner", "curseurs", "nouveautes", "liaisons"],
+    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin"],
+  };
+  if (GROUPES[MOITIE])
+    for (const nom of GROUPES[MOITIE]) {
+      const depart = Date.now();
+      enCours = nom;
+      await SEULS[nom]();
+      console.log(nom, Math.round((Date.now() - depart) / 1000) + " s");
+    }
+  else if (SEULS[MOITIE]) await SEULS[MOITIE]();
   else if (MOITIE != "usage") {
     await Promise.all([styles(STYLES.slice(0, 8)), styles(STYLES.slice(8))]);
     await cadres();
   }
-  if (MOITIE != "styles" && !SEULS[MOITIE]) {
+  if (MOITIE != "styles" && !SEULS[MOITIE] && !GROUPES[MOITIE]) {
     // Une à la fois : plusieurs animations en même temps étouffent une petite machine.
     for (const mouv of ["", "encre", "jarvis", "classique"]) await mouvements(mouv);
     await cercle();
@@ -3712,6 +3964,8 @@ const PHRASE_DITE = () => {
     await fois();
     await ia();
     await japonais();
+    await abime();
+    await univers();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();
@@ -3719,7 +3973,8 @@ const PHRASE_DITE = () => {
     await usage();
   }
   assert.deepEqual(
-    erreurs.filter(e => !/open-meteo|Failed to load resource/.test(e)),
+    // Safari se plaint quand la page se ferme pendant que l'archive de la semaine se comprime : rien ne se perd, elle se refait.
+    erreurs.filter(e => !/open-meteo|Failed to load resource|Cannot load blob:\S+ due to access control/.test(e)),
     [],
   );
   console.log("Version web : tout passe");

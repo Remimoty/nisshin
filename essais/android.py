@@ -125,12 +125,18 @@ def tap(node):
 
 def tap_field(rank=0):
     # La page peut bouger entre la lecture et le toucher : on ne rend la main que si le bon champ est actif.
+    sure = False
     for _ in range(25):
         nodes = screen()
         fields = [k for k, n in enumerate(nodes) if n.get("class") == "android.widget.EditText"]
         if len(fields) > rank:
             field = nodes[fields[rank]]
-            if field.get("bounds") == "[0,0][0,0]" or under_menu(field):
+            top, bottom = (int(y) for y in re.findall(r",(\d+)\]", field.get("bounds")))
+            hidden_by_bar = 0 < bottom and (top + bottom) / 2 < 110
+            if hidden_by_bar:
+                # À moitié sorti par le haut : le toucher tomberait sur la barre d'état.
+                adb("shell", "input", "swipe", COULOIR, "450", COULOIR, "600", "3000")
+            elif field.get("bounds") == "[0,0][0,0]" or under_menu(field):
                 # Hors de l'écran, au-dessus ou au-dessous ? Petit geste, au-dessus du clavier s'il est ouvert.
                 before = [n for n in nodes[:fields[rank]] if label(n) and "WebView" not in n.get("class")]
                 below = any(n.get("bounds") != "[0,0][0,0]" for n in before)
@@ -138,11 +144,19 @@ def tap_field(rank=0):
                 # Trois secondes : plus vite, un émulateur lent en fait un lancer, et la page saute d'un bout à l'autre.
                 adb("shell", "input", "swipe", COULOIR, a, COULOIR, b, "3000")
             elif field.get("focused") == "true":
-                return
+                # Un appui précédent, encore en route sur une machine lente, peut le quitter aussitôt : actif deux fois de suite, ou rien.
+                if sure:
+                    return
+                sure = True
+                time.sleep(2)
+                continue
             else:
+                sure = False
                 tap(field)
+                time.sleep(2)
         time.sleep(2)
     shot("echec")
+    picture("echec")
     print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in nodes if label(n)])
     print("--- Arrêts :", adb("shell", "dumpsys", "activity", "exit-info", APP, check=False).decode(errors="replace")[:3000])
     log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
@@ -154,6 +168,52 @@ def close_keyboard(beside):
     # Toucher à côté du champ range le clavier sans quitter la page. Celle-ci se décale ensuite : on attend qu'elle se pose.
     tap(find(beside))
     time.sleep(8)
+
+
+def ask_page(code):
+    """Une ligne de JavaScript dans la page de l'app d'essai : quand l'arbre des lecteurs d'écran ne se rafraîchit plus."""
+    # À part : un module installé pendant que Python tourne ne se trouve pas toujours tout seul.
+    tools = "/tmp/nisshin-outils"
+    if tools not in sys.path:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", tools, "--upgrade", "websocket-client"], check=True)
+        sys.path.insert(0, tools)
+    import urllib.request, websocket
+    pid = adb("shell", "pidof", APP).decode().split()[0]
+    adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid}")
+    page = next(p for p in json.load(urllib.request.urlopen("http://localhost:9333/json")) if p["type"] == "page")
+    line = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=400, suppress_origin=True)
+    line.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
+                          "params": {"expression": code, "awaitPromise": True, "returnByValue": True}}))
+    while True:
+        said = json.loads(line.recv())
+        if said.get("id") == 1:
+            line.close()
+            assert "exceptionDetails" not in said["result"], said
+            return said["result"]["result"].get("value")
+
+
+def fill(field, text):
+    """Remplit un champ dans la page même. Pour un mot de passe, un geste à côté ferait croire que la copie ne se relit pas."""
+    print("Rempli :", field, ask_page("""(() => {
+      const field = document.querySelector('[aria-label="%s"]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "%s");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      return field.value.length;
+    })()""" % (field, text)), flush=True)
+
+
+def press(button, answer, seconds=90):
+    """Touche un bouton dans la page, et attend qu'elle réponde."""
+    ask_page("""[...document.querySelectorAll("button")].find(b => b.textContent == "%s").click()""" % button)
+    end = time.time() + seconds
+    while time.time() < end:
+        if ask_page("""document.body.innerText.includes("%s")""" % answer):
+            print("Réponse :", answer, flush=True)
+            return
+        time.sleep(2)
+    shot("echec")
+    picture("echec")
+    sys.exit(f"Rien après « {button} » : {answer}")
 
 
 def launch():
@@ -238,7 +298,9 @@ adb("shell", "wm", "density", "210")
 time.sleep(10)
 # En silencieux, l'app se tait : l'émulateur n'a pas de vraie sortie audio. La partie « sons » le remet en marche.
 adb("shell", "cmd", "audio", "set-ringer-mode", "SILENT", check=False)
-adb("install", v1)
+# La mise à jour a sa propre partie : la refaire avant chacune des autres coûtait trois minutes à chaque publication.
+light = part in ("widget", "sons", "traduction", "univers")
+adb("install", v2 if light else v1)
 launch()
 # La page de bienvenue, vue une seule fois.
 find("Comment tu t'appelles")
@@ -247,48 +309,53 @@ leave_welcome()
 # Un gel pendant que l'émulateur finit de démarrer n'est pas compté ; ensuite, aucun n'est accepté.
 freezes = exits().count("(ANR)")
 shot("1-ouverture")
-open_mental()
-tap(find("Joie"))
-find("Joie : pourquoi")
-shot("2-saisie")
-adb("shell", "input", "keyevent", "BACK")
-find("Sommeil et rêves")
-top = int(re.findall(r"\d+", find("Page d’accueil").get("bounds"))[1])
-assert top >= 30, f"Le contenu passe sous la barre d'état ({top} px)"
-shot("3-retour")
-time.sleep(8)  # laisse le stockage s'écrire sur le disque
+if light:
+    tap(find("Commencer la journée"))
+    show_everything()
+else:
+    open_mental()
+    tap(find("Joie"))
+    find("Joie : pourquoi")
+    shot("2-saisie")
+    adb("shell", "input", "keyevent", "BACK")
+    find("Sommeil et rêves")
+    top = int(re.findall(r"\d+", find("Page d’accueil").get("bounds"))[1])
+    assert top >= 30, f"Le contenu passe sous la barre d'état ({top} px)"
+    shot("3-retour")
+    time.sleep(8)  # laisse le stockage s'écrire sur le disque
 
-adb("install", "-r", v2)
-assert b"versionCode=2" in adb("shell", "dumpsys", "package", APP)
-launch()
-open_mental()
-find("Joie : pourquoi")
-shot("4-apres-mise-a-jour")
-# Récit : trié puis enregistré. Le clavier de l'émulateur ne tape pas les accents.
-adb("shell", "input", "keyevent", "BACK")
-tap(find("Raconte"))
-# La page d'avant a aussi des champs : attendre d'avoir vraiment changé de page.
-find("Raconte-moi ta journée")
-# Sur une petite machine, chaque lettre peut prendre plusieurs secondes, ou se perdre : attendre, et retaper au besoin.
-for _ in range(3):
-    tap_field()
-    adb("shell", "input", "text", "couru%s30%smin")
-    for _ in range(25):
-        written = any("couru 30 min" in label(n) for n in screen())
+    adb("install", "-r", v2)
+    assert b"versionCode=2" in adb("shell", "dumpsys", "package", APP)
+    launch()
+    open_mental()
+    find("Joie : pourquoi")
+    shot("4-apres-mise-a-jour")
+    # Récit : trié puis enregistré. Le clavier de l'émulateur ne tape pas les accents.
+    adb("shell", "input", "keyevent", "BACK")
+    tap(find("Raconte"))
+    # La page d'avant a aussi des champs : attendre d'avoir vraiment changé de page.
+    find("Raconte-moi ta journée")
+    # Sur une petite machine, chaque lettre peut prendre plusieurs secondes, ou se perdre : attendre, et retaper au besoin.
+    for _ in range(3):
+        tap_field()
+        adb("shell", "input", "text", "couru%s30%smin")
+        for _ in range(25):
+            written = any("couru 30 min" in label(n) for n in screen())
+            if written:
+                break
+            time.sleep(2)
         if written:
             break
-        time.sleep(2)
-    if written:
-        break
-for _ in range(3):
-    # Le clavier glisse encore : le bouton visé aurait bougé le temps de le toucher.
-    close_keyboard("Raconte-moi ta journée")
-    tap(find("Ranger"))
-    if find("Enregistrer dans ma journée", 40, required=False) is not None:
-        break
-tap(find("Enregistrer dans ma journée"))
-find("Enregistré dans")
-shot("5-raconte")
+    for _ in range(3):
+        # Le clavier glisse encore : le bouton visé aurait bougé le temps de le toucher.
+        close_keyboard("Raconte-moi ta journée")
+        tap(find("Ranger"))
+        if find("Enregistrer dans ma journée", 40, required=False) is not None:
+            break
+    tap(find("Enregistrer dans ma journée"))
+    find("Enregistré dans")
+    shot("5-raconte")
+
 
 def telephone():
     """Autres applis, musique, dictée, agenda et météo."""
@@ -326,6 +393,11 @@ def telephone():
     shot("6-reglages")
     adb("shell", "am", "startservice", "-n", f"{APP}/{CODE}.FausseMusique")
     player_got("LECTURE")
+    # Le clavier cache la barre du bas : on le range d'abord.
+    ok = find("OK", 5, required=False)
+    if ok is not None:
+        tap(ok)
+        time.sleep(3)
     tap(find("Accueil"))
     adb("shell", "input", "keyevent", "HOME")
     time.sleep(2)
@@ -502,22 +574,15 @@ def protection():
 
     # Mot de passe : le fichier doit devenir illisible, puis se rouvrir après réinstallation avec ce mot de passe seulement.
     SECRET = "karting-1234-nuit"
-    adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
-    time.sleep(2)
-    # La page glissait peut-être encore sous le doigt : le menu doit vraiment s'ouvrir.
+    # tap fait défiler lui-même jusqu'au menu : un geste de plus l'envoyait au-dessus de l'écran. Il doit vraiment s'ouvrir.
     for _ in range(3):
         tap(find("Mot de passe de la copie"))
         if find("Chiffrer la copie", 12, required=False) is not None:
             break
-    # Assez pour dégager les champs de la barre du bas, sans les pousser au-dessus de l'écran.
-    adb("shell", "input", "swipe", "270", "1000", "270", "650", "3000")
     time.sleep(2)
-    for rank in (0, 1):
-        tap_field(rank)
-        adb("shell", "input", "text", SECRET)
-        close_keyboard("Note-le ailleurs")
-    tap(find("Chiffrer la copie"))
-    find("✓ La copie est chiffrée")
+    fill("Mot de passe (12 caractères au moins)", SECRET)
+    fill("Le même, une seconde fois", SECRET)
+    press("Chiffrer la copie", "✓ La copie est chiffrée")
     for _ in range(20):
         saved = adb("shell", f"cat /sdcard/Download/{BACKUP}").decode()
         if '"chiffre"' in saved:
@@ -535,19 +600,9 @@ def protection():
     tap(find(BACKUP, foreign=True))
     back_in_app("Cette sauvegarde est chiffrée")
     for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
-        # Le premier champ est le prénom.
-        tap_field(1)
-        adb("shell", "input", "text", attempt)
-        close_keyboard("Cette sauvegarde est chiffrée")
-        # La page se remet en place quand le clavier se range : un appui peut tomber à côté.
-        for _ in range(3):
-            tap(find("Ouvrir"))
-            result = find(answer, 30, required=False)
-            if result is not None:
-                break
-        else:
-            sys.exit(f"Pas de réponse au mot de passe : {answer}")
-    tap(result)
+        fill("Mot de passe de la copie", attempt)
+        press("Ouvrir", answer)
+    tap(find("Remplacer par la sauvegarde"))
     leave_welcome()
     tap(find("Commencer la journée"))
     tap(find("Mental"))
@@ -681,6 +736,8 @@ def reminder():
 def widget():
     """Un widget composé se pose, dit ce qu'il montre, ouvre l'app, et change tout seul de jour."""
     tap(find("Réglages"))
+    # Les réglages se rouvrent sur l'onglet d'où l'on vient.
+    tap(find("Moi"))
     tap(find("Mes widgets"))
     tap(find("Composer un widget"))
     # L'écran d'accueil d'un émulateur lent laisse parfois tomber l'ajout : on vérifie qu'il est posé, sinon on redemande.
@@ -867,7 +924,8 @@ def sante():
         time.sleep(2)
     assert re.search(r"8\D?431", found[0]), found
     print("Reçu :", found, flush=True)
-    assert "Repas" in found[0], found
+    # Les repas ont leur propre interrupteur, et leur propre ligne.
+    find("Dernier repas reçu")
     # Le temps d'écran : Android compte, une fois l'accès donné.
     adb("shell", "appops", "set", APP, "GET_USAGE_STATS", "allow")
     adb("shell", "am", "force-stop", APP)
@@ -883,28 +941,6 @@ def sante():
         time.sleep(2)
     assert minutes, "Aucune minute d'écran reçue"
     print("Écran :", minutes, flush=True)
-
-
-def ask_page(code):
-    """Une ligne de JavaScript dans la page de l'app d'essai : quand l'arbre des lecteurs d'écran ne se rafraîchit plus."""
-    # À part : un module installé pendant que Python tourne ne se trouve pas toujours tout seul.
-    tools = "/tmp/nisshin-outils"
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", tools, "--upgrade", "websocket-client"], check=True)
-    if tools not in sys.path:
-        sys.path.insert(0, tools)
-    import urllib.request, websocket
-    pid = adb("shell", "pidof", APP).decode().split()[0]
-    adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid}")
-    page = next(p for p in json.load(urllib.request.urlopen("http://localhost:9333/json")) if p["type"] == "page")
-    line = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=400, suppress_origin=True)
-    line.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
-                          "params": {"expression": code, "awaitPromise": True, "returnByValue": True}}))
-    while True:
-        said = json.loads(line.recv())
-        if said.get("id") == 1:
-            line.close()
-            assert "exceptionDetails" not in said["result"], said
-            return said["result"]["result"].get("value")
 
 
 # Écrit une phrase dans la page comme le ferait une main, et attend ce qu'en dit le traducteur.
@@ -973,8 +1009,67 @@ def translation():
     assert re.search("redit.*[぀-ヿ一-鿿]", said), said
 
 
+# Dans la page : ouvrir les réglages de style, choisir un univers, puis aller voir une autre page.
+WORLD = """(async () => {
+  const rest = ms => new Promise(r => setTimeout(r, ms));
+  const wait = async what => {
+    for (let i = 0; i < 100; i++, await rest(200)) if (what()) return what();
+    throw Error("Rien : " + what);
+  };
+  const touch = async what => (await wait(what)).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  const menu = name => () => document.querySelector(`nav [aria-label="${name}"]`);
+  await touch(menu("Réglages"));
+  await touch(() => [...document.querySelectorAll(".onglet")].find(b => b.textContent.trim() == "Style"));
+  if (!document.querySelector(".cartes-d-univers"))
+    await touch(() => [...document.querySelectorAll(".bascule")].find(b => /Changer d'univers/.test(b.textContent)));
+  await touch(() => document.querySelector(".carte-%s"));
+  await wait(() => document.body.dataset.u == "%s");
+  await touch(menu("Accueil"));
+  await wait(() => document.querySelector("[data-tuile]"));
+  await document.fonts.ready;
+  await rest(1500);
+  // Combien d'images en une seconde : l'émulateur dessine sans carte graphique, un téléphone fera bien mieux.
+  let frames = 0;
+  const start = performance.now();
+  while (performance.now() - start < 1000) await new Promise(r => requestAnimationFrame(r)), frames++;
+  const missing = [...document.fonts].filter(f => f.status == "error").map(f => f.family);
+  const broken = [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src);
+  return JSON.stringify({ missing, broken, frames, wide: document.documentElement.scrollWidth - innerWidth });
+})()"""
+
+
+def worlds():
+    """Les cinq univers dans le navigateur d'Android : leurs polices et leurs images sont là, rien ne déborde, et tout s'éteint."""
+    tap(find("Réglages"))
+    find("Style")
+    for name in ("sumi", "veille", "generique", "courbes", "pedalier"):
+        said = json.loads(ask_page(WORLD % (name, name)))
+        print("Univers", name, said, flush=True)
+        # L'écran d'un émulateur a plusieurs secondes de retard sur la page.
+        time.sleep(5)
+        shot("u-" + name)
+        assert not said["missing"] and not said["broken"] and said["wide"] <= 0, said
+    # Rouverte, l'app garde le sien, et son ouverture passe.
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    # Tuée juste après un changement, l'app le retrouve par le filet (la base), une seconde ou deux après son premier dessin.
+    for _ in range(30):
+        shown = ask_page("document.body.dataset.u ?? 'aucun'")
+        print("Rouverte :", shown, flush=True)
+        if shown == "pedalier":
+            break
+        time.sleep(2)
+    assert shown == "pedalier", shown
+    shot("u-ouverture")
+    find("Commencer la journée")
+    time.sleep(5)
+    shot("u-ouverte")
+
+
 time.sleep(8)
-if part == "traduction":
+if part == "univers":
+    worlds()
+elif part == "traduction":
     translation()
 elif part == "sons":
     sounds()
@@ -990,7 +1085,8 @@ elif part == "protection":
     protection()
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
-PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau")}
+PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
+            "univers": ("u-sumi", "u-veille", "u-generique", "u-courbes", "u-pedalier", "u-ouverture", "u-ouverte")}
 for name in PICTURES.get(part, ()):
     picture(name)
 

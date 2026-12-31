@@ -11,6 +11,7 @@ import { arrondi } from "../../outils/dates";
 import { CLES_DE_STYLE, modifier, useJournal, type Style } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { retenir, seRappeler } from "../../outils/memoire";
+import { CLES_DES_UNIVERS, UNIVERS, universChoisi } from "../../outils/univers";
 import { Bascule, Famille, Menu, Rangee, Segment } from "./Menu";
 
 /* Tout ce qui change l'allure de l'app. Les choix et les bornes des curseurs sont dans donnees/reglages.ts. */
@@ -20,9 +21,29 @@ const changerStyle = (partie: Style) => modifier(j => void Object.assign(j, part
 /** L'onglet Style : l'allure de Nisshin ou une autre, les couleurs, puis les détails. */
 export function Apparence() {
   const j = useJournal(),
+    { rejouer } = useOuverture(),
     nisshin = !j.skin && j.cad != "0";
+  if (j.univOn == "1")
+    return (
+      <>
+        <Univers />
+        <Famille nom="Texte">
+          <Mesure titre="Taille du texte" />
+          <Bascule
+            nom="Contraste renforcé"
+            aide="Textes discrets et bordures plus nets. Sur la carte, rêvé et visité se distinguent aussi par leur contour."
+            actif={!!j.ct}
+            basculer={oui => changerStyle({ ct: oui ? "1" : "" })}
+          />
+        </Famille>
+        <Bouton classe="btn wide" onClick={rejouer}>
+          {tr("Revoir l'ouverture")}
+        </Bouton>
+      </>
+    );
   return (
     <>
+      <Univers />
       <Famille>
         <Segment
           options={[
@@ -108,6 +129,48 @@ export function Apparence() {
         </Menu>
       </Famille>
     </>
+  );
+}
+
+/** Un seul interrupteur : éteint, tout ce qui est plus bas revient tel quel. */
+function Univers() {
+  const j = useJournal(),
+    allume = j.univOn == "1",
+    choisi = universChoisi(j);
+  return (
+    <Famille nom="Univers">
+      <Bascule
+        nom="Changer d'univers"
+        aide="Cinq façons de redessiner toute l'app, avec les mêmes écrans et les mêmes données. Éteins, et tu retrouves la tienne telle quelle."
+        actif={allume}
+        basculer={oui =>
+          modifier(j => {
+            if (oui) j.univOn = "1";
+            else delete j.univOn;
+          })
+        }
+      />
+      {allume && (
+        <div className="cartes-d-univers">
+          {CLES_DES_UNIVERS.map(cle => {
+            const { nom, dit, apercu } = UNIVERS[cle];
+            return (
+              <Bouton
+                key={cle}
+                classe={"carte-" + cle}
+                actif={choisi == cle}
+                style={{ background: apercu[0], color: apercu[1], "--accent": apercu[2] } as CSSProperties}
+                onClick={() => modifier(j => void (j.univ = cle))}
+              >
+                <b>{tr(nom)}</b>
+                <small>{tr(dit)}</small>
+                <i aria-hidden="true" />
+              </Bouton>
+            );
+          })}
+        </div>
+      )}
+    </Famille>
   );
 }
 

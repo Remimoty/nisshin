@@ -40,6 +40,8 @@ function dAvant(j: Journal, jour: string, cle: string): Fois[] {
         // « Famille », « Amis », « Moment de qualité » : une vraie rencontre, dite autrement.
         sienne =
           fois.find(f => f.o == o) ?? (o == "Rencontre" ? fois.find(f => !/^(Appel|Messages)$/.test(f.o!)) : undefined);
+      // Notée deux fois le même jour, une personne ne s'écrit qu'une fois.
+      if (sienne?.avec?.includes(v.name)) continue;
       if (sienne) (sienne.avec ??= []).push(v.name);
       else fois.push({ id: "avec" + fois.length, o, avec: [v.name], r: {} });
     }

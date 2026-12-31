@@ -282,7 +282,9 @@ const FORME: Record<string, Convertisseur> = {
   lang: siBon(x => x == "fr" || x == "en"),
   preset: objet(reglageDeStyle, cle => (CLES_DE_STYLE as string[]).includes(cle)),
   ...Object.fromEntries(
-    ["name", "draft", "mur", "cases", "playlist", "mus", "air", "clic", "intro", "hr", "noms"].map(cle => [cle, texte]),
+    ["name", "draft", "mur", "cases", "playlist", "mus", "air", "clic", "intro", "hr", "noms", "univ", "univOn"].map(
+      cle => [cle, texte],
+    ),
   ),
   ...Object.fromEntries(CLES_DE_STYLE.map(cle => [cle, reglageDeStyle])),
 };

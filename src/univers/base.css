@@ -1,0 +1,232 @@
+/* Ce que les cinq univers partagent : l'allure de l'app se tait, et chacun pose ses matières dans quelques variables.
+   Tout ici commence par body[data-u] : éteint, rien ne s'applique. */
+body[data-attente]::before,
+body[data-attente]::after {
+  display: none;
+}
+body[data-u] {
+  --fw: 400;
+  /* La place que prend le menu en bas de l'écran. */
+  --menu: 84px;
+  --feuille: var(--glass);
+  --rayon: 6px;
+  font-family: var(--texte);
+}
+body[data-u]::before {
+  inset: 0 0 auto;
+  height: var(--H, 100vh);
+  background: var(--fond, var(--bg));
+  filter: none;
+}
+body[data-u]::after {
+  display: none;
+}
+body[data-u] main {
+  padding: 16px 16px calc(var(--menu) + 28px);
+}
+body[data-u] #racine:has(nav)::after {
+  content: none;
+}
+body[data-u] :is(.g, nav) {
+  backdrop-filter: none;
+}
+body[data-u] :is(.panel, .tile, .card) {
+  border: 0;
+  border-radius: var(--rayon);
+  background: var(--feuille);
+  box-shadow: none;
+}
+body[data-u] .panel {
+  padding: 12px 16px 16px;
+}
+body[data-u] .btn,
+body[data-u] :is(input:not([type="range"]), textarea) {
+  border-radius: var(--rayon);
+}
+body[data-u] :is(h1, h3, .panel > h3) {
+  font-family: var(--titre);
+}
+body[data-u] header h1:not(.logo) {
+  font-size: calc(27px * var(--fs, 1));
+  line-height: 1.15;
+}
+body[data-u] .chip.on,
+body[data-u] .on .box {
+  box-shadow: none;
+}
+body[data-u] .val {
+  background: none;
+}
+/* La page de bienvenue peut dépasser l'écran : elle montre plus que l'habituelle. */
+body[data-u][data-v="w"] main {
+  padding: 14px 16px 40px;
+}
+body[data-u] .home {
+  display: block;
+  text-align: left;
+}
+body[data-u] .home > :is(.panel, .btn) {
+  display: block;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 12px 16px 14px;
+  background: var(--feuille);
+}
+body[data-u] .home > .panel.duo {
+  display: grid;
+}
+body[data-u] .home > .panel.avec-icone {
+  display: flex;
+}
+body[data-u] .home .chips {
+  justify-content: flex-start;
+}
+body[data-u] .home .tools {
+  z-index: 2;
+}
+/* L'œuvre du jour, que l'univers accroche où il veut. */
+body[data-u] .home .frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+body[data-u] .home .frame img {
+  object-fit: cover;
+  /* Dans un portrait, le visage est en haut. */
+  object-position: 50% 24%;
+}
+body[data-u] .home .btn.start {
+  font-weight: inherit;
+}
+/* Le menu : posé en bas, d'un bord à l'autre ; plus long que l'écran, il se fait défiler. */
+body[data-u] nav {
+  inset: auto 0 0;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 var(--bas);
+  border: 0;
+  border-radius: 0;
+  touch-action: pan-x;
+}
+body[data-u] nav button {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+  transition: none;
+}
+body[data-u] nav button:active {
+  transform: none;
+}
+body[data-u] nav .pastille {
+  position: absolute;
+  margin: 0;
+  top: 8px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+body[data-u] .actions-du-releve {
+  bottom: calc(var(--menu) + 10px + var(--bas));
+  border-radius: calc(var(--rayon) + 4px);
+  background: var(--bg);
+}
+body[data-u] :is(.segment, .segment button, .onglet) {
+  border-radius: var(--rayon);
+}
+body[data-u] .segment button {
+  color: color-mix(in srgb, var(--ink) 84%, var(--bg));
+}
+body[data-u] .nombres small {
+  color: var(--ink);
+}
+/* Trois boutons sur une ligne : ils rapetissent plutôt que de couper leur mot. */
+body[data-u] .ranger .btn {
+  gap: 5px;
+  padding-inline: 5px;
+  font-size: calc(clamp(12px, 3.7vw, 16px) * var(--fs, 1));
+  white-space: nowrap;
+}
+body[data-u] .ouverture-d-univers {
+  letter-spacing: 0;
+}
+/* Le bas d'une fenêtre a la couleur de la fenêtre. */
+body[data-u] .card {
+  background: var(--fiche, var(--feuille));
+}
+body[data-u] .card .fin {
+  border-radius: 0 0 var(--rayon) var(--rayon);
+  background: var(--fiche, var(--feuille));
+}
+/* Les dessins propres aux univers. */
+.piece {
+  display: block;
+  width: 100%;
+}
+.piece svg {
+  display: block;
+}
+svg.piece,
+.piece > svg {
+  overflow: clip;
+}
+:is(button.piece, .piece button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+}
+.piece [role="button"] {
+  cursor: pointer;
+}
+/* Le Cercle n'est plus une carte qu'on pince : il défile comme les autres pages. */
+body[data-u][data-v="c"] main {
+  height: auto;
+  min-height: calc(100dvh - var(--haut) - var(--bas));
+  padding: 16px 16px calc(var(--menu) + 28px);
+}
+body[data-u][data-v="c"] .hud {
+  flex: none;
+}
+body[data-u][data-v="h"] main {
+  padding: 14px 16px calc(var(--menu) + 24px);
+}
+body[data-u] .ou-j-en-suis {
+  display: block;
+}
+body[data-u] .ou-j-en-suis > :not(.piece) {
+  margin-top: 16px;
+}
+body[data-u] .orb-d-univers {
+  --lvl: 0;
+  margin: 6px 0;
+}
+/* Le ciel d'un univers prend toute la largeur ; ce qu'on en dit passe dessous. */
+body[data-u] .nuit:has(> .piece) > :is(.piece, div:not(.lune-de-naissance)) {
+  grid-column: 1 / -1;
+}
+body[data-u] .nuit > .piece {
+  padding: 0;
+}
+/* Ce qui est nouveau se signale au bout de sa ligne, sans couvrir ce qu'elle dit. */
+body[data-u] .piece :is(.ligne, .scene, .palier) > .a-decouvrir {
+  position: static;
+  flex: none;
+  margin-left: -4px;
+}
+/* Dit aux lecteurs d'écran, sans se voir. */
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

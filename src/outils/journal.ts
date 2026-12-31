@@ -353,6 +353,9 @@ export interface Journal extends Style {
   /** Cases du calendrier : photo ou œuvre (rien d'écrit), « photo », « art » ou « couleur ». */
   cases?: string;
   preset?: Style;
+  /** L'univers choisi, et s'il est allumé (« 1 ») : voir outils/univers.ts. */
+  univ?: string;
+  univOn?: string;
 }
 
 /** Les journaux d'avant le choix du prénom sont ceux de Rémi. */

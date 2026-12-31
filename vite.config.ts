@@ -34,7 +34,7 @@ function horsLigne(): Plugin {
         // Des mégaoctets de régions et de signes japonais : seulement ce qu'on demande.
         .filter(f => !/^(monde\/regions|pinceau\/tous)\//.test(f))
         .sort();
-      const lourds = fichiers.filter(f => /^(fonts|oeuvres)\//.test(f)),
+      const lourds = fichiers.filter(f => /^(fonts|oeuvres|univers)\//.test(f)),
         pages = fichiers.filter(f => !lourds.includes(f)),
         version = createHash("sha256");
       pages.forEach(f => version.update(readFileSync(join("dist", f))));

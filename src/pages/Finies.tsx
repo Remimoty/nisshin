@@ -3,12 +3,13 @@ import { Bouton, Choix, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { Dessin } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
-import { activerLesAffiches, chercherLesAffiches, connue, detailsDe, useAffiches } from "../outils/affiches";
-import { dateEnNombre } from "../outils/bibliotheque";
+import { activerLesAffiches, afficheDe, chercherLesAffiches, connue, detailsDe, useAffiches } from "../outils/affiches";
+import { dateEnBref, dateEnNombre } from "../outils/bibliotheque";
 import type { Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { retenir, seRappeler } from "../outils/memoire";
 import { simplifier } from "../outils/recit";
+import { Piece } from "../univers";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
 import { Bascule } from "./reglages/Menu";
 
@@ -115,7 +116,7 @@ export function Finies({
     [genre, setGenre] = useState(""),
     [par, setPar] = useState(""),
     [nomCherche, setNomCherche] = useState(""),
-    { actives, details, etat } = useAffiches(),
+    { actives, details, trouvees, etat } = useAffiches(),
     aTrouver = actives ? liste.filter(({ oeuvre }) => !connue(details, oeuvre)).length : 0,
     /** Le gros du travail est en cours : les genres et les noms attendent d'être tous là, sans quoi leur liste scintille. */
     enTravaux = aTrouver > PEU && etat != "horsLigne";
@@ -272,7 +273,24 @@ export function Finies({
         </div>
       )}
       {!retenues.length && <p>{tr("Rien avec ces filtres.")}</p>}
-      <Etagere rangees={montrees} colonnes={vue.grille ? vue.colonnes : undefined} {...gestes} />
+      {vue.grille ? (
+        <Etagere rangees={montrees} colonnes={vue.colonnes} {...gestes} />
+      ) : (
+        <Piece
+          nom="Etagere"
+          oeuvres={montrees.map(({ oeuvre, place }) => {
+            const d = detailsDe(details, oeuvre);
+            return {
+              ...{ place, titre: oeuvre.title, type: oeuvre.type, note: oeuvre.note, quand: dateEnBref(oeuvre) ?? "" },
+              ...{ par: d?.par[0] ?? oeuvre.an ?? d?.an ?? "", enCours: oeuvre.status == "En cours" },
+              image: oeuvre.img ?? (actives ? afficheDe(trouvees, oeuvre) : undefined),
+              ouvrir: () => gestes.ouvrir(place),
+              tenir: () => gestes.tenir(place),
+            };
+          })}
+          sinon={<Etagere rangees={montrees} {...gestes} />}
+        />
+      )}
       {actives && (
         <small className="credits">
           {tr(
