@@ -1,10 +1,13 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { ICONES } from "../donnees/icones";
 import { texteSur } from "../outils/couleurs";
+import { accorder } from "../outils/univers";
 
 /** Donne sa couleur à un élément : le CSS la lit dans --c, et dans --sur celle d'un texte lisible par-dessus. */
-export const teinte = (couleur: string, reste?: CSSProperties) =>
-  ({ "--c": couleur, "--sur": texteSur(couleur), ...reste }) as CSSProperties;
+export const teinte = (voulue: string, reste?: CSSProperties) => {
+  const couleur = accorder(voulue);
+  return { "--c": couleur, "--sur": texteSur(couleur), ...reste } as CSSProperties;
+};
 
 /** Icône désignée par son nom, ou par le premier mot d'un nom de page. */
 export function Icone({ nom }: { nom: string }) {

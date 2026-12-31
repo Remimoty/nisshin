@@ -44,3 +44,11 @@ for (const fichier of ["graphicsJa.txt", "graphicsJaKana.txt"])
 mkdirSync("public/pinceau/tous", { recursive: true });
 paquets.forEach((p, i) => writeFileSync(`public/pinceau/tous/${i}.json`, JSON.stringify(p)));
 console.log(`${combien} autres signes`);
+
+// Les signes que l'univers « Sumi » dessine lui-même : le menu, les tuiles, les émotions, les jours et les nombres.
+const sumi = {},
+  tousLesSignes = Object.assign({}, traits, ...paquets);
+for (const s of "家語縁暦蔵道設眠体心知機日他始済新平喜福静恩誇志悲失懐孤暇圧憂怒悔一二三四五六七八九十月火水木金土")
+  sumi[s] = tousLesSignes[s].map(([contour]) => contour).join("");
+writeFileSync("src/univers/sumi/signes.json", JSON.stringify(sumi) + "\n");
+console.log(`${Object.keys(sumi).length} signes pour Sumi`);

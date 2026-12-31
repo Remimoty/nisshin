@@ -1,4 +1,5 @@
 import { tr } from "../outils/langue";
+import { Piece } from "../univers";
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 interface Proprietes {
@@ -89,6 +90,18 @@ export function Curseur(p: Proprietes) {
         } as CSSProperties
       }
     >
+      {/* Un univers peut y poser un bouton à tourner ; le curseur, lui, reste pour le clavier et la précision. */}
+      {max - min <= 10 && (
+        <Piece
+          nom="Potard"
+          {...{ min, max, valeur, titre: p.nom }}
+          changer={v => {
+            p.bouger?.(v);
+            p.valider?.(v);
+          }}
+          sinon={null}
+        />
+      )}
       <input
         {...prise}
         type="range"

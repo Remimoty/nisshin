@@ -1,3 +1,4 @@
+import type { CleDUnivers } from "../outils/univers";
 import { TRAITS } from "../animations/kanji";
 import { journal } from "../outils/journal";
 import { telephone } from "../outils/telephone";
@@ -6,7 +7,7 @@ import { allumer, eteindreDans } from "./sortie";
 
 /* Le son de l'ouverture : chaque geste de l'image a le sien, calculé par le téléphone. Bas, court, et muet en silencieux. */
 
-export type Scene = "eveil" | "daruma" | "encre" | "jarvis" | "organique" | "classique";
+export type Scene = "eveil" | "daruma" | "encre" | "jarvis" | "organique" | "classique" | CleDUnivers;
 
 /** Les gestes, à jouer dans une sortie donnée. t est en secondes depuis le début de la scène. */
 function creerGestes(son: BaseAudioContext, sortie: AudioNode, depart: number) {
@@ -135,6 +136,35 @@ export const SCENES: Record<Scene, (g: Gestes) => void> = {
     g.goutte(0.3, 300, 520, 0.09);
     g.frotter(0.35, 0.8, 500, 1500, 0.03);
     for (let i = 0; i < 7; i++) g.corde(1.38 + i * 0.05, GAMME[i], 0.06);
+  },
+  // Le pinceau descend, puis le sceau se pose.
+  sumi(g) {
+    g.frotter(0.15, 0.75, 700, 2400, 0.085, 0.9);
+    g.toc(1.02, 190, 0.3);
+    g.bol(1.06, GAMME[0], 0.1, 2.2);
+  },
+  // Les anneaux s'allument l'un après l'autre.
+  veille(g) {
+    [0.1, 0.38, 0.66].forEach((t, i) => g.goutte(t, 420 + 160 * i, 440 + 170 * i, 0.05));
+    g.frotter(0.1, 1, 300, 2200, 0.025, 2);
+    g.bol(1.05, GAMME[3], 0.07, 1.6);
+  },
+  // Le projecteur démarre, et le clap tombe.
+  generique(g) {
+    for (let i = 0; i < 18; i++) g.toc(0.05 + i * 0.055, 420 + 40 * (i % 2), 0.03);
+    g.toc(1.12, 520, 0.3);
+  },
+  // Trois pas sur le sentier, puis on arrive.
+  courbes(g) {
+    [0.2, 0.55, 0.9].forEach((t, i) => g.frotter(t, 0.12, 900, 400 + 80 * i, 0.06, 1.2));
+    g.corde(1.15, GAMME[3], 0.08);
+    g.corde(1.27, GAMME[5], 0.08);
+  },
+  // L'interrupteur, le souffle de l'ampli, et un accord de puissance.
+  pedalier(g) {
+    g.toc(0.3, 260, 0.26);
+    g.frotter(0.35, 1.1, 120, 160, 0.03, 2);
+    [73.42, 110, 146.83, 220].forEach((f, i) => g.corde(0.85 + i * 0.025, f, 0.1));
   },
   classique(g) {
     g.bol(0.25, GAMME[0], 0.09);

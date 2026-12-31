@@ -2,6 +2,7 @@ import { PICTOS } from "../donnees/pictos";
 import type { Mouvement } from "../animations/reglage";
 import { lireFinesse } from "../animations/reglage";
 import * as astres from "../outils/astres";
+import { habiller } from "../outils/univers";
 import { aujourdhui, decaler, dateEntiere } from "../outils/dates";
 import { habitudesDe, faite } from "../outils/habitudes";
 import { avancementDuJour } from "../outils/journee";
@@ -201,7 +202,7 @@ export async function peindreLeWidget(j: Journal, w: MonWidget, jour: string, mo
       c.drawImage(
         await image(
           anneau({
-            ...{ mouvement: (j.mouv || "organique") as Mouvement, part, quantite, taille },
+            ...{ mouvement: (habiller(j).mouv || "organique") as Mouvement, part, quantite, taille },
             ...couleurs,
           }),
         ),

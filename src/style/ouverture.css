@@ -244,3 +244,12 @@
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
+/* L'ouverture d'un univers : son dessin prend tout l'écran. */
+.dawn:has(.ouverture-d-univers) {
+  background: var(--bg);
+}
+.ouverture-d-univers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}

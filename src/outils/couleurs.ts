@@ -1,5 +1,6 @@
 import { THEMES, TUILES } from "../donnees/themes";
 import type { Habitude, Journal } from "./journal";
+import { habiller, UNIVERS, universActif } from "./univers";
 
 const PALETTES: Record<string, string[]> = {
   nord: ["#5e81ac", "#88c0d0", "#b48ead", "#bf616a", "#a3be8c", "#81a1c1", "#ebcb8b", "#7b8496"],
@@ -16,7 +17,10 @@ const OR = "#d4af61";
 /** Teinte (0 à 360) et vivacité (0 à 100) de départ : le rouge du logo. */
 export const TEINTE_DE_DEPART = [9, 84];
 
-export const estClair = (j: Journal) => j.mode == "light" || j.skin == "japan" || j.skin == "papier";
+export const estClair = (journal: Journal) => {
+  const j = habiller(journal);
+  return j.mode == "light" || j.skin == "japan" || j.skin == "papier";
+};
 
 function enHexa(teinte: number, vivacite: number, clarte: number) {
   const ecart = (vivacite / 100) * Math.min(clarte / 100, 1 - clarte / 100),
@@ -51,7 +55,8 @@ export function couleurDeTeinte([teinte, vivacite]: number[], clair: boolean) {
 }
 
 /** La couleur unique de l'app, s'il y en a une. */
-export function couleurUnique(j: Journal) {
+export function couleurUnique(journal: Journal) {
+  const j = habiller(journal);
   if (j.pal == "mono") return couleurDeTeinte(j.hue ?? TEINTE_DE_DEPART, estClair(j));
   if (j.skin == "deco" && !j.pal) return estClair(j) ? "#8a6516" : OR;
   return null;
@@ -63,7 +68,11 @@ export const apercuDePalette = (j: Journal, palette: string) =>
     ? [couleurDeTeinte(j.hue ?? TEINTE_DE_DEPART, estClair(j))]
     : (PALETTES[palette] ?? COULEURS_DU_STYLE[j.skin ?? ""] ?? (j.skin == "deco" ? [OR] : TUILES.map(t => t.couleur)));
 
-const paletteActive = (j: Journal) => PALETTES[j.pal ?? ""] ?? (j.pal ? undefined : COULEURS_DU_STYLE[j.skin ?? ""]);
+const paletteActive = (journal: Journal) => {
+  const cle = universActif(journal);
+  return cle ? UNIVERS[cle].couleurs : paletteChoisie(journal);
+};
+const paletteChoisie = (j: Journal) => PALETTES[j.pal ?? ""] ?? (j.pal ? undefined : COULEURS_DU_STYLE[j.skin ?? ""]);
 
 export const couleurDeTuile = (j: Journal, nom: string) => {
   const i = TUILES.findIndex(t => t.nom == nom);

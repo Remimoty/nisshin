@@ -249,9 +249,3 @@ dialog.zoom {
 .home p a {
   white-space: nowrap;
 }
-/* Ces boutons sont petits pour laisser la place à l'œuvre ; le doigt, lui, a de la marge. */
-.art .chip::before {
-  content: "";
-  position: absolute;
-  inset: -8px -3px;
-}

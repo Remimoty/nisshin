@@ -2,6 +2,7 @@ import { animate, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { tr } from "../outils/langue";
 import { niveau } from "../outils/voix";
+import { Piece } from "../univers";
 import { Anneaux, AnneauxDeGrains } from "./Anneaux";
 import { Enso, Goutte } from "./Encre";
 import { galet } from "./formes";
@@ -10,7 +11,10 @@ import { Nuage } from "./Nuage";
 import { auCalme, lireFinesse, useMouvement } from "./reglage";
 
 /** Le bouton rond de Raconte : il vit au repos et suit la voix pendant l'écoute. */
-export function Orbe({ ecoute, toucher }: { ecoute: boolean; toucher: () => void }) {
+export const Orbe = (p: { ecoute: boolean; toucher: () => void }) => (
+  <Piece nom="Orbe" {...p} sinon={<OrbeDeNisshin {...p} />} />
+);
+function OrbeDeNisshin({ ecoute, toucher }: { ecoute: boolean; toucher: () => void }) {
   const mouvement = useMouvement(),
     bouton = useRef<HTMLButtonElement>(null),
     Dessin = { classique: OrbeClassique, organique: OrbeOrganique, encre: OrbeEncre, jarvis: OrbeJarvis }[mouvement];

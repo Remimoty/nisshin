@@ -11,6 +11,7 @@ import { aujourdhui, moisDe, nomDuMois } from "../../outils/dates";
 import { useJournal, type Planner } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
 import { planifier } from "../../outils/planner";
+import { Piece } from "../../univers";
 import { EnTeteDePartie } from "./Planner";
 
 type Naissance = NonNullable<Planner["ne"]>;
@@ -72,7 +73,13 @@ function LaLune({ ne }: { ne?: Naissance }) {
         ))}
       </svg>
       <EnSavoirPlus fr="Phase lunaire" en="Lunar phase" />
-      <Lune age={age} />
+      <Piece
+        nom="Ciel"
+        {...{ age, jours, phase: tr(astres.phase(maintenant)) }}
+        eclairee={Math.round((1 - Math.cos((age * Math.PI) / 180)) * 50)}
+        signe={tr(astres.SIGNES[astres.signe(astres.lune(maintenant))][0])}
+        sinon={<Lune age={age} />}
+      />
       <div>
         <small>{tr("Ce soir")}</small>
         <h3>{tr(astres.phase(maintenant))}</h3>

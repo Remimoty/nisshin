@@ -1,13 +1,17 @@
 import { FICTIF, JAMAIS_OUVERT, journal, useJournal, type Style } from "../outils/journal";
+import { habiller } from "../outils/univers";
 import { creerMagasin } from "../outils/magasin";
 import { oublier, retenir, seRappeler } from "../outils/memoire";
 
 /** Les façons de bouger, au choix dans les réglages. */
 export type Mouvement = "organique" | "encre" | "jarvis" | "classique";
-export const useMouvement = () => (useJournal().mouv || "organique") as Mouvement;
+export const useMouvement = () => (habiller(useJournal()).mouv || "organique") as Mouvement;
 
 /** Les cadres et le décor de Nisshin. D'origine, ils n'habillent que le style Givre : les autres ont déjà leurs bordures. */
-export const avecCadres = ({ cad, skin }: Style) => cad == "1" || (cad != "0" && !skin);
+export const avecCadres = (style: Style) => {
+  const { cad, skin } = habiller(style);
+  return cad == "1" || (cad != "0" && !skin);
+};
 
 /** Les réglages fins, 1 étant le départ. Bornés : une sauvegarde trafiquée ne doit pas figer l'app. */
 const finesse = ({ pn, pe, pv }: Style) => {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
+import { habiller } from "../outils/univers";
 import { reculer } from "../outils/navigation";
 import { BoutonIcone, Icone } from "./Base";
 
@@ -18,7 +19,7 @@ export function EnTete({
   retour?: () => void;
   children?: ReactNode;
 }) {
-  const { skin } = useJournal(),
+  const { skin } = habiller(useJournal()),
     nom = useRef<HTMLHeadingElement>(null);
   // Le bouton touché a disparu avec la page d'avant : un lecteur d'écran repart du titre, au lieu de se perdre.
   useEffect(() => {

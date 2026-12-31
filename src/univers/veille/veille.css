@@ -1,0 +1,597 @@
+/* Veille. Nuit #050b11, cyan #9fe0f7, ambre #ffb04d. */
+@font-face {
+  font-family: "Michroma";
+  font-display: block;
+  src: url(/univers/michroma.woff2) format("woff2");
+}
+@font-face {
+  font-family: "B612 Mono";
+  font-display: block;
+  src: url(/univers/b612.woff2) format("woff2");
+}
+@keyframes veille-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes veille-bat {
+  from {
+    opacity: 0.65;
+  }
+}
+@keyframes veille-trace {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes veille-parait {
+  from {
+    opacity: 0;
+  }
+}
+/* Tout le reste ne vaut que dans cet univers. */
+body[data-u="veille"] {
+  & {
+    --bg: #050b11;
+    --ink: #d5f1fb;
+    --soft: #93bccc;
+    --glass: #0a1720;
+    --edge: #9fe0f73d;
+    --sun: #ffb04d;
+    --dawn: #ffb04d;
+    --cyan: #9fe0f7;
+    --ambre: #ffb04d;
+    --texte: "B612 Mono", monospace;
+    --titre: "Michroma", sans-serif;
+    --rayon: 0px;
+    --menu: 112px;
+    --fond:
+      linear-gradient(#9fe0f70b 1px, transparent 1px) 0 0/100% 34px,
+      linear-gradient(90deg, #9fe0f70b 1px, transparent 1px) 0 0/34px 100%,
+      radial-gradient(70% 40% at 50% 32%, #0e3a50, transparent), #050b11;
+    color-scheme: dark;
+    font-size: calc(14.5px * var(--fs, 1));
+  }
+  .fil {
+    fill: none;
+    stroke: var(--cyan);
+  }
+  .fil .ambre {
+    stroke: var(--ambre);
+  }
+  em {
+    font-style: normal;
+    color: var(--ambre);
+  }
+  :is(h1, h3) {
+    font-weight: 400;
+    color: #fff;
+  }
+  h3 {
+    font-size: calc(15px * var(--fs, 1));
+  }
+  header h1:not(.logo) {
+    font-size: calc(clamp(15px, 4.4vw, 19px) * var(--fs, 1));
+  }
+  header .logo svg {
+    display: none;
+  }
+
+  /* Des panneaux tenus par deux crochets. */
+  :is(.panel, .crochets, .card) {
+    position: relative;
+    background: #0a1720b3;
+  }
+  .card {
+    background: #0a1720;
+  }
+  .home > .panel {
+    background: #0a1720b3;
+  }
+  :is(.panel, .crochets)::before,
+  :is(.panel, .crochets)::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border: 2px solid var(--c, var(--cyan));
+    pointer-events: none;
+  }
+  :is(.panel, .crochets)::before {
+    top: 0;
+    left: 0;
+    border-width: 2px 0 0 2px;
+  }
+  :is(.panel, .crochets)::after {
+    right: 0;
+    bottom: 0;
+    border-width: 0 2px 2px 0;
+  }
+  .crochets {
+    margin: 14px 0;
+    padding: 13px 15px;
+  }
+  .tile {
+    background: #0a1720b3;
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+  .tile svg {
+    background: none;
+    stroke: var(--c);
+  }
+  :is(.chip, .btn, input:not([type="range"]), textarea) {
+    border: 1px solid var(--edge);
+    background: #0a172080;
+  }
+  .chip {
+    border-radius: 2px;
+    border-color: color-mix(in srgb, var(--c, var(--cyan)) 45%, transparent);
+  }
+  .chip.on {
+    background: var(--c, var(--cyan));
+    border-color: var(--c, var(--cyan));
+    color: #04121b;
+  }
+  :is(.btn.plein, .deux-vues .on) {
+    background: var(--ambre);
+    border-color: var(--ambre);
+    color: #1a0f00;
+  }
+  textarea {
+    line-height: 1.6;
+  }
+  /* Une ligne graduée, un repère. */
+  .slide input[type="range"]::-webkit-slider-runnable-track {
+    height: 12px;
+    border-radius: 0;
+    box-shadow: none;
+    background:
+      linear-gradient(var(--k) 0 0) 0 50% / calc(6px + (100% - 12px) * var(--fill)) 3px no-repeat,
+      repeating-linear-gradient(90deg, #9fe0f75c 0 1px, transparent 1px calc((100% - 1px) / 10)),
+      linear-gradient(#9fe0f73d 0 0) 0 50%/100% 1px no-repeat;
+  }
+  .slide input[type="range"]::-webkit-slider-thumb {
+    width: 12px;
+    height: 24px;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 0;
+    background: var(--ambre);
+    box-shadow: 0 0 14px -1px var(--ambre);
+  }
+  .val {
+    color: var(--ambre);
+  }
+
+  /* Le cadran du bas. */
+  nav {
+    height: calc(var(--menu) + var(--bas));
+    overflow: hidden;
+    background: linear-gradient(transparent, #050b11 38%);
+    touch-action: none;
+  }
+  nav svg {
+    position: absolute;
+    left: 50%;
+    bottom: calc(-358px + var(--bas));
+    width: 470px;
+    height: 470px;
+    margin-left: -235px;
+    stroke: none;
+  }
+  nav .fil {
+    stroke: var(--cyan);
+    stroke-width: 1;
+  }
+  nav [role="button"] {
+    outline: none;
+  }
+  nav [role="button"] path {
+    fill: none;
+    stroke: var(--cyan);
+    opacity: 0.17;
+    stroke-linecap: butt;
+  }
+  nav [role="button"] circle {
+    fill: var(--ambre);
+  }
+  nav .ici path {
+    stroke: var(--ambre);
+    opacity: 0.96;
+  }
+  nav [role="button"]:focus-visible path {
+    opacity: 0.5;
+  }
+  nav text {
+    fill: var(--ink);
+    font-size: 13px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  nav .ici text {
+    fill: #1a0f00;
+  }
+
+  /* Le noyau. */
+  .seuil h1 {
+    margin: 4px 0 4px;
+    font-size: calc(19px * var(--fs, 1));
+  }
+  .seuil .doux {
+    margin: 0;
+    color: var(--soft);
+  }
+  .noyau {
+    display: block;
+    width: min(100%, 330px);
+    margin: 4px auto;
+  }
+  .noyau g,
+  .noyau circle {
+    transform-origin: 0 0;
+  }
+  .noyau text {
+    fill: #fff;
+    font: 13.5px var(--titre);
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #06283a;
+    stroke-width: 4px;
+  }
+  .noyau:active .coeur {
+    transform: scale(1.12);
+  }
+  .releve {
+    margin: 12px 0;
+    padding: 2px 0 2px 14px;
+    border-left: 2px solid var(--cyan);
+  }
+  .home .releve p {
+    margin: 0 0 6px;
+    font-size: inherit;
+    line-height: 1.5;
+  }
+  .cadrans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1px;
+    background: var(--edge);
+    border: 1px solid var(--edge);
+  }
+  .cadrans div {
+    padding: 9px 11px;
+    background: #071119;
+  }
+  .cadrans span {
+    display: block;
+    color: var(--soft);
+  }
+  .cadrans b {
+    font: calc(17px * var(--fs, 1)) var(--titre);
+    color: #fff;
+  }
+  .oeuvre {
+    height: 210px;
+    padding: 10px;
+  }
+
+  /* Le radar et ses lignes. */
+  .radar text,
+  .orbites text {
+    fill: #fff;
+    font-size: 12px;
+    text-anchor: middle;
+  }
+  .radar .plein {
+    fill: var(--cyan);
+    opacity: 0.42;
+  }
+  .radar .vide {
+    fill: var(--ambre);
+    opacity: 0.75;
+  }
+  .ligne {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 46px;
+    padding: 7px 0;
+    border-bottom: 1px solid #9fe0f726;
+    color: var(--ink);
+  }
+  .ligne > span {
+    flex: 1;
+    min-width: 0;
+  }
+  .ligne small {
+    display: block;
+    color: var(--soft);
+  }
+  .ligne > b {
+    flex: none;
+    max-width: 52%;
+    font-weight: 400;
+    color: var(--ambre);
+    text-align: right;
+  }
+  .ligne > i:not(.a-decouvrir) {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 50%;
+  }
+  .ligne .f {
+    background: var(--cyan);
+  }
+  .ligne .m {
+    background: linear-gradient(90deg, var(--cyan) 50%, transparent 50%);
+  }
+
+  /* Le plan des émotions. */
+  .plan {
+    position: relative;
+    aspect-ratio: 1 / 1.06;
+    margin-top: 4px;
+    border: 1px solid #9fe0f766;
+    background:
+      linear-gradient(90deg, #ff5a4a26, transparent 45%, #4de3b426),
+      repeating-linear-gradient(#9fe0f71a 0 1px, transparent 1px 10%),
+      repeating-linear-gradient(90deg, #9fe0f71a 0 1px, transparent 1px 10%);
+  }
+  .plan button {
+    position: absolute;
+    z-index: 1;
+    padding: 7px 5px;
+    color: #a9cbd8;
+    font-size: calc(12.5px * var(--fs, 1));
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+  .plan [aria-pressed="true"] {
+    color: #04121b;
+    background: var(--cyan);
+    padding: 3px 7px;
+  }
+  .viseur {
+    position: absolute;
+    width: 74px;
+    height: 74px;
+    margin: -37px;
+    fill: none;
+    stroke: var(--ambre);
+    stroke-width: 2;
+    pointer-events: none;
+    transition:
+      left 0.35s,
+      top 0.35s;
+  }
+  .axe {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0 0;
+    color: var(--soft);
+  }
+
+  /* La voix. */
+  .onde-vive {
+    width: 100%;
+    color: var(--ink);
+    text-align: center;
+  }
+  .onde-vive rect {
+    fill: var(--cyan);
+    opacity: 0.9;
+  }
+  .onde-vive:not(.live) rect {
+    opacity: 0.45;
+  }
+  .onde-vive path {
+    stroke: var(--ambre);
+    stroke-width: 2;
+  }
+  .onde-vive span {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 9px 26px;
+    background: var(--ambre);
+    color: #1a0f00;
+  }
+
+  /* Les orbites. */
+  &[data-v="c"] .hud {
+    padding: 0 0 14px;
+    background: none;
+  }
+  &[data-v="c"] .hud::before,
+  &[data-v="c"] .hud::after {
+    content: none;
+  }
+  .orbites .moi {
+    fill: var(--cyan);
+  }
+  .orbites text.moi {
+    fill: #04121b;
+  }
+  .orbites [role="button"] path {
+    stroke: var(--cyan);
+    opacity: 0.22;
+  }
+  .orbites [role="button"] circle {
+    fill: var(--ink);
+  }
+  .orbites .halo-fin {
+    fill: none;
+    stroke: var(--cyan);
+  }
+  .orbites [role="button"] .halo-fin {
+    fill: none;
+  }
+  .orbites [role="button"] .cible {
+    fill: transparent;
+  }
+  .orbites .loin circle:not(.cible, .halo-fin) {
+    fill: var(--ambre);
+  }
+  .orbites .loin .halo-fin,
+  .orbites .loin path {
+    stroke: var(--ambre);
+  }
+
+  /* Le mois en cadran. */
+  .cadran [role="button"] path {
+    stroke: var(--cyan);
+    stroke-width: 7.5;
+  }
+  .cadran .creux path {
+    opacity: 0.3;
+  }
+  .cadran .choisi path {
+    stroke: var(--ambre);
+    opacity: 1;
+  }
+  .cadran .cible {
+    stroke: none !important;
+    fill: transparent;
+  }
+  .cadran [role="button"] circle {
+    fill: var(--ambre);
+  }
+  .cadran text {
+    fill: var(--ink);
+    font-size: 12px;
+    text-anchor: middle;
+  }
+  .cadran .choisi text {
+    fill: var(--ambre);
+  }
+  :is(.cadran, .arcs) .gros {
+    fill: #fff;
+    font: 16px var(--titre);
+    text-anchor: middle;
+  }
+  .arcs .gros {
+    font: 21px var(--texte);
+  }
+  .cadran .petit {
+    fill: var(--soft);
+  }
+
+  /* Les objectifs. */
+  .cap {
+    display: block;
+    width: 100%;
+    color: var(--ink);
+  }
+  .cap b {
+    font: calc(15px * var(--fs, 1)) var(--titre);
+    color: #fff;
+  }
+  .cap svg {
+    fill: none;
+  }
+  .cap path {
+    stroke: var(--cyan);
+    stroke-width: 3;
+  }
+  .cap .reste {
+    stroke-width: 1;
+    stroke-dasharray: 4 5;
+    opacity: 0.4;
+  }
+  .cap circle {
+    stroke: var(--ambre);
+    stroke-width: 2;
+  }
+
+  /* Le budget. */
+  .arcs path {
+    fill: none;
+    stroke: var(--cyan);
+  }
+  .arcs .plein path {
+    stroke: var(--ambre);
+  }
+  .arcs .eteint {
+    opacity: 0.35;
+  }
+  .arcs text:not(.gros) {
+    fill: var(--ink);
+    font-size: 12px;
+    text-anchor: end;
+  }
+
+  /* Le ciel. */
+  .planner > .panel.nuit {
+    background: #0a1720b3 !important;
+  }
+  .nuit .etoiles {
+    display: none;
+  }
+  .releve-du-ciel > circle {
+    fill: #fff;
+  }
+  .releve-du-ciel .ombre-de-lune {
+    fill: #14303f;
+  }
+  .releve-du-ciel .lune-claire {
+    fill: #eafaff;
+  }
+  .releve-du-ciel .repere {
+    fill: var(--ambre);
+  }
+
+  /* L'ouverture : trois anneaux, puis le nom. */
+  .ouverture-veille {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--fond);
+  }
+  .ouverture-veille svg {
+    grid-area: 1 / 1;
+    width: min(78vw, 340px);
+    fill: none;
+    stroke: var(--cyan);
+    stroke-linecap: butt;
+  }
+  .ouverture-veille path:not(.a4) {
+    stroke-dasharray: 100;
+    animation: veille-trace 0.75s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .ouverture-veille .a1 {
+    animation-delay: 0.1s !important;
+  }
+  .ouverture-veille .a2 {
+    animation-delay: 0.38s !important;
+  }
+  .ouverture-veille .a3 {
+    stroke: var(--ambre);
+    animation-delay: 0.66s !important;
+  }
+  .ouverture-veille .a4 {
+    opacity: 0.5;
+    animation: veille-parait 0.4s 1.05s both;
+  }
+  .ouverture-veille b {
+    grid-area: 1 / 1;
+    font: 17px var(--titre);
+    letter-spacing: 0.08em;
+    color: #fff;
+    animation: veille-parait 0.4s 1.05s both;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .noyau .lent {
+      animation: veille-tourne 60s linear infinite;
+    }
+    .noyau .rebours {
+      animation: veille-tourne 26s linear infinite reverse;
+    }
+    .noyau .coeur {
+      animation: veille-bat 3.2s ease-in-out infinite alternate;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
 import { InviteALaCopie } from "../composants/Invitations";
 import { Logo } from "../composants/Logo";
@@ -14,6 +15,8 @@ import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { allerVoir, CALENDRIER, reculer, retourAccueil, useNavigation } from "../outils/navigation";
 import { montre, tuilesDe } from "../outils/panneaux";
+import { Piece, useUnivers } from "../univers";
+import { useTuiles } from "../univers/vues";
 import { JourDeTravail } from "./JourDeTravail";
 
 /** La grille des tuiles, sous les habitudes et la photo du jour. */
@@ -25,7 +28,6 @@ export function Tuiles() {
     peu = tuiles.length <= 4,
     bref = estBref(j, jour);
   useAgenda();
-  const aDecouvrir = useADecouvrir(j);
   return (
     <>
       <header>
@@ -53,24 +55,32 @@ export function Tuiles() {
       ) : (
         <BandeDHabitudes court={bref} />
       )}
-      {bref ? (
-        <JourDeTravail key={jour} jour={jour} />
-      ) : (
-        <div className={"grid" + (peu ? " peu" : "")}>
-          {tuiles.map(tuile => (
-            <Bouton
-              key={tuile.nom}
-              classe={"g tile" + (terminee(j, jour, tuile) ? " end" : "")}
-              style={teinte(couleurDeTuile(j, tuile.nom))}
-              onClick={() => allerVoir(tuile.nom)}
-            >
-              <Icone nom={tuile.nom} />
-              <span>{tr(tuile.titre)}</span>
-              {aDecouvrir(tuile.nom) && <i className="a-decouvrir" />}
-            </Bouton>
-          ))}
-        </div>
-      )}
+      {bref ? <JourDeTravail key={jour} jour={jour} /> : <LesTuiles jour={jour} peu={peu} />}
     </>
   );
 }
+
+function LesTuiles({ jour, peu }: { jour: string; peu: boolean }) {
+  const j = useJournal(),
+    aDecouvrir = useADecouvrir(j),
+    grille = (
+      <div className={"grid" + (peu ? " peu" : "")}>
+        {tuilesDe(j).map(tuile => (
+          <Bouton
+            key={tuile.nom}
+            classe={"g tile" + (terminee(j, jour, tuile) ? " end" : "")}
+            style={teinte(couleurDeTuile(j, tuile.nom))}
+            onClick={() => allerVoir(tuile.nom)}
+          >
+            <Icone nom={tuile.nom} />
+            <span>{tr(tuile.titre)}</span>
+            {aDecouvrir(tuile.nom) && <i className="a-decouvrir" />}
+          </Bouton>
+        ))}
+      </div>
+    );
+  return useUnivers() ? <TuilesDUnivers jour={jour} sinon={grille} /> : grille;
+}
+const TuilesDUnivers = ({ jour, sinon }: { jour: string; sinon: ReactNode }) => (
+  <Piece nom="Tuiles" {...useTuiles(jour)} sinon={sinon} />
+);

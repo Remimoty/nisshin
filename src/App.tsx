@@ -53,6 +53,7 @@ import { Raconte, useRecit } from "./pages/Raconte";
 import { Reglages } from "./pages/Reglages";
 import { Tuiles } from "./pages/Tuiles";
 import { sonner } from "./sons/toucher";
+import { useUnivers, useVenueDeLUnivers } from "./univers";
 import { actualiserLeWidget, actualiserLesMiens } from "./widget/envoi";
 
 /** Toute l'app : la page en cours, la barre du bas, et ce qui s'affiche par-dessus. */
@@ -63,6 +64,7 @@ export function App() {
     { visible: ouvertureEnCours } = useOuverture(),
     bienvenue = useBienvenue(),
     partie = usePartie(),
+    univers = useUnivers(),
     vuePage = accueil ? "accueil" : "page " + page,
     tuile = tuileDe(page);
 
@@ -71,7 +73,8 @@ export function App() {
   useLayoutEffect(() => {
     appliquerApparence(j, vue);
     preparerLaMatiere();
-  }, [j, vue]);
+  }, [j, vue, univers]);
+  useVenueDeLUnivers();
   useEffect(() => {
     actualiserLeWidget(j);
     actualiserLesMiens(j);
