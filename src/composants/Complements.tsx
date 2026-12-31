@@ -1,23 +1,12 @@
 import { useState } from "react";
-import { modifier, repondre, reponses, useJournal, type Reponse } from "../outils/journal";
+import { modifier, repondre, reponses, useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
-import { Bouton, Icone } from "./Base";
+import { Bouton } from "./Base";
 import { Curseur } from "./Curseur";
+import { Ligne } from "./LigneRangee";
 import { Saisie } from "./Saisie";
 
 /* Ce que certains champs demandent en plus : pourquoi cette émotion, quelle activité, quelle température… */
-
-/** Un renseignement déjà donné, replié en un petit bouton « crayon ». */
-export const Replie = ({ texte, ouvrir }: { texte: string; ouvrir: () => void }) => (
-  <Bouton
-    classe="chip"
-    style={{ margin: "4px 6px 0 0" }}
-    aria-label={frEn("Modifier ", "Edit ") + texte}
-    onClick={ouvrir}
-  >
-    <Icone nom="Modifier" /> {texte}
-  </Bouton>
-);
 
 export const NombreDeReveils = ({ theme, jour }: { theme: string; jour: string }) => (
   <Saisie
@@ -36,11 +25,14 @@ const APRES_L_APPUI = 250;
 export function Pourquoi({ emotions, theme, jour }: { emotions: string[]; theme: string; jour: string }) {
   const raisons = useJournal().why?.[jour]?.[theme] ?? {},
     [ouvertes, setOuvertes] = useState<string[]>([]);
-  return emotions
-    .filter(e => e != "Neutre")
+  const dites = emotions.filter(e => e != "Neutre");
+  return dites
+    .toSorted((a, b) => +!!raisons[a] - +!!raisons[b])
     .map(emotion =>
       raisons[emotion] && !ouvertes.includes(emotion) ? (
-        <Replie key={emotion} texte={tr(emotion)} ouvrir={() => setOuvertes([...ouvertes, emotion])} />
+        <div key={emotion} className="rangees serrees">
+          <Ligne nom={tr(emotion)} detail={[raisons[emotion]]} ouvrir={() => setOuvertes([...ouvertes, emotion])} />
+        </div>
       ) : (
         <Raison
           key={emotion}
@@ -69,35 +61,11 @@ function Raison(p: {
   return (
     <>
       <label className="lab">{question}</label>
-      <Saisie aria-label={question} valeur={p.raison} saisir={p.ecrire} finir={p.finir} onFocus={p.commencer} />
+      <div className="ajout">
+        <Saisie aria-label={question} valeur={p.raison} saisir={p.ecrire} finir={p.finir} onFocus={p.commencer} />
+        {p.raison && <Bouton onClick={p.finir}>{frEn("Valider", "Done")}</Bouton>}
+      </div>
     </>
-  );
-}
-
-export const retenirActivite = (texte: string) =>
-  modifier(j => {
-    const activite = texte.trim(),
-      connues = ((j.mem ??= {})["Quelle activité"] ??= []);
-    if (activite && !connues.includes(activite)) connues.push(activite);
-  });
-
-/** Propose les dernières activités déjà écrites. */
-export function ActivitesConnues({
-  valeur,
-  choisir,
-}: {
-  valeur: Reponse | undefined;
-  choisir: (activite: string) => void;
-}) {
-  const connues = useJournal().mem?.["Quelle activité"] ?? [];
-  return (
-    <div className="chips">
-      {connues.slice(-8).map(activite => (
-        <Bouton key={activite} classe="chip" actif={valeur == activite} onClick={() => choisir(activite)}>
-          {activite}
-        </Bouton>
-      ))}
-    </div>
   );
 }
 

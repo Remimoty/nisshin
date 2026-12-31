@@ -1,7 +1,9 @@
 import { MESURES, type Mesure } from "../donnees/statistiques";
+import { SORTES } from "../donnees/fois";
 import { themeDe, THEMES, type Champ } from "../donnees/themes";
 import { couleurDeTheme } from "./couleurs";
 import { arrondi, decaler, enDuree, moisDe } from "./dates";
+import { direLaFois, estVide, foisDu } from "./fois";
 import { faite, faitesCetteSemaine, habitudesDe, semaineDe } from "./habitudes";
 import { direHeure } from "./heures";
 import { reponses, type Journal, type Reponse, themesEcrits } from "./journal";
@@ -86,8 +88,8 @@ function dire({ type }: Champ, valeur: Reponse) {
   return typeof valeur == "number" ? valeur.toLocaleString(langue()) : tr(String(valeur));
 }
 
-/** Tout ce qui est écrit ce jour-là, thème par thème. */
-export function resumeDuJour(j: Journal, jour: string) {
+/** Tout ce qui est écrit ce jour-là, thème par thème. Un export peut taire les prénoms. */
+export function resumeDuJour(j: Journal, jour: string, avecPrenoms = true) {
   return THEMES.map(({ id, champs }) => {
     const r = reponses(j, jour, id),
       lignes: [string, string][] = [],
@@ -95,6 +97,28 @@ export function resumeDuJour(j: Journal, jour: string) {
         for (const champ of liste) {
           // « Non » n'apprend rien en relisant sa journée.
           if (r[champ.nom] == null || r[champ.nom] === "Non") continue;
+          // Ce qui est arrivé plusieurs fois se relit une fois par ligne.
+          const cle = id + "|" + champ.nom,
+            fois =
+              cle in SORTES
+                ? foisDu(j, jour, cle)
+                    .map(f => (avecPrenoms ? f : { ...f, avec: undefined }))
+                    .filter(f => !estVide(f))
+                : [];
+          if (fois.length) {
+            const simples = Array.isArray(r[champ.nom])
+              ? (r[champ.nom] as string[]).filter(o => !fois.some(f => f.o == o))
+              : [];
+            if (simples.length) lignes.push([tr(champ.nom), dire(champ, simples)]);
+            for (const f of fois) {
+              const { nom, detail } = direLaFois(cle, f);
+              lignes.push([
+                nom == tr(f.o ?? champ.nom) ? nom : tr(champ.nom),
+                [nom != tr(f.o ?? champ.nom) && nom, ...detail].filter(Boolean).join(" · "),
+              ]);
+            }
+            continue;
+          }
           lignes.push([tr(champ.nom), dire(champ, r[champ.nom])]);
           parcourir(champ.sousChamps);
         }

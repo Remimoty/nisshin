@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { SORTES } from "../donnees/fois";
 import { MIEUX_SI_CA_BAISSE, RETOURS_A_LA_LIGNE, type Champ } from "../donnees/themes";
 import { moisDe } from "../outils/dates";
 import { noterLArgent, SUIVI } from "../outils/budget";
@@ -6,14 +7,14 @@ import { EN_DEUX, MOITIES, moities, repondreUneMoitie, reunirLaJournee, separer 
 import { modifier, repondre, reponses, useJournal, type Reponse } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { Bouton, Icone, teinte } from "./Base";
-import { ActivitesConnues, retenirActivite, NombreDeReveils, Pourquoi, Temperature } from "./Complements";
+import { NombreDeReveils, Pourquoi, Temperature } from "./Complements";
 import { Curseur } from "./Curseur";
 import { EvolutionDuChamp } from "./Evolution";
-import { AvecQui } from "./Rencontres";
 import { Heure } from "./Heure";
 import { ObjectifsDuJour } from "./ObjectifsDuJour";
 import { OeuvresDuJour, RAYONS_DU_JOUR } from "./OeuvresDuJour";
 import { montre } from "../outils/panneaux";
+import { PlusieursFois } from "./PlusieursFois";
 import { finirAvecEntree, Saisie } from "./Saisie";
 
 interface Contexte {
@@ -35,6 +36,16 @@ export function ListeDeChamps({
   /** La couleur de chaque question, d'après son rang : elle glisse doucement de l'une à l'autre. */
   nuance?: (rang: number) => string | undefined;
 }) {
+  // Les sports partagent une rangée : une bulle chacun, et une fiche par séance.
+  if (theme == "spo" && replies && champs.length > 1)
+    return (
+      <div className="row" style={{ ...(nuance?.(0) && teinte(nuance(0)!)) }}>
+        <span className="lab" {...EN_TITRE}>
+          {tr("Activités du jour")}
+        </span>
+        <PlusieursFois champs={champs} theme={theme} jour={jour} />
+      </div>
+    );
   return champs.map((champ, i) => {
     if (replies?.includes(theme + "|" + champ.nom)) return null;
     const un = <UnChamp key={jour + champ.nom} champ={champ} theme={theme} jour={jour} principal={!!replies} />;
@@ -66,8 +77,8 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
     // Le Planner a déjà mes objectifs : on avance sur ceux-là, au lieu d'en écrire d'autres.
     avecObjectifs = nom == "Avancée sur un objectif" && montre(j, "planner") && montre(j, "plObj"),
     avecOeuvres = nom in RAYONS_DU_JOUR && montre(j, "biblio"),
-    // La montre compte les pas sans dire qu'il y a eu une vraie marche : on les montre sans cocher la case.
-    // De même, ce qu'une appli de repas a rempli se voit sans rien cocher.
+    enFois = theme + "|" + nom in SORTES,
+    // Ce qu'une appli de repas a rempli se voit sans rien cocher.
     pasDeLaMontre = type == "case" && dejaRecus(champ, j.montre?.[jour]);
   return (
     <>
@@ -78,6 +89,19 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
               {tr(nom)}
             </label>
             <OeuvresDuJour champ={champ} valeur={valeur} theme={theme} jour={jour} cocher={changer} />
+          </>
+        ) : enFois ? (
+          <>
+            {type != "case" && (
+              <label className="lab" {...EN_TITRE}>
+                {tr(nom)}
+              </label>
+            )}
+            {EN_DEUX.includes(theme + "|" + nom) ? (
+              <EnDeux {...commun} />
+            ) : (
+              <PlusieursFois champs={[champ]} theme={theme} jour={jour} />
+            )}
           </>
         ) : type == "case" ? (
           <CaseACocher nom={nom} cochee={!!valeur} changer={changer} />
@@ -91,23 +115,18 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
           </>
         )}
         {nom == "Émotions" && valeur && <Pourquoi emotions={valeur as string[]} theme={theme} jour={jour} />}
-        {nom == "Quelle activité" && <ActivitesConnues valeur={valeur} choisir={changer} />}
       </div>
       {avecObjectifs && valeur == "Oui" && <ObjectifsDuJour jour={jour} />}
       {!avecObjectifs &&
         !avecOeuvres &&
+        !enFois &&
         champ.sousChamps.length > 0 &&
         nom != "Réveils nocturnes" &&
         (estOuvert(champ, valeur) || pasDeLaMontre) && (
           <div className="kids">
-            <ListeDeChamps champs={champ.sousChamps.filter(c => estDemande(c, valeur))} theme={theme} jour={jour} />
+            <ListeDeChamps champs={champ.sousChamps} theme={theme} jour={jour} />
           </div>
         )}
-      {nom == "Interactions" && (
-        <div className="row">
-          <AvecQui jour={jour} />
-        </div>
-      )}
     </>
   );
 }
@@ -130,9 +149,12 @@ function EnDeux(p: ProprietesDeReponse) {
             />
           </div>
         ))
+      ) : cle in SORTES ? (
+        <PlusieursFois champs={[p.champ]} theme={p.theme} jour={p.jour} />
       ) : (
         <ReponseDuChamp {...p} />
       )}
+      {deux && cle in SORTES && <PlusieursFois sansBulles champs={[p.champ]} theme={p.theme} jour={p.jour} />}
       <Bouton classe="lien-discret" onClick={() => (deux ? reunirLaJournee : separer)(p.jour, cle)}>
         {tr(deux ? "Une seule réponse pour la journée" : "Séparer matin et après-midi")}
       </Bouton>
@@ -144,26 +166,12 @@ function EnDeux(p: ProprietesDeReponse) {
 const dejaRecus = (champ: Champ, recus: Record<string, unknown> = {}): boolean =>
   champ.sousChamps.some(c => recus[c.nom] != null || dejaRecus(c, recus));
 
-/** États physiques trop ordinaires pour demander où, combien et depuis quand. */
-const SANS_DETAIL = ["En forme", "Fatigué", "Normal", "Léger", "Lourd", "Mou"];
-
-function estOuvert({ type, nom }: Champ, valeur: Reponse | undefined) {
+function estOuvert({ type }: Champ, valeur: Reponse | undefined) {
   if (type == "case") return !!valeur;
   if (type == "ouiNon") return valeur == "Oui";
-  // Un film se regarde en entier : seul le temps passé à jouer ou à flâner s'écrit.
-  if (nom == "Écrans") return Array.isArray(valeur) && valeur.some(x => x == "Jeu vidéo" || x == "Loisir");
-  if (type == "choixMultiple") return Array.isArray(valeur) && valeur.some(x => !SANS_DETAIL.includes(x));
+  if (type == "choixMultiple") return Array.isArray(valeur) && valeur.length > 0;
   return type == "nombre" && valeur != null;
 }
-
-/** Ceux-là ne se demandent que si leur réponse est cochée. */
-const POUR: Record<string, string> = {
-  "Quel artiste": "Nouvel artiste",
-  "Quel morceau": "Nouveau morceau",
-  "Quel concert": "Concert",
-};
-const estDemande = ({ nom }: Champ, valeur: Reponse | undefined) =>
-  !POUR[nom] || (Array.isArray(valeur) && valeur.includes(POUR[nom]));
 
 interface ProprietesDeReponse {
   champ: Champ;
@@ -174,7 +182,7 @@ interface ProprietesDeReponse {
 }
 
 /** La façon de répondre dépend du type du champ. */
-function ReponseDuChamp({ champ, theme, jour, valeur, changer }: ProprietesDeReponse) {
+export function ReponseDuChamp({ champ, theme, jour, valeur, changer }: ProprietesDeReponse) {
   const { nom, type } = champ;
   if (nom == "Température (°C)") return <Temperature valeur={valeur as number | undefined} valider={changer} />;
   switch (type) {
@@ -204,15 +212,7 @@ function ReponseDuChamp({ champ, theme, jour, valeur, changer }: ProprietesDeRep
     case "heure":
       return <Heure nom={tr(nom)} valeur={valeur as string} saisir={changer} />;
     default:
-      return (
-        <Saisie
-          type="zone"
-          aria-label={tr(nom)}
-          valeur={valeur as string}
-          saisir={changer}
-          finir={nom == "Quelle activité" ? retenirActivite : undefined}
-        />
-      );
+      return <Saisie type="zone" aria-label={tr(nom)} valeur={valeur as string} saisir={changer} />;
   }
 }
 

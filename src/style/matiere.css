@@ -148,3 +148,47 @@ body[data-a="organique"][data-r=""]:where([data-s=""]) :is(.tile, .panel) {
   stroke-width: calc(2.4px * var(--grain, 1));
   stroke-linecap: square;
 }
+/* La vague : une seule bande qui traverse l'écran. Devant elle, le papier nu ; derrière, la page. */
+.mer {
+  overflow: hidden;
+}
+.houle {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 330px;
+  will-change: transform;
+}
+.rang {
+  position: absolute;
+  width: max-content;
+  will-change: transform;
+}
+.rang svg {
+  display: block;
+  max-width: none;
+  overflow: visible;
+}
+/* Le dernier rang se fond dans la page qu'il découvre. */
+.rang:last-child {
+  mask-image: linear-gradient(#000 48%, transparent);
+}
+.houle > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 160vh;
+}
+/* En montant, le papier est au-dessus d'elle, jusque derrière la première crête : sinon la page se verrait avant que l'eau ne passe. */
+.houle > .blanc {
+  bottom: calc(100% - 135px);
+  background: var(--bg);
+}
+/* En se retirant, tout ce qui est sous elle est encore la mer. */
+.houle > .fond {
+  top: 300px;
+  background: linear-gradient(#1b3f5e, var(--bg) 60%);
+}
+.mer:not(.reflux) .fond,
+.reflux .blanc {
+  display: none;
+}

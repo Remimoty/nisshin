@@ -54,7 +54,8 @@ export function Saisie({ type = "text", valeur, saisir, finir, lignes, zoneRef, 
     },
   };
   return type == "zone" ? (
-    <textarea {...(commun as object)} ref={zoneRef} rows={lignes} />
+    // Sans texte d'aide, une espace : c'est à ça que le style reconnaît une zone vide.
+    <textarea placeholder=" " {...(commun as object)} ref={zoneRef} rows={lignes} />
   ) : (
     <input {...finirAvecEntree} {...commun} type={type} />
   );

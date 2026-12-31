@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { aUneFiche, estPour, SORTES } from "../donnees/fois";
 import { RETOURS_A_LA_LIGNE, type Champ } from "../donnees/themes";
 import { Note } from "../pages/Fiches";
 import { apprendre, useAffiches } from "../outils/affiches";
@@ -11,14 +11,15 @@ import {
   seVoitAPlusieurs,
   statutDuJour,
 } from "../outils/bibliotheque";
-import { enDuree } from "../outils/dates";
 import { journal, modifier, reponses, useJournal, type Oeuvre, type Reponse } from "../outils/journal";
+import { ajouterUneFois, changerUneFois, direLaFois, estVide, foisDu, oterUneFois } from "../outils/fois";
 import { frEn, langue, tr } from "../outils/langue";
-import { useGarde } from "../outils/magasin";
 import { proposer, type Proposition } from "../outils/propositions";
 import { simplifier } from "../outils/recit";
 import { Bouton, Choix } from "./Base";
-import { ListeDeChamps } from "./Champs";
+import { ReponseDuChamp } from "./Champs";
+import { Actions, Ligne, sansBouger, useOuverte } from "./LigneRangee";
+import { UneFois } from "./PlusieursFois";
 import { useEnPartant } from "./enPartant";
 import { direOuEtAvecQui, OuEtAvecQui } from "./OuEtAvecQui";
 import { QuandVu } from "./QuandVu";
@@ -30,16 +31,6 @@ export const RAYONS_DU_JOUR: Record<string, Record<string, string>> = {
   Lecture: { Livre: "Livre", BD: "Livre" },
   Musique: { "Nouvel album": "Album", "Album intégral": "Album" },
 };
-/** Les détails, et les réponses sous lesquelles ils se demandent. */
-const DETAILS: Record<string, string[]> = {
-  "Durée visionnage": ["Jeu vidéo", "Loisir"],
-  Pages: ["Livre", "BD", "Article"],
-  "Durée lecture": ["Livre", "BD", "Article"],
-  "Quel artiste": ["Nouvel artiste"],
-  "Quel morceau": ["Nouveau morceau"],
-  "Quel concert": ["Concert"],
-  "Artiste, album, commentaire": ["Nouvel artiste", "Nouveau morceau", "Pratique", "Concert"],
-};
 const QUOI: Record<string, string> = {
   ...{ Film: "Quel film ?", Série: "Quelle série ?", Animé: "Quel animé ?", "Jeu vidéo": "Quel jeu ?" },
   ...{ Documentaire: "Quel documentaire ?", Livre: "Quel livre ?", BD: "Quelle BD ?" },
@@ -47,13 +38,6 @@ const QUOI: Record<string, string> = {
 };
 const ATTENTE = 550;
 const cleDe = (o: Oeuvre) => o.type + "|" + o.title;
-
-/** Ce qui est ouvert : une réponse d'une question, et l'œuvre qu'on remplit. Sans œuvre, on la cherche. */
-interface Ouverte {
-  champ: string;
-  reponse: string;
-  oeuvre?: string;
-}
 
 /**
  * Ce que j'ai regardé, joué, lu ou écouté ce jour-là. On cherche, on remplit, on valide : il n'en reste qu'une ligne, et la suivante
@@ -77,8 +61,9 @@ export function OeuvresDuJour({
     { nom } = champ,
     choix = (valeur as string[] | undefined) ?? [],
     rayons = RAYONS_DU_JOUR[nom],
-    [laquelle, setLaquelle] = useGarde<Ouverte | null>("oeuvre ouverte", null),
-    ouverte = laquelle?.champ == nom ? laquelle : null,
+    cle = theme + "|" + nom,
+    [laquelle, setLaquelle] = useOuverte(),
+    ouverte = laquelle?.cle == cle ? laquelle : null,
     possibles = Object.keys(rayons),
     /** Un livre et une BD partagent un rayon, pas un champ : chaque œuvre va sous sa réponse, ou sous une autre cochée du même rayon. */
     saReponse = ({ type, k }: Oeuvre) => {
@@ -91,44 +76,61 @@ export function OeuvresDuJour({
       .map((oeuvre, place) => ({ oeuvre, place }))
       .filter(({ oeuvre: o }) => o.log[jour] && saReponse(o) && (nom != "Musique" || choix.includes(saReponse(o)))),
     enCours = duJour.find(({ oeuvre }) => cleDe(oeuvre) == ouverte?.oeuvre),
-    remplis = reponses(j, jour, theme),
-    details = champ.sousChamps.filter(c => ouverte && DETAILS[c.nom]?.includes(ouverte.reponse)),
     enLigne = duJour.filter(d => d != enCours),
     faites = [...new Set(duJour.map(({ oeuvre }) => saReponse(oeuvre)))],
-    ouvrir = (reponse: string, oeuvre?: string) => setLaquelle({ champ: nom, reponse, oeuvre }),
+    fois = foisDu(j, jour, cle),
+    /** Les pages ou le temps d'une œuvre ; d'avant les fiches, ils n'ont que sa réponse. */
+    foisDe = (o: Oeuvre) =>
+      fois.find(f => f.w == cleDe(o)) ??
+      fois.find(f => !f.w && f.o == saReponse(o) && duJour.find(d => saReponse(d.oeuvre) == f.o)?.oeuvre == o),
+    prises = new Set(duJour.map(({ oeuvre }) => foisDe(oeuvre))),
+    seules = fois.filter(f => !f.w && !prises.has(f) && (!(f.o! in rayons) || !estVide(f))),
+    foisOuverte = seules.find(f => ouverte?.fois == f.id),
+    ouvrir = (reponse: string, oeuvre?: string) => setLaquelle({ cle, reponse, oeuvre }),
     fermer = () => setLaquelle(null);
   useEnPartant(() => ouverte && fermer());
 
-  const toucher = (option: string, bouton: HTMLElement) => {
-    const demande = option in rayons || Object.values(DETAILS).some(l => l.includes(option)),
-      avant = bouton.getBoundingClientRect().top;
-    // D'abord refermer : ce qui était tapé là se range avant que les réponses changent.
-    flushSync(() => {
-      const etait = ouverte?.reponse == option;
-      if (!choix.includes(option)) {
-        cocher([...choix, option]);
-        if (demande) ouvrir(option);
-        else fermer();
-      } else if (etait) {
+  const toucher = (option: string) => {
+    const etait = ouverte?.reponse == option,
+      allumee = choix.includes(option);
+    if (option in rayons) {
+      if (!allumee) cocher([...choix, option]);
+      else if (etait) {
         fermer();
         // Ouverte pour rien, et refermée : la réponse s'éteint.
-        if (!faites.includes(option) && !detailsRemplis([option]).length) cocher(choix.filter(c => c != option));
-      } else if (demande) ouvrir(option);
-      else cocher(choix.filter(c => c != option));
-    });
-    // Une fiche refermée plus haut ferait fuir la bulle sous le doigt.
-    const bouge = bouton.getBoundingClientRect().top - avant;
-    if (Math.abs(bouge) > 1) scrollBy({ top: bouge, behavior: "instant" });
+        if (!faites.includes(option) && !fois.some(f => f.o == option && !estVide(f)))
+          cocher(choix.filter(c => c != option));
+        return;
+      }
+      return ouvrir(option);
+    }
+    if (!aUneFiche(cle, option)) {
+      fermer();
+      return cocher(allumee ? choix.filter(c => c != option) : [...choix, option]);
+    }
+    const siennes = seules.filter(f => f.o == option);
+    if (etait) {
+      fermer();
+      if (foisOuverte && estVide(foisOuverte) && siennes.length == 1) oterUneFois(jour, cle, foisOuverte.id);
+      return;
+    }
+    setLaquelle({ cle, reponse: option, fois: siennes.find(estVide)?.id ?? ajouterUneFois(jour, cle, option) });
   };
-  const detailsRemplis = (options: string[]) =>
-    champ.sousChamps.filter(
-      c => remplis[c.nom] != null && remplis[c.nom] !== "" && DETAILS[c.nom]?.some(o => options.includes(o)),
-    );
-  // Ce qui est écrit hors des œuvres : l'artiste, le concert, le temps passé…
-  const notes = detailsRemplis(choix).filter(c => !details.includes(c));
   const supprimer = () => {
+    const sienne = foisDe(enCours!.oeuvre);
+    if (sienne) oterUneFois(jour, cle, sienne.id);
     oublierAujourdhui(enCours!.place, jour);
-    ouvrir(ouverte!.reponse);
+    ouvrir(ouverte!.reponse!);
+  };
+  /** Les pages ou le temps vont avec l'œuvre : deux livres le même jour ne se mélangent plus. */
+  const detailler = (o: Oeuvre, detail: string, x: Reponse | null) => {
+    const w = cleDe(o),
+      id = foisDe(o)?.id ?? ajouterUneFois(jour, cle, saReponse(o), { w });
+    changerUneFois(jour, cle, id, f => {
+      f.w = w;
+      if (x == null || x === "") delete f.r[detail];
+      else f.r[detail] = x;
+    });
   };
   return (
     <>
@@ -139,41 +141,56 @@ export function OeuvresDuJour({
             key={option}
             classe="chip"
             actif={choix.includes(option)}
-            onClick={e => toucher(option, e.currentTarget)}
+            onClick={e => sansBouger(e.currentTarget, () => toucher(option))}
           >
             {tr(option)}
           </Bouton>,
         ])}
       </div>
-      {ouverte && (
-        <div className={enCours || !(ouverte.reponse in rayons) ? "oeuvre-du-jour" : "oeuvre-cherchee"}>
-          {enCours ? (
-            <UneOeuvre {...enCours} jour={jour} />
-          ) : (
-            ouverte.reponse in rayons && (
-              <Chercher
-                key={ouverte.reponse}
-                champ={nom}
-                reponse={ouverte.reponse}
-                jour={jour}
-                choisie={o => ouvrir(ouverte.reponse, cleDe(o))}
-              />
-            )
-          )}
-          {(enCours || !(ouverte.reponse in rayons)) && (
-            <>
-              {details.length > 0 && <ListeDeChamps champs={details} theme={theme} jour={jour} />}
-              <div className="actions">
-                {enCours && <Bouton onClick={supprimer}>{tr("Supprimer")}</Bouton>}
-                <Bouton classe="btn plein" onClick={fermer}>
-                  {frEn("Valider", "Done")}
-                </Bouton>
+      {foisOuverte && (
+        <UneFois
+          key={foisOuverte.id}
+          champ={champ}
+          cle={cle}
+          theme={theme}
+          jour={jour}
+          f={foisOuverte}
+          fermer={fermer}
+        />
+      )}
+      {enCours && (
+        <div className="oeuvre-du-jour">
+          <UneOeuvre {...enCours} jour={jour} />
+          {champ.sousChamps
+            .filter(c => estPour(cle, c.nom, ouverte!.reponse) && SORTES[cle].pour?.[c.nom])
+            .filter(() => ouverte!.reponse! in rayons && nom != "Musique")
+            .map(c => (
+              <div key={c.nom} className="detail">
+                <span className="lab">{tr(c.nom)}</span>
+                <ReponseDuChamp
+                  champ={c}
+                  theme={theme}
+                  jour={jour}
+                  valeur={foisDe(enCours.oeuvre)?.r[c.nom]}
+                  changer={x => detailler(enCours.oeuvre, c.nom, x)}
+                />
               </div>
-            </>
-          )}
+            ))}
+          <Actions supprimer={supprimer} valider={fermer} />
         </div>
       )}
-      {(enLigne.length > 0 || notes.length > 0) && (
+      {ouverte?.reponse && ouverte.reponse in rayons && !enCours && !foisOuverte && (
+        <div className="oeuvre-cherchee">
+          <Chercher
+            key={ouverte.reponse}
+            champ={nom}
+            reponse={ouverte.reponse}
+            jour={jour}
+            choisie={o => ouvrir(ouverte.reponse!, cleDe(o))}
+          />
+        </div>
+      )}
+      {(enLigne.length > 0 || seules.some(f => f != foisOuverte)) && (
         <div className="rangees">
           {enLigne.map(({ oeuvre, place }) => (
             <Ligne
@@ -183,37 +200,17 @@ export function OeuvresDuJour({
                 faites.length > 1 && tr(saReponse(oeuvre)),
                 !seFinitEnUneFois(oeuvre.type) && tr(oeuvre.log[jour] == "Continué" ? "J'ai continué" : "Terminé"),
                 direOuEtAvecQui(oeuvre, jour, frEn("avec ", "with ")),
+                ...(foisDe(oeuvre) ? direLaFois(cle, foisDe(oeuvre)!).detail : []),
                 oeuvre.note && "★ " + oeuvre.note.toLocaleString(langue()),
               ]}
-              ouvrir={() => ouvrir(saReponse(oeuvre), cleDe(oeuvre))}
+              ouvrir={() => ouvrir(saReponse(oeuvre)!, cleDe(oeuvre))}
             />
           ))}
-          {notes
-            .filter(c => c.type == "texte")
-            .map(c => (
-              <Ligne
-                key={c.nom}
-                nom={String(remplis[c.nom])}
-                detail={[tr(DETAILS[c.nom].find(o => choix.includes(o))!)]}
-                ouvrir={() => ouvrir(DETAILS[c.nom].find(o => choix.includes(o))!)}
-              />
+          {seules
+            .filter(f => f != foisOuverte)
+            .map(f => (
+              <Ligne key={f.id} {...direLaFois(cle, f)} ouvrir={() => setLaquelle({ cle, reponse: f.o, fois: f.id })} />
             ))}
-          {notes.some(c => c.type != "texte") && (
-            <Ligne
-              nom={notes
-                .filter(c => c.type != "texte")
-                .map(
-                  c => tr(c.nom) + frEn(" : ", ": ") + (c.type == "duree" ? enDuree(+remplis[c.nom]!) : remplis[c.nom]),
-                )
-                .join(" · ")}
-              detail={[]}
-              ouvrir={() => {
-                const reponse = DETAILS[notes.find(c => c.type != "texte")!.nom].find(o => choix.includes(o))!,
-                  sienne = duJour.find(({ oeuvre }) => saReponse(oeuvre) == reponse);
-                ouvrir(reponse, sienne && cleDe(sienne.oeuvre));
-              }}
-            />
-          )}
           {!ouverte && faites.length == 1 && (
             <Bouton classe="une-autre" onClick={() => ouvrir(faites[0])}>
               {tr("+ Ajouter un autre titre")}
@@ -224,34 +221,6 @@ export function OeuvresDuJour({
     </>
   );
 }
-
-/** Ce qui est validé : une ligne, qui se rouvre d'un toucher. */
-const Ligne = ({
-  nom,
-  detail,
-  ouvrir,
-}: {
-  nom: string;
-  detail: (string | number | false | undefined)[];
-  ouvrir: () => void;
-}) => {
-  const suite = detail.filter(Boolean).join(" · ");
-  return (
-    <Bouton
-      classe="ligne-rangee"
-      aria-label={frEn("Modifier ", "Edit ") + nom + (suite && ", " + suite)}
-      onClick={ouvrir}
-    >
-      <span>
-        {nom}
-        {suite && <small>{suite}</small>}
-      </span>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" />
-      </svg>
-    </Bouton>
-  );
-};
 
 function UneOeuvre({ oeuvre, place, jour }: { oeuvre: Oeuvre; place: number; jour: string }) {
   return (

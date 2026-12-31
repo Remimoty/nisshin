@@ -75,7 +75,9 @@ personne, ici comme dans les messages d'enregistrement.
 - `useJournal` rend le même objet, mais un résultat calculé (`decouverte()`…) est neuf à chaque dessin : dans un `useEffect`, dépendre
   de sa clé, sinon la page se redessine sans fin.
 - La phrase du matin (`phrases.ts`) couvre l'app environ cinq secondes et rend `#racine` inerte. Les essais du navigateur la notent comme
-  déjà dite (`PHRASE_DITE`), sauf avec `phrase: true`. Elle ne se coupe pas dans les réglages : c'est un choix de la personne.
+  déjà dite (`PHRASE_DITE`, avec `phraseRare`), sauf avec `phrase: true`. La même revient à chaque ouverture : c'est voulu, pour la retenir. Le Planner la
+  ramène à une fois par jour ; elle ne se coupe pas.
+- La vague entre les pages (`animations/vague.ts`) : trois rangs dessinés une fois, puis seulement déplacés. Ne rien y recalculer en route.
 - Le Planner (`src/pages/planner`) écrit tout dans un seul champ du journal, `plan`, trié par `PLANNER` dans `nettoyage.ts`. Coupé, il ne
   doit rien laisser derrière lui. Un adage nouveau demande ses tracés : `essais/outils/pinceau.mjs`, et une vérification au dictionnaire.
 - Retour remonte `chemin` (`navigation.ts`) : `allerVoir` ajoute un pas, `ouvrir` (barre du bas) repart de zéro. Seul l'accueil n'a pas
@@ -103,9 +105,14 @@ personne, ici comme dans les messages d'enregistrement.
 - Une question qui change de nom à l'écran s'ajoute à `RENOMMEES` (`langue.ts`) ; dans le journal, elle garde l'ancien.
 - Les régions des pays (3 Mo) ne se gardent pas hors ligne sur le web : elles se demandent pays par pays. Faites par `essais/outils/regions.mjs`.
 - L'accès au temps d'écran est un « paramètre restreint » d'Android pour une app installée hors du Play Store : l'écran l'explique.
-- « Loisirs » (`OeuvresDuJour.tsx`) : chercher, remplir, valider, et il n'en reste qu'une ligne. Une seule fiche ouverte à la fois (`oeuvre ouverte`).
+- « Loisirs » (`OeuvresDuJour.tsx`) : chercher, remplir, valider, et il n'en reste qu'une ligne. Une seule fiche ouverte à la fois.
   Refermer une fiche corrige le défilement, pour que la bulle touchée ne fuie pas. La date où une œuvre a été vue se lit par `dateDe` : `quand`
   (année, mois ou jour), sinon le dernier jour « Terminé » ; jamais `le`, qui est aussi le jour où elle est entrée.
+- Ce qui peut arriver plusieurs fois par jour (`donnees/fois.ts`) a des fiches et des lignes (`PlusieursFois.tsx`). Chaque fois est dans `fois` ; la
+  réponse du jour (`d`) en est la somme, refaite par `rangerLesFois` : ne jamais l'écrire à la main pour ces questions. Un jour d'avant se lit comme
+  une seule fois. Une question nouvelle de ce genre s'ajoute à `SORTES`, rien d'autre. Une seule fiche ouverte dans la page (`useOuverte`).
+- Le son de l'ouverture (`sons/ouverture.ts`) suit les instants des dessins : changer une animation demande de changer sa scène. Sur le web, il faut
+  un premier toucher ; dans l'app, `setMediaPlaybackRequiresUserGesture(false)`.
 - La barre du bas se glisse au doigt (`TraitDuMenu.tsx`) : tout se dessine hors de React, une image à la fois, et s'arrête quand le trait est posé.
 - Une voix gardée (`souvenirs.ts`, `enregistreur.ts`) vit dans la base de ce téléphone, jamais dans la copie : trop lourde. Elle s'emporte par un fichier.
 - Ce qui est tapé ne s'enregistre qu'à la pause (`remplacer`, dans `journal.ts`) ; tout le reste, aussitôt. Un essai lit le journal par `garde`,

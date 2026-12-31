@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useEffect, type ReactNode } from "react";
 import { useJournal } from "../outils/journal";
+import { sonnerLOuverture } from "../sons/ouverture";
 import { ANNEAU, TRAITS } from "./kanji";
 import { Encre } from "./OuvertureEncre";
 import { Jarvis } from "./OuvertureJarvis";
@@ -18,11 +19,17 @@ export function Ouverture() {
   const { numero, visible, fermer } = useOuverture(),
     mouvement = useMouvement(),
     // Le logo d'origine s'ouvre selon les mouvements choisis ; les autres ont leur propre animation.
-    dOrigine = useJournal().logo == "origine";
+    { logo } = useJournal(),
+    dOrigine = logo == "origine";
   useEffect(() => {
     if (!visible) return;
     const minuterie = setTimeout(fermer, dOrigine ? DUREES[mouvement] : 3300);
-    return () => clearTimeout(minuterie);
+    // À la fin aussi : la dernière note s'éteint pendant que l'app paraît.
+    const taire = sonnerLOuverture(dOrigine ? mouvement : logo == "daruma" ? "daruma" : "eveil");
+    return () => {
+      clearTimeout(minuterie);
+      taire();
+    };
     // fermer ne change jamais de rôle ; seul un nouveau départ relance la minuterie.
   }, [numero, visible, mouvement, dOrigine]);
   const Dessin = !dOrigine

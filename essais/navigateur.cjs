@@ -98,6 +98,7 @@ function faireUnZip(fichiers) {
 const PHRASE_DITE = () => {
   const d = new Date(),
     jour = new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  localStorage["nisshin2.phraseRare"] = "1";
   localStorage["nisshin2.phrases"] ??= JSON.stringify([[jour, "7"]]);
 };
 
@@ -960,8 +961,11 @@ const PHRASE_DITE = () => {
     await envoyer([], { [jour]: 3400 });
     await page.click('[aria-label="Accueil"]');
     await page.click('.tile:has-text("Santé et sport")');
-    const pas = page.locator('.kids .row:has-text("Pas") input').first();
-    assert.equal((await pas.inputValue()).replace(/\D/g, ""), "3400");
+    const vus = page.locator('.ligne-rangee:has-text("de ta montre")');
+    assert.equal((await vus.innerText()).replace(/\D/g, ""), "3400");
+    assert.equal((await garde(page)).d[jour].spo.Marche, undefined);
+    await vus.click();
+    const pas = page.locator('.oeuvre-du-jour [aria-label="Pas"]');
     await pas.fill("5000");
     await pas.blur();
     await envoyer([], { [jour]: 6000 });
@@ -1312,13 +1316,20 @@ const PHRASE_DITE = () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await horloge(jour);
 
-    // L'adage s'écrit, l'app attend derrière, puis il s'en va seul. Une seule fois par jour.
+    // L'adage s'écrit, l'app attend derrière, puis il s'en va seul. Le même revient à chaque ouverture.
     await page.click(".start");
     await page.locator(".phrase .pinceau").nth(1).waitFor();
     assert.equal(await page.evaluate(() => document.getElementById("racine").inert), true);
     const dit = await page.locator(".phrase b").innerText();
     await page.locator(".phrase").waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => document.getElementById("racine").inert), false);
+    await rouvrir();
+    await page.click(".start");
+    assert.equal(await page.locator(".phrase b").innerText(), dit);
+    await page.click(".phrase");
+    await page.locator(".phrase").waitFor({ state: "detached" });
+    // Réglée sur une fois par jour, elle se tait ensuite.
+    await page.evaluate(() => (localStorage["nisshin2.phraseRare"] = "1"));
     await rouvrir();
     await page.click(".start");
     await page.waitForTimeout(300);
@@ -2185,10 +2196,10 @@ const PHRASE_DITE = () => {
     // Relations : les détails de l'interaction d'abord, « avec qui » ensuite, avec les personnes du Cercle.
     await tuile("Relations et sorties");
     await page.click('.chip:text-is("Rencontre")');
-    const haut = async q => (await page.locator(q).first().boundingBox()).y;
-    assert((await haut('.lab:has-text("Temps ensemble")')) < (await haut('.lab:has-text("Avec qui")')));
-    await page.click('.chip:text-is("Quelques heures")');
-    await page.click('.chip:text-is("Léa")');
+    await page.click('.oeuvre-du-jour .chip:text-is("Quelques heures")');
+    await page.click('.oeuvre-du-jour .chip:text-is("Léa")');
+    await page.click('.oeuvre-du-jour >> text="Valider"');
+    await page.locator('.ligne-rangee:has-text("Léa"):has-text("Quelques heures")').waitFor();
 
     // Avancer sur un objectif du Planner : la veille se rappelle, l'étape se coche des deux côtés.
     await tuile("Plus");
@@ -2405,6 +2416,8 @@ const PHRASE_DITE = () => {
 
     // Relations : les plus vues d'abord, à leur couleur ; un prénom inconnu laissé là entre dans le Cercle.
     await tuile("Relations et sorties");
+    await page.click('.chip:text-is("Appel")');
+    await page.click("[aria-label=\"Quelqu'un d'autre\"]");
     const noms = await page.locator(".personnes .chip").allInnerTexts();
     assert.deepEqual([noms[0], noms.includes("Ami 11")], ["Léa", true]);
     await page.fill('[aria-label="Chercher ou ajouter quelqu\'un"]', "Ami 9");
@@ -2421,6 +2434,180 @@ const PHRASE_DITE = () => {
     await poids.locator('.readout b:text-is("70")').waitFor();
     assert.equal(await poids.locator(".stats").first().locator(".dot").count(), 2);
     assert.equal(await poids.locator(".chips").first().locator('text="14 jours"').count(), 0);
+    await page.context().close();
+  }
+
+  /** Ce qui arrive plusieurs fois par jour : une fiche, une ligne, et la réponse du jour qui en est la somme. */
+  async function fois() {
+    const jour = "2026-12-31",
+      hier = "2026-12-30";
+    const page = await ouvrir(
+      { reducedMotion: "reduce", serviceWorkers: "block" },
+      {
+        ...journal,
+        annees: {},
+        montre: { [jour]: { Pas: 8431 } },
+        d: {
+          [hier]: {
+            san: { "Médicament pris": "Oui", "Nom, dosage, quantité": "Doliprane 1000", "Heure de prise": "08:00" },
+            spo: { "Séance de sport": true, "Type de séance": "Karting", "Durée séance": 45, Intensité: 8 },
+          },
+          [jour]: {
+            spo: { Pas: 8431 },
+            soc: { Interactions: ["Rencontre"], "Temps ensemble": "En soirée" },
+          },
+        },
+        meet: { [jour]: [{ name: "Léa" }] },
+      },
+    );
+    await page.clock.setFixedTime(new Date(jour + "T21:00:00"));
+    await page.reload();
+    await page.click("text=Juste essayer");
+    const fiche = page.locator(".oeuvre-du-jour"),
+      ligne = x => page.locator(`.ligne-rangee:has-text("${x}")`),
+      valider = () => fiche.locator('text="Valider"').click(),
+      dit = async theme => (await garde(page)).d[jour][theme],
+      tuile = async nom => {
+        await page.click('nav [aria-label="Accueil"]');
+        await page.click(`.tile:has-text("${nom}")`);
+      },
+      question = nom => page.locator(`.row:has(> .lab:text-is("${nom}"))`);
+    await page.click(".start");
+
+    // Deux médicaments, chacun son heure ; celui d'hier se propose.
+    await tuile("Santé et sport");
+    const pris = question("Médicament pris");
+    await pris.locator('.chip:text-is("Oui")').click();
+    await fiche.locator('.deja .chip:text-is("Doliprane 1000")').click();
+    await fiche.locator('[aria-label="Heure de prise, heures"]').pressSequentially("0830");
+    await valider();
+    await ligne("Doliprane 1000").waitFor();
+    await page.click('text="+ Un autre médicament"');
+    await fiche.locator("textarea").fill("Vitamine D");
+    await valider();
+    assert.equal(await pris.locator(".ligne-rangee").count(), 2);
+    assert.equal((await dit("san"))["Nom, dosage, quantité"], "Doliprane 1000\nVitamine D");
+    // « Non » ne contredit pas des fiches ; une fiche ouverte pour rien ne laisse rien.
+    await pris.locator('.chip:text-is("Non")').click();
+    assert.equal((await dit("san"))["Médicament pris"], "Oui");
+    await page.click('text="+ Un autre médicament"');
+    await valider();
+    assert.equal(await pris.locator(".ligne-rangee").count(), 2);
+
+    // Deux douleurs différentes, à côté d'une réponse qui ne demande rien.
+    const etat = question("État physique");
+    await etat.locator('.chip:text-is("Fatigué")').click();
+    assert.equal(await fiche.count(), 0);
+    await etat.locator('.chip:text-is("Douleur")').click();
+    await fiche.locator('[aria-label="Localisation"]').fill("Dos");
+    await etat.locator('.chip:text-is("Problème de peau")').click();
+    await fiche.locator('[aria-label="Localisation"]').fill("Main");
+    await valider();
+    assert.deepEqual((await dit("san"))["État physique"], ["Fatigué", "Douleur", "Problème de peau"]);
+    // Coupée en matin et après-midi, la journée garde ses fiches.
+    await page.click('text="Séparer matin et après-midi"');
+    await ligne("Dos").waitFor();
+    await page.locator(".moitie >> nth=1 >> .chip:text-is('Problème digestif')").click();
+    await ligne("Problème digestif").waitFor();
+    await page.click('text="Une seule réponse pour la journée"');
+
+    // Deux sports : les durées s'ajoutent, les intensités font une moyenne. Les pas de la montre restent les siens.
+    const sport = question("Activités du jour");
+    await ligne("8 431 pas").or(page.locator('.ligne-rangee:has-text("de ta montre")')).first().waitFor();
+    await sport.locator('.chip:text-is("Séance de sport")').click();
+    await fiche.locator('.deja .chip:text-is("Karting")').click();
+    await valider();
+    await sport.locator('.chip:text-is("Séance de sport")').click();
+    await fiche.locator('[aria-label="Type de séance"]').fill("Musculation");
+    await fiche.locator('[aria-label="Durée séance, heures"]').fill("1");
+    await valider();
+    await sport.locator('.chip:text-is("Marche")').click();
+    await fiche.locator('[aria-label="Durée marche, minutes"]').fill("20");
+    await valider();
+    const spo = await dit("spo");
+    assert.deepEqual([spo["Durée séance"], spo.Pas, spo.Marche, spo["Durée marche"]], [105, 8431, true, 20]);
+    // Se raviser : la ligne se rouvre, se supprime, et la somme suit.
+    await ligne("Musculation").click();
+    await fiche.locator('text="Supprimer"').click();
+    assert.equal((await dit("spo"))["Durée séance"], 45);
+
+    // Logique et échecs ne se mélangent plus.
+    await tuile("Mental");
+    const cerveau = question("Exercice pour le cerveau");
+    for (const [nom, minutes] of [
+      ["Logique", "20"],
+      ["Échecs", "50"],
+    ]) {
+      await cerveau.locator(`.chip:text-is("${nom}")`).click();
+      await fiche.locator('[aria-label="Durée exercice cérébral, minutes"]').fill(minutes);
+    }
+    await valider();
+    await ligne("20 min").waitFor();
+    assert.equal((await dit("men"))["Durée exercice cérébral"], 70);
+
+    // Ce qui était noté avant les fiches devient la première ligne ; l'appel n'y touche pas.
+    await tuile("Relations et sorties");
+    const liens = question("Interactions");
+    await liens.locator('.ligne-rangee:has-text("Léa"):has-text("En soirée")').waitFor();
+    await liens.locator('.chip:text-is("Appel")').click();
+    await fiche.locator('.personnes .chip:text-is("Paul")').click();
+    await valider();
+    assert.deepEqual(
+      (await garde(page)).meet[jour].map(v => [v.name, v.how]),
+      [
+        ["Léa", "En vrai"],
+        ["Paul", "Appel"],
+      ],
+    );
+
+    // Deux restaurants le même jour, et un rangement qui dit pourquoi.
+    await tuile("Quotidien");
+    const repas = question("Repas");
+    for (const nom of ["Chez Paul", "Le Bistrot"]) {
+      await repas.locator('.chip:text-is("Restaurant")').click();
+      await fiche.locator('[aria-label="Quel restaurant"]').fill(nom);
+      await valider();
+    }
+    await repas.locator('.chip:text-is("Livré")').click();
+    await valider();
+    assert.equal(await repas.locator(".ligne-rangee").count(), 3);
+    await tuile("Plus");
+    const menage = question("Rangement");
+    await menage.locator('.chip:text-is("Important")').click();
+    await fiche.locator('[aria-label="Rangé quoi, et pourquoi"]').fill("Le garage, avant de partir");
+    await valider();
+    await menage.locator('.chip:text-is("Moyen")').click();
+    await valider();
+    assert.equal(await menage.locator(".ligne-rangee").count(), 1);
+    assert.equal((await dit("mai")).Rangement, "Moyen");
+    await menage.locator('.chip:text-is("Aucun")').click();
+    assert.deepEqual(await dit("mai"), { Rangement: "Aucun" });
+
+    // Deux livres : chacun ses pages.
+    await tuile("Découvertes");
+    for (const [titre, pages] of [
+      ["Dune", "30"],
+      ["Solaris", "12"],
+    ]) {
+      await page.click('.chip:text-is("Livre")');
+      await page.fill('[aria-label="Quel livre ?"]', titre);
+      await page.keyboard.press("Enter");
+      await fiche.locator('[aria-label="Pages"]').fill(pages);
+      await valider();
+    }
+    await page.locator('.ligne-rangee:has-text("Dune"):has-text("30 pages")').waitFor();
+    assert.equal((await dit("loi")).Pages, 42);
+
+    // Le calendrier les relit une par une ; une copie les garde ; une zone de texte ne s'élargit pas.
+    await page.click('nav [aria-label="Accueil"]');
+    await page.click('[aria-label="Calendrier"]');
+    await page.click('details:has-text("Alimentation") summary');
+    await page.locator('dd:has-text("Le Bistrot")').waitFor();
+    const styles = await page.evaluate(() => {
+      const z = document.body.appendChild(document.createElement("textarea"));
+      return [getComputedStyle(z).resize, getComputedStyle(z).maxWidth];
+    });
+    assert.deepEqual(styles, ["vertical", "100%"]);
     await page.context().close();
   }
 
@@ -3192,6 +3379,7 @@ const PHRASE_DITE = () => {
       liaisons,
       suites,
       voix,
+      fois,
       ia,
       monNisshin,
       sons,
@@ -3229,6 +3417,7 @@ const PHRASE_DITE = () => {
     await liaisons();
     await suites();
     await voix();
+    await fois();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();

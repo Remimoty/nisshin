@@ -1,4 +1,6 @@
+import { SORTES } from "../donnees/fois";
 import { aujourdhui } from "./dates";
+import { suivreLesReponses } from "./fois";
 import { modifier, repondre, reponses, type Journal } from "./journal";
 
 /* Une journée en deux temps : le matin et l'après-midi. La réponse du jour reste la réunion des deux, pour que tout le reste de l'app
@@ -29,5 +31,7 @@ export function repondreUneMoitie(j: Journal, jour: string, cle: string, laquell
   const nouvelles = moities(j, jour, cle)!.map((m, i) => (i == laquelle ? choix : m)),
     [theme, champ] = cle.split("|");
   modifier(j => void (j.demi![jour][cle] = nouvelles));
-  repondre(jour, theme, champ, [...new Set(nouvelles.flat())], true);
+  const reunies = [...new Set(nouvelles.flat())];
+  repondre(jour, theme, champ, reunies, true);
+  if (cle in SORTES) modifier(j => suivreLesReponses(j, jour, cle, reunies));
 }

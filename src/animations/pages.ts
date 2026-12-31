@@ -2,12 +2,13 @@ import { animate } from "motion/react";
 import { journal, type Style } from "../outils/journal";
 import { hasard } from "./pinceau";
 import { auCalme } from "./reglage";
+import { faireDeferler } from "./vague";
 
 let doigt = { x: innerWidth / 2, y: innerHeight / 2 };
 addEventListener("pointerdown", e => (doigt = { x: e.clientX, y: e.clientY }), true);
 
-/** Tant que la personne n'a rien choisi, l'encre a son coup de pinceau, et les autres mouvements la vitre floutée. */
-export const animationChoisie = ({ anim, mouv }: Style) => anim ?? (mouv == "encre" ? "pinceau" : "");
+/** Tant que la personne n'a rien choisi, l'encre a sa vague, et les autres mouvements la vitre floutée. */
+export const animationChoisie = ({ anim, mouv }: Style) => anim ?? (mouv == "encre" ? "vague" : "");
 
 /** Animation entre les pages, au choix dans les réglages. sens : 1 vers la suite, -1 en arrière. */
 export function animerLaPage(sens: number) {
@@ -25,6 +26,7 @@ export function animerLaPage(sens: number) {
     return;
   }
   if (anim == "pinceau") return peindreLaPage(sens);
+  if (anim == "vague") return faireDeferler(sens);
   // Le soleil se lève à l'endroit touché.
   const soleil = (taille: string) =>
       `circle(${taille} at ${doigt.x - page.offsetLeft}px ${doigt.y - page.offsetTop}px)`,

@@ -115,7 +115,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          titre="Nisshin 2.${{ github.run_number }}"
+          # Comme dans android/app/build.gradle : la version 3 commence à la publication 101.
+          titre="Nisshin 3.$(( ${{ github.run_number }} - 101 ))"
           notes="Touche nisshin.apk pour l'installer ou mettre à jour l'application."
           if gh release view nisshin > /dev/null 2>&1; then
             gh release edit nisshin --title "$titre" --notes "$notes" --prerelease=false --latest

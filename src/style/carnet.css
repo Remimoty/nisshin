@@ -734,12 +734,12 @@ nav button,
   backdrop-filter: none;
   background-color: color-mix(in srgb, var(--bg) 38%, transparent);
 }
-:is(.kids, .oeuvre-cherchee) .ajout {
+:is(.kids, .row) .ajout {
   display: flex;
   gap: 8px;
   margin: 8px 0;
 }
-:is(.kids, .oeuvre-cherchee) .ajout input {
+:is(.kids, .row) .ajout input {
   flex: 1;
   min-width: 0;
 }
@@ -861,4 +861,20 @@ main:has(> .gouts) > .panel {
 }
 .chips.personnes:empty {
   display: none;
+}
+/* Un détail d'une fiche : son nom, sa réponse, et ce qu'on a déjà noté un autre jour. */
+.detail {
+  margin-top: 12px;
+}
+.detail > .lab {
+  margin-bottom: 6px;
+}
+.chips.deja {
+  margin-top: 8px;
+}
+.chips.deja .chip {
+  border-style: dashed;
+}
+.rangees.serrees {
+  margin-top: 6px;
 }

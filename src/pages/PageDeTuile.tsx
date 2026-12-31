@@ -199,6 +199,7 @@ function Reinitialiser({ tuile, jour }: { tuile: Tuile; jour: string }) {
       for (const id of tuile.themes) {
         delete j.d[jour]?.[id];
         delete j.why?.[jour]?.[id];
+        for (const cle of Object.keys(j.fois?.[jour] ?? {})) if (cle.startsWith(id + "|")) delete j.fois![jour][cle];
         for (const cle of Object.keys(j.demi?.[jour] ?? {})) if (cle.startsWith(id + "|")) delete j.demi![jour][cle];
         if (id == "soc") delete j.meet?.[jour];
         if (j.told?.[jour]) j.told[jour] = j.told[jour].filter(extrait => extrait.t != id);

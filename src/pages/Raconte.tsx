@@ -8,9 +8,11 @@ import { GarderMaVoix, VoixDuJour } from "../composants/GarderMaVoix";
 import { Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
-import { THEMES, themeDe } from "../donnees/themes";
+import { SORTES } from "../donnees/fois";
+import { THEMES, themeDe, TOUS_LES_CHAMPS } from "../donnees/themes";
 import { enDuree } from "../outils/dates";
-import { modifier, useJournal } from "../outils/journal";
+import { raconterDesPersonnes, raconterUneFois } from "../outils/fois";
+import { modifier, useJournal, type Reponse, type Reponses } from "../outils/journal";
 import { tr, frEn } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
 import { RACONTE, useNavigation } from "../outils/navigation";
@@ -276,7 +278,15 @@ function enregistrer({ phrases, trouvailles, personnes }: Recit, jour: string) {
     presentes = personnes.filter(p => p.garde);
   modifier(j => {
     ((j.told ??= {})[jour] ??= []).push(...phrases.map(({ texte, theme }) => ({ t: theme, x: texte })));
+    // Deux séances racontées le même jour font deux fiches, sans effacer la première.
+    const enFois = new Map<string, Reponses>();
     for (const { theme, champ, type, principal, valeur } of gardees) {
+      const question = TOUS_LES_CHAMPS.find(c => c.theme.id == theme && c.champ.nom == champ)?.parent?.nom ?? champ,
+        cleDeFois = theme + "|" + question;
+      if (cleDeFois in SORTES) {
+        enFois.set(cleDeFois, { ...enFois.get(cleDeFois), [champ]: valeur as Reponse });
+        continue;
+      }
       const duTheme = ((j.d[jour] ??= {})[theme] ??= {}),
         avant = duTheme[champ];
       if (type == "choixMultiple")
@@ -290,14 +300,8 @@ function enregistrer({ phrases, trouvailles, personnes }: Recit, jour: string) {
       j.o ??= {};
       j.o[jour] = [...(j.o[jour] ?? []).filter(c => c != cle), cle];
     }
-    if (presentes.length) {
-      const vues = ((j.meet ??= {})[jour] ??= []);
-      for (const { nom, comment } of presentes) {
-        const vue = vues.find(v => v.name == nom);
-        if (vue) vue.how ??= comment;
-        else vues.push({ name: nom, how: comment, ok: true });
-      }
-    }
+    for (const [cle, valeurs] of enFois) raconterUneFois(j, jour, cle, valeurs);
+    if (presentes.length) raconterDesPersonnes(j, jour, presentes);
     j.draft = "";
   });
   const themes = new Set([
