@@ -7,8 +7,8 @@ const TOURNAGE = ["Graine", "En écriture", "Tournée"],
   CHEMIN = ["Graine", "En cours", "Aboutie"];
 /** Les clés vivent dans le journal : ne pas les changer. */
 export const SORTES: Record<string, { nom: string; etapes: string[] }> = {
-  film: { nom: "Film", etapes: TOURNAGE },
-  serie: { nom: "Série", etapes: TOURNAGE },
+  // Film et série n'en font qu'une : une ancienne « serie » se lit comme un film.
+  film: { nom: "Cinéma", etapes: TOURNAGE },
   art: { nom: "Art", etapes: CHEMIN },
   perso: { nom: "Personnel", etapes: CHEMIN },
   travail: { nom: "Travail", etapes: CHEMIN },
@@ -17,7 +17,9 @@ const connue = (cle = "film") => (Object.hasOwn(SORTES, cle) ? cle : "film");
 export const sorteDe = ({ k }: Graine) => connue(k);
 
 /** Celles que la personne a choisies ; rien tant qu'on ne le lui a pas demandé. */
-export const sortesChoisies = ({ sortes }: Journal) => sortes?.filter(s => Object.hasOwn(SORTES, s)) ?? [];
+export const sortesChoisies = ({ sortes }: Journal) => [
+  ...new Set((sortes ?? []).map(s => (s == "serie" ? "film" : s)).filter(s => Object.hasOwn(SORTES, s))),
+];
 export const choisirLesSortes = (sortes: string[]) =>
   modifier(j => {
     // Toujours dans le même ordre, quel que soit celui des touchers.

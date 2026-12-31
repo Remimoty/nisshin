@@ -73,6 +73,8 @@ const NOMS = 8;
 const QUI: Record<string, [string, string]> = {
   Film: ["Réalisateur", "Chercher un réalisateur"],
   Série: ["Créateur", "Chercher un créateur"],
+  Animé: ["Créateur", "Chercher un créateur"],
+  Jeu: ["Studio", "Chercher un studio"],
   Livre: ["Auteur", "Chercher un auteur"],
   Album: ["Artiste", "Chercher un artiste"],
 };

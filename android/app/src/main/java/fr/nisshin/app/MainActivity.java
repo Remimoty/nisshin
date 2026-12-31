@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
     private Dictee dictee;
     private Copie copie;
     private Sante sante;
+    private Video video;
     private Ia ia;
     /** Le fichier à écrire dès que la personne aura choisi où. */
     private String toExport;
@@ -101,6 +102,7 @@ public class MainActivity extends Activity {
         audio = getSystemService(AudioManager.class);
         copie = new Copie(this, (type, value) -> tell("copie", type, value));
         sante = new Sante(this, found -> tell("sante", found, null));
+        video = new Video(this);
         ia = new Ia((type, value) -> tell("ia", type, value));
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.fond));
@@ -306,6 +308,43 @@ public class MainActivity extends Activity {
             ia.ask(number, prompt);
         }
 
+        @JavascriptInterface
+        public boolean videoMorceau(String step, String content, String type) {
+            return video.step(step, content, type);
+        }
+
+        /** Temps d'écran : « absent », « permission » ou « ok ». */
+        @JavascriptInterface
+        public String ecranEtat() {
+            return Ecran.state(MainActivity.this);
+        }
+
+        /** La réponse arrive plus tard, par ecran() dans la page. */
+        @JavascriptInterface
+        public void ecranLire() {
+            Ecran.read(MainActivity.this, found -> tell("ecran", found, null));
+        }
+
+        @JavascriptInterface
+        public void ecranAutoriser() {
+            runOnUiThread(() -> {
+                for (Intent page : Ecran.settings(MainActivity.this)) if (start(page)) return;
+                openAppSettings();
+            });
+        }
+
+        /** La fiche de l'app dans les réglages d'Android. */
+        @JavascriptInterface
+        public void ouvrirSesReglages() {
+            runOnUiThread(MainActivity.this::openAppSettings);
+        }
+
+        /** Vrai si Health Connect laisse aussi lire l'alimentation, arrivée après le sommeil et les pas. */
+        @JavascriptInterface
+        public boolean santeRepas() {
+            return sante.meals();
+        }
+
         /** « absent », « permission » ou « ok ». */
         @JavascriptInterface
         public String santeEtat() {
@@ -424,6 +463,27 @@ public class MainActivity extends Activity {
             AppWidgetManager widgets = getSystemService(AppWidgetManager.class);
             return widgets != null && widgets.isRequestPinAppWidgetSupported() && widgets.requestPinAppWidget(
                     new ComponentName(MainActivity.this, large ? "fr.nisshin.widget.Grand" : "fr.nisshin.widget.Petit"), null, null);
+        }
+
+        /** Les widgets que la personne a composés : une image par jour pour chacun. */
+        @JavascriptInterface
+        public void widgetMiens(String content) {
+            try (OutputStream out = openFileOutput("miens.json", MODE_PRIVATE)) {
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                return;
+            }
+            sendBroadcast(new Intent("fr.nisshin.WIDGET").setPackage(getPackageName()));
+        }
+
+        /** Propose de poser celui-ci ; le widget qui arrivera saura lequel il montre. */
+        @JavascriptInterface
+        public boolean widgetPoserMien(String id, String shape) {
+            AppWidgetManager widgets = getSystemService(AppWidgetManager.class);
+            if (widgets == null || !widgets.isRequestPinAppWidgetSupported()) return false;
+            getSharedPreferences("miens", MODE_PRIVATE).edit().putString("suivant", id).commit();
+            String kind = shape.equals("bandeau") ? "MienBandeau" : shape.equals("large") ? "MienLarge" : "MienPetit";
+            return widgets.requestPinAppWidget(new ComponentName(MainActivity.this, "fr.nisshin.widget." + kind), null, null);
         }
 
         /** Les heures des rappels et leurs textes ; rien du journal. */

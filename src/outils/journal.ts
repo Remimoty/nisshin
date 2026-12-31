@@ -1,4 +1,5 @@
 import { produce } from "immer";
+import { ANIMES } from "../donnees/animes";
 import { rattraper, tendreLeFilet } from "./filet";
 import { creerMagasin } from "./magasin";
 import { lireLAncienJournal, retenir, seRappeler } from "./memoire";
@@ -129,6 +130,14 @@ export interface Enveloppe {
   max: number;
   ico?: string;
 }
+/** Un widget composé par la personne : voir widget/mien.ts. */
+export interface MonWidget {
+  id: string;
+  forme: string;
+  dans: string[];
+  fond: string;
+  phrase?: string;
+}
 /** Tout l'onglet Planner : voir outils/planner.ts. */
 export interface Planner {
   obj?: Objectif[];
@@ -136,6 +145,8 @@ export interface Planner {
   roue?: Record<string, { a?: number[]; b?: number[] }>;
   /** Par numéro de pays : « r » rêvé, « v » visité. */
   pays?: Record<string, string>;
+  /** Les régions, « pays-région » : « r » rêvée, « v » visitée. */
+  regions?: Record<string, string>;
   /** Les pays dont on veut lire les curiosités, dans l'ordre où on les a choisis. */
   suivis?: string[];
   /** Mes propres affirmations, celle du moment, et si elle remplace l'adage du matin. */
@@ -190,6 +201,8 @@ export interface Style {
   dar?: string;
   /** Teinte et vivacité de « Une seule couleur ». */
   hue?: number[];
+  /** « 1 » : contraste renforcé. */
+  ct?: string;
 }
 export const CLES_DE_STYLE: (keyof Style)[] = [
   ...([
@@ -213,6 +226,7 @@ export const CLES_DE_STYLE: (keyof Style)[] = [
     "pe",
     "pv",
     "hue",
+    "ct",
   ] as const),
 ];
 
@@ -224,6 +238,8 @@ export interface Journal extends Style {
   w: Record<string, number>;
   /** Ordre dans lequel les champs principaux ont été remplis, « thème|champ ». */
   o?: ParJour<string[]>;
+  /** Le matin, puis l'après-midi, quand on a répondu en deux fois : « thème|champ ». La réponse du jour réunit les deux. */
+  demi?: ParJour<Record<string, string[][]>>;
   told?: ParJour<Extrait[]>;
   meet?: ParJour<Rencontre[]>;
   /** Pourquoi cette émotion, par jour, thème et émotion. */
@@ -255,6 +271,9 @@ export interface Journal extends Style {
   capsule?: { x: string; le: string; ouvre: string };
   /** L'expérience en cours : l'habitude, ce qu'on regarde, le début, le nombre de jours. Voir outils/essai.ts. */
   essai?: { h: string; m: string; debut: string; n: number };
+  /** L'atlas des rêves : les motifs à ne pas montrer, et les mots que je suis. */
+  reves?: { non?: string[]; mots?: string[] };
+  wid?: MonWidget[];
   voyages?: Voyage[];
   plan?: Planner;
   /** Ce que la montre a rempli, par jour et par champ : voir outils/sante.ts. */
@@ -285,6 +304,10 @@ export interface Journal extends Style {
 /** Les journaux d'avant le choix du prénom sont ceux de Rémi. */
 export const avecPrenom = (o: Omit<Journal, "name"> & { name?: string }): Journal => ({
   ...o,
+  // Les animés ont maintenant leur rayon : ceux que l'app proposait parmi les séries y passent.
+  ...(Array.isArray(o.lib) && {
+    lib: o.lib.map(x => (x?.type == "Série" && ANIMES.has(x.title) ? { ...x, type: "Animé" } : x)),
+  }),
   name: o.name ?? (Object.keys(o.d).length ? "Rémi" : ""),
 });
 

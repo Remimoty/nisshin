@@ -52,6 +52,7 @@ export function appliquerApparence(j: Journal, vue: string | undefined) {
 
   const unique = couleurUnique(j);
   document.body.toggleAttribute("data-inv", !!j.inv);
+  document.body.toggleAttribute("data-ct", !!j.ct);
   document.body.toggleAttribute("data-one", !!unique);
   document.body.toggleAttribute("data-light", estClair(j));
   if (unique) {

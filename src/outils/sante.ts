@@ -12,12 +12,28 @@ interface Lu {
   nuits?: { d: number; f: number }[];
   /** Le total de chaque jour. */
   pas?: Record<string, number>;
+  /** Ce que l'appli de repas a rangé, par jour, sous les noms courts de Sante.java. */
+  repas?: Record<string, Record<string, number>>;
+  /** Les minutes d'écran de chaque jour : elles ne viennent pas de la montre, mais du téléphone. */
+  ecran?: Record<string, number>;
   erreur?: string;
 }
 const COUCHER = "Heure du coucher",
   REVEIL = "Heure du réveil",
   PAS = "Pas",
-  THEME: Record<string, string> = { [COUCHER]: "som", [REVEIL]: "som", [PAS]: "spo" },
+  /** Les noms courts de Sante.java, et la question que chacun remplit. */
+  REPAS: Record<string, string> = {
+    ...{ kcal: "Calories (kcal)", prot: "Protéines (g)", gluc: "Glucides (g)", sucr: "Sucres (g)", lip: "Lipides (g)" },
+    ...{ sat: "Acides gras saturés (g)", fib: "Fibres (g)", sel: "Sel (g)", vitc: "Vitamine C (mg)" },
+    ...{ vitd: "Vitamine D (µg)", vitb12: "Vitamine B12 (µg)", fer: "Fer (mg)", calc: "Calcium (mg)" },
+    ...{ magn: "Magnésium (mg)", pota: "Potassium (mg)", zinc: "Zinc (mg)" },
+  },
+  ECRANS = ["Temps d'écran total", "Smartphone"],
+  THEME: Record<string, string> = {
+    ...{ [COUCHER]: "som", [REVEIL]: "som", [PAS]: "spo" },
+    ...Object.fromEntries(Object.values(REPAS).map(nom => [nom, "ali"])),
+    ...Object.fromEntries(ECRANS.map(nom => [nom, "tec"])),
+  },
   /** Une semaine sans ouvrir l'app se rattrape. */
   JOURS = 7,
   MINUTE = 60_000,
@@ -45,7 +61,7 @@ function nuitsParJour(nuits: { d: number; f: number }[]) {
   return parJour;
 }
 
-function valeursDe({ nuits = [], pas = {} }: Lu) {
+function valeursDe({ nuits = [], pas = {}, repas = {}, ecran = {} }: Lu) {
   const parJour = nuitsParJour(nuits),
     valeurs: [jour: string, champ: string, valeur: string | number][] = [];
   for (let i = 0; i < JOURS; i++) {
@@ -53,6 +69,9 @@ function valeursDe({ nuits = [], pas = {} }: Lu) {
       nuit = parJour[jour];
     if (nuit) valeurs.push([jour, COUCHER, heureEtMinute(nuit.d)], [jour, REVEIL, heureEtMinute(nuit.f)]);
     if (pas[jour] > 0) valeurs.push([jour, PAS, pas[jour]]);
+    for (const [cle, n] of Object.entries(repas[jour] ?? {}))
+      if (REPAS[cle] && n > 0) valeurs.push([jour, REPAS[cle], n]);
+    if (ecran[jour] > 0) for (const champ of ECRANS) valeurs.push([jour, champ, ecran[jour]]);
   }
   return valeurs;
 }
@@ -105,3 +124,18 @@ export function dernierRecu({ nuits = [], pas = {} }: Lu) {
     pas: jourDesPas && { jour: jourDesPas, n: pas[jourDesPas] },
   };
 }
+
+/** Le temps d'écran du téléphone, compté par Android. Ce que la personne écrit passe toujours avant. */
+brancher("ecran", texte => {
+  const ecran = JSON.parse(texte) as Record<string, number>;
+  dernierEcran.ecrire({ ecran });
+  if (!FICTIF && journal().pan?.ecran == "2") verser({ ecran });
+});
+const dernierEcran = creerMagasin({ ecran: null as Record<string, number> | null });
+export const useEcran = () => dernierEcran.utiliser().ecran;
+export const etatDeLEcran = () => telephone?.ecranEtat?.() ?? "absent";
+export function lireLEcran() {
+  if (!FICTIF && journal().pan?.ecran == "2" && etatDeLEcran() == "ok") telephone!.ecranLire!();
+}
+/** Le dernier jour où des repas sont arrivés. */
+export const derniersRepas = ({ repas = {} }: Lu) => Object.keys(repas).sort().at(-1);

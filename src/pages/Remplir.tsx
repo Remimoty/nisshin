@@ -1,7 +1,9 @@
 import { useState, type ChangeEvent } from "react";
 import { Bouton, LienExterne, Message } from "../composants/Base";
 import { ALBUMS } from "../donnees/albums";
+import { ANIMES } from "../donnees/animes";
 import { FILMS } from "../donnees/films";
+import { JEUX } from "../donnees/jeux";
 import { LIVRES } from "../donnees/livres";
 import { SERIES } from "../donnees/series";
 import { detailsDe, useAffiches } from "../outils/affiches";
@@ -25,6 +27,8 @@ interface ACocherUnTitre {
 export const A_COCHER: Record<string, ACocherUnTitre[]> = {
   Film: FILMS.map(film => ({ titre: film.titre, autre: film.anglais, an: film.an })),
   Série: [...SERIES.keys()].map(titre => ({ titre })),
+  Animé: [...ANIMES.keys()].map(titre => ({ titre })),
+  Jeu: JEUX.map(({ titre, an }) => ({ titre, an })),
   Livre: LIVRES.map(({ titre, anglais }) => ({ titre, autre: anglais })),
   Album: ALBUMS.map(({ titre, artiste, an }) => ({ titre, an, par: artiste })),
 };
@@ -35,11 +39,17 @@ const nomDe = (c: ACocherUnTitre) => (anglais() && c.autre) || c.titre;
 export const LESQUELS: Record<string, string> = {
   Film: "Tu as vu lesquels ?",
   Série: "Tu as vu lesquelles ?",
+  Animé: "Tu as vu lesquels ?",
+  Jeu: "Tu as joué auxquels ?",
   Livre: "Tu as lu lesquels ?",
   Album: "Tu as écouté lesquels ?",
 };
 
-const DEJA: Record<string, string> = { Livre: "lus", Album: "écoutés" };
+const CONSIGNES: Record<string, string> = {
+  Livre: "parmi les plus connus, touche ceux que tu as lus",
+  Album: "parmi les plus connus, touche ceux que tu as écoutés",
+  Jeu: "parmi les plus connus, touche ceux auxquels tu as joué",
+};
 
 /** Les livres, les films, les séries ou les albums les plus connus, à cocher d'un toucher. */
 export function ACocher({ type }: { type: string }) {
@@ -70,7 +80,7 @@ export function ACocher({ type }: { type: string }) {
     <>
       <h3>{tr(LESQUELS[type])}</h3>
       <small>
-        {n}/{connus.length} · {tr(`parmi les plus connus, touche ceux que tu as ${DEJA[type] ?? "vus"}`)}
+        {n}/{connus.length} · {tr(CONSIGNES[type] ?? "parmi les plus connus, touche ceux que tu as vus")}
       </small>
       <div className="chips" style={{ marginTop: 12 }}>
         {connus.map(c => (

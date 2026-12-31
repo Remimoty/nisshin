@@ -1,5 +1,7 @@
 import { GENRES } from "../donnees/genres";
 import { GENRES_MUSIQUE } from "../donnees/genres-musique";
+import { ANIMES } from "../donnees/animes";
+import { JEUX } from "../donnees/jeux";
 import { SERIES } from "../donnees/series";
 import type { Oeuvre } from "./journal";
 import { simplifier } from "./recit";
@@ -89,7 +91,7 @@ async function chezTmdb({ type, title, an, ref }: Oeuvre): Promise<Trouvaille> {
 
 async function chezTvmaze(title: string): Promise<Trouvaille> {
   // Le nom de la page anglaise, sans sa précision : « Lost (TV series) » devient « Lost ».
-  const nom = (SERIES.get(title) || title).replace(/ \(.*\)$/, ""),
+  const nom = (SERIES.get(title) || ANIMES.get(title) || title).replace(/ \(.*\)$/, ""),
     serie = await demander<{ image?: { medium?: string } | null; genres?: string[]; premiered?: string | null }>(
       "https://api.tvmaze.com/singlesearch/shows",
       { q: nom },
@@ -135,11 +137,16 @@ async function chezOpenLibrary({ title }: Oeuvre): Promise<Trouvaille> {
 function pagesPossibles({ type, title, an }: Oeuvre): string[] {
   if (type == "Film") return [an && `${title} (${an} film)`, `${title} (film)`, title].filter(p => p) as string[];
   if (type == "Série") return [SERIES.get(title) || `${title} (TV series)`, title];
+  if (type == "Animé") return [ANIMES.get(title), `${title} (TV series)`, title].filter(p => p) as string[];
+  if (type == "Jeu")
+    return [JEUX.find(j => j.titre == title)?.page, `${title} (video game)`, title].filter(p => p) as string[];
   return [`${title} (novel)`, title];
 }
 const BONNE_PAGE: Record<string, RegExp> = {
   Film: /film|movie/i,
   Série: /series|show|sitcom|anime|manga|television/i,
+  Animé: /anime|manga|series|television/i,
+  Jeu: /video game|computer game|arcade/i,
   Livre: /novel|book|manga|essay|memoir|play|poem/i,
 };
 
@@ -194,6 +201,26 @@ async function albumsDeWikipedia(voulu: string): Promise<AlbumTrouve[]> {
       img: p.thumbnail?.source.startsWith("https://upload.wikimedia.org/") ? p.thumbnail.source : "",
       genres: [],
       par: [/ by (.+)$/.exec(p.description!)?.[1] ?? ""].filter(Boolean),
+      an: /\b(19|20)\d\d\b/.exec(p.description!)?.[0] ?? "",
+    }));
+}
+/** Des jeux par la recherche de Wikipédia, dont la description dit « 2017 video game ». */
+export async function chercherDesJeux(voulu: string): Promise<(Trouvaille & { nom: string })[]> {
+  type Page = { index: number; title: string; description?: string; thumbnail?: { source: string } };
+  const lu = await demander<{ query?: { pages?: Page[] }; error?: unknown }>("https://en.wikipedia.org/w/api.php", {
+    ...{ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrlimit: "20" },
+    ...{ prop: "pageimages|description", piprop: "thumbnail", pilicense: "any", pithumbsize: "320", pilimit: "20" },
+    gsrsearch: voulu.trim() + "* video game",
+  });
+  if (!lu || lu.error) throw new Patience(45);
+  return (lu.query?.pages ?? [])
+    .filter(p => /\b(video|arcade|computer) game\b/i.test(p.description ?? "") && !/^List of/.test(p.title))
+    .sort((a, b) => a.index - b.index)
+    .map(p => ({
+      nom: p.title.replace(/ \(.*\)$/, ""),
+      img: p.thumbnail?.source.startsWith("https://upload.wikimedia.org/") ? p.thumbnail.source : "",
+      genres: [],
+      par: [],
       an: /\b(19|20)\d\d\b/.exec(p.description!)?.[0] ?? "",
     }));
 }
@@ -303,6 +330,8 @@ const PAR_TMDB: Source = { chercher: chezTmdb, pas: 80, ensemble: 4 };
 export const SOURCES: Record<string, Source> = {
   Film: CLE_TMDB ? PAR_TMDB : WIKIPEDIA,
   Série: CLE_TMDB ? PAR_TMDB : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
+  Animé: CLE_TMDB ? PAR_TMDB : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
+  Jeu: WIKIPEDIA,
   Livre: { chercher: chezOpenLibrary, pas: 1100 },
   Album: { chercher: chercherLAlbum, pas: 1500 },
 };

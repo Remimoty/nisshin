@@ -2,7 +2,7 @@ import { decaler } from "./dates";
 import { journal, modifier, type Journal, type Planner } from "./journal";
 import { faitesJusquA, habitudesDe } from "./habitudes";
 import { garder, useGarde } from "./magasin";
-import { PLANNER, ouvrir } from "./navigation";
+import { allerVoir, PLANNER, ouvrir } from "./navigation";
 import type { PartieDuPlanner } from "./panneaux";
 
 /* L'onglet Planner. Il se coupe d'un seul bouton, et chaque partie aussi ; couper n'efface rien.
@@ -24,6 +24,12 @@ export const fermerLaPartie = () => garder(RANGEMENT, "");
 export function ouvrirLaPartie(partie: PartieDuPlanner | "") {
   garder(RANGEMENT, partie);
   ouvrir(PLANNER);
+}
+
+/** L'ouvre depuis une autre page : Retour y ramène. */
+export function allerVoirLaPartie(partie: PartieDuPlanner) {
+  garder(RANGEMENT, partie);
+  allerVoir(PLANNER);
 }
 
 /** Change le Planner et l'enregistre. */

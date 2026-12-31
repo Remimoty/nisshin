@@ -1,7 +1,7 @@
 import { GENRES } from "../donnees/genres";
 import { anglais } from "./langue";
 import { simplifier } from "./recit";
-import { chercherDesAlbums, CLE_TMDB, demander, Patience, TMDB, type Trouvaille } from "./sources";
+import { chercherDesAlbums, chercherDesJeux, CLE_TMDB, demander, Patience, TMDB, type Trouvaille } from "./sources";
 
 /* Pendant qu'on tape : ce que les grandes bibliothèques en ligne connaissent, à ajouter d'un toucher. */
 
@@ -20,6 +20,7 @@ async function filmsOuSeries(type: string, voulu: string): Promise<Proposition[]
     id: number;
     poster_path?: string | null;
     genre_ids?: number[];
+    origin_country?: string[];
     popularity?: number;
   } & Partial<
     Record<"title" | "name" | "original_title" | "original_name" | "release_date" | "first_air_date", string>
@@ -28,7 +29,10 @@ async function filmsOuSeries(type: string, voulu: string): Promise<Proposition[]
   const lu = await demander<{ results?: Trouve[] }>(TMDB + (type == "Film" ? "search/movie" : "search/tv"), {
     ...{ api_key: CLE_TMDB, language: anglais() ? "en-US" : "fr-FR", query: voulu, include_adult: "false" },
   });
-  return (lu?.results ?? []).map(r => ({
+  const estUnAnime = (r: Trouve) => !!r.genre_ids?.includes(16) && !!r.origin_country?.includes("JP");
+  // Chacun dans son rayon : les animés japonais d'un côté, les autres séries de l'autre.
+  const garder = (r: Trouve) => type == "Film" || estUnAnime(r) == (type == "Animé");
+  return (lu?.results ?? []).filter(garder).map(r => ({
     ...{ ref: String(r.id), titre: r.title ?? r.name ?? "", origine: r.original_title ?? r.original_name },
     img: r.poster_path ? "https://image.tmdb.org/t/p/w342" + r.poster_path : "",
     genres: GENRES.filter(([, numeros]) => numeros.some(n => r.genre_ids?.includes(n))).map(([nom]) => nom),
@@ -84,8 +88,17 @@ const enLettresLatines = (nom: string, autres: string[] = []) =>
 const albums = async (voulu: string): Promise<Proposition[]> =>
   (await chercherDesAlbums(voulu)).map(({ nom, ...reste }) => ({ titre: nom, ...reste }));
 
+const jeux = async (voulu: string): Promise<Proposition[]> =>
+  (await chercherDesJeux(voulu)).map(({ nom, ...reste }) => ({ titre: nom, ...reste }));
+
 const interroger = (type: string, voulu: string) =>
-  type == "Livre" ? livres(voulu) : type == "Album" ? albums(voulu) : filmsOuSeries(type, voulu);
+  type == "Jeu"
+    ? jeux(voulu)
+    : type == "Livre"
+      ? livres(voulu)
+      : type == "Album"
+        ? albums(voulu)
+        : filmsOuSeries(type, voulu);
 
 /** Les œuvres qui répondent à ce qu'on tape, sans doublon. */
 export async function proposer(type: string, voulu: string): Promise<Proposition[]> {

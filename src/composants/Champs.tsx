@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { MIEUX_SI_CA_BAISSE, RETOURS_A_LA_LIGNE, type Champ } from "../donnees/themes";
 import { moisDe } from "../outils/dates";
+import { noterLArgent, SUIVI } from "../outils/budget";
+import { EN_DEUX, MOITIES, moities, repondreUneMoitie, reunirLaJournee, separer } from "../outils/demi";
 import { modifier, repondre, reponses, useJournal, type Reponse } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { Bouton, Icone } from "./Base";
@@ -36,10 +38,15 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
   const j = useJournal(),
     { nom, type } = champ,
     valeur = reponses(j, jour, theme)[nom],
-    changer = (x: Reponse | null) => repondre(jour, theme, nom, x, principal),
+    // L'argent noté ici se retrouve dans le budget du Planner, et l'inverse.
+    changer = (x: Reponse | null) =>
+      theme == "fin" && nom in SUIVI
+        ? noterLArgent(jour, nom, x as number | null, principal)
+        : repondre(jour, theme, nom, x, principal),
     commun = { champ, theme, jour, valeur, changer },
     // La montre compte les pas sans dire qu'il y a eu une vraie marche : on les montre sans cocher la case.
-    pasDeLaMontre = nom == "Marche" && j.montre?.[jour]?.Pas != null;
+    // De même, ce qu'une appli de repas a rempli se voit sans rien cocher.
+    pasDeLaMontre = type == "case" && dejaRecus(champ, j.montre?.[jour]);
   return (
     <>
       <div className="row">
@@ -51,7 +58,7 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
               {tr(nom)}
               <EvolutionDuChamp champ={champ} theme={theme} jour={jour} />
             </label>
-            <ReponseDuChamp {...commun} />
+            {EN_DEUX.includes(theme + "|" + nom) ? <EnDeux {...commun} /> : <ReponseDuChamp {...commun} />}
           </>
         )}
         {nom == "Émotions" && valeur && <Pourquoi emotions={valeur as string[]} theme={theme} jour={jour} />}
@@ -66,6 +73,38 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
     </>
   );
 }
+
+/** Une réponse pour la journée ; ou, d'un toucher, une pour le matin et une pour l'après-midi. */
+function EnDeux(p: ProprietesDeReponse) {
+  const j = useJournal(),
+    cle = p.theme + "|" + p.champ.nom,
+    deux = moities(j, p.jour, cle);
+  return (
+    <>
+      {deux ? (
+        MOITIES.map((nom, i) => (
+          <div key={nom} className="moitie">
+            <small>{tr(nom)}</small>
+            <Options
+              champ={p.champ}
+              valeur={deux[i]}
+              changer={x => repondreUneMoitie(j, p.jour, cle, i, (x as string[] | null) ?? [])}
+            />
+          </div>
+        ))
+      ) : (
+        <ReponseDuChamp {...p} />
+      )}
+      <Bouton classe="lien-discret" onClick={() => (deux ? reunirLaJournee : separer)(p.jour, cle)}>
+        {tr(deux ? "Une seule réponse pour la journée" : "Séparer matin et après-midi")}
+      </Bouton>
+    </>
+  );
+}
+
+/** Vrai si la montre ou une appli a rempli un des détails de cette case. */
+const dejaRecus = (champ: Champ, recus: Record<string, unknown> = {}): boolean =>
+  champ.sousChamps.some(c => recus[c.nom] != null || dejaRecus(c, recus));
 
 /** États physiques trop ordinaires pour demander où, combien et depuis quand. */
 const SANS_DETAIL = ["En forme", "Fatigué", "Normal", "Léger", "Lourd", "Mou"];

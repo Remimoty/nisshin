@@ -35,6 +35,15 @@ export function japonais(cle: string | undefined) {
   return a && { haut: a.haut, bas: a.bas, lu: a.lu };
 }
 
+/** L'adage d'un widget : celui du matin s'il a été dit, sinon le suivant de la liste, jour après jour. */
+export function adageDuWidget(jour: string) {
+  const dit = phraseDuJour(jour),
+    a = ADAGES[Math.floor(Date.parse(jour) / 86_400_000) % ADAGES.length];
+  return dit?.haut && dit.bas
+    ? { haut: dit.haut, bas: dit.bas, texte: dit.texte }
+    : { haut: a.haut, bas: a.bas, texte: anglais() ? a.en : a.fr };
+}
+
 /** Comment on se sent sans doute ce matin. Ce qui a été dur passe avant ce qui a été bien. */
 export function etatDuMatin(j: Journal, jour: string) {
   const nuit = sommeil(reponses(j, jour, "som")),

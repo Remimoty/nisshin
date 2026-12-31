@@ -211,7 +211,7 @@ Album intégral|Full album
 Pratique|Practice
 Concert|Concert
 Artiste, album, commentaire|Artist, album, comment
-J'ai joué|I played games
+J'ai joué|Video games
 Jeu, progression, succès|Game, progress, achievements
 Durée jeu|Gaming time
 Créativité|Creativity
@@ -1265,7 +1265,6 @@ rêvés|dreamed of
 J'en rêve|Dreaming of
 Visités|Visited
 La carte n'a pas pu s'ouvrir.|The map could not open.
-Touche un pays : j'en rêve, puis visité.|Tap a country: dreaming of it, then visited.
 Chercher un pays|Search for a country
 Agrandir|Zoom in
 Réduire|Zoom out
@@ -1607,3 +1606,119 @@ Légende|Legend
 Lieu|Place
 Coutume|Custom
 Jeu|Game
+Une seule réponse pour la journée|One answer for the whole day
+Séparer matin et après-midi|Split morning and afternoon
+Matin|Morning
+Après-midi et soir|Afternoon and evening
+Ranger dans les animés|Move to anime
+Ranger dans les séries|Move to series
+Ouvrir mon budget|Open my budget
+Animé|Anime
+Animés|Anime
+Jeux vidéo|Video games
+Joués|Played
+Joué|Played
+À essayer|To try
+Tu as joué auxquels ?|Which ones have you played?
+parmi les plus connus, touche ceux auxquels tu as joué|among the best known, tap the ones you have played
+Studio|Studio
+Chercher un studio|Find a studio
+Électricité|Electricity
+Internet|Internet
+Téléphone|Phone
+Assurance|Insurance
+Mutuelle|Health cover
+Parking|Parking
+Abonnement|Subscription
+Salle de sport|Gym
+Crédit|Loan
+Impôts|Taxes
+Cacher les questions jamais remplies|Hide questions never filled in
+Après trente jours où un thème a été rempli. Elles reviennent dès que tu coupes ce réglage.|After thirty days in which a theme was filled in. They come back as soon as you turn this off.
+Humeur /10|Mood /10
+Forme physique /10|Physical state /10
+Agréable compte 10, neutre 5, pénible 0. Une journée coupée en deux donne deux points.|Pleasant counts 10, neutral 5, hard 0. A day split in two gives two points.
+Touche un pays pour l'ouvrir.|Tap a country to open it.
+visitée|visited
+enlevée|removed
+Visité|Visited
+Régions|Regions
+Pas de régions détaillées pour ce pays.|No detailed regions for this country.
+Touche une région : j'en rêve, puis visitée.|Tap a region: dreaming of it, then visited.
+Aucune habitude|No habit
+Touche pour découvrir l'idée du jour|Tap to discover today's idea
+Aucun objectif en cours|No goal in progress
+Écris ta phrase|Write your sentence
+Atlas des rêves|Dream atlas
+Film de saison|Season film
+En faire un film|Turn it into a film
+Il faut une saison finie, avec au moins six photos du jour. Le film se proposera tout seul.|It takes a finished season with at least six photos of the day. The film will offer itself.
+Avancée du film|Film progress
+J'enregistre en le jouant. Laisse l'app ouverte jusqu'à la fin.|Recording while it plays. Keep the app open until the end.
+Regarder|Watch
+Je le range…|Saving it…
+Garder la vidéo|Keep the video
+Ton film est rangé avec tes vidéos.|Your film is saved with your videos.
+Le film n'a pas pu être rangé.|The film could not be saved.
+Saison|Season
+Lent|Slow
+Vif|Lively
+Format|Format
+Vertical|Vertical
+Carré|Square
+Horizontal|Horizontal
+Rien ne revient encore. La carte se dessine au fil des rêves que tu décris.|Nothing comes back yet. The map draws itself as you describe your dreams.
+Décris un rêve au réveil : la carte commencera à se dessiner.|Describe a dream when you wake: the map will begin to appear.
+un trait relie ce qui se rêve ensemble|a stroke links what is dreamt together
+Ce n'est pas un motif|That is not a motif
+Suivre un mot à moi|Follow a word of mine
+Un lieu, un objet, un prénom…|A place, an object, a name…
+Remontrer les motifs cachés|Show hidden motifs again
+Lire aussi mes repas|Read my meals too
+Si tu utilises Yazio ou une autre appli de repas, reliée à Health Connect : calories et apports se rempliront seuls.|If you use Yazio or another meal app linked to Health Connect: calories and nutrients will fill in by themselves.
+Autoriser le temps d'écran|Allow screen time
+Android ouvre la liste des applis : choisis Nisshin, puis autorise l'accès. Seules les minutes sont gardées, jamais le nom des applis.|Android opens the list of apps: choose Nisshin, then allow access. Only minutes are kept, never the names of apps.
+Interrupteur grisé ? Ouvre la fiche de Nisshin, touche les trois points en haut, puis « Autoriser les paramètres restreints ».|Switch greyed out? Open Nisshin's app info, tap the three dots at the top, then "Allow restricted settings".
+Ouvrir la fiche de Nisshin|Open Nisshin's app info
+Remplir mon temps d'écran|Fill in my screen time
+Celui de ce téléphone. Ce que tu écris toi-même n'est jamais remplacé.|From this phone. What you write yourself is never replaced.
+Temps d'écran|Screen time
+Mes widgets|My widgets
+Contraste renforcé|Stronger contrast
+Textes discrets et bordures plus nets. Sur la carte, rêvé et visité se distinguent aussi par leur contour.|Sharper quiet texts and borders. On the map, dreamt and visited also differ by their outline.
+Choisis une forme, ce que tu veux dedans et un fond. Tu pourras en poser plusieurs, tous différents.|Choose a shape, what goes inside and a background. You can place several, all different.
+Composer un widget|Compose a widget
++ Un autre|+ Another
+Forme|Shape
+Large|Large
+Bandeau|Banner
+Rond|Round
+Dedans, un seul|Inside, only one
+Adage|Saying
+Heure|Time
+Anneau du jour|Ring of the day
+Découverte|Discovery
+Ma phrase|My sentence
+Transparent|Transparent
+Fond|Background
+Ce que tu mets ici se verra sur ton écran d'accueil, même par quelqu'un d'autre.|What you put here will show on your home screen, even to someone else.
+Poser sur mon écran|Place on my screen
+Vibration|Vibration
+Apports détaillés|Detailed nutrition
+Calories (kcal)|Calories (kcal)
+Protéines (g)|Protein (g)
+Glucides (g)|Carbohydrates (g)
+Sucres (g)|Sugars (g)
+Lipides (g)|Fat (g)
+Acides gras saturés (g)|Saturated fat (g)
+Fibres (g)|Fibre (g)
+Sel (g)|Salt (g)
+Vitamines et minéraux|Vitamins and minerals
+Vitamine C (mg)|Vitamin C (mg)
+Vitamine D (µg)|Vitamin D (µg)
+Vitamine B12 (µg)|Vitamin B12 (µg)
+Fer (mg)|Iron (mg)
+Calcium (mg)|Calcium (mg)
+Magnésium (mg)|Magnesium (mg)
+Potassium (mg)|Potassium (mg)
+Zinc (mg)|Zinc (mg)

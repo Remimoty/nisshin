@@ -514,3 +514,35 @@ html {
     font-size: calc(14px * var(--fs, 1));
   }
 }
+/* Mes widgets : l'aperçu, sur un ciel du soir qui tient lieu de fond d'écran. */
+.apercu-du-widget {
+  display: grid;
+  place-items: center;
+  min-height: 214px;
+  margin: 12px 0;
+  padding: 18px;
+  border-radius: 20px;
+  background: linear-gradient(165deg, #35548a, #8a6a8f 55%, #d98a6a);
+}
+.apercu-du-widget canvas {
+  display: block;
+  width: 100%;
+}
+.apercu-du-widget:is(.carre, .rond) canvas {
+  width: 170px;
+}
+/* Contraste renforcé : les textes discrets et les bordures ressortent, et la carte ne compte plus sur la seule couleur. */
+body[data-ct][data-ct][data-ct][data-ct] {
+  --soft: color-mix(in srgb, var(--ink) 88%, var(--bg));
+  --edge: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+body[data-ct] .cadre-du-monde path[data-marque] {
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+body[data-ct] .cadre-du-monde path[data-marque="r"] {
+  stroke-dasharray: 4 3;
+}
+body[data-ct] :is(.btn, .chip, input, textarea):not([type="range"]) {
+  border-color: var(--ink);
+}

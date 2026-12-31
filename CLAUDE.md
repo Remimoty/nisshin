@@ -90,6 +90,16 @@ personne, ici comme dans les messages d'enregistrement.
 - Les curiosités de `pays.txt` se vérifient sur Wikipédia une par une (`index.php?action=raw`, lentement), l'API bloque vite.
 - « Surprends-moi » (`surprise.ts`) cherche sur Wikipédia en anglais, garde ce qui nomme le pays, et montre le résumé français. `NON` écarte
   sportifs, politiques et drames. `fr.wikipedia.org` ne s'atteint pas d'ici : l'essai le simule.
+- Le film (`src/film`) ne dépend que de l'instant t : l'aperçu et l'enregistrement donnent le même. Il s'enregistre en se jouant, et passe à
+  Android par morceaux (`Video.java`). Une saison finie et six photos au moins, sinon il n'apparaît nulle part.
+- Les widgets composés (`widget/mien.ts`) sont peints par la page, une image par jour ; Android n'écrit que l'heure (`Mien.java`). Chaque
+  widget posé retient lequel il montre (préférences « miens »).
+- `demi.ts` coupe une réponse en matin et après-midi ; la réponse du jour reste la réunion des deux, seule lue par le reste de l'app.
+- « Finances » et le budget disent la même chose (`noterLArgent` et `changer`, dans `budget.ts`) : toute écriture de `plan.ops` passe par `changer`.
+- `jamaisRemplies` (`panneaux.ts`) cacherait une question toute neuve : l'inscrire dans `NEUVES` avec une date.
+- Une question qui change de nom à l'écran s'ajoute à `RENOMMEES` (`langue.ts`) ; dans le journal, elle garde l'ancien.
+- Les régions des pays (3 Mo) ne se gardent pas hors ligne sur le web : elles se demandent pays par pays. Faites par `essais/outils/regions.mjs`.
+- L'accès au temps d'écran est un « paramètre restreint » d'Android pour une app installée hors du Play Store : l'écran l'explique.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal. Une page qui s'allonge peut
   aussi perdre l'essai : ses gestes sont lents exprès, et cherchent dans les deux sens. Une seule partie se relance sur la branche :
   `gh api -X POST …/dispatches -f ref=<branche> -f 'inputs[partie]=protection' -F 'inputs[complet]=true'`, sans rien publier.
@@ -102,20 +112,12 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Décidées dans le principe, dans cet ordre**
 
-1. **Film de saison** : une notification en fin de saison, puis trois choix (rythme lent ou vif ; 30 s, 1 min ou 2 min ;
-   vertical, carré ou horizontal), un aperçu, et garder ou recommencer. Plusieurs photos d'une même période à l'écran.
-   Maquette appréciée : `essais/maquettes/film.tsx`. À faire quand une saison de photos existe : `lireLaGrande` (`photos.ts`) donne la photo entière, 800 pixels.
-2. **Atlas des rêves** : maquette validée, `essais/maquettes/atlas.tsx`. L'app propose les regroupements, la personne valide. L'IA du téléphone les
-   trouve à peu près, avec des erreurs.
-
-3. **Carte du monde plus fine** (Planner) : toucher un pays zoome dessus, avec ses régions et ses grandes villes. À peaufiner avec elle.
-
-4. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
+1. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
    gros chantier, à ouvrir seulement quand la version actuelle sera peaufinée, et à titre de personnalisation. Ne pas y toucher d'ici là.
 
-**Acceptées, sans ordre** : cacher les questions jamais remplies ; accessibilité (lecteur d'écran, daltonisme, boutons d'au moins
-40 pixels, vibration à la place des sons, écouter un souvenir ; les contrastes de base sont bons) ; thème de l'année ; carte postale ; portrait de
-goûts ; export en texte.
+**Maquettes à montrer avant de coder** : thème de l'année ; carte postale ; portrait de goûts ; export en texte.
+
+**Acceptées, sans ordre** : lecteur d'écran essayé pour de vrai ; écouter un souvenir.
 
 **Mises de côté** : la vitesse (journal réenregistré à chaque lettre ; `enTexte` a retiré la moitié du coût, le reste est
 l'écriture elle-même) ; prévenir quand un journal
@@ -124,7 +126,7 @@ illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social (la carte postale
 suffit, même si l'app devient publique) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : un vrai relevé de banque (chaque banque a son CSV, l'essai en invente un) ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
+**Jamais vérifié** : Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un vrai relevé de banque (chaque banque a son CSV, l'essai en invente un) ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
 

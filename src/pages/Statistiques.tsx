@@ -14,6 +14,8 @@ import { direLaDuree } from "./Tendances";
 interface Point {
   date: string;
   valeur: number | null;
+  /** Matin, puis après-midi. */
+  moities?: (number | null)[];
 }
 type Rempli = Point & { valeur: number };
 const estRempli = (p: Point): p is Rempli => p.valeur != null;
@@ -27,19 +29,26 @@ const reunir = (points: Point[], duree: number): Point[] =>
     : parMorceaux(points, duree == 90 ? 7 : 30).map(morceau => ({ date: morceau[0].date, valeur: moyenne(morceau) }));
 
 /** Un thème de 14 jours à un an : chiffre clé, dessin, puis le détail en tableau. */
-export function Statistiques({ theme }: { theme: Theme }) {
+export function Statistiques({
+  theme,
+  suite,
+}: {
+  theme: Theme;
+  /** Une courbe de plus, sous la première. */ suite?: Mesure;
+}) {
   const j = useJournal(),
     { jour } = useNavigation(),
     [duree, setDuree] = useGarde("duree des courbes", 14),
     [choisi, setChoisi] = useGarde<string | null>("jour lu", null),
-    mesure = MESURES[theme.id],
+    mesure = suite ?? MESURES[theme.id],
     enPart = mesure.forme == "ouiNon",
     // Une part de jours réussis se dessine en colonnes, pas en points.
     ouiNon = enPart && duree <= 30;
   // La période, précédée d'une autre de même longueur pour comparer.
   const tous: Point[] = Array.from({ length: duree * 2 }, (_, i) => {
       const date = decaler(jour, i - duree * 2 + 1);
-      return { date, valeur: mesure.lire(reponses(j, date, theme.id), date, j) };
+      const moities = duree <= 30 ? mesure.moities?.(date, j) : undefined;
+      return { date, valeur: mesure.lire(reponses(j, date, theme.id), date, j), ...(moities && { moities }) };
     }),
     jours = tous.slice(duree),
     points = reunir(jours, duree),
@@ -48,6 +57,13 @@ export function Statistiques({ theme }: { theme: Theme }) {
     enMoyenne = moyenne(jours);
   const dire = (v: number) =>
     ouiNon ? tr(v ? "Oui" : "Non") : enPart ? Math.round(v * 100) + " %" : arrondi(v).toLocaleString(langue());
+  if (
+    mesure.minimum &&
+    Array.from({ length: 30 }, (_, i) => decaler(jour, -i)).filter(
+      d => mesure.lire(reponses(j, d, theme.id), d, j) != null,
+    ).length < mesure.minimum
+  )
+    return null;
   const changerDuree = (n: number) => {
     setDuree(n);
     setChoisi(null);
@@ -55,7 +71,14 @@ export function Statistiques({ theme }: { theme: Theme }) {
   return (
     <>
       <h3>{tr(mesure.titre)}</h3>
-      <Choix options={[14, 30, 90, 365].map(n => [n, direLaDuree(n)] as const)} valeur={duree} choisir={changerDuree} />
+      {mesure.aide && <small>{tr(mesure.aide)}</small>}
+      {!suite && (
+        <Choix
+          options={[14, 30, 90, 365].map(n => [n, direLaDuree(n)] as const)}
+          valeur={duree}
+          choisir={changerDuree}
+        />
+      )}
       {enMoyenne == null ? (
         <p>{tr("Rien à afficher. Remplis une journée et reviens.")}</p>
       ) : (
@@ -194,7 +217,13 @@ function Dessin({ mesure, ouiNon, points, choisi, choisir, enMoyenne, dire, quan
         })}
         {courbe && (
           <Courbe
-            points={points.flatMap((p, i) => (estRempli(p) ? [[x(i), y(p.valeur)] as const] : []))}
+            points={points.flatMap((p, i) =>
+              p.moities
+                ? p.moities.flatMap((v, k) => (v == null ? [] : [[x(i) + (k - 0.5) * pas * 0.5, y(v)] as const]))
+                : estRempli(p)
+                  ? [[x(i), y(p.valeur)] as const]
+                  : [],
+            )}
             petits={points.length > 14}
           />
         )}
@@ -218,7 +247,13 @@ function Dessin({ mesure, ouiNon, points, choisi, choisir, enMoyenne, dire, quan
       </svg>
       <p className="readout">
         <span>{quand(choisi.date)}</span>
-        <b>{choisi.valeur == null ? frEn("non rempli", "not filled in") : dire(choisi.valeur)}</b>
+        <b>
+          {choisi.valeur == null
+            ? frEn("non rempli", "not filled in")
+            : choisi.moities?.every(v => v != null)
+              ? choisi.moities.map(v => dire(v!)).join(" → ")
+              : dire(choisi.valeur)}
+        </b>
       </p>
     </>
   );

@@ -28,6 +28,9 @@ export const ICONES: Record<string, string> = {
   Vent: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
   Cercle:
     '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  Atlas:
+    '<circle cx="6" cy="7" r="3"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="3"/><path d="M9 7h7M7.5 9.5 13 15.5M17.5 8l-1.5 7"/>',
+  Film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>',
   Avancer: '<path d="m9 18 6-6-6-6"/>',
   Habitudes:
     '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',

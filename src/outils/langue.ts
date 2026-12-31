@@ -12,8 +12,11 @@ export const enAnglais = (texte: string) => EN_ANGLAIS.get(texte);
 export const anglais = () => journal().lang == "en";
 export const langue = () => journal().lang || "fr";
 
+/** Des questions qui ont changé de nom à l'écran : dans le journal, elles gardent l'ancien. */
+const RENOMMEES: Record<string, string> = { "J'ai joué": "Jeux vidéo" };
+
 /** Traduit un texte de l'app si l'anglais est choisi. Ne jamais l'appeler sur ce que la personne a écrit. */
-export const tr = (texte: string) => (anglais() && enAnglais(texte)) || texte;
+export const tr = (texte: string) => (anglais() ? enAnglais(texte) : RENOMMEES[texte]) || texte;
 
 /** Pour les phrases construites, qui ne peuvent pas être dans le dictionnaire. */
 export const frEn = (francais: string, enAnglais: string) => (anglais() ? enAnglais : francais);

@@ -5,9 +5,11 @@ import { EnTete } from "../composants/EnTete";
 import { Evolution } from "../composants/Evolution";
 import { Extraits } from "../composants/Extraits";
 import { Musique } from "../composants/Musique";
-import { Picto } from "../composants/Picto";
+import { Dessin, Picto } from "../composants/Picto";
+import { EN_PLUS } from "../donnees/statistiques";
 import { themeDe, type Theme, type Tuile } from "../donnees/themes";
 import { terminee } from "../outils/avancement";
+import { oublierLArgent } from "../outils/budget";
 import { couleurDeTheme } from "../outils/couleurs";
 import { decaler, enDuree } from "../outils/dates";
 import { tuileDeLaQuestion } from "../outils/duJour";
@@ -15,8 +17,9 @@ import { champsReplies, modifier, reponses, sommeil, useJournal } from "../outil
 import { frEn, tr } from "../outils/langue";
 import { semer, sorteDUnReve } from "../outils/graines";
 import { useGarde } from "../outils/magasin";
-import { basculerCourbe, glisserVers, useNavigation } from "../outils/navigation";
-import { champsDe, montre, tuilesDe, type TuileVisible } from "../outils/panneaux";
+import { allerVoirLaPartie } from "../outils/planner";
+import { allerVoir, ATLAS, basculerCourbe, glisserVers, useNavigation } from "../outils/navigation";
+import { champsDe, jamaisRemplies, montre, tuilesDe, type TuileVisible } from "../outils/panneaux";
 import { EnCours } from "./Fiches";
 import { Question } from "./Question";
 import { Statistiques } from "./Statistiques";
@@ -28,6 +31,9 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
   return (
     <>
       <EnTete page={tuile.nom} titre={tuile.titre}>
+        {tuile.themes.includes("som") && !courbe && (
+          <Dessin nom={tr("Atlas des rêves")} picto="reve" onClick={() => allerVoir(ATLAS)} />
+        )}
         <Musique />
         <BoutonIcone
           icone={courbe ? "Saisie" : "Courbe"}
@@ -39,8 +45,24 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
       {tuile.nom == "Découvertes" && !courbe && montre(j, "biblio") && <EnCours />}
       {tuile.themes.map(id => (
         <Panneau key={id} couleur={couleurDeTheme(j, id)} marge>
-          {tuile.themes.length > 1 && <h3 className="ttl">{tr(themeDe(id).nom)}</h3>}
-          {courbe ? <Statistiques theme={themeDe(id)} /> : <SaisieDuTheme key={jour} theme={themeDe(id)} jour={jour} />}
+          {tuile.themes.length > 1 && (
+            <h3 className="ttl">
+              {tr(themeDe(id).nom)}
+              {id == "fin" && !courbe && montre(j, "planner") && montre(j, "plBudget") && (
+                <Dessin nom={tr("Ouvrir mon budget")} picto="argent" onClick={() => allerVoirLaPartie("plBudget")} />
+              )}
+            </h3>
+          )}
+          {courbe ? (
+            <>
+              <Statistiques theme={themeDe(id)} />
+              {(EN_PLUS[id] ?? []).map(mesure => (
+                <Statistiques key={mesure.titre} theme={themeDe(id)} suite={mesure} />
+              ))}
+            </>
+          ) : (
+            <SaisieDuTheme key={jour} theme={themeDe(id)} jour={jour} />
+          )}
         </Panneau>
       ))}
       {!courbe && (
@@ -81,7 +103,8 @@ function SaisieDuTheme({ theme, jour }: { theme: Theme; jour: string }) {
     // Rien ne se replie pendant qu'on écrit : le champ sauterait sous le doigt. On attend le prochain appui.
     [figes, setFiges] = useState<string[] | null>(null),
     replies = figes ?? champsReplies(j, jour, id),
-    { principaux, autres } = champsDe(j, id);
+    { principaux, autres } = champsDe(j, id),
+    cachees = jamaisRemplies(j, id);
   return (
     <div
       style={{ display: "contents" }}
@@ -99,6 +122,16 @@ function SaisieDuTheme({ theme, jour }: { theme: Theme; jour: string }) {
       <ListeDeChamps champs={principaux} theme={id} jour={jour} replies={remplis ? [] : replies} />
       {autres.length > 0 && <Bouton onClick={() => setDetails(!details)}>{tr(details ? "Moins" : "Détails")}</Bouton>}
       {details && <ListeDeChamps champs={autres} theme={id} jour={jour} replies={remplis ? [] : replies} />}
+      {cachees.length > 0 && (
+        <p>
+          <small>
+            {frEn(
+              `${cachees.length} question${cachees.length > 1 ? "s" : ""} jamais remplie${cachees.length > 1 ? "s" : ""}, cachée${cachees.length > 1 ? "s" : ""}. Réglages, Contenu.`,
+              `${cachees.length} question${cachees.length > 1 ? "s" : ""} never filled in, hidden. Settings, Content.`,
+            )}
+          </small>
+        </p>
+      )}
       {id == "som" && <DureeDuSommeil jour={jour} />}
       {id == "som" && <ReveASemer key={jour} jour={jour} />}
     </div>
@@ -155,10 +188,12 @@ function Reinitialiser({ tuile, jour }: { tuile: Tuile; jour: string }) {
       for (const id of tuile.themes) {
         delete j.d[jour]?.[id];
         delete j.why?.[jour]?.[id];
+        for (const cle of Object.keys(j.demi?.[jour] ?? {})) if (cle.startsWith(id + "|")) delete j.demi![jour][cle];
         if (id == "soc") delete j.meet?.[jour];
         if (j.told?.[jour]) j.told[jour] = j.told[jour].filter(extrait => extrait.t != id);
         if (j.o?.[jour]) j.o[jour] = j.o[jour].filter(champ => !champ.startsWith(id + "|"));
       }
+      if (tuile.themes.includes("fin")) oublierLArgent(j, jour);
       delete j.end?.[jour]?.[tuile.nom];
     });
   };

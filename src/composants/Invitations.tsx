@@ -3,7 +3,9 @@ import { livreToutFrais, marquerLeLivreVu } from "../outils/livre";
 import { useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
-import { LIVRE, allerVoir, ouvrirReglage } from "../outils/navigation";
+import { filmToutFrais } from "../film/scenario";
+import { usePhotos } from "../outils/photos";
+import { FILM, LIVRE, allerVoir, ouvrirReglage } from "../outils/navigation";
 import { telephone, useTelephone } from "../outils/telephone";
 import { Bouton, teinte } from "./Base";
 import { Picto } from "./Picto";
@@ -34,6 +36,26 @@ export function InviteALaCopie() {
         <Bouton onClick={remettreLaCopie}>{tr("Plus tard")}</Bouton>
       </div>
     </div>
+  );
+}
+
+/** Une saison vient de finir, avec assez de photos : son film peut se tourner. */
+export function FilmTermine() {
+  const frais = filmToutFrais(usePhotos()),
+    [, setEdition] = useGarde("édition du film", "");
+  if (!frais) return null;
+  return (
+    <Bouton
+      classe="g panel fete avec-icone"
+      style={teinte("#ee5a3f")}
+      onClick={() => {
+        setEdition(frais.cle);
+        allerVoir(FILM);
+      }}
+    >
+      <Picto nom="film" />
+      <span>{frEn("Ton film est prêt à tourner : ", "Your film is ready to shoot: ") + frais.nom}</span>
+    </Bouton>
   );
 }
 

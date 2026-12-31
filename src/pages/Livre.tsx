@@ -7,8 +7,10 @@ import { tableauDuMois } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { composer, editions, type Edition } from "../outils/livre";
-import { useGarde } from "../outils/magasin";
-import { LIVRE } from "../outils/navigation";
+import { garder, useGarde } from "../outils/magasin";
+import { Picto } from "../composants/Picto";
+import { filmPossible } from "../film/scenario";
+import { allerVoir, FILM, LIVRE } from "../outils/navigation";
 import { sorteDe } from "../outils/graines";
 import { usePhotos } from "../outils/photos";
 import { telephone } from "../outils/telephone";
@@ -18,6 +20,8 @@ const COULEUR = "#2a9d8f",
   PODIUMS = [
     ["Film", "Films"],
     ["Série", "Séries"],
+    ["Animé", "Animés"],
+    ["Jeu", "Jeux vidéo"],
     ["Livre", "Livres"],
     ["Album", "Albums"],
   ];
@@ -25,6 +29,7 @@ const COULEUR = "#2a9d8f",
 /** Une saison ou une année à relire, et à garder en PDF. */
 export function Livre() {
   const j = useJournal(),
+    photos = usePhotos(),
     toutes = useMemo(() => editions(j), [j]),
     [choisie, setChoisie] = useGarde("édition du livre", ""),
     edition = toutes.find(e => e.cle == choisie) ?? toutes[0];
@@ -49,6 +54,17 @@ export function Livre() {
             />
           </div>
           <Pages edition={edition} />
+          {filmPossible(photos, edition) && (
+            <Bouton
+              classe="btn wide avec-dessin"
+              onClick={() => {
+                garder("édition du film", edition.cle);
+                allerVoir(FILM);
+              }}
+            >
+              <Picto nom="film" /> {tr("En faire un film")}
+            </Bouton>
+          )}
           <Bouton classe="btn wide" onClick={imprimer}>
             {tr("Garder en PDF")}
           </Bouton>

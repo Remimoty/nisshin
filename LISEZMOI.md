@@ -49,6 +49,11 @@ Pour changer…
 | l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel), `budget.ts` et `releve.ts` (banque) |
 | les affirmations toutes prêtes | `src/donnees/affirmations.ts` (le texte français sert de nom de rangement) |
 | la carte du monde | `public/monde/pays.json`, fait par `essais/outils/carte.mjs` |
+| les régions et les villes | `public/monde/regions`, faites par `essais/outils/regions.mjs` (Natural Earth, domaine public) |
+| l'atlas des rêves | `src/outils/reves.ts` (motifs, mise en place) et `src/pages/Atlas.tsx` |
+| le film de saison | `src/film` (scénario, dessin, lecteur) et `src/pages/Film.tsx` |
+| les widgets composés | `src/widget/mien.ts`, `src/pages/reglages/MesWidgets.tsx` et `Mien.java` |
+| le temps d'écran, les repas | `Ecran.java`, `Sante.java` et `src/outils/sante.ts` |
 | les curiosités des pays | `src/donnees/pays.txt` et `src/outils/pays.ts` ; l'Écosse a son tracé à part, `src/donnees/ecosse.ts` |
 | les tableaux à l'encre | `src/animations/tableau.ts` |
 | les films et les albums de l'accueil | `src/donnees/plans.txt` et `pochettes.txt` ; le dernier mot est la page Wikipédia en anglais |

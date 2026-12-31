@@ -5,7 +5,7 @@ import { Secours } from "./composants/Secours";
 import { archiverLaSemaine } from "./outils/archives";
 import { chargerLesPhotos } from "./outils/photos";
 import { verifierLIa } from "./outils/ia";
-import { lireLaSante } from "./outils/sante";
+import { lireLaSante, lireLEcran } from "./outils/sante";
 import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
@@ -48,6 +48,7 @@ function revenir() {
   relireAgenda();
   relireLeTelephone();
   lireLaSante();
+  lireLEcran();
   void rafraichirMeteo();
 }
 brancher("revenir", revenir);
@@ -81,5 +82,6 @@ void Promise.race([
   new Promise(fin => setTimeout(fin, 5_000)),
 ]).then(reprendreLaCopie);
 lireLaSante();
+lireLEcran();
 verifierLIa();
 if (!telephone) void import("./horsLigne");

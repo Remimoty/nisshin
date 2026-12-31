@@ -15,6 +15,12 @@
     <!-- Le sommeil et les pas de Health Connect, seulement si la personne connecte sa montre. -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <!-- Ce que Yazio ou une autre appli de repas y range. -->
+    <uses-permission android:name="android.permission.health.READ_NUTRITION" />
+    <!-- Le temps d'écran : la personne l'accorde elle-même, dans les réglages d'Android. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- Une vibration à la place des petits sons. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- Pour retrouver Lexu et Letterboxd parmi les applis installées. -->

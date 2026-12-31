@@ -3,6 +3,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.health.WRITE_SLEEP" />
     <uses-permission android:name="android.permission.health.WRITE_STEPS" />
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
     <application>
         <service android:name=".FausseMontre" android:exported="true" />
         <service android:name=".FausseMusique" android:exported="true" />

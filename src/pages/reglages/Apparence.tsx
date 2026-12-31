@@ -80,6 +80,12 @@ export function Apparence() {
           <ChoixDeStyle titre="Police" />
           <Mesure titre="Taille du texte" />
           <Mesure titre="Épaisseur du texte" />
+          <Bascule
+            nom="Contraste renforcé"
+            aide="Textes discrets et bordures plus nets. Sur la carte, rêvé et visité se distinguent aussi par leur contour."
+            actif={!!j.ct}
+            basculer={oui => changerStyle({ ct: oui ? "1" : "" })}
+          />
         </Menu>
         <Menu nom="Formes et bordures" valeur={nomDuChoix(j, "Angles")}>
           <span className="lab">{tr("Angles")}</span>

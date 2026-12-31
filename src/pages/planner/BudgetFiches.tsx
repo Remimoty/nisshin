@@ -14,7 +14,7 @@ import {
 import { aujourdhui, jourEtMois } from "../../outils/dates";
 import type { Depense, Enveloppe } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
-import { lireMontant, pictoDEnveloppe, type Releve } from "../../outils/releve";
+import { CHARGES, lireMontant, pictoDEnveloppe, type Releve } from "../../outils/releve";
 import { enEuros } from "./Budget";
 import { EnTeteDePartie } from "./Planner";
 
@@ -215,6 +215,16 @@ export function UneCharge({ depart, mois, fermer }: { depart: Operation | null; 
   return (
     <>
       <h3>{tr("Charge fixe")}</h3>
+      {!depart && (
+        <div className="charges-connues">
+          {CHARGES.map(([nom, picto]) => (
+            <Bouton key={nom} classe="" actif={x == tr(nom)} onClick={() => setX(tr(nom))}>
+              <Picto nom={picto} />
+              <small>{tr(nom)}</small>
+            </Bouton>
+          ))}
+        </div>
+      )}
       <label className="question">
         <span className="lab">{tr("Quoi")}</span>
         <Saisie valeur={x} saisir={setX} placeholder={tr("Loyer")} />

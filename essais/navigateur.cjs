@@ -502,7 +502,7 @@ const PHRASE_DITE = () => {
       await page.click('.card >> text="Fermer"');
     }
     await page.click('[aria-label="Hall of Fame"]');
-    assert.equal(await page.locator(".etagere").count(), 5);
+    assert.equal(await page.locator(".etagere").count(), 7);
     await page.click('.nom-de-l-etagere:has-text("Films")');
     await page.locator('.m1:has-text("Le Bon")').waitFor();
     await page.locator('.m2:has-text("Dune")').waitFor();
@@ -615,7 +615,10 @@ const PHRASE_DITE = () => {
     await page.click('.chip:text-is("Mystère 1")');
     assert.equal(await page.locator(".grille button").count(), 1);
     // Passer à l'art ne fait pas bouger la rangée du haut.
-    const hautDesRayons = () => page.locator(".rayons .chip").first().boundingBox();
+    const hautDesRayons = async () => {
+      const { y, height } = await page.locator(".rayons .chip").first().boundingBox();
+      return [y, height];
+    };
     await page.evaluate(() => scrollTo(0, 0));
     const avant = await hautDesRayons();
     await page.click('text="Art"');
@@ -1101,15 +1104,15 @@ const PHRASE_DITE = () => {
     await page.click('[aria-label="Raconte"]');
     await page.click('[aria-label="Mes graines"]');
     await volet.locator('.chip:text-is("Personnel")').click();
-    await volet.locator('.chip:text-is("Film")').click();
+    await volet.locator('.chip:text-is("Cinéma")').click();
     await page.click('text="C\'est parti"');
     await volet.locator('.sortes .chip:text-is("Personnel")').click();
     await page.fill('[aria-label="Une nouvelle idée"]', "Apprendre un solo");
     await page.click('text="Semer"');
-    assert.deepEqual(await volet.locator(".graine small").allTextContents(), ["Personnel", "Film"]);
+    assert.deepEqual(await volet.locator(".graine small").allTextContents(), ["Personnel", "Cinéma"]);
     await page.click(".graine > button >> nth=0");
     await volet.locator('.graine .chip:text-is("Aboutie")').click();
-    await volet.locator('.graine .chip:text-is("Film")').click();
+    await volet.locator('.graine .chip:text-is("Cinéma")').click();
     await volet.locator('.graine .chip.on:text-is("Tournée")').waitFor();
     assert.deepEqual(
       [(await garde(page)).sortes, (await garde(page)).graines.map(g => [g.k, g.e])],
@@ -1445,11 +1448,20 @@ const PHRASE_DITE = () => {
     await page.locator(".planner .tile").first().waitFor();
     await partie("Mes pays");
     await page.click('[aria-label="Mes voyages et la carte"]');
+    // Toucher un pays l'ouvre : ses régions, ses villes, et Retour ramène à la carte.
     await page.locator('path[data-pays="076"]').click();
+    await page.click('.un-pays .chip:text-is("J\'en rêve")');
     assert.equal((await plan()).pays["076"], "r");
+    await geste();
     await page.fill('[aria-label="Chercher un pays"]', "norv");
-    for (let i = 0; i < 2; i++) await page.locator('.monde + .panel .chip:text-is("Norvège")').first().click();
+    await page.locator('.monde + .panel .chip:text-is("Norvège")').first().click();
+    await page.locator('.ville text:text-is("Oslo")').waitFor();
+    // Une région visitée compte pour le pays.
+    for (let i = 0; i < 2; i++) await page.click('.panel .chip:text-is("Nordland")');
     assert.equal((await plan()).pays["578"], "v");
+    assert.deepEqual(Object.values((await plan()).regions), ["v"]);
+    await page.locator('path[data-marque="v"]').first().waitFor();
+    await geste();
     for (let i = 0; i < 3; i++) await page.click('[aria-label="Agrandir"]');
     const cadre = await page.locator(".cadre-du-monde").boundingBox(),
       france = await page.locator('path[data-pays="250"]').boundingBox();
@@ -1808,6 +1820,186 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Jeux et animés, journée en deux temps, argent partagé avec le budget, questions cachées, atlas, film, widgets, écran et repas. */
+  async function nouveautes() {
+    const jours = Array.from({ length: 80 }, (_, k) => new Date(Date.UTC(2026, 11, 31 - k)).toISOString().slice(0, 10)),
+      [jour] = jours;
+    const depart = {
+      ...journal,
+      d: Object.fromEntries(
+        jours.map((d, k) => [
+          d,
+          {
+            men: { Émotions: ["Joie"] },
+            ...(k % 9 == 1 && { som: { "Description du rêve": "La mer, et un train." } }),
+          },
+        ]),
+      ),
+      lib: [
+        { type: "Série", title: "Death Note", status: "Terminé", log: {} },
+        { type: "Série", title: "Dark", status: "Terminé", log: {} },
+      ],
+      sortes: ["serie", "perso"],
+      graines: [{ id: "g", x: "Un phare", k: "serie" }],
+      plan: { env: [{ nom: "Courses", max: 300 }], avoirs: { "2026-12": 1000 } },
+      wid: [{ id: "w", forme: "large", dans: ["heure", "adage"], fond: "encre" }],
+    };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart, () => {
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+        ecranEtat: () => "ok",
+        ecranLire: () => setTimeout(() => window.ecran(JSON.stringify({ [window.jourDEssai]: 125 }))),
+        ouvrirSesReglages() {},
+        santeEtat: () => "ok",
+        santeRepas: () => true,
+        santeLire: () =>
+          setTimeout(() => window.sante(JSON.stringify({ repas: { [window.jourDEssai]: { kcal: 1850, fer: 11 } } }))),
+        widgetMiens: x => (window.miens = JSON.parse(x)),
+        widgetPoserMien: (id, forme) => ((window.pose = [id, forme]), true),
+      };
+      window.jourDEssai = "2026-12-31";
+    });
+    await page.clock.setFixedTime(new Date(jour + "T10:00:00"));
+    await page.reload();
+    const geste = () => page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click()),
+      tuile = async nom => {
+        await page.click('nav [aria-label="Accueil"]');
+        await page.click(`.tile:has-text("${nom}")`);
+      };
+    await page.click(".start");
+
+    // Un animé rangé parmi les séries passe dans son rayon ; les jeux ont le leur.
+    await page.click('[aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Animés"');
+    await page.locator('.vu:has-text("Death Note")').waitFor();
+    await page.click('.rayons >> text="Jeux vidéo"');
+    await page.click('[aria-label="Tu as joué auxquels ?"]');
+    await page.click('.chip:text-is("Journey")');
+    await page.click('text="Valider"');
+    assert.deepEqual(
+      (await garde(page)).lib.map(o => o.type),
+      ["Animé", "Série", "Jeu"],
+    );
+
+    // Matin et après-midi : la réponse du jour réunit les deux, et la courbe montre les deux points.
+    await tuile("Mental");
+    await page.click('text="Séparer matin et après-midi"');
+    await page.locator('.moitie >> nth=1 >> text="Stress"').click();
+    const jd = async () => (await garde(page)).d[jour];
+    assert.deepEqual((await jd()).men.Émotions, ["Joie", "Stress"]);
+    assert.deepEqual((await garde(page)).demi[jour]["men|Émotions"], [["Joie"], ["Stress"]]);
+    await page.click('[aria-label="Courbe"]');
+    await page.locator('.readout b:text-is("10 → 0")').waitFor();
+    await tuile("Mental");
+    await page.click('text="Une seule réponse pour la journée"');
+    assert.deepEqual((await garde(page)).demi, {});
+    assert.deepEqual((await jd()).men.Émotions, ["Joie", "Stress"]);
+
+    // L'argent : noté dans Finances, il est au budget ; une ligne du budget revient dans Finances. Retour ramène à la tuile.
+    await tuile("Plus");
+    await page.fill('[aria-label="Dépense (€)"]', "30");
+    assert.deepEqual(
+      (await garde(page)).plan.ops.map(o => [o.n, o.c]),
+      [[30, ""]],
+    );
+    await page.click('[aria-label="Ouvrir mon budget"]');
+    await page.click('text="Noter une dépense ou une rentrée"');
+    const fiche = page.locator('[role="dialog"]');
+    await fiche.locator("input").first().fill("12,50");
+    await fiche.locator('text="Noter"').click();
+    assert.equal((await jd()).fin["Dépense (€)"], 42.5);
+    await page.click(".charges .ligne-du-total");
+    await page.click('text="+ Une charge fixe"');
+    await page.click('.charges-connues >> text="Loyer"');
+    assert.equal(await fiche.locator(".question input").inputValue(), "Loyer");
+    await geste();
+    await geste();
+    assert.equal(await page.locator('[aria-label="Dépense (€)"]').inputValue(), "42.5");
+
+    // Ce que l'appli de repas et Android envoient remplit les cases, sans rien cocher.
+    await page.evaluate(() => window.revenir());
+    await page.waitForFunction(
+      j => JSON.parse(localStorage["nisshin2.journal"]).d[j].ali?.["Calories (kcal)"] == 1850,
+      jour,
+    );
+    assert.equal((await jd()).tec, undefined);
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Moi")');
+    await page.click('summary:has-text("Temps d\'écran")');
+    await page.click('[role="switch"]:has-text("Remplir mon temps")');
+    await page.waitForFunction(j => JSON.parse(localStorage["nisshin2.journal"]).d[j].tec?.Smartphone == 125, jour);
+
+    // Un widget composé : une semaine d'images, l'heure laissée à Android, et il se pose.
+    await page.waitForFunction(() => window.miens?.length == 1);
+    assert.deepEqual(await page.evaluate(() => [window.miens[0].heure, Object.keys(window.miens[0].images).length]), [
+      "gauche",
+      7,
+    ]);
+    await page.click('summary:has-text("Mes widgets")');
+    await page.locator(".apercu-du-widget canvas").waitFor();
+    await page.click('.chip:text-is("Rond")');
+    assert.deepEqual((await garde(page)).wid[0].dans, ["heure"]);
+    await page.click('text="Poser sur mon écran"');
+    assert.deepEqual(await page.evaluate(() => window.pose), ["w", "rond"]);
+
+    // Les questions jamais remplies se cachent, et reviennent.
+    await page.click('.onglet:has-text("Contenu")');
+    await page.click('[role="switch"]:has-text("Cacher les questions")');
+    await tuile("Mental");
+    await page.locator("text=/\\d+ questions jamais remplies/").waitFor();
+    assert.equal(await page.locator('.lab:has-text("Anxiété")').count(), 0);
+    await page.locator('.lab:has-text("Émotions")').waitFor();
+
+    // L'atlas : deux motifs, reliés ; en cacher un le retire. Retour ramène à la tuile.
+    await tuile("Sommeil et rêves");
+    await page.click('[aria-label="Atlas des rêves"]');
+    assert.equal(await page.locator(".motif").count(), 2);
+    assert.equal(await page.locator(".atlas svg > path").count(), 1);
+    await page.click('.motif:has-text("le train")');
+    await page.click('text="Ce n\'est pas un motif"');
+    assert.equal(await page.locator(".motif").count(), 1);
+    await geste();
+    await page.locator('h1:has-text("Sommeil")').waitFor();
+
+    // Le film : rien sans photos ; avec, il se propose à l'accueil et se joue.
+    assert.equal(await page.locator('.fete:has-text("film")').count(), 0);
+    await page.evaluate(
+      async jours => {
+        const toile = document.createElement("canvas");
+        toile.width = toile.height = 60;
+        toile.getContext("2d").fillRect(0, 0, 60, 60);
+        const image = toile.toDataURL("image/jpeg"),
+          [{ name }] = await indexedDB.databases(),
+          db = await new Promise(r => (indexedDB.open(name).onsuccess = e => r(e.target.result))),
+          t = db.transaction(db.objectStoreNames[0], "readwrite");
+        for (const j of jours) t.objectStore(db.objectStoreNames[0]).put(image, "photo:" + j);
+        await new Promise(r => (t.oncomplete = r));
+        db.close();
+      },
+      jours.slice(15, 40),
+    );
+    await page.reload();
+    await page.click('.fete:has-text("Ton film est prêt")');
+    await page.locator('.ecran-du-film button:text-is("Regarder"):enabled').waitFor();
+    await page.click('.chip:text-is("Horizontal")');
+    assert.equal(await page.locator(".ecran-du-film canvas").getAttribute("width"), "1280");
+    if (MOTEUR == "chromium") {
+      await page.locator('.ecran-du-film button:text-is("Regarder"):enabled').click();
+      await page.locator('text="Arrêter"').waitFor();
+      // Retour arrête le film, sans quitter la page.
+      await geste();
+      await page.locator('text="Regarder"').waitFor();
+    }
+    // Tout survit à une copie rendue.
+    const complet = await garde(page);
+    assert(complet.wid && complet.reves && complet.plan.ops.length == 2);
+    await page.context().close();
+  }
+
   /** Un doigt qui fait défiler la page en passant sur un curseur ne change rien ; et un curseur d'argent se tient par son rond. */
   async function curseurs() {
     if (MOTEUR != "chromium") return;
@@ -2108,7 +2300,7 @@ const PHRASE_DITE = () => {
     await page.click('[aria-label="Mes graines"]');
     // La première fois, l'app demande quoi faire pousser. Une seule sorte : elle ne s'écrit nulle part.
     assert(await page.locator('[role="dialog"] .btn:text-is("C\'est parti")').isDisabled());
-    await page.click('[role="dialog"] .chip:text-is("Film")');
+    await page.click('[role="dialog"] .chip:text-is("Cinéma")');
     await page.click('text="C\'est parti"');
     assert.equal(await page.locator('[role="dialog"] .sortes').count(), 0);
     await page.fill('[aria-label="Une nouvelle idée"]', "Un phare la nuit");
@@ -2474,6 +2666,7 @@ const PHRASE_DITE = () => {
       retours,
       clavier,
       curseurs,
+      nouveautes,
       ia,
       monNisshin,
       sons,
@@ -2507,6 +2700,7 @@ const PHRASE_DITE = () => {
     await retours();
     await clavier();
     await curseurs();
+    await nouveautes();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();
