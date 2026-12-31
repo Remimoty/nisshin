@@ -1949,6 +1949,21 @@ const PHRASE_DITE = () => {
     assert.deepEqual((await garde(page)).wid[0].dans, ["heure"]);
     await page.click('text="Poser sur mon écran"');
     assert.deepEqual(await page.evaluate(() => window.pose), ["w", "rond"]);
+    // Un écran d'accueil qui dit non tout en ouvrant sa fenêtre : rien à reprocher. Sans fenêtre, on explique.
+    const refuser = fenetre =>
+      page.evaluate(fenetre => {
+        window.Telephone.widgetPoserMien = () => (
+          fenetre && setTimeout(() => dispatchEvent(new Event("blur")), 200),
+          false
+        );
+      }, fenetre);
+    await refuser(true);
+    await page.click('text="Poser sur mon écran"');
+    await page.waitForTimeout(2300);
+    assert.equal(await page.locator("text=Rien n'est apparu").count(), 0);
+    await refuser(false);
+    await page.click('text="Poser sur mon écran"');
+    await page.locator("text=Rien n'est apparu").waitFor();
 
     // Les questions jamais remplies se cachent, et reviennent.
     await page.click('.onglet:has-text("Contenu")');
