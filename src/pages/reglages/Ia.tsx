@@ -14,8 +14,8 @@ export function Ia() {
   return (
     <Famille nom="IA du téléphone">
       <Bascule
-        nom="Mieux ranger mes récits"
-        aide="Dans Raconte. Ton récit ne quitte pas ton téléphone, et tu vérifies toujours avant d'enregistrer."
+        nom="Ranger mes récits et mes relevés"
+        aide="Dans Raconte et dans le Budget. Rien ne quitte ton téléphone, et tu vérifies toujours avant d'enregistrer."
         actif={actif}
         basculer={oui =>
           modifier(j => {

@@ -102,6 +102,7 @@ personne, ici comme dans les messages d'enregistrement.
 - `demi.ts` coupe une réponse en matin et après-midi ; la réponse du jour reste la réunion des deux, seule lue par le reste de l'app.
 - Un relevé (`ReleveDeBanque.tsx`) réunit les opérations par `commercant` (`releve.ts`) et retient la catégorie donnée (`plan.regles`). Il note ce qu'il
   prend à la louche et à « Ce que j'ai » (`plan.releves`), pour se retirer sans trace. « Entre mes comptes » n'entre pas dans le budget.
+  L'IA du téléphone propose une catégorie aux seuls inconnus, d'après leur nom ; c'est à relire, jamais appris tel quel dans `regles`.
 - Une catégorie est une enveloppe sans montant. Au-delà de six, celles-là se replient en une ligne dans le budget.
 - Choisir une affirmation allume `plan.reveil` ; la phrase du jour se relit à chaque fois (`phraseDuJour`), jamais figée. Son japonais est dans `plan.ja`,
   « haut/bas ». Le traducteur (`Traducteur.java`) pèse par processeur : l'APK publié ne sert que l'arm64, l'essai Android `traduction` le prouve.

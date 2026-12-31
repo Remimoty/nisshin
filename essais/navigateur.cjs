@@ -3056,12 +3056,47 @@ const PHRASE_DITE = () => {
     assert.equal(await page.inputValue(zone), dictee);
     // Coupée dans les réglages : on ne lui demande plus rien.
     await page.click('[aria-label="Réglages"]');
-    await page.click('[role="switch"]:has-text("Mieux ranger")');
+    await page.click('[role="switch"]:has-text("Ranger mes récits")');
     await page.click('[aria-label="Raconte"]');
     const total = await demandes();
     await page.click('.ranger >> text="Ranger"');
     await page.locator('text="Vérifie, puis enregistre"').waitFor();
     assert.equal(await demandes(), total);
+    // Un relevé : elle propose pour les inconnus, on relit, et ce qu'elle invente ne compte pas.
+    await page.click('nav [aria-label="Planner"]');
+    await page.click('text="Budget"');
+    const importer = async () => {
+      const avant = await demandes();
+      await page.click('[aria-label="Mon relevé de banque"]');
+      await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
+        name: "r.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          "Date;Libellé;Montant\n02/01/2027;CB BIDULE;-10,00\n03/01/2027;CB TRUCMUCHE;-7,00\n04/01/2027;CB LIDL;-5,00\n05/01/2027;CB ZOZO;-3,00",
+        ),
+      });
+      await page.waitForFunction(n => window.demandes.length > n, avant);
+    };
+    const repondre = (type, texte) =>
+      page.evaluate(([t, x]) => window.ia(t + ":" + window.demandes.at(-1)[0], x), [type, texte]);
+    const lu = async () => (await page.locator(".releve-lu").innerText()).replace(/\s+/g, " ");
+    await importer();
+    const consigne = await page.evaluate(() => window.demandes.at(-1)[1]);
+    assert.match(consigne, /1\. Bidule\n2\. Trucmuche\n3\. Zozo$/);
+    // Seuls les noms lui sont donnés.
+    assert(!/10,00|2027|Lidl/.test(consigne), consigne);
+    await repondre("reponse", "1 : Restaurant\n2. Trucmuche : **Loisirs**\n3 : Astrologie\n9 : Santé");
+    await page.locator('.wide:text-is("Relire et ranger")').waitFor();
+    assert.match(await lu(), /seules 1 Proposées par l'IA du téléphone 2 À ranger 1, chez 1/);
+    await page.click('.wide:text-is("Relire et ranger")');
+    assert.match(await page.locator(".a-cocher").innerText(), /Bidule[^]*Restaurant[^]*Trucmuche[^]*Loisirs/);
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    // En panne : on range soi-même, comme avant.
+    await importer();
+    await repondre("rate", "");
+    await page.locator('.wide:text-is("Ranger")').waitFor();
+    assert.match(await lu(), /seules 1 À ranger 3/);
     await page.context().close();
   }
 

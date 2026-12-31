@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bouton, Choix, teinte } from "../../composants/Base";
 import { Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
@@ -6,6 +6,7 @@ import { Volet } from "../../composants/Volet";
 import { NEUTRE } from "../../donnees/categories";
 import { ajouterLeReleve, lignesDuReleve, retirerLeReleve, somme, type Tri } from "../../outils/budget";
 import { jourEtMois, nomDuMois } from "../../outils/dates";
+import { proposerDesCategories, servir } from "../../outils/ia";
 import { useJournal, type Depense } from "../../outils/journal";
 import { enPhrase, frEn, tr } from "../../outils/langue";
 import { categoriesDe, commercant, lireMontant, nomDuCommercant, type Releve } from "../../outils/releve";
@@ -52,7 +53,7 @@ function correspond(o: Depense, cherche: string) {
     : simple(o.x + " " + o.c).includes(mots);
 }
 
-type Filtre = "ranger" | "tout" | "rentrees" | "categorie";
+type Filtre = "propose" | "ranger" | "tout" | "rentrees" | "categorie";
 const estARanger = (o: Depense) => !o.g && !o.c;
 
 /** Un relevé, avant d'entrer dans le budget : ce qui a été lu, le rangement, la vérification. Retour remonte d'une étape. */
@@ -76,6 +77,10 @@ export function ReleveDeBanque({
     categories = [...categoriesDe(p.env), ...miennes.map(nom => ({ nom, ico: "etoile" }))],
     icoDe = (c: string) => (c == NEUTRE ? "echange" : (categories.find(x => x.nom == c)?.ico ?? "argent")),
     aRanger = lignes.filter(estARanger),
+    /** Ce que l'IA du téléphone a proposé, et si elle cherche encore. À relire : rien n'est sûr. */
+    [proposees, setProposees] = useState<Set<string>>(new Set()),
+    [cherche, setCherche] = useState(() => servir() && releve.lignes.some(estARanger)),
+    aRelire = lignes.filter(o => proposees.has(o.id)),
     jours = lignes.map(o => o.j).sort(),
     ouvrirLa = (f: Filtre, c = "") => {
       setFiltre(f);
@@ -84,17 +89,36 @@ export function ReleveDeBanque({
       scrollTo(0, 0);
     };
 
+  useEffect(() => {
+    if (!cherche) return;
+    let parti = false;
+    const groupes = enGroupes(releve.lignes.filter(estARanger), "montant", false),
+      noms = categoriesDe(p.env).map(c => c.nom);
+    void proposerDesCategories([...new Set(groupes.map(g => g.nom))], noms).then(trouvees => {
+      if (parti) return;
+      const pour = new Map(groupes.flatMap(g => g.ops.map(o => [o.id, trouvees.get(g.nom) ?? ""])));
+      // Ce que la personne a rangé en attendant l'emporte.
+      setLignes(l => l.map(o => (estARanger(o) && pour.get(o.id) ? { ...o, c: pour.get(o.id)! } : o)));
+      setProposees(new Set([...pour].filter(([, c]) => c).map(([id]) => id)));
+      setCherche(false);
+    });
+    return () => void (parti = true);
+    // Une seule fois, à l'arrivée du relevé.
+    // eslint-disable-next-line
+  }, []);
+
   const ranger = (ids: Set<string>, c: string) => {
     setLignes(lignes.map(o => (ids.has(o.id) && (!o.g || c == NEUTRE || !c) ? { ...o, c } : o)));
     const appris = lignes.filter(o => ids.has(o.id) && (!o.g || c == NEUTRE)).map(o => commercant(o.x));
     setRegles({ ...regles, ...Object.fromEntries(appris.filter(Boolean).map(qui => [qui, c])) });
+    setProposees(new Set([...proposees].filter(id => !ids.has(id))));
     if (c != NEUTRE && !categories.some(x => x.nom == c)) setMiennes([...miennes, c]);
   };
 
   if (etape == "ranger")
     return (
       <Ranger
-        {...{ lignes, filtre, categorie, categories, ranger }}
+        {...{ lignes, filtre, categorie, categories, ranger, proposees }}
         filtrer={f => {
           setFiltre(f);
           setCategorie("");
@@ -175,7 +199,8 @@ export function ReleveDeBanque({
             ["Opérations trouvées", lignes.length + releve.deja],
             ["Période", jourEtMois(jours[0]) + " → " + jourEtMois(jours.at(-1)!)],
             ["Déjà dans ton budget", releve.deja && releve.deja + tr(", laissées de côté")],
-            ["Rangées toutes seules", faites],
+            ["Rangées toutes seules", faites - aRelire.length],
+            ["Proposées par l'IA du téléphone", aRelire.length],
             ["À ranger", aRanger.length ? aRanger.length + chez(enGroupes(aRanger, "nom", false).length) : "0"],
           ] as const
         ).map(
@@ -187,13 +212,21 @@ export function ReleveDeBanque({
               </p>
             ),
         )}
+        {cherche && <p role="status">{tr("L'IA du téléphone cherche pour les autres…")}</p>}
         <small>{tr("Rien n'entre dans ton budget avant que tu valides, à la fin.")}</small>
       </div>
       <Bouton
         classe="btn wide"
-        onClick={() => (aRanger.length ? ouvrirLa("ranger") : (setEtape("verifier"), scrollTo(0, 0)))}
+        disabled={cherche}
+        onClick={() =>
+          aRelire.length
+            ? ouvrirLa("propose")
+            : aRanger.length
+              ? ouvrirLa("ranger")
+              : (setEtape("verifier"), scrollTo(0, 0))
+        }
       >
-        {tr(aRanger.length ? "Ranger" : "Vérifier")}
+        {tr(aRelire.length ? "Relire et ranger" : aRanger.length ? "Ranger" : "Vérifier")}
       </Bouton>
     </>
   );
@@ -217,6 +250,7 @@ function Ranger({
   filtre,
   categorie,
   categories,
+  proposees,
   filtrer,
   ranger,
   ignorer,
@@ -227,6 +261,7 @@ function Ranger({
   filtre: Filtre;
   categorie: string;
   categories: { nom: string; ico: string }[];
+  proposees: Set<string>;
   filtrer: (f: Filtre) => void;
   ranger: (ids: Set<string>, c: string) => void;
   ignorer: (ids: Set<string>) => void;
@@ -243,9 +278,18 @@ function Ranger({
     visibles = useMemo(
       () =>
         lignes
-          .filter(o => ({ ranger: estARanger(o), tout: true, rentrees: !!o.g, categorie: o.c == categorie })[filtre])
+          .filter(
+            o =>
+              ({
+                propose: proposees.has(o.id),
+                ranger: estARanger(o),
+                tout: true,
+                rentrees: !!o.g,
+                categorie: o.c == categorie,
+              })[filtre],
+          )
           .filter(o => !cherche.trim() || correspond(o, cherche)),
-      [lignes, filtre, categorie, cherche],
+      [lignes, filtre, categorie, cherche, proposees],
     ),
     groupes = useMemo(() => enGroupes(visibles, vue.tri, vue.inverse), [visibles, vue]),
     // Ce qu'un filtre cache n'est plus coché : on ne range jamais ce qu'on ne voit pas.
@@ -273,6 +317,7 @@ function Ranger({
         />
         <Choix
           options={[
+            ...(proposees.size ? [["propose", tr("Proposées") + " · " + proposees.size] as const] : []),
             ["ranger", tr("À ranger") + " · " + aRanger],
             ["tout", tr("Tout")],
             ["rentrees", tr("Rentrées")],
