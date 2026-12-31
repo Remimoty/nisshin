@@ -130,7 +130,12 @@ def tap_field(rank=0):
         fields = [k for k, n in enumerate(nodes) if n.get("class") == "android.widget.EditText"]
         if len(fields) > rank:
             field = nodes[fields[rank]]
-            if field.get("bounds") == "[0,0][0,0]" or under_menu(field):
+            top, bottom = (int(y) for y in re.findall(r",(\d+)\]", field.get("bounds")))
+            hidden_by_bar = 0 < bottom and (top + bottom) / 2 < 110
+            if hidden_by_bar:
+                # À moitié sorti par le haut : le toucher tomberait sur la barre d'état.
+                adb("shell", "input", "swipe", COULOIR, "450", COULOIR, "600", "3000")
+            elif field.get("bounds") == "[0,0][0,0]" or under_menu(field):
                 # Hors de l'écran, au-dessus ou au-dessous ? Petit geste, au-dessus du clavier s'il est ouvert.
                 before = [n for n in nodes[:fields[rank]] if label(n) and "WebView" not in n.get("class")]
                 below = any(n.get("bounds") != "[0,0][0,0]" for n in before)
@@ -520,8 +525,6 @@ def protection():
         tap(find("Mot de passe de la copie"))
         if find("Chiffrer la copie", 12, required=False) is not None:
             break
-    # Assez pour dégager les champs de la barre du bas, sans les pousser au-dessus de l'écran.
-    adb("shell", "input", "swipe", "270", "1000", "270", "650", "3000")
     time.sleep(2)
     for rank in (0, 1):
         tap_field(rank)
