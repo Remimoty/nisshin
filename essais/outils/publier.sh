@@ -2,6 +2,8 @@
 # Publie : enregistre, pousse sur la branche de travail, fusionne dans main, puis attend la fin des essais de GitHub.
 # Usage : essais/outils/publier.sh "Ce qui change" [complet]
 # À lancer en tâche de fond : 10 minutes si seuls des écrans ont changé, 15 sinon, plus d'une heure avec « complet ».
+# Entre accolades : bash le lit alors d'un bloc. Sinon, le modifier pendant qu'il tourne lui fait rejouer une partie, et publier deux fois.
+{
 cd "$(dirname "$0")/../.." || exit 1
 message=$1; branche=$(git branch --show-current); depot=repos/remimoty/nisshin
 [ -n "$message" ] && [ "$branche" != main ] || { echo "Il faut un message, et une branche autre que main"; exit 1; }
@@ -35,3 +37,5 @@ for tache in $(gh api $depot/actions/runs/$id/jobs --jq '.jobs[] | select(.concl
   echo "== $tache"; gh api $depot/actions/jobs/$tache/logs | sed 's/^[^ ]* //' | grep -B12 "##\[error" | cut -c1-300
 done
 gh api $depot/releases/tags/nisshin --jq '.name + ", " + .assets[0].updated_at'
+exit
+}
