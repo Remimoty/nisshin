@@ -1,5 +1,15 @@
+import { NEUTRE } from "../donnees/categories";
 import { aujourdhui, moisDe } from "./dates";
-import { modifier, repondre, type Depense, type Enveloppe, type Fixe, type Journal, type Planner } from "./journal";
+import {
+  modifier,
+  repondre,
+  type Depense,
+  type Enveloppe,
+  type Fixe,
+  type Journal,
+  type Planner,
+  type ReleveGarde,
+} from "./journal";
 import { tr } from "./langue";
 import { nouvelIdentifiant } from "./planner";
 
@@ -141,34 +151,67 @@ export const regler = (c: string, mois: string, voulu: number) =>
       n = net(voulu - somme(siennes.filter(o => !o.l)));
     if (n <= 0) p.ops = p.ops?.filter(o => o != louche);
     else if (louche) louche.n = n;
-    else
-      (p.ops ??= []).push({
-        ...{ id: nouvelIdentifiant(), x: "À la louche", n, c, l: true },
-        j: mois == moisDe(aujourdhui()) ? aujourdhui() : mois + "-01",
-      });
+    else (p.ops ??= []).push(aLaLouche(c, mois, n));
   });
+const aLaLouche = (c: string, mois: string, n: number): Depense => ({
+  ...{ id: nouvelIdentifiant(), x: "À la louche", n, c, l: true },
+  j: mois == moisDe(aujourdhui()) ? aujourdhui() : mois + "-01",
+});
 /** liste : les enveloppes à l'écran, qui ne sont encore que des exemples la toute première fois. */
 export const reglerLObjectif = (liste: Enveloppe[], c: string, max: number) =>
   changer(p => void (p.env = liste.map(e => (e.nom == c ? { ...e, max } : e))));
 
-/** Le relevé de la banque précise ce qui était compté à la louche, dépenses comme rentrées : les deux ne s'ajoutent pas. */
-export const ajouterLeReleve = (lignes: Depense[]) =>
+/** Fait entrer un relevé, avec les catégories qu'il amène et ce qu'on a appris des commerçants. Il précise ce qui était compté à
+ *  la louche, dépenses comme rentrées : les deux ne s'ajoutent pas. Ce qu'il change se note, pour pouvoir le retirer. */
+export const ajouterLeReleve = (toutes: Depense[], regles: Record<string, string>, neuves: Enveloppe[]) =>
   changer(p => {
-    const ops = (p.ops ??= []);
+    const lignes = toutes.filter(o => o.c != NEUTRE),
+      ops = (p.ops ??= []),
+      releve: ReleveGarde = {
+        ...{ id: nouvelIdentifiant(), le: aujourdhui(), louches: [], avoirs: {} },
+        mois: [...new Set(toutes.map(o => moisDe(o.j)))].sort(),
+      };
     for (const o of lignes.filter(o => !o.g)) {
-      const louche = ops.find(x => x.l && x.c == o.c && moisDe(x.j) == moisDe(o.j));
-      if (louche) louche.n = net(Math.max(0, louche.n - o.n));
+      const mois = moisDe(o.j),
+        louche = ops.find(x => x.l && x.c == o.c && moisDe(x.j) == mois);
+      if (!louche) continue;
+      const pris = net(Math.min(louche.n, o.n));
+      louche.n = net(louche.n - pris);
+      if (pris) releve.louches.push([mois, o.c, pris]);
     }
     for (const o of lignes.filter(o => o.g)) {
       const mois = moisDe(o.j),
         avant = avoirDu(p, mois);
       if (!avant) continue;
       // Le mois d'après retrouve le montant d'avant.
-      const avoirs = (p.avoirs ??= {});
+      const avoirs = (p.avoirs ??= {}),
+        pris = net(Math.min(avant, o.n));
       avoirs[moisVoisin(mois, 1)] ??= avant;
-      avoirs[mois] = net(Math.max(0, avant - o.n));
+      avoirs[mois] = net(avant - pris);
+      releve.avoirs[mois] = net((releve.avoirs[mois] ?? 0) + pris);
     }
-    p.ops = [...ops.filter(o => o.n > 0), ...lignes];
+    p.ops = [...ops.filter(o => o.n > 0), ...lignes.map(o => ({ ...o, de: releve.id }))];
+    p.env = [...(p.env ?? []), ...neuves.filter(e => !p.env?.some(x => x.nom == e.nom))];
+    p.regles = { ...p.regles, ...regles };
+    p.releves = [...(p.releves ?? []), releve];
+  });
+
+/** Combien de lignes viennent d'un relevé ; « » : ceux d'avant qu'on les distingue. */
+export const lignesDuReleve = (p: Planner, id: string) =>
+  (p.ops ?? []).filter(o => o.r && (id ? o.de == id : !o.de)).length;
+
+/** Retire un relevé et tout ce qu'il a changé. Ce qui est noté à la main reste, comme les catégories apprises. */
+export const retirerLeReleve = (id: string) =>
+  changer(p => {
+    const releve = p.releves?.find(r => r.id == id);
+    p.ops = (p.ops ?? []).filter(o => !(o.r && (id ? o.de == id : !o.de)));
+    p.releves = p.releves?.filter(r => r.id != id);
+    for (const [mois, c, n] of releve?.louches ?? []) {
+      const louche = p.ops.find(o => o.l && o.c == c && moisDe(o.j) == mois);
+      if (louche) louche.n = net(louche.n + n);
+      else p.ops.push(aLaLouche(c, mois, n));
+    }
+    for (const [mois, n] of Object.entries(releve?.avoirs ?? {})) (p.avoirs ??= {})[mois] = net(avoirDu(p, mois) + n);
   });
 
 /** Enregistre une charge fixe, ou son nouveau montant à partir de ce mois. */
@@ -215,6 +258,8 @@ export const garderLesEnveloppes = (liste: (Enveloppe & { avant: string })[]) =>
   changer(p => {
     const noms = new Map(liste.filter(e => e.avant).map(e => [e.avant, e.nom]));
     for (const o of [...(p.ops ?? []), ...(p.fixes ?? [])]) o.c = noms.get(o.c) ?? o.c;
+    for (const [qui, c] of Object.entries(p.regles ?? {})) p.regles![qui] = noms.get(c) ?? c;
+    for (const l of (p.releves ?? []).flatMap(r => r.louches)) l[1] = noms.get(l[1]) ?? l[1];
     p.env = liste.map(({ avant: _, ...e }) => e);
   });
 

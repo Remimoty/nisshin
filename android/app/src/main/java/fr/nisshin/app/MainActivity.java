@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
     private Sante sante;
     private Video video;
     private Ia ia;
+    private Traducteur traducteur;
     /** Le fichier à écrire dès que la personne aura choisi où. */
     private String toExport;
     private Verrou verrou;
@@ -112,6 +113,7 @@ public class MainActivity extends Activity {
         sante = new Sante(this, found -> tell("sante", found, null));
         video = new Video(this);
         ia = new Ia((type, value) -> tell("ia", type, value));
+        traducteur = new Traducteur((type, value) -> tell("traducteur", type, value));
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.fond));
         root.addView(web, new FrameLayout.LayoutParams(
@@ -316,6 +318,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void iaDemander(String number, String prompt) {
             ia.ask(number, prompt);
+        }
+
+        /** Le japonais d'une phrase : chaque réponse arrive plus tard, par traducteur() dans la page. */
+        @JavascriptInterface
+        public void traduireVerifier(String from) {
+            traducteur.check(from);
+        }
+
+        @JavascriptInterface
+        public void traduire(String number, String text, String from) {
+            traducteur.translate(number, text, from);
         }
 
         @JavascriptInterface
@@ -602,6 +615,7 @@ public class MainActivity extends Activity {
         if (dictee != null) dictee.cancel();
         sante.close();
         ia.close();
+        traducteur.close();
         web.destroy();
         super.onDestroy();
     }

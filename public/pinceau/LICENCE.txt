@@ -1,4 +1,4 @@
-Les traits de pinceau de traits.json viennent d'animCJK (https://github.com/parsimonhi/animCJK), copyright 2016-2026 FM&SH,
+Les traits de pinceau de traits.json et du dossier « tous » viennent d'animCJK (https://github.com/parsimonhi/animCJK), copyright 2016-2026 FM&SH,
 lui-même tiré des polices Arphic PL KaitiM et de Make Me a Hanzi. Ils ont seulement été triés et regroupés dans un fichier.
 Ils restent sous la licence Arphic Public License, dont voici le texte.
 

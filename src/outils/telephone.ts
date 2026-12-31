@@ -19,6 +19,9 @@ interface Telephone {
   iaVerifier?(): void;
   iaTelecharger?(): void;
   iaDemander?(numero: string, demande: string): void;
+  /** Le traducteur du téléphone, vers le japonais. Il répond plus tard, par traducteur(). */
+  traduireVerifier?(depuis: string): void;
+  traduire?(numero: string, texte: string, depuis: string): void;
   ecouter(langue: string): void;
   arreter(annuler: boolean): void;
   copieLieu(): string | null;
@@ -73,6 +76,7 @@ interface AppelsDuTelephone {
   sante: (releve: string) => void;
   ecran: (minutes: string) => void;
   ia: (type: string, valeur: string) => void;
+  traducteur: (type: string, valeur: string) => void;
   ouvrirPage: (page: string) => void;
 }
 

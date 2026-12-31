@@ -136,8 +136,8 @@ export async function peindreLeWidget(j: Journal, w: MonWidget, jour: string, mo
         traits = lesTraits(),
         signes = [...a.haut, ...a.bas],
         // Sur deux lignes dès que c'est long ou étroit.
-        lignes = signes.length > z.l / 62 ? [[...a.haut], [...a.bas]] : [signes],
-        haut = w.forme == "bandeau" ? 0 : z.h * 0.56,
+        lignes = a.bas && signes.length > z.l / 62 ? [[...a.haut], [...a.bas]] : [signes],
+        haut = w.forme == "bandeau" || !signes.length ? 0 : z.h * 0.56,
         cote = Math.min(haut / lignes.length, z.l / Math.max(...lignes.map(l => l.length)), 92);
       if (traits && cote > 20 && signes.every(s => traits[s]))
         lignes.forEach((ligne, r) =>

@@ -1,0 +1,541 @@
+import { useMemo, useState } from "react";
+import { Bouton, Choix, teinte } from "../../composants/Base";
+import { Picto } from "../../composants/Picto";
+import { Saisie } from "../../composants/Saisie";
+import { Volet } from "../../composants/Volet";
+import { NEUTRE } from "../../donnees/categories";
+import { ajouterLeReleve, lignesDuReleve, retirerLeReleve, somme, type Tri } from "../../outils/budget";
+import { jourEtMois, nomDuMois } from "../../outils/dates";
+import { useJournal, type Depense } from "../../outils/journal";
+import { enPhrase, frEn, tr } from "../../outils/langue";
+import { categoriesDe, commercant, lireMontant, nomDuCommercant, type Releve } from "../../outils/releve";
+import { enEuros } from "./Budget";
+import { EnTeteDePartie } from "./Planner";
+
+const operations = (n: number) => frEn(`${n} opération${n > 1 ? "s" : ""}`, `${n} transaction${n > 1 ? "s" : ""}`);
+
+const chez = (n: number) => frEn(`, chez ${n} commerçant${n > 1 ? "s" : ""}`, `, from ${n} shop${n > 1 ? "s" : ""}`);
+
+/** Les opérations d'un même commerçant. */
+interface Groupe {
+  cle: string;
+  nom: string;
+  ops: Depense[];
+  total: number;
+  jour: string;
+}
+function enGroupes(lignes: Depense[], tri: Tri, inverse: boolean): Groupe[] {
+  const tas = new Map<string, Depense[]>();
+  for (const o of lignes) {
+    const cle = (o.g ? "+" : "") + (commercant(o.x) || o.x);
+    tas.set(cle, [...(tas.get(cle) ?? []), o]);
+  }
+  const comparer = {
+    nom: (a: Groupe, b: Groupe) => a.nom.localeCompare(b.nom),
+    montant: (a: Groupe, b: Groupe) => b.total - a.total,
+    date: (a: Groupe, b: Groupe) => (a.jour < b.jour ? 1 : a.jour > b.jour ? -1 : 0),
+  }[tri];
+  return [...tas]
+    .map(([cle, ops]) => ({
+      ...{ cle, ops, total: somme(ops), nom: nomDuCommercant(ops.map(o => o.x)) },
+      jour: ops.reduce((j, o) => (o.j > j ? o.j : j), ""),
+    }))
+    .sort((a, b) => comparer(a, b) * (inverse ? -1 : 1));
+}
+const simple = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** Un nom, une catégorie, ou un montant : « 12 » trouve 12,40, « 12,40 » le trouve lui seul. */
+function correspond(o: Depense, cherche: string) {
+  const mots = simple(cherche.trim()),
+    montant = /^[\d\s.,]+€?$/.test(mots) ? mots.replace(/[\s€]/g, "").replace(".", ",") : "";
+  return montant
+    ? o.n.toFixed(2).replace(".", ",").startsWith(montant) || lireMontant(montant) == o.n
+    : simple(o.x + " " + o.c).includes(mots);
+}
+
+type Filtre = "ranger" | "tout" | "rentrees" | "categorie";
+const estARanger = (o: Depense) => !o.g && !o.c;
+
+/** Un relevé, avant d'entrer dans le budget : ce qui a été lu, le rangement, la vérification. Retour remonte d'une étape. */
+export function ReleveDeBanque({
+  releve,
+  fermer,
+  fini,
+}: {
+  releve: Releve;
+  fermer: () => void;
+  fini: (mois: string) => void;
+}) {
+  const p = useJournal().plan ?? {},
+    [etape, setEtape] = useState<"lu" | "ranger" | "verifier">("lu"),
+    [lignes, setLignes] = useState(releve.lignes),
+    /** Ce que la personne a décidé elle-même : c'est cela que l'app retient. */
+    [regles, setRegles] = useState<Record<string, string>>({}),
+    [miennes, setMiennes] = useState<string[]>([]),
+    [filtre, setFiltre] = useState<Filtre>("ranger"),
+    [categorie, setCategorie] = useState(""),
+    categories = [...categoriesDe(p.env), ...miennes.map(nom => ({ nom, ico: "etoile" }))],
+    icoDe = (c: string) => (c == NEUTRE ? "echange" : (categories.find(x => x.nom == c)?.ico ?? "argent")),
+    aRanger = lignes.filter(estARanger),
+    jours = lignes.map(o => o.j).sort(),
+    ouvrirLa = (f: Filtre, c = "") => {
+      setFiltre(f);
+      setCategorie(c);
+      setEtape("ranger");
+      scrollTo(0, 0);
+    };
+
+  const ranger = (ids: Set<string>, c: string) => {
+    setLignes(lignes.map(o => (ids.has(o.id) && (!o.g || c == NEUTRE || !c) ? { ...o, c } : o)));
+    const appris = lignes.filter(o => ids.has(o.id) && (!o.g || c == NEUTRE)).map(o => commercant(o.x));
+    setRegles({ ...regles, ...Object.fromEntries(appris.filter(Boolean).map(qui => [qui, c])) });
+    if (c != NEUTRE && !categories.some(x => x.nom == c)) setMiennes([...miennes, c]);
+  };
+
+  if (etape == "ranger")
+    return (
+      <Ranger
+        {...{ lignes, filtre, categorie, categories, ranger }}
+        filtrer={f => {
+          setFiltre(f);
+          setCategorie("");
+        }}
+        ignorer={ids => setLignes(lignes.filter(o => !ids.has(o.id)))}
+        retour={() => {
+          setEtape("lu");
+          scrollTo(0, 0);
+        }}
+        suite={() => {
+          setEtape("verifier");
+          scrollTo(0, 0);
+        }}
+      />
+    );
+
+  if (etape == "verifier") {
+    const parts = [...new Set(lignes.filter(o => !o.g && o.c && o.c != NEUTRE).map(o => o.c))]
+        .map(c => ({ c, ops: lignes.filter(o => !o.g && o.c == c) }))
+        .sort((a, b) => somme(b.ops) - somme(a.ops)),
+      neutres = lignes.filter(o => o.c == NEUTRE),
+      rentrees = lignes.filter(o => o.g && !o.c),
+      ligne = (nom: string, ico: string, ops: Depense[], montant: string, ouvrir: () => void) =>
+        ops.length > 0 && (
+          <button key={nom} type="button" onClick={ouvrir}>
+            <i>
+              <Picto nom={ico} />
+            </i>
+            <span>
+              {nom}
+              <small>{operations(ops.length)}</small>
+            </span>
+            <span className="montant">{montant}</span>
+          </button>
+        );
+    return (
+      <>
+        <EnTeteDePartie titre="Vérifier" retour={() => ouvrirLa(aRanger.length ? "ranger" : "tout")} />
+        <div className="g panel lignes">
+          <h3>{operations(lignes.length)}</h3>
+          <small>{tr("Touche une ligne pour la corriger. Rien n'entre dans ton budget avant « Valider ».")}</small>
+          {parts.map(({ c, ops }) => ligne(c, icoDe(c), ops, enEuros(somme(ops)), () => ouvrirLa("categorie", c)))}
+          {ligne(tr("Sans catégorie"), "argent", aRanger, enEuros(somme(aRanger)), () => ouvrirLa("ranger"))}
+          {ligne(tr("Rentrées"), "monte", rentrees, "+ " + enEuros(somme(rentrees)), () => ouvrirLa("rentrees"))}
+          {ligne(tr(NEUTRE), "echange", neutres, tr("non compté"), () => ouvrirLa("categorie", NEUTRE))}
+        </div>
+        <Bouton
+          classe="btn wide"
+          disabled={!lignes.length}
+          onClick={() => {
+            const env = p.env ?? [],
+              utiles = new Set(lignes.filter(o => !o.g).map(o => o.c));
+            ajouterLeReleve(
+              lignes,
+              Object.fromEntries(Object.entries(regles).filter(([, c]) => c)),
+              categories
+                .filter(c => utiles.has(c.nom) && !env.some(e => e.nom == c.nom))
+                .map(({ nom, ico }) => ({ nom, ico, max: 0 })),
+            );
+            fini(jours.at(-1)!.slice(0, 7));
+          }}
+        >
+          {tr("Valider")}
+        </Bouton>
+      </>
+    );
+  }
+
+  const faites = lignes.length - aRanger.length;
+  return (
+    <>
+      <EnTeteDePartie titre="Mon relevé" retour={fermer} />
+      <div className="g panel releve-lu">
+        <h3>{tr("Fichier bien lu")}</h3>
+        <Avancee part={1} />
+        {(
+          [
+            ["Opérations trouvées", lignes.length + releve.deja],
+            ["Période", jourEtMois(jours[0]) + " → " + jourEtMois(jours.at(-1)!)],
+            ["Déjà dans ton budget", releve.deja && releve.deja + tr(", laissées de côté")],
+            ["Rangées toutes seules", faites],
+            ["À ranger", aRanger.length ? aRanger.length + chez(enGroupes(aRanger, "nom", false).length) : "0"],
+          ] as const
+        ).map(
+          ([nom, valeur]) =>
+            valeur !== 0 && (
+              <p key={nom} className="fait">
+                <span>{tr(nom)}</span>
+                <span>{valeur}</span>
+              </p>
+            ),
+        )}
+        <small>{tr("Rien n'entre dans ton budget avant que tu valides, à la fin.")}</small>
+      </div>
+      <Bouton
+        classe="btn wide"
+        onClick={() => (aRanger.length ? ouvrirLa("ranger") : (setEtape("verifier"), scrollTo(0, 0)))}
+      >
+        {tr(aRanger.length ? "Ranger" : "Vérifier")}
+      </Bouton>
+    </>
+  );
+}
+
+/** Une barre qui se remplit. */
+export const Avancee = ({ part }: { part: number }) => (
+  <div className="avancee" aria-hidden="true">
+    <i style={{ width: part * 100 + "%" }} />
+  </div>
+);
+
+const TRIS: [Tri, string][] = [
+  ["nom", "Nom"],
+  ["montant", "Montant"],
+  ["date", "Date"],
+];
+
+function Ranger({
+  lignes,
+  filtre,
+  categorie,
+  categories,
+  filtrer,
+  ranger,
+  ignorer,
+  retour,
+  suite,
+}: {
+  lignes: Depense[];
+  filtre: Filtre;
+  categorie: string;
+  categories: { nom: string; ico: string }[];
+  filtrer: (f: Filtre) => void;
+  ranger: (ids: Set<string>, c: string) => void;
+  ignorer: (ids: Set<string>) => void;
+  retour: () => void;
+  suite: () => void;
+}) {
+  const [cherche, setCherche] = useState(""),
+    [vue, setVue] = useState({ tri: "nom" as Tri, inverse: false }),
+    [coches, setCoches] = useState<Set<string>>(new Set()),
+    /** Le commerçant dont on voit chaque opération. */
+    [deplie, setDeplie] = useState(""),
+    [choisir, setChoisir] = useState(false),
+    aRanger = lignes.filter(estARanger).length,
+    visibles = useMemo(
+      () =>
+        lignes
+          .filter(o => ({ ranger: estARanger(o), tout: true, rentrees: !!o.g, categorie: o.c == categorie })[filtre])
+          .filter(o => !cherche.trim() || correspond(o, cherche)),
+      [lignes, filtre, categorie, cherche],
+    ),
+    groupes = useMemo(() => enGroupes(visibles, vue.tri, vue.inverse), [visibles, vue]),
+    // Ce qu'un filtre cache n'est plus coché : on ne range jamais ce qu'on ne voit pas.
+    choisies = visibles.filter(o => coches.has(o.id)),
+    basculer = (ops: Depense[]) => {
+      const tous = ops.every(o => coches.has(o.id)),
+        suite = new Set(coches);
+      for (const o of ops)
+        if (tous) suite.delete(o.id);
+        else suite.add(o.id);
+      setCoches(suite);
+    },
+    ids = () => new Set(choisies.map(o => o.id)),
+    tout = visibles.length > 0 && choisies.length == visibles.length;
+  return (
+    <>
+      <EnTeteDePartie titre="Ranger" retour={retour} />
+      <div className="ranger-le-releve">
+        <Avancee part={lignes.length ? 1 - aRanger / lignes.length : 1} />
+        <Saisie
+          valeur={cherche}
+          saisir={setCherche}
+          placeholder={tr("Chercher un nom ou un montant")}
+          aria-label={tr("Chercher un nom ou un montant")}
+        />
+        <Choix
+          options={[
+            ["ranger", tr("À ranger") + " · " + aRanger],
+            ["tout", tr("Tout")],
+            ["rentrees", tr("Rentrées")],
+            ...(categorie ? [["categorie", tr(categorie)] as const] : []),
+          ]}
+          valeur={filtre}
+          choisir={filtrer}
+        />
+        <div className="trier-le-releve">
+          <small>{tr("Trier par")}</small>
+          {TRIS.map(([cle, nom]) => (
+            <button
+              key={cle}
+              type="button"
+              aria-pressed={vue.tri == cle}
+              onClick={() => setVue({ tri: cle, inverse: vue.tri == cle && !vue.inverse })}
+            >
+              {tr(nom)}
+              {vue.tri == cle && <span aria-hidden="true">{vue.inverse == (cle == "nom") ? " ↓" : " ↑"}</span>}
+            </button>
+          ))}
+          {visibles.length > 0 && (
+            <button type="button" onClick={() => setCoches(tout ? new Set() : new Set(visibles.map(o => o.id)))}>
+              {tr(tout ? "Tout décocher" : "Tout cocher")}
+            </button>
+          )}
+        </div>
+        <div className="g panel a-cocher">
+          {groupes.map(g => {
+            const combien = g.ops.filter(o => coches.has(o.id)).length,
+              cats = [...new Set(g.ops.map(o => o.c).filter(Boolean))].map(c => tr(c)).join(", "),
+              seule = g.ops.length == 1;
+            return (
+              <div key={g.cle} className={combien ? "on" : ""}>
+                <div>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={combien == g.ops.length ? true : combien ? "mixed" : false}
+                    onClick={() => basculer(g.ops)}
+                  >
+                    <i>{combien == g.ops.length ? "✓" : combien ? "−" : ""}</i>
+                    <span>
+                      {g.nom}
+                      <small>
+                        {[seule ? jourEtMois(g.jour) : frEn(`${g.ops.length} fois`, `${g.ops.length} times`), cats]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                    </span>
+                    <span className={"montant" + (g.ops[0].g ? " plus" : "")}>
+                      {(g.ops[0].g ? "+ " : "") + enEuros(g.total)}
+                    </span>
+                  </button>
+                  {seule ? (
+                    <span className="deplier" />
+                  ) : (
+                    <button
+                      type="button"
+                      className="deplier"
+                      aria-label={tr("Voir chaque opération : ") + g.nom}
+                      aria-expanded={deplie == g.cle}
+                      onClick={() => setDeplie(deplie == g.cle ? "" : g.cle)}
+                    >
+                      {deplie == g.cle ? "−" : "+"}
+                    </button>
+                  )}
+                </div>
+                {deplie == g.cle &&
+                  g.ops.map(o => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      className="une-operation"
+                      role="checkbox"
+                      aria-checked={coches.has(o.id)}
+                      onClick={() => basculer([o])}
+                    >
+                      <i>{coches.has(o.id) ? "✓" : ""}</i>
+                      <span>
+                        {o.x}
+                        <small>{[jourEtMois(o.j), o.c && tr(o.c)].filter(Boolean).join(" · ")}</small>
+                      </span>
+                      <span className="montant">{enEuros(o.n)}</span>
+                    </button>
+                  ))}
+              </div>
+            );
+          })}
+          {!groupes.length && (
+            <p>{tr(filtre == "ranger" && !cherche.trim() ? "Tout est rangé." : "Rien avec ces filtres.")}</p>
+          )}
+        </div>
+      </div>
+      <div className="actions-du-releve g">
+        {choisies.length ? (
+          <>
+            <p role="status">
+              <span>{operations(choisies.length)}</span>
+              <span>{enEuros(somme(choisies))}</span>
+            </p>
+            <div>
+              <Bouton
+                onClick={() => {
+                  ignorer(ids());
+                  setCoches(new Set());
+                }}
+              >
+                {tr("Ignorer")}
+              </Bouton>
+              <Bouton classe="btn plein" onClick={() => setChoisir(true)}>
+                {tr("Catégorie")}
+              </Bouton>
+            </div>
+          </>
+        ) : (
+          <Bouton classe="btn plein" onClick={suite}>
+            {tr(aRanger ? "Vérifier, même incomplet" : "Vérifier")}
+          </Bouton>
+        )}
+      </div>
+      {choisir && (
+        <ChoisirLaCategorie
+          choisies={choisies}
+          categories={categories}
+          fermer={() => setChoisir(false)}
+          garder={c => {
+            ranger(ids(), c);
+            setCoches(new Set());
+            setChoisir(false);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/** Une catégorie pour tout ce qui est coché. */
+function ChoisirLaCategorie({
+  choisies,
+  categories,
+  fermer,
+  garder,
+}: {
+  choisies: Depense[];
+  categories: { nom: string; ico: string }[];
+  fermer: () => void;
+  garder: (c: string) => void;
+}) {
+  const [choix, setChoix] = useState(choisies.every(o => o.c == choisies[0].c) ? choisies[0].c : ""),
+    [neuve, setNeuve] = useState(""),
+    [ecrit, setEcrit] = useState(false),
+    // Une rentrée ne se range pas dans une catégorie de dépense.
+    queDesRentrees = choisies.every(o => o.g),
+    noms = [...new Set(enGroupes(choisies, "nom", false).map(g => g.nom))],
+    toutes = [...(queDesRentrees ? [] : categories), { nom: NEUTRE, ico: "echange" }];
+  return (
+    <Volet fermer={fermer} style={teinte("#c9973f")}>
+      <h3>{tr("Quelle catégorie ?")}</h3>
+      <small>{noms.slice(0, 3).join(", ") + (noms.length > 3 ? "…" : "")}</small>
+      <div className="charges-connues categories">
+        {toutes.map(({ nom, ico }) => (
+          <Bouton
+            key={nom}
+            classe=""
+            actif={!neuve.trim() && choix == nom}
+            onClick={() => {
+              setChoix(nom);
+              setNeuve("");
+              setEcrit(false);
+            }}
+          >
+            <Picto nom={ico} />
+            <small>{tr(nom)}</small>
+          </Bouton>
+        ))}
+      </div>
+      {!queDesRentrees &&
+        (ecrit ? (
+          <Saisie
+            valeur={neuve}
+            saisir={setNeuve}
+            autoFocus
+            placeholder={tr("Nom de la catégorie")}
+            aria-label={tr("Nom de la catégorie")}
+          />
+        ) : (
+          <Bouton classe="chip" onClick={() => setEcrit(true)}>
+            {tr("+ Ma catégorie")}
+          </Bouton>
+        ))}
+      {choix == NEUTRE && !neuve.trim() && (
+        <p>
+          <small>
+            {tr("Un virement d'un compte à l'autre : ni dépense, ni rentrée. Il n'entre pas dans le budget.")}
+          </small>
+        </p>
+      )}
+      <div className="chips fin">
+        <Bouton disabled={!neuve.trim() && !choix} onClick={() => garder(neuve.trim() || choix)}>
+          {tr("Ranger ici")}
+        </Bouton>
+        {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
+        <Bouton id="back" onClick={fermer}>
+          {tr("Fermer")}
+        </Bouton>
+      </div>
+    </Volet>
+  );
+}
+
+/** Les relevés déjà entrés, à retirer un par un. Ceux d'avant la 3.1 ne se distinguent pas : ils partent ensemble. */
+export function MesReleves() {
+  const p = useJournal().plan ?? {},
+    [sur, setSur] = useState<string | null>(null),
+    anciens = lignesDuReleve(p, ""),
+    liste = [
+      ...(p.releves ?? []).toReversed().map(r => ({
+        ...{ id: r.id, n: lignesDuReleve(p, r.id) },
+        nom: r.mois.map(m => nomDuMois(m)).join(", "),
+        detail: tr("ajouté le ") + jourEtMois(r.le),
+      })),
+      ...(anciens ? [{ id: "", n: anciens, nom: tr("Relevés d'avant"), detail: tr("ensemble") }] : []),
+    ],
+    vise = liste.find(r => r.id == sur);
+  if (!liste.length) return null;
+  return (
+    <div className="lignes mes-releves">
+      {liste.map(r => (
+        <div key={r.id}>
+          <span>
+            {r.nom}
+            <small>{operations(r.n) + ", " + r.detail}</small>
+          </span>
+          <Bouton classe="chip" aria-label={tr("Retirer : ") + r.nom} onClick={() => setSur(sur == r.id ? null : r.id)}>
+            {tr("Retirer")}
+          </Bouton>
+        </div>
+      ))}
+      {vise && (
+        <div className="retirer" role="alert">
+          <span>
+            {frEn(`Retirer « ${enPhrase(vise.nom)} » ? `, `Remove “${vise.nom}”? `)}
+            <small>
+              {tr("Ses opérations quittent ton budget. Ce que tu as noté à la main reste, et tes catégories aussi.")}
+            </small>
+          </span>
+          <div className="chips">
+            <Bouton classe="chip" onClick={() => setSur(null)}>
+              {tr("Non, garder")}
+            </Bouton>
+            <Bouton
+              classe="chip danger"
+              onClick={() => {
+                retirerLeReleve(vise.id);
+                setSur(null);
+              }}
+            >
+              {tr("Oui, retirer")}
+            </Bouton>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

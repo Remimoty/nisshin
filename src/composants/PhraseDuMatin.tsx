@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { tr } from "../outils/langue";
-import { lesTraits, phraseDuJour, preparerLesTraits, usePhraseVisible, type Phrase } from "../outils/phrases";
+import {
+  lesTraits,
+  phraseDuJour,
+  preparerLesTraits,
+  traitsPrets,
+  usePhraseVisible,
+  type Phrase,
+} from "../outils/phrases";
 import { ecrire } from "./Pinceau";
 
 /** Entre 2,4 et 2,8 secondes pour écrire tout l'adage, qu'il ait dix traits ou cinquante. */
@@ -17,7 +24,7 @@ export function PhraseDuMatin() {
 
 function Ecran({ fermer }: { fermer: () => void }) {
   const [phrase] = useState(phraseDuJour),
-    [pret, setPret] = useState(!!lesTraits() || !phrase?.haut),
+    [pret, setPret] = useState(!phrase?.haut || traitsPrets(phrase.haut + (phrase.bas ?? ""))),
     [part, setPart] = useState(false);
   useEffect(() => {
     // Rien n'est touchable ni lu derrière.
@@ -67,11 +74,11 @@ function Ecran({ fermer }: { fermer: () => void }) {
 
 function preparer(phrase: Phrase | null, pret: boolean) {
   const lecture = 2_600 + (phrase?.texte.length ?? 0) * 35;
-  if (!pret || !phrase?.haut || !phrase.bas) return { duree: lecture };
+  if (!pret || !phrase?.haut) return { duree: lecture };
   const traits = lesTraits(),
-    combien = [...phrase.haut, ...phrase.bas].reduce((n, signe) => n + (traits?.[signe]?.length ?? 0), 0),
+    combien = [...phrase.haut, ...(phrase.bas ?? "")].reduce((n, signe) => n + (traits?.[signe]?.length ?? 0), 0),
     pas = Math.min(75, ECRITURE / Math.max(1, combien)),
     [haut, milieu] = ecrire(phrase.haut, pas, DEPART),
-    [bas, fin] = ecrire(phrase.bas, pas, milieu + 120);
+    [bas, fin] = phrase.bas ? ecrire(phrase.bas, pas, milieu + 120) : [null, milieu];
   return { haut, bas, duree: Math.min(LE_PLUS_LONG, Math.max(fin + 1_700, lecture)) };
 }

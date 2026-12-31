@@ -864,8 +864,45 @@ def sante():
     print("Écran :", minutes, flush=True)
 
 
+def translation():
+    """Le vrai traducteur de Google : ses langues se téléchargent, puis une phrase à soi s'écrit en japonais."""
+    tap(find("Commencer la journée"))
+    tap(find("Planner"))
+    tap(find("Mes affirmations"))
+    # La liste repliée sur les siennes, le champ est tout près.
+    tap(find("Filtrer"))
+    tap(find("À moi"))
+    tap_field()
+    adb("shell", "input", "text", "Je%svais%sau%sbout")
+    close_keyboard("Mes affirmations")
+    tap(find("Ajouter"))
+    tap(find("Les écrire en japonais"))
+    said = label(find("Le japonais redit", 300))
+    print("Traduit :", said, flush=True)
+    print("À l'écran :", [label(n) for n in screen() if re.search("[぀-ヿ一-鿿]", label(n))], flush=True)
+    shot("t1-japonais")
+    # Sans réseau, tout doit encore marcher : rien ne sort du téléphone.
+    adb("shell", "svc wifi disable; svc data disable")
+    time.sleep(5)
+    tap_field()
+    adb("shell", "input", "text", "Je%scrois%sen%smoi")
+    close_keyboard("Mes affirmations")
+    tap(find("Ajouter"))
+    for _ in range(40):
+        again = [label(n) for n in screen() if label(n).startswith("Le japonais redit")]
+        if again and again[0] != said:
+            break
+        time.sleep(2)
+    else:
+        sys.exit("Pas de traduction sans réseau")
+    print("Sans réseau :", again, flush=True)
+    shot("t2-sans-reseau")
+
+
 time.sleep(8)
-if part == "sons":
+if part == "traduction":
+    translation()
+elif part == "sons":
     sounds()
 elif part == "widget":
     widget()
@@ -879,8 +916,9 @@ elif part == "protection":
     protection()
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
-if part == "widget":
-    for name in ("w1-proposition", "w2-accueil", "w3-lendemain"):
+PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau")}
+if part in PICTURES:
+    for name in PICTURES[part]:
         with open(f"{shots}/{name}.png", "rb") as f:
             print("IMAGE", name, base64.b64encode(f.read()).decode(), flush=True)
 

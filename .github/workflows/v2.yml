@@ -23,7 +23,7 @@ jobs:
         # deux Android, en écrivant [essai complet] dans le message de l'envoi. [rapide], posé par publier.sh quand seuls
         # des écrans ont changé, s'en tient à la mise à jour : le reste d'Android n'a pas bougé.
         api: ${{ fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '[34, 35]' || '[35]') }}
-        partie: ${{ inputs.partie && fromJSON(format('["{0}"]', inputs.partie)) || fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '["mise-a-jour", "widget", "sons", "telephone", "protection", "sante"]' || (contains(github.event.head_commit.message, '[rapide]') && '["mise-a-jour"]' || '["mise-a-jour", "widget", "sons"]')) }}
+        partie: ${{ inputs.partie && fromJSON(format('["{0}"]', inputs.partie)) || fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '["mise-a-jour", "widget", "sons", "telephone", "protection", "sante", "traduction"]' || (contains(github.event.head_commit.message, '[rapide]') && '["mise-a-jour"]' || '["mise-a-jour", "widget", "sons"]')) }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5

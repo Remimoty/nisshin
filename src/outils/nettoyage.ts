@@ -152,6 +152,21 @@ const PLANNER: Record<string, Convertisseur> = {
   mots: textes,
   mot: texte,
   reveil: siBon(x => x === true),
+  ja: objet(texte),
+  regles: objet(texte),
+  releves: x =>
+    Array.isArray(x)
+      ? x
+          .filter(r => estObjet(r) && [r.id, r.le].every(estTexte) && estJour(r.le as string))
+          .map(r => ({
+            ...{ id: r.id, le: r.le },
+            mois: (Array.isArray(r.mois) ? r.mois : []).filter((m: unknown) => estTexte(m) && estMois(m as string)),
+            louches: (Array.isArray(r.louches) ? r.louches : []).filter(
+              (l: unknown) => Array.isArray(l) && estTexte(l[0]) && estMois(l[0]) && estTexte(l[1]) && estNombre(l[2]),
+            ),
+            avoirs: estObjet(r.avoirs) ? trier(r.avoirs, nombre, estMois) : {},
+          }))
+      : undefined,
   ne: x =>
     estObjet(x) && estTexte(x.j) && estJour(x.j as string)
       ? {

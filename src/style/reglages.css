@@ -485,7 +485,7 @@ progress::-webkit-progress-value {
   max-height: 46dvh;
   object-fit: contain;
 }
-body[data-clavier] nav {
+body[data-clavier] :is(nav, .actions-du-releve) {
   visibility: hidden;
 }
 /* Le champ où l'on écrit ne reste pas caché derrière les boutons du bas. */
