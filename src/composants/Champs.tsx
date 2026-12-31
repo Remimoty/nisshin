@@ -49,6 +49,10 @@ export function ListeDeChamps({
   });
 }
 
+/** Pour un lecteur d'écran, une question à choix est un titre : on saute de l'une à l'autre sans entendre toutes les réponses. Un champ
+ *  seul, lui, dit déjà son nom : le répéter ferait du bruit. */
+const EN_TITRE = { role: "heading", "aria-level": 3 } as const;
+
 function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; principal: boolean }) {
   const j = useJournal(),
     { nom, type } = champ,
@@ -67,19 +71,20 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
     pasDeLaMontre = type == "case" && dejaRecus(champ, j.montre?.[jour]);
   return (
     <>
-      {/* Des choix sans nom propre : un lecteur d'écran dit alors la question avant eux. */}
-      <div className="row" {...(/^(choix|ouiNon)/.test(type) && { role: "group", "aria-label": tr(nom) })}>
+      <div className="row">
         {avecOeuvres ? (
           <>
-            <label className="lab">{tr(nom)}</label>
+            <label className="lab" {...EN_TITRE}>
+              {tr(nom)}
+            </label>
             <OeuvresDuJour champ={champ} valeur={valeur} theme={theme} jour={jour} cocher={changer} />
           </>
         ) : type == "case" ? (
           <CaseACocher nom={nom} cochee={!!valeur} changer={changer} />
         ) : (
           <>
-            <label className="lab">
-              {tr(nom)}
+            <label className="lab" {...(/^(choix|ouiNon)/.test(type) && EN_TITRE)}>
+              {/^(choix|ouiNon)/.test(type) ? tr(nom) : <span aria-hidden="true">{tr(nom)}</span>}
               <EvolutionDuChamp champ={champ} theme={theme} jour={jour} />
             </label>
             {EN_DEUX.includes(theme + "|" + nom) ? <EnDeux {...commun} /> : <ReponseDuChamp {...commun} />}

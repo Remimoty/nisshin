@@ -2277,6 +2277,8 @@ const PHRASE_DITE = () => {
         await page.click(`.tile:has-text("${nom}")`);
       };
 
+    // Un lecteur d'écran lirait deux fois un bouton qui porte aussi une bulle d'aide.
+    assert.equal(await page.locator("button[aria-label][title], label[title]").count(), 0);
     // L'agenda se coupe : il quitte l'accueil, et le dit.
     await page.locator("text=Dentiste").waitFor();
     await page.click(".start");

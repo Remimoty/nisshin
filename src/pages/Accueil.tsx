@@ -193,7 +193,6 @@ function OeuvreEncadree() {
           type="button"
           className="des"
           aria-label={tr("Tirer une autre œuvre")}
-          title={tr("Tirer une autre œuvre")}
           onClick={() => tirerUneAutre(jour)}
         >
           <Picto nom="des" />

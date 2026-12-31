@@ -108,7 +108,10 @@ personne, ici comme dans les messages d'enregistrement.
 - Ce qui est tapé ne s'enregistre qu'à la pause (`remplacer`, dans `journal.ts`) ; tout le reste, aussitôt. Un essai lit le journal par `garde`,
   qui force l'écriture.
 - Une fenêtre (`Volet`) prend la main et la rend 150 ms après : plus tôt, la touche qui la ferme la rouvrait.
-- `role="group"` porte le nom de la question sur les choix seulement : sur un champ, il ferait double emploi avec le sien.
+- Lecteur d'écran : une question à choix est un titre (`EN_TITRE`, `Champs.tsx`), pour sauter de l'une à l'autre ; un champ seul dit déjà son nom.
+  Jamais `title` en plus d'`aria-label` : tout se lirait deux fois. Allumé (`lecteurDEcran`), il ôte l'ouverture et le voile de la phrase.
+- La dictée (`Dictee.java`) tient le micro elle-même (`Micro.java`) et donne le son au service vocal : sinon il sonne à chaque phrase. Quatre façons
+  se succèdent, celle qui a marché est retenue. L'émulateur n'a pas de voix : seul un vrai téléphone la prouve.
 - Une question d'un panneau a sa teinte (`couleurDeQuestion`) : elle glisse vers le bleu, et pas avec « Une seule couleur ».
 - Un panneau plus haut que l'écran (`long`) n'a pas de flou : le téléphone laissait un trou en défilant.
 - « Loisirs » n'écrit que les réponses cochées : titre, état, note et avis vont dans la bibliothèque (`outils/bibliotheque.ts`), avec le jour dans
@@ -137,7 +140,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 1. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
    gros chantier, à ouvrir seulement quand la version actuelle sera peaufinée, et à titre de personnalisation. Ne pas y toucher d'ici là.
 
-**Acceptées, sans ordre** : lecteur d'écran essayé pour de vrai, par la personne.
+**Acceptées, sans ordre** : lecteur d'écran à faire essayer par quelqu'un qui s'en sert.
 
 **Mises de côté** : prévenir quand un journal illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 

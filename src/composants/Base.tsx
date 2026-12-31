@@ -33,7 +33,7 @@ export function Bouton({ classe = "btn", actif, ...reste }: ProprietesDeBouton) 
   return <button type="button" className={classe + (actif ? " on" : "")} aria-pressed={actif} {...reste} />;
 }
 
-/** Bouton réduit à une icône ; son nom reste lu par les lecteurs d'écran. */
+/** Bouton réduit à une icône. Pas de `title` en plus : un lecteur d'écran dirait son nom deux fois. */
 export function BoutonIcone({
   icone,
   nom,
@@ -41,7 +41,7 @@ export function BoutonIcone({
   ...reste
 }: ProprietesDeBouton & { icone: string; nom: string; children?: ReactNode }) {
   return (
-    <Bouton aria-label={nom} title={nom} {...reste}>
+    <Bouton aria-label={nom} {...reste}>
       <Icone nom={icone} />
       {children}
     </Bouton>

@@ -237,7 +237,11 @@ const Ligne = ({
 }) => {
   const suite = detail.filter(Boolean).join(" · ");
   return (
-    <Bouton classe="ligne-rangee" aria-label={frEn("Modifier ", "Edit ") + nom} onClick={ouvrir}>
+    <Bouton
+      classe="ligne-rangee"
+      aria-label={frEn("Modifier ", "Edit ") + nom + (suite && ", " + suite)}
+      onClick={ouvrir}
+    >
       <span>
         {nom}
         {suite && <small>{suite}</small>}

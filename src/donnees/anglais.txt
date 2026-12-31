@@ -1854,3 +1854,4 @@ Reprendre un fichier|Restore from a file
 Reprendre mes voix|Restore my recordings
 Rien de nouveau dans ce fichier.|Nothing new in this file.
 Ce fichier ne contient pas de voix.|This file contains no recordings.
+Pas encore réglé|Not set yet

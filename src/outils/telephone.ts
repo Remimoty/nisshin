@@ -52,6 +52,8 @@ interface Telephone {
   ouvrirSesReglages?(): void;
   /** Imprime la page, ou l'enregistre en PDF. */
   imprimer?(nom: string): void;
+  /** Vrai si TalkBack, ou un autre lecteur d'écran, est allumé. */
+  lecteurDEcran?(): boolean;
   widget?(contenu: string): void;
   /** Faux si l'écran d'accueil ne sait pas poser un widget sur demande. */
   widgetPoser?(grand: boolean): boolean;

@@ -1,3 +1,4 @@
+import { tr } from "../outils/langue";
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 interface Proprietes {
@@ -88,8 +89,19 @@ export function Curseur(p: Proprietes) {
         } as CSSProperties
       }
     >
-      <input {...prise} type="range" min={min} max={max} step={pas} value={place} aria-label={p.nom} />
-      <span className="val">{valeur == null ? "–" : afficher(valeur)}</span>
+      <input
+        {...prise}
+        type="range"
+        min={min}
+        max={max}
+        step={pas}
+        value={place}
+        aria-label={p.nom}
+        aria-valuetext={valeur == null ? tr("Pas encore réglé") : String(afficher(valeur))}
+      />
+      <span className="val" aria-hidden="true">
+        {valeur == null ? "–" : afficher(valeur)}
+      </span>
       {p.children}
     </div>
   );

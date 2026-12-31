@@ -1,3 +1,4 @@
+import { telephone } from "./telephone";
 import { adageDe } from "../donnees/affirmations";
 import adages from "../donnees/adages.txt?raw";
 import { aujourdhui, decaler } from "./dates";
@@ -83,7 +84,9 @@ export const usePhraseVisible = () => useGarde(VISIBLE, false);
 export const revoirLaPhrase = () => garder(VISIBLE, true);
 
 /** Dit la phrase du jour, si elle ne l'a pas encore été. */
+/** Avec un lecteur d'écran, pas de voile : il bloquerait la page cinq secondes, sans rien montrer d'utile. */
 export function direLaPhrase() {
+  if (telephone?.lecteurDEcran?.()) return;
   const jour = aujourdhui(),
     passees = dites();
   if (passees.some(([j]) => j == jour)) return;

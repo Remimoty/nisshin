@@ -28,6 +28,7 @@ import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
+import android.view.accessibility.AccessibilityManager;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -338,6 +339,13 @@ public class MainActivity extends Activity {
                 for (Intent page : Ecran.settings(MainActivity.this)) if (start(page)) return;
                 openAppSettings();
             });
+        }
+
+        /** TalkBack est allumé : la page laisse alors tomber ce qui ne se regarde qu'avec les yeux. */
+        @JavascriptInterface
+        public boolean lecteurDEcran() {
+            AccessibilityManager reader = getSystemService(AccessibilityManager.class);
+            return reader != null && reader.isTouchExplorationEnabled();
         }
 
         /** La fiche de l'app dans les réglages d'Android. */

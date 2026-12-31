@@ -67,6 +67,8 @@ addEventListener("visibilitychange", () => {
   }
 });
 
+// Un lecteur d'écran n'a rien à dire d'une animation : on arrive tout de suite.
+if (telephone?.lecteurDEcran?.()) passerLOuverture();
 suivreLaTaille();
 suivreLesBarres();
 // Safari sur iPhone ignore l'interdiction de zoomer écrite dans la page : il faut refuser le geste lui-même.
