@@ -10,7 +10,7 @@ import { EN_PLUS } from "../donnees/statistiques";
 import { themeDe, type Theme, type Tuile } from "../donnees/themes";
 import { terminee } from "../outils/avancement";
 import { oublierLArgent } from "../outils/budget";
-import { couleurDeTheme } from "../outils/couleurs";
+import { couleurDePanneau, couleurDeQuestion } from "../outils/couleurs";
 import { decaler, enDuree } from "../outils/dates";
 import { tuileDeLaQuestion } from "../outils/duJour";
 import { champsReplies, modifier, reponses, sommeil, useJournal } from "../outils/journal";
@@ -42,7 +42,7 @@ export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
       </EnTete>
       <Voisines nom={tuile.nom} />
       {tuile.themes.map(id => (
-        <Panneau key={id} couleur={couleurDeTheme(j, id)} marge>
+        <Panneau key={id} couleur={couleurDePanneau(j, id)} marge long>
           {tuile.themes.length > 1 && (
             <h3 className="ttl">
               {tr(themeDe(id).nom)}
@@ -107,7 +107,9 @@ function SaisieDuTheme({ theme, jour }: { theme: Theme; jour: string }) {
     [figes, setFiges] = useState<string[] | null>(null),
     replies = figes ?? champsReplies(j, jour, id),
     { principaux, autres } = champsDe(j, id),
-    cachees = jamaisRemplies(j, id);
+    cachees = jamaisRemplies(j, id),
+    combien = principaux.length + autres.length,
+    nuance = (rang: number) => couleurDeQuestion(j, id, rang, combien);
   return (
     <div
       style={{ display: "contents" }}
@@ -122,9 +124,17 @@ function SaisieDuTheme({ theme, jour }: { theme: Theme; jour: string }) {
             : frEn(`Revoir les remplis (${replies.length})`, `Show filled in (${replies.length})`)}
         </Bouton>
       )}
-      <ListeDeChamps champs={principaux} theme={id} jour={jour} replies={remplis ? [] : replies} />
+      <ListeDeChamps champs={principaux} theme={id} jour={jour} replies={remplis ? [] : replies} nuance={nuance} />
       {autres.length > 0 && <Bouton onClick={() => setDetails(!details)}>{tr(details ? "Moins" : "Détails")}</Bouton>}
-      {details && <ListeDeChamps champs={autres} theme={id} jour={jour} replies={remplis ? [] : replies} />}
+      {details && (
+        <ListeDeChamps
+          champs={autres}
+          theme={id}
+          jour={jour}
+          replies={remplis ? [] : replies}
+          nuance={i => nuance(principaux.length + i)}
+        />
+      )}
       {cachees.length > 0 && (
         <p>
           <small>

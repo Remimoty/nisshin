@@ -8,7 +8,9 @@ import { useEnPartant } from "./enPartant";
 import { Saisie } from "./Saisie";
 
 /** Au-delà, on cherche : la liste resterait plus longue que l'écran. */
-const EN_VUE = 8;
+const EN_VUE = 8,
+  /** En version brève : assez pour les habitués, sans prendre la place du reste. */
+  EN_BREF = 3;
 
 /** Celles que je vois le plus d'abord ; à égalité, celles qui ont la plus grande place dans le Cercle. */
 function parHabitude({ people = [], meet = {} }: Journal) {
@@ -22,19 +24,24 @@ export function Personnes({
   choisies,
   basculer,
   garder,
+  bref,
 }: {
   choisies: string[];
   basculer: (nom: string) => void;
   /** Quand on s'en va sans valider : faut-il garder le prénom tapé ? */
   garder: () => boolean;
+  /** Trois personnes et un « + », qui montre les autres et la recherche. */
+  bref?: boolean;
 }) {
   const j = useJournal(),
     [voulu, setVoulu] = useState(""),
+    [ouvert, setOuvert] = useState(!bref),
+    enVue = ouvert ? EN_VUE : EN_BREF,
     mot = simplifier(voulu).trim(),
     toutes = parHabitude(j),
     trouvees = mot
       ? toutes.filter(p => simplifier(p.name).includes(mot)).slice(0, EN_VUE)
-      : toutes.filter((p, i) => i < EN_VUE || choisies.includes(p.name)),
+      : toutes.filter((p, i) => i < enVue || choisies.includes(p.name)),
     exacte = toutes.find(p => memeNom(p.name, voulu.trim()));
   const choisir = (nom: string) => {
     basculer(nom);
@@ -65,13 +72,20 @@ export function Personnes({
             {p.name}
           </Bouton>
         ))}
+        {!ouvert && (
+          <Bouton classe="chip" aria-label={tr("Quelqu'un d'autre")} onClick={() => setOuvert(true)}>
+            +
+          </Bouton>
+        )}
       </div>
-      <Saisie
-        valeur={voulu}
-        saisir={setVoulu}
-        placeholder={tr("Chercher ou ajouter quelqu'un")}
-        aria-label={tr("Chercher ou ajouter quelqu'un")}
-      />
+      {ouvert && (
+        <Saisie
+          valeur={voulu}
+          saisir={setVoulu}
+          placeholder={tr("Chercher ou ajouter quelqu'un")}
+          aria-label={tr("Chercher ou ajouter quelqu'un")}
+        />
+      )}
       {mot && !exacte && (
         <>
           <span className="lab">

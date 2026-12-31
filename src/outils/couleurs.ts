@@ -88,3 +88,67 @@ export function couleurDeRang(j: Journal, rang: number) {
     ? `color-mix(in srgb, ${unique} ${100 - (rang % 6) * 14}%, var(--bg))`
     : couleurs[rang % couleurs.length];
 }
+
+/* Une teinte tourne dans OKLCH : la clarté perçue ne bouge pas, donc un texte lisible sur l'une l'est sur l'autre. */
+const MATRICE = [
+    [0.4122214708, 0.5363325363, 0.0514459929],
+    [0.2119034982, 0.6806995451, 0.1073969566],
+    [0.0883024619, 0.2817188376, 0.6299787005],
+  ],
+  RETOUR = [
+    [4.0767416621, -3.3077115913, 0.2309699292],
+    [-1.2684380046, 2.6097574011, -0.3413193965],
+    [-0.0041960863, -0.7034186147, 1.707614701],
+  ],
+  fois = (m: number[][], v: number[]) => m.map(l => l.reduce((s, x, i) => s + x * v[i], 0));
+/** L'angle du bleu dans OKLCH. */
+const BLEU = (265 * Math.PI) / 180;
+export function tourner(couleur: string, degres: number) {
+  if (!degres || !/^#[0-9a-f]{6}$/i.test(couleur)) return couleur;
+  const lineaire = couleur
+      .match(/\w\w/g)!
+      .map(x => parseInt(x, 16) / 255)
+      .map(x => (x > 0.04045 ? ((x + 0.055) / 1.055) ** 2.4 : x / 12.92)),
+    [l, m, s] = fois(MATRICE, lineaire).map(Math.cbrt),
+    clarte = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    b = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    depart = Math.atan2(b, a),
+    // Toujours vers le bleu, par le plus court : l'autre côté mène au rouge, qui aurait l'air d'une erreur.
+    angle = depart + (Math.sin(BLEU - depart) < 0 ? -1 : 1) * ((degres * Math.PI) / 180),
+    vivacite = Math.hypot(a, b),
+    [x, y] = [vivacite * Math.cos(angle), vivacite * Math.sin(angle)],
+    cubes = [
+      clarte + 0.3963377774 * x + 0.2158037573 * y,
+      clarte - 0.1055613458 * x - 0.0638541728 * y,
+      clarte - 0.0894841775 * x - 1.291485548 * y,
+    ].map(n => n ** 3);
+  return (
+    "#" +
+    fois(RETOUR, cubes)
+      .map(n => Math.max(0, Math.min(1, n)))
+      .map(n => (n > 0.0031308 ? 1.055 * n ** (1 / 2.4) - 0.055 : 12.92 * n))
+      .map(n =>
+        Math.round(n * 255)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
+/** D'une question à la suivante, et d'un bout à l'autre du panneau : assez pour les distinguer, pas assez pour un arc-en-ciel. */
+const PAS = 20,
+  AMPLEUR = 72,
+  ENTRE_PANNEAUX = 40;
+/** La couleur d'un panneau : une palette donne la même à toute la tuile, alors le deuxième part un peu plus loin. */
+export function couleurDePanneau(j: Journal, theme: string) {
+  const { themes } = TUILES.find(t => t.themes.includes(theme))!,
+    couleur = couleurDeTheme(j, theme),
+    pareils = themes.slice(0, themes.indexOf(theme)).filter(t => couleurDeTheme(j, t) == couleur).length;
+  return couleurUnique(j) ? couleur : tourner(couleur, pareils * ENTRE_PANNEAUX);
+}
+/** La couleur d'une question : celle du panneau pour la première, puis elle glisse. « Une seule couleur » ne varie pas. */
+export const couleurDeQuestion = (j: Journal, theme: string, rang: number, combien: number) =>
+  couleurUnique(j)
+    ? undefined
+    : tourner(couleurDePanneau(j, theme), rang * Math.min(PAS, AMPLEUR / (combien - 1 || 1)));

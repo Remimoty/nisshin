@@ -5,7 +5,7 @@ import { noterLArgent, SUIVI } from "../outils/budget";
 import { EN_DEUX, MOITIES, moities, repondreUneMoitie, reunirLaJournee, separer } from "../outils/demi";
 import { modifier, repondre, reponses, useJournal, type Reponse } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
-import { Bouton, Icone } from "./Base";
+import { Bouton, Icone, teinte } from "./Base";
 import { ActivitesConnues, retenirActivite, NombreDeReveils, Pourquoi, Temperature } from "./Complements";
 import { Curseur } from "./Curseur";
 import { EvolutionDuChamp } from "./Evolution";
@@ -27,14 +27,26 @@ export function ListeDeChamps({
   theme,
   jour,
   replies,
+  nuance,
 }: Contexte & {
   champs: Champ[];
   /** Champs principaux à ne pas montrer, « thème|champ ». Absent pour des sous-champs. */
   replies?: string[];
+  /** La couleur de chaque question, d'après son rang : elle glisse doucement de l'une à l'autre. */
+  nuance?: (rang: number) => string | undefined;
 }) {
-  return champs
-    .filter(champ => !replies?.includes(theme + "|" + champ.nom))
-    .map(champ => <UnChamp key={jour + champ.nom} champ={champ} theme={theme} jour={jour} principal={!!replies} />);
+  return champs.map((champ, i) => {
+    if (replies?.includes(theme + "|" + champ.nom)) return null;
+    const un = <UnChamp key={jour + champ.nom} champ={champ} theme={theme} jour={jour} principal={!!replies} />;
+    const couleur = nuance?.(i);
+    return couleur ? (
+      <div key={jour + champ.nom} style={teinte(couleur, { display: "contents" })}>
+        {un}
+      </div>
+    ) : (
+      un
+    );
+  });
 }
 
 function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; principal: boolean }) {
@@ -49,13 +61,19 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
     commun = { champ, theme, jour, valeur, changer },
     // Le Planner a déjà mes objectifs : on avance sur ceux-là, au lieu d'en écrire d'autres.
     avecObjectifs = nom == "Avancée sur un objectif" && montre(j, "planner") && montre(j, "plObj"),
+    avecOeuvres = nom in RAYONS_DU_JOUR && montre(j, "biblio"),
     // La montre compte les pas sans dire qu'il y a eu une vraie marche : on les montre sans cocher la case.
     // De même, ce qu'une appli de repas a rempli se voit sans rien cocher.
     pasDeLaMontre = type == "case" && dejaRecus(champ, j.montre?.[jour]);
   return (
     <>
       <div className="row">
-        {type == "case" ? (
+        {avecOeuvres ? (
+          <>
+            <label className="lab">{tr(nom)}</label>
+            <OeuvresDuJour champ={champ} valeur={valeur} theme={theme} jour={jour} cocher={changer} />
+          </>
+        ) : type == "case" ? (
           <CaseACocher nom={nom} cochee={!!valeur} changer={changer} />
         ) : (
           <>
@@ -69,11 +87,9 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
         {nom == "Émotions" && valeur && <Pourquoi emotions={valeur as string[]} theme={theme} jour={jour} />}
         {nom == "Quelle activité" && <ActivitesConnues valeur={valeur} choisir={changer} />}
       </div>
-      {RAYONS_DU_JOUR[nom] && montre(j, "biblio") && (
-        <OeuvresDuJour champ={nom} choix={(valeur as string[]) ?? []} jour={jour} cocher={changer} />
-      )}
       {avecObjectifs && valeur == "Oui" && <ObjectifsDuJour jour={jour} />}
       {!avecObjectifs &&
+        !avecOeuvres &&
         champ.sousChamps.length > 0 &&
         nom != "Réveils nocturnes" &&
         (estOuvert(champ, valeur) || pasDeLaMontre) && (

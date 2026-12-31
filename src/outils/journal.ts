@@ -61,7 +61,11 @@ export interface Oeuvre {
   avis?: string;
   /** La réponse par laquelle elle est entrée, quand un rayon en réunit plusieurs : « BD », « Documentaire »… */
   k?: string;
-  /** Où et avec qui, jour par jour. */
+  /** Quand je l'ai vue, lue ou écoutée, si je l'ai dit moi-même : « 2019 », « 2019-03 » ou « 2019-03-12 ». */
+  quand?: string;
+  /** Le jour où elle est entrée ici depuis « Loisirs ». */
+  cree?: string;
+  /** Où et avec qui, jour par jour ; sans date connue, à SANS_DATE. */
   vu?: ParJour<{ ou?: string; avec?: string[] }>;
 }
 /** Une idée de film, notée avant qu'elle ne s'envole. */

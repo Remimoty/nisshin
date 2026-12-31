@@ -1,21 +1,27 @@
 import { useEffect, useRef, useState } from "react";
-import { FAITE, Note } from "../pages/Fiches";
+import { flushSync } from "react-dom";
+import { RETOURS_A_LA_LIGNE, type Champ } from "../donnees/themes";
+import { Note } from "../pages/Fiches";
 import { apprendre, useAffiches } from "../outils/affiches";
 import {
   choisirAujourdhui,
+  FAITE,
   oublierAujourdhui,
   seFinitEnUneFois,
+  seVoitAPlusieurs,
   statutDuJour,
-  voirAvec,
-  voirOu,
 } from "../outils/bibliotheque";
-import { journal, modifier, reponses, useJournal, type Oeuvre } from "../outils/journal";
-import { frEn, tr } from "../outils/langue";
+import { enDuree } from "../outils/dates";
+import { journal, modifier, reponses, useJournal, type Oeuvre, type Reponse } from "../outils/journal";
+import { frEn, langue, tr } from "../outils/langue";
+import { useGarde } from "../outils/magasin";
 import { proposer, type Proposition } from "../outils/propositions";
 import { simplifier } from "../outils/recit";
-import { Bouton, Choix, teinte } from "./Base";
+import { Bouton, Choix } from "./Base";
+import { ListeDeChamps } from "./Champs";
 import { useEnPartant } from "./enPartant";
-import { Personnes } from "./Personnes";
+import { direOuEtAvecQui, OuEtAvecQui } from "./OuEtAvecQui";
+import { QuandVu } from "./QuandVu";
 import { Saisie } from "./Saisie";
 
 /** Pour chaque question, les réponses qui parlent d'une œuvre, et son rayon dans la bibliothèque. */
@@ -24,105 +30,232 @@ export const RAYONS_DU_JOUR: Record<string, Record<string, string>> = {
   Lecture: { Livre: "Livre", BD: "Livre" },
   Musique: { "Nouvel album": "Album", "Album intégral": "Album" },
 };
+/** Les détails, et les réponses sous lesquelles ils se demandent. */
+const DETAILS: Record<string, string[]> = {
+  "Durée visionnage": ["Jeu vidéo", "Loisir"],
+  Pages: ["Livre", "BD", "Article"],
+  "Durée lecture": ["Livre", "BD", "Article"],
+  "Quel artiste": ["Nouvel artiste"],
+  "Quel morceau": ["Nouveau morceau"],
+  "Quel concert": ["Concert"],
+  "Artiste, album, commentaire": ["Nouvel artiste", "Nouveau morceau", "Pratique", "Concert"],
+};
 const QUOI: Record<string, string> = {
   ...{ Film: "Quel film ?", Série: "Quelle série ?", Animé: "Quel animé ?", "Jeu vidéo": "Quel jeu ?" },
   ...{ Documentaire: "Quel documentaire ?", Livre: "Quel livre ?", BD: "Quelle BD ?" },
   ...{ "Nouvel album": "Quel nouvel album ?", "Album intégral": "Quel album en entier ?" },
 };
-const OU = ["Cinéma", "Maison", "Ailleurs"],
-  /** Ce qui se partage : on peut dire avec qui. */
-  A_PLUSIEURS = ["Film", "Série", "Animé", "Jeu"];
 const ATTENTE = 550;
+const cleDe = (o: Oeuvre) => o.type + "|" + o.title;
+
+/** Ce qui est ouvert : une réponse d'une question, et l'œuvre qu'on remplit. Sans œuvre, on la cherche. */
+interface Ouverte {
+  champ: string;
+  reponse: string;
+  oeuvre?: string;
+}
 
 /**
- * Ce que j'ai regardé, joué, lu ou écouté ce jour-là. Tout s'écrit dans la bibliothèque : rien à saisir deux fois. Ce qui est en cours
- * s'offre en bulles, le reste se cherche.
+ * Ce que j'ai regardé, joué, lu ou écouté ce jour-là. On cherche, on remplit, on valide : il n'en reste qu'une ligne, et la suivante
+ * s'ouvre au même endroit. Une seule chose ouverte à la fois, toutes questions confondues. Tout s'écrit dans la bibliothèque.
  */
 export function OeuvresDuJour({
   champ,
-  choix,
+  valeur,
+  theme,
   jour,
   cocher,
 }: {
-  champ: string;
-  choix: string[];
+  champ: Champ;
+  valeur: Reponse | undefined;
+  theme: string;
   jour: string;
   cocher: (choix: string[]) => void;
 }) {
-  const { lib = [] } = useJournal(),
-    rayons = RAYONS_DU_JOUR[champ],
-    duJour = lib.map((oeuvre, place) => ({ oeuvre, place })).filter(({ oeuvre }) => oeuvre.log[jour]),
-    reponsesPossibles = Object.keys(rayons),
+  const j = useJournal(),
+    { lib = [] } = j,
+    { nom } = champ,
+    choix = (valeur as string[] | undefined) ?? [],
+    rayons = RAYONS_DU_JOUR[nom],
+    [laquelle, setLaquelle] = useGarde<Ouverte | null>("oeuvre ouverte", null),
+    ouverte = laquelle?.champ == nom ? laquelle : null,
+    possibles = Object.keys(rayons),
     /** Un livre et une BD partagent un rayon, pas un champ : chaque œuvre va sous sa réponse, ou sous une autre cochée du même rayon. */
     saReponse = ({ type, k }: Oeuvre) => {
-      const siennes = reponsesPossibles.filter(r => rayons[r] == type),
-        cochees = siennes.filter(r => choix.includes(r));
-      return [cochees.length ? cochees : siennes].map(l => (k && l.includes(k) ? k : l[0]))[0];
+      const siennes = possibles.filter(r => rayons[r] == type),
+        cochees = siennes.filter(r => choix.includes(r)),
+        liste = cochees.length ? cochees : siennes;
+      return k && liste.includes(k) ? k : liste[0];
     },
-    // Une réponse se montre si elle est cochée, ou si une œuvre du jour s'y trouve déjà.
-    montrees = reponsesPossibles.filter(
-      r => choix.includes(r) || (champ != "Musique" && duJour.some(({ oeuvre }) => saReponse(oeuvre) == r)),
-    );
-  return montrees.map(reponse => (
-    <div key={reponse} className="kids oeuvres-du-jour">
-      {montrees.length > 1 && <b className="lab">{tr(reponse)}</b>}
-      <Chercher champ={champ} reponse={reponse} jour={jour} />
-      {duJour
-        .filter(({ oeuvre }) => saReponse(oeuvre) == reponse)
-        .map(({ oeuvre, place }) => (
-          <UneOeuvre key={place + oeuvre.title} oeuvre={oeuvre} place={place} jour={jour} />
-        ))}
-      {!choix.includes(reponse) && (
-        <Bouton classe="lien-discret" onClick={() => cocher([...choix, reponse])}>
-          {tr("Compter aussi dans ma journée")}
-        </Bouton>
-      )}
-    </div>
-  ));
-}
+    duJour = lib
+      .map((oeuvre, place) => ({ oeuvre, place }))
+      .filter(({ oeuvre: o }) => o.log[jour] && saReponse(o) && (nom != "Musique" || choix.includes(saReponse(o)))),
+    enCours = duJour.find(({ oeuvre }) => cleDe(oeuvre) == ouverte?.oeuvre),
+    remplis = reponses(j, jour, theme),
+    details = champ.sousChamps.filter(c => ouverte && DETAILS[c.nom]?.includes(ouverte.reponse)),
+    enLigne = duJour.filter(d => d != enCours),
+    faites = [...new Set(duJour.map(({ oeuvre }) => saReponse(oeuvre)))],
+    ouvrir = (reponse: string, oeuvre?: string) => setLaquelle({ champ: nom, reponse, oeuvre }),
+    fermer = () => setLaquelle(null);
+  useEnPartant(() => ouverte && fermer());
 
-/** Où, et avec qui. Les personnes viennent du Cercle, et comptent parmi celles vues ce jour-là. */
-function Contexte({ oeuvre, place, jour }: { oeuvre: Oeuvre; place: number; jour: string }) {
-  const { ou, avec = [] } = oeuvre.vu?.[jour] ?? {},
-    [ouvert, setOuvert] = useState(false);
+  const toucher = (option: string, bouton: HTMLElement) => {
+    const demande = option in rayons || Object.values(DETAILS).some(l => l.includes(option)),
+      avant = bouton.getBoundingClientRect().top;
+    // D'abord refermer : ce qui était tapé là se range avant que les réponses changent.
+    flushSync(() => {
+      const etait = ouverte?.reponse == option;
+      if (!choix.includes(option)) {
+        cocher([...choix, option]);
+        if (demande) ouvrir(option);
+        else fermer();
+      } else if (etait) {
+        fermer();
+        // Ouverte pour rien, et refermée : la réponse s'éteint.
+        if (!faites.includes(option) && !detailsRemplis([option]).length) cocher(choix.filter(c => c != option));
+      } else if (demande) ouvrir(option);
+      else cocher(choix.filter(c => c != option));
+    });
+    // Une fiche refermée plus haut ferait fuir la bulle sous le doigt.
+    const bouge = bouton.getBoundingClientRect().top - avant;
+    if (Math.abs(bouge) > 1) scrollBy({ top: bouge, behavior: "instant" });
+  };
+  const detailsRemplis = (options: string[]) =>
+    champ.sousChamps.filter(
+      c => remplis[c.nom] != null && remplis[c.nom] !== "" && DETAILS[c.nom]?.some(o => options.includes(o)),
+    );
+  // Ce qui est écrit hors des œuvres : l'artiste, le concert, le temps passé…
+  const notes = detailsRemplis(choix).filter(c => !details.includes(c));
+  const supprimer = () => {
+    oublierAujourdhui(enCours!.place, jour);
+    ouvrir(ouverte!.reponse);
+  };
   return (
     <>
-      {oeuvre.type == "Film" && (
-        <Choix options={OU.map(o => [o, tr(o)] as const)} valeur={ou} choisir={o => voirOu(place, jour, o)} />
-      )}
-      {ouvert ? (
-        <div className="avec-qui">
-          <span className="lab">{tr("Avec qui ?")}</span>
-          <Personnes
-            choisies={avec}
-            basculer={nom => voirAvec(place, jour, nom)}
-            garder={() => journal().lib?.[place]?.log[jour] != null}
-          />
+      <div className="chips">
+        {champ.options.flatMap(option => [
+          RETOURS_A_LA_LIGNE[nom]?.includes(option) && <span key={"ligne " + option} className="br" />,
+          <Bouton
+            key={option}
+            classe="chip"
+            actif={choix.includes(option)}
+            onClick={e => toucher(option, e.currentTarget)}
+          >
+            {tr(option)}
+          </Bouton>,
+        ])}
+      </div>
+      {ouverte && (
+        <div className={enCours || !(ouverte.reponse in rayons) ? "oeuvre-du-jour" : "oeuvre-cherchee"}>
+          {enCours ? (
+            <UneOeuvre {...enCours} jour={jour} />
+          ) : (
+            ouverte.reponse in rayons && (
+              <Chercher
+                key={ouverte.reponse}
+                champ={nom}
+                reponse={ouverte.reponse}
+                jour={jour}
+                choisie={o => ouvrir(ouverte.reponse, cleDe(o))}
+              />
+            )
+          )}
+          {(enCours || !(ouverte.reponse in rayons)) && (
+            <>
+              {details.length > 0 && <ListeDeChamps champs={details} theme={theme} jour={jour} />}
+              <div className="actions">
+                {enCours && <Bouton onClick={supprimer}>{tr("Supprimer")}</Bouton>}
+                <Bouton classe="btn plein" onClick={fermer}>
+                  {frEn("Valider", "Done")}
+                </Bouton>
+              </div>
+            </>
+          )}
         </div>
-      ) : (
-        <div className="chips">
-          <Bouton classe="chip" actif={avec.length > 0 || undefined} onClick={() => setOuvert(true)}>
-            {avec.length ? frEn("Avec ", "With ") + avec.join(", ") : tr("+ Avec quelqu'un")}
-          </Bouton>
+      )}
+      {(enLigne.length > 0 || notes.length > 0) && (
+        <div className="rangees">
+          {enLigne.map(({ oeuvre, place }) => (
+            <Ligne
+              key={place + oeuvre.title}
+              nom={oeuvre.title}
+              detail={[
+                faites.length > 1 && tr(saReponse(oeuvre)),
+                !seFinitEnUneFois(oeuvre.type) && tr(oeuvre.log[jour] == "Continué" ? "J'ai continué" : "Terminé"),
+                direOuEtAvecQui(oeuvre, jour, frEn("avec ", "with ")),
+                oeuvre.note && "★ " + oeuvre.note.toLocaleString(langue()),
+              ]}
+              ouvrir={() => ouvrir(saReponse(oeuvre), cleDe(oeuvre))}
+            />
+          ))}
+          {notes
+            .filter(c => c.type == "texte")
+            .map(c => (
+              <Ligne
+                key={c.nom}
+                nom={String(remplis[c.nom])}
+                detail={[tr(DETAILS[c.nom].find(o => choix.includes(o))!)]}
+                ouvrir={() => ouvrir(DETAILS[c.nom].find(o => choix.includes(o))!)}
+              />
+            ))}
+          {notes.some(c => c.type != "texte") && (
+            <Ligne
+              nom={notes
+                .filter(c => c.type != "texte")
+                .map(
+                  c => tr(c.nom) + frEn(" : ", ": ") + (c.type == "duree" ? enDuree(+remplis[c.nom]!) : remplis[c.nom]),
+                )
+                .join(" · ")}
+              detail={[]}
+              ouvrir={() => {
+                const reponse = DETAILS[notes.find(c => c.type != "texte")!.nom].find(o => choix.includes(o))!,
+                  sienne = duJour.find(({ oeuvre }) => saReponse(oeuvre) == reponse);
+                ouvrir(reponse, sienne && cleDe(sienne.oeuvre));
+              }}
+            />
+          )}
+          {!ouverte && faites.length == 1 && (
+            <Bouton classe="une-autre" onClick={() => ouvrir(faites[0])}>
+              {tr("+ Ajouter un autre titre")}
+            </Bouton>
+          )}
         </div>
       )}
     </>
   );
 }
 
+/** Ce qui est validé : une ligne, qui se rouvre d'un toucher. */
+const Ligne = ({
+  nom,
+  detail,
+  ouvrir,
+}: {
+  nom: string;
+  detail: (string | number | false | undefined)[];
+  ouvrir: () => void;
+}) => {
+  const suite = detail.filter(Boolean).join(" · ");
+  return (
+    <Bouton classe="ligne-rangee" aria-label={frEn("Modifier ", "Edit ") + nom} onClick={ouvrir}>
+      <span>
+        {nom}
+        {suite && <small>{suite}</small>}
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </Bouton>
+  );
+};
+
 function UneOeuvre({ oeuvre, place, jour }: { oeuvre: Oeuvre; place: number; jour: string }) {
   return (
-    <div className="oeuvre-du-jour">
-      <div className="entre">
-        <b>{oeuvre.title}</b>
-        <Bouton
-          classe="chip"
-          aria-label={tr("Retirer de ma journée") + " : " + oeuvre.title}
-          onClick={() => oublierAujourdhui(place, jour)}
-        >
-          ×
-        </Bouton>
-      </div>
+    <>
+      <b className="titre-de-fiche">
+        {oeuvre.title} {oeuvre.an && <small>{oeuvre.an}</small>}
+      </b>
+      <QuandVu oeuvre={oeuvre} place={place} />
       {!seFinitEnUneFois(oeuvre.type) && (
         <Choix
           options={(
@@ -135,7 +268,7 @@ function UneOeuvre({ oeuvre, place, jour }: { oeuvre: Oeuvre; place: number; jou
           choisir={etat => statutDuJour(place, jour, etat)}
         />
       )}
-      {A_PLUSIEURS.includes(oeuvre.type) && <Contexte oeuvre={oeuvre} place={place} jour={jour} />}
+      {seVoitAPlusieurs(oeuvre.type) && <OuEtAvecQui oeuvre={oeuvre} place={place} jour={jour} />}
       <Note oeuvre={oeuvre} place={place} />
       <Saisie
         type="zone"
@@ -150,12 +283,22 @@ function UneOeuvre({ oeuvre, place, jour }: { oeuvre: Oeuvre; place: number; jou
         placeholder={tr("Une scène, une phrase, ton avis…")}
         aria-label={tr("Mon avis")}
       />
-    </div>
+    </>
   );
 }
 
 /** En cours d'abord ; dès qu'on tape, ma bibliothèque, puis les bibliothèques en ligne si elles sont permises. */
-function Chercher({ champ, reponse, jour }: { champ: string; reponse: string; jour: string }) {
+function Chercher({
+  champ,
+  reponse,
+  jour,
+  choisie,
+}: {
+  champ: string;
+  reponse: string;
+  jour: string;
+  choisie: (oeuvre: Oeuvre) => void;
+}) {
   const type = RAYONS_DU_JOUR[champ][reponse],
     // Les autres réponses du même rayon : une BD en cours ne s'offre pas sous « Livre ».
     ailleursRange = ({ k }: Oeuvre) => !!k && k != reponse && RAYONS_DU_JOUR[champ][k] == type && champ != "Musique",
@@ -164,6 +307,8 @@ function Chercher({ champ, reponse, jour }: { champ: string; reponse: string; jo
     [voulu, setVoulu] = useState(""),
     [enLigne, setEnLigne] = useState<Proposition[]>([]),
     numero = useRef(0),
+    /** Le titre est déjà rangé : en partant, il n'y a plus rien à garder. */
+    range = useRef(false),
     mot = simplifier(voulu).trim(),
     libres = lib.map((oeuvre, place) => ({ oeuvre, place })).filter(({ oeuvre: o }) => o.type == type && !o.log[jour]),
     miennes = mot
@@ -185,55 +330,70 @@ function Chercher({ champ, reponse, jour }: { champ: string; reponse: string; jo
     }, ATTENTE);
     return () => clearTimeout(minuterie);
   }, [mot, type, actives]);
-  const choisir = (o: Partial<Oeuvre> & { title: string }, place?: number, p?: Proposition) => {
+  const garder = (o: Partial<Oeuvre> & { title: string }, place?: number, p?: Proposition) => {
     const oeuvre = choisirAujourdhui(type, o, jour, place, reponse);
     if (p) apprendre(oeuvre, p);
-    setVoulu("");
+    return oeuvre;
+  };
+  const choisir = (...quoi: Parameters<typeof garder>) => {
+    const oeuvre = garder(...quoi);
+    range.current = true;
     (document.activeElement as HTMLElement | null)?.blur();
+    choisie(oeuvre);
   };
   const taper = () => {
-    const exacte = libres.find(({ oeuvre }) => simplifier(oeuvre.title).trim() == mot);
-    if (voulu.trim()) choisir(exacte?.oeuvre ?? { title: voulu.trim() }, exacte?.place);
+    const memeTitre = ({ oeuvre }: { oeuvre: Oeuvre }) => simplifier(oeuvre.title).trim() == mot,
+      deja = lib.find(o => o.type == type && o.log[jour] && memeTitre({ oeuvre: o })),
+      exacte = libres.find(memeTitre);
+    if (deja) return deja;
+    return voulu.trim() ? garder(exacte?.oeuvre ?? { title: voulu.trim() }, exacte?.place) : undefined;
+  };
+  const valider = () => {
+    const oeuvre = taper();
+    if (!oeuvre) return;
+    range.current = true;
+    choisie(oeuvre);
   };
   // Un titre tapé puis laissé sans valider se garde quand on change de tuile ; pas si l'on a décoché la réponse.
   useEnPartant(() => {
     const cochees = reponses(journal(), jour, "loi")[champ];
-    if (mot.length > 1 && Array.isArray(cochees) && cochees.includes(reponse)) taper();
+    if (!range.current && mot.length > 1 && Array.isArray(cochees) && cochees.includes(reponse)) taper();
   });
   return (
     <>
-      {!mot && miennes.length > 0 && <span className="lab">{tr("En cours")}</span>}
-      {miennes.length > 0 && !mot && (
-        <div className="chips">
-          {miennes.map(({ oeuvre, place }) => (
-            <Bouton key={place} classe="chip" onClick={() => choisir(oeuvre, place)}>
-              {oeuvre.title}
-            </Bouton>
-          ))}
-        </div>
-      )}
       <div className="ajout">
         <Saisie
           valeur={voulu}
           saisir={setVoulu}
           placeholder={tr(QUOI[reponse])}
           aria-label={tr(QUOI[reponse])}
-          onKeyDown={e => e.key == "Enter" && taper()}
+          onKeyDown={e => e.key == "Enter" && valider()}
         />
-        {voulu.trim() && <Bouton onClick={taper}>{tr("Ajouter")}</Bouton>}
+        {voulu.trim() && <Bouton onClick={valider}>{tr("Ajouter")}</Bouton>}
       </div>
+      {!mot && miennes.length > 0 && (
+        <>
+          <span className="lab">{tr("En cours")}</span>
+          <div className="chips">
+            {miennes.map(({ oeuvre, place }) => (
+              <Bouton key={place} classe="chip" onClick={() => choisir(oeuvre, place)}>
+                {oeuvre.title}
+              </Bouton>
+            ))}
+          </div>
+        </>
+      )}
       {mot && (miennes.length > 0 || ailleurs.length > 0) && (
-        <div className="chips">
+        <div className="trouvees">
           {miennes.map(({ oeuvre, place }) => (
-            <Bouton key={place} classe="chip" onClick={() => choisir(oeuvre, place)}>
+            <Bouton key={place} classe="" onClick={() => choisir(oeuvre, place)}>
               {oeuvre.title} <small>{tr(oeuvre.status == "En cours" ? "En cours" : (FAITE[type] ?? ""))}</small>
             </Bouton>
           ))}
           {ailleurs.map((p, i) => (
             <Bouton
               key={"p" + i}
-              classe="chip"
-              style={teinte("#3fa9c9")}
+              classe=""
               onClick={() =>
                 choisir(
                   {

@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
+import { dateEnBref } from "../outils/bibliotheque";
 import type { Oeuvre } from "../outils/journal";
 import { langue, tr } from "../outils/langue";
 
@@ -63,7 +64,10 @@ export function Etagere({
             <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} carree={r.oeuvre.type == "Album"} />
           )}
           <span>{r.oeuvre.title}</span>
-          <small>{decrire(r.oeuvre)}</small>
+          <small>
+            {decrire(r.oeuvre)}
+            {dateEnBref(r.oeuvre) && <i className="date-en-bref">{dateEnBref(r.oeuvre)}</i>}
+          </small>
         </>,
       ),
     );
@@ -79,7 +83,10 @@ export function Etagere({
           <>
             <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} />
             <b>{r.oeuvre.title}</b>
-            <small>{decrire(r.oeuvre)}</small>
+            <small>
+              {decrire(r.oeuvre)}
+              {dateEnBref(r.oeuvre) && <i className="date-en-bref">{dateEnBref(r.oeuvre)}</i>}
+            </small>
           </>,
         ),
       )}

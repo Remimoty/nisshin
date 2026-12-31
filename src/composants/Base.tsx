@@ -48,9 +48,23 @@ export function BoutonIcone({
   );
 }
 
-export function Panneau({ couleur, marge, children }: { couleur: string; marge?: boolean; children: ReactNode }) {
+export function Panneau({
+  couleur,
+  marge,
+  long,
+  children,
+}: {
+  couleur: string;
+  marge?: boolean;
+  /** Plus haut que l'écran : sans flou derrière lui, un téléphone modeste n'a pas le temps de le redessiner en défilant. */
+  long?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="g panel" style={teinte(couleur, marge ? { marginBottom: 12 } : undefined)}>
+    <div
+      className={"g panel" + (long ? " long" : "")}
+      style={teinte(couleur, marge ? { marginBottom: 12 } : undefined)}
+    >
       {children}
     </div>
   );

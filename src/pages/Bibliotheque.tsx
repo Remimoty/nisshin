@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
+import { OuEtAvecQui } from "../composants/OuEtAvecQui";
 import { Dessin, Picto } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { aujourdhui } from "../outils/dates";
 import { detailsDe, useAffiches } from "../outils/affiches";
+import { derniereFois, seVoitAPlusieurs } from "../outils/bibliotheque";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
@@ -335,6 +337,9 @@ export function Bibliotheque() {
           />
           {choisie.status != A_VOIR && (
             <>
+              {seVoitAPlusieurs(choisie.type) && (
+                <OuEtAvecQui key={"ou" + ouverte} oeuvre={choisie} place={ouverte!} jour={derniereFois(choisie)} />
+              )}
               <ChoixDuRang type={choisie.type} id={String(ouverte)} />
               <Note oeuvre={choisie} place={ouverte!} />
               <Ressenti key={ouverte} oeuvre={choisie} place={ouverte!} />

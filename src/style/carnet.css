@@ -614,8 +614,8 @@ nav button,
 .kids:has(> .row:nth-of-type(6) input[type="number"]) > :is(.kids, .row:has(.chk)) {
   grid-column: 1 / -1;
 }
-/* Une œuvre, ou un objectif, sur laquelle on a avancé ce jour-là. */
-.oeuvre-du-jour {
+/* Un objectif sur lequel on a avancé ce jour-là. */
+.kids > .oeuvre-du-jour {
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid var(--edge);
@@ -623,18 +623,123 @@ nav button,
 .oeuvre-du-jour b {
   font-weight: calc(var(--fw, 300) + 100);
 }
-.oeuvre-du-jour > .entre {
-  margin: 0 0 6px;
-}
 .oeuvre-du-jour > :is(.slide, textarea, .chips, p) {
   margin-top: 8px;
 }
-.kids .ajout {
+/* L'œuvre qu'on remplit : une fiche dans le panneau. Ce qui est validé n'est plus qu'une ligne, dessous. */
+.row > .oeuvre-du-jour {
+  margin-top: 12px;
+  padding: 12px 13px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--glass);
+}
+.row > .oeuvre-du-jour > :first-child {
+  margin-top: 0;
+}
+.titre-de-fiche {
+  font-size: calc(18px * var(--fs, 1));
+}
+.titre-de-fiche small {
+  margin-left: 4px;
+}
+.oeuvre-du-jour > .row:last-of-type {
+  padding-bottom: 0;
+}
+.actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 14px;
+}
+.actions .btn {
+  flex: 1;
+  margin: 0;
+}
+.actions .btn.plein {
+  flex: 1.5;
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--sur, #fff);
+  font-weight: calc(var(--fw, 300) + 100);
+}
+.rangees {
+  margin-top: 12px;
+}
+.rangees > button,
+.trouvees > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 2px;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.rangees small {
+  display: block;
+}
+.ligne-rangee svg {
+  flex: none;
+  width: 20px;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rangees > .une-autre {
+  color: var(--c);
+}
+.trouvees > button {
+  justify-content: flex-start;
+  border-top: 0;
+  border-bottom: 1px solid var(--edge);
+}
+/* La date où on l'a vue : une petite ligne, qui se touche. */
+.quand {
+  display: block;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: calc(14px * var(--fs, 1));
+  text-align: left;
+}
+.quand u {
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.quand-vu {
+  margin: 6px 0;
+}
+.quand-vu small {
+  display: block;
+  margin-top: 5px;
+}
+.date-en-bref {
+  display: block;
+  font-style: normal;
+  opacity: 0.8;
+}
+.vu .date-en-bref {
+  text-align: right;
+}
+/* Plus haut que l'écran, un panneau se passe de flou : le redessiner en défilant laissait un trou. Son fond se fait un peu plus dense. */
+.panel.long {
+  backdrop-filter: none;
+  background-color: color-mix(in srgb, var(--bg) 38%, transparent);
+}
+:is(.kids, .oeuvre-cherchee) .ajout {
   display: flex;
   gap: 8px;
   margin: 8px 0;
 }
-.kids .ajout input {
+:is(.kids, .oeuvre-cherchee) .ajout input {
   flex: 1;
   min-width: 0;
 }
@@ -751,18 +856,9 @@ main:has(> .gouts) > .panel {
 .oeuvre-du-jour > .lab {
   margin-top: 12px;
 }
-.avec-qui,
-.chips.personnes + input,
-.oeuvres-du-jour + .oeuvres-du-jour {
+.chips.personnes + input {
   margin-top: 14px;
-}
-.avec-qui > .lab {
-  margin: 0 0 6px;
 }
 .chips.personnes:empty {
   display: none;
-}
-.derniere-fois {
-  display: block;
-  margin: 2px 0 6px;
 }
