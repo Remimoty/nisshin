@@ -17,26 +17,66 @@ interface Proprietes {
   children?: ReactNode;
 }
 
-/** Curseur en verre. Sans valeur, il reste gris et affiche un tiret. */
-export function Curseur(p: Proprietes) {
-  const { min, max, pas = 1, afficher = v => v, couleur = () => "var(--c)" } = p,
-    [glisse, setGlisse] = useState<number | null>(null),
+/**
+ * Ce que fait tout curseur. Un doigt qui descend la page passe souvent dessus : tant qu'il est posé, rien n'est enregistré, et si la
+ * page se met à défiler, la valeur revient à ce qu'elle était. Sans ça, de fausses notes entraient dans le journal.
+ */
+export function useCurseur({
+  valeur,
+  bouger,
+  valider,
+}: Pick<Proprietes, "bouger" | "valider"> & { valeur: number | undefined }) {
+  const [glisse, setGlisse] = useState<number | null>(null),
     champ = useRef<HTMLInputElement>(null),
-    valeur = glisse ?? p.valeur,
-    place = valeur ?? p.depart ?? min;
-
-  const terminer = useEffectEvent(() => {
-    if (p.valider) p.valider(+champ.current!.value);
+    pose = useRef(false),
+    avant = useRef(valeur);
+  const terminer = useEffectEvent((garder: boolean) => {
+    if (garder) valider?.(+champ.current!.value);
+    else if (avant.current != null) bouger?.(avant.current);
     setGlisse(null);
   });
   // React n'a pas d'événement « réglage terminé » pour un curseur : on écoute celui du navigateur, qui sert
   // au clavier et aux lecteurs d'écran.
   useEffect(() => {
     const c = champ.current!,
-      fin = () => terminer();
+      fin = () => pose.current || terminer(true);
     c.addEventListener("change", fin);
     return () => c.removeEventListener("change", fin);
   }, []);
+  // Relâcher sans bouger compte aussi : c'est valider la valeur affichée.
+  const onPointerDown = () => {
+    pose.current = true;
+    avant.current = valeur;
+    const lever = (e: PointerEvent) => {
+      removeEventListener("pointerup", lever, true);
+      removeEventListener("pointercancel", lever, true);
+      // Après « change », qui part au même moment et doit encore se taire.
+      setTimeout(() => {
+        pose.current = false;
+        terminer(e.type == "pointerup");
+      });
+    };
+    addEventListener("pointerup", lever, true);
+    addEventListener("pointercancel", lever, true);
+  };
+  return {
+    affichee: glisse ?? valeur,
+    prise: {
+      ref: champ,
+      onPointerDown,
+      onChange: (e: { target: { value: string } }) => {
+        setGlisse(+e.target.value);
+        bouger?.(+e.target.value);
+      },
+    },
+  };
+}
+
+/** Curseur en verre. Sans valeur, il reste gris et affiche un tiret. */
+export function Curseur(p: Proprietes) {
+  const { min, max, pas = 1, afficher = v => v, couleur = () => "var(--c)" } = p,
+    { affichee: valeur, prise } = useCurseur(p),
+    place = valeur ?? p.depart ?? min;
 
   return (
     <div
@@ -48,21 +88,7 @@ export function Curseur(p: Proprietes) {
         } as CSSProperties
       }
     >
-      <input
-        ref={champ}
-        type="range"
-        min={min}
-        max={max}
-        step={pas}
-        value={place}
-        aria-label={p.nom}
-        onChange={e => {
-          setGlisse(+e.target.value);
-          p.bouger?.(+e.target.value);
-        }}
-        // Relâcher sans bouger compte aussi : c'est valider la valeur affichée.
-        onPointerUp={terminer}
-      />
+      <input {...prise} type="range" min={min} max={max} step={pas} value={place} aria-label={p.nom} />
       <span className="val">{valeur == null ? "–" : afficher(valeur)}</span>
       {p.children}
     </div>

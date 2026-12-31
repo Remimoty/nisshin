@@ -66,6 +66,41 @@ body:has(.phrase):after {
   display: block;
   color: var(--sun);
 }
+/* Une liste d'affirmations : l'adage au pinceau, la phrase, et comment ça se lit. */
+.affirmations > div > button:not(.chip) {
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 16px 0;
+  text-align: center;
+}
+.affirmations > div > button > span {
+  flex: none;
+  max-width: 100%;
+  font-size: calc(18px * var(--fs, 1));
+  text-wrap: balance;
+}
+.affirmations > small {
+  display: block;
+  padding: 10px 0 4px;
+}
+.lignes > div > button > .calligraphie {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  max-width: 100%;
+  color: var(--sun);
+}
+.calligraphie svg {
+  display: block;
+  height: 34px;
+  max-width: 100%;
+  fill: currentColor;
+}
+.calligraphie i {
+  font-size: calc(26px * var(--fs, 1));
+  font-style: normal;
+}
 .phrase-relue {
   margin-bottom: 6px;
   border-bottom: 1px solid var(--edge);
@@ -257,7 +292,7 @@ body[data-m="light"] .lignes b.delta.up {
 body[data-m="light"] .lignes b.delta.bad {
   color: #c22f2f;
 }
-body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
+body[data-m="light"] :is(.etape small, .lignes b:not(.delta, .ligne-du-total > b)) {
   color: #8a5a10;
 }
 .lignes > div > button.chip {
@@ -447,8 +482,90 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
   overflow-wrap: anywhere;
 }
 
-.monde + .panel {
+.monde + .panel,
+.choisir-mes-pays {
   padding-top: 14px;
+}
+/* Mes pays : une carte à faire glisser. */
+.avec-dessin {
+  text-decoration: none;
+}
+.pays {
+  min-height: 470px;
+  touch-action: pan-y;
+}
+.pays > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+  align-items: center;
+  gap: 12px;
+  min-height: 158px;
+}
+.pays h2 {
+  margin: 2px 0 0;
+  font-size: calc(30px * var(--fs, 1));
+  font-weight: inherit;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+.pays small {
+  color: var(--soft);
+}
+.pays > div:first-child > svg {
+  width: 100%;
+  height: 146px;
+  overflow: hidden;
+  fill: color-mix(in srgb, var(--c) 48%, transparent);
+}
+.curiosite {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 40px;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--edge);
+}
+.curiosite > .picto {
+  width: 23px;
+  height: 23px;
+  margin-top: 1px;
+  color: var(--c);
+}
+.curiosite b {
+  font-weight: calc(var(--fw, 300) + 100);
+}
+.curiosite p {
+  margin: 1px 0 0;
+}
+.curiosite > a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px 0;
+  color: var(--soft) !important;
+}
+.curiosite > a svg,
+.avec-dessin svg {
+  width: 18px;
+  height: 18px;
+}
+.planner > .defiler {
+  margin: 0 0 12px;
+}
+.points {
+  display: flex;
+  gap: 6px;
+}
+.points i {
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+  transition: width 0.25s;
+}
+.points .on {
+  width: 20px;
+  background: var(--sun);
 }
 
 /* Ciel et nombres */
@@ -465,9 +582,10 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
   --ink: #f4f9ff;
   --soft: #b7c8e2;
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 10px 16px;
   padding-block: 14px;
   overflow: hidden;
   border-bottom-color: #8fd3f4;
@@ -487,10 +605,29 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
   display: block;
   color: var(--soft);
 }
+.nuit > div:not(.lune-de-naissance) {
+  padding-right: 26px;
+}
+.planner > .nuit > :is(p, small, .lune-de-naissance) {
+  position: relative;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.lune-de-naissance {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.lune-de-naissance .lune {
+  width: 44px;
+}
 .etoiles {
   position: absolute;
-  inset: 0;
-  height: 100%;
+  inset: 0 0 auto;
+  height: 118px;
   fill: #fff;
 }
 .etoiles circle:nth-child(3n) {
@@ -536,9 +673,14 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
   stroke: var(--edge);
   stroke-width: 1;
 }
-.carte-du-ciel .coeur {
-  stroke: var(--edge);
-  stroke-width: 1;
+.carte-du-ciel .astre .fil {
+  stroke: var(--k);
+  stroke-width: 1.3;
+  opacity: 0.5;
+}
+.carte-du-ciel .astre.on .fil {
+  stroke-width: 1.8;
+  opacity: 1;
 }
 .astre {
   cursor: pointer;
@@ -585,9 +727,6 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
 .lecture p {
   margin: 2px 0;
 }
-.natale > small {
-  display: block;
-}
 .animal > .pinceau {
   flex: none;
   width: 74px !important;
@@ -598,22 +737,62 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
 .elements {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
   margin-top: 10px;
   text-align: center;
 }
-.elements > div {
+.elements button {
   display: grid;
   justify-items: center;
   gap: 4px;
+  min-width: 0;
+  padding: 10px 6px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: none;
+}
+.elements button[aria-pressed="true"] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+.explication {
+  min-height: 8.6em;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.explication b {
+  font-size: calc(17px * var(--fs, 1));
+  font-weight: calc(var(--fw, 300) + 100);
+}
+.explication p {
+  margin: 4px 0 0;
+}
+/* En haut à droite d'une carte : la page qui en dit plus. */
+.planner > .panel:has(> .savoir-plus) {
+  position: relative;
+}
+.savoir-plus {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--soft) !important;
+}
+.savoir-plus svg {
+  width: 19px;
+  height: 19px;
 }
 .elements svg {
   width: 26px;
   height: 26px;
   color: var(--c);
 }
-.elements i,
-.jauge {
+.elements i {
   position: relative;
   display: block;
   width: 100%;
@@ -703,69 +882,161 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
 .camembert text:not(.titre) {
   font-size: 12.5px;
 }
-.legende-du-budget {
+.deux-vues {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 14px;
-}
-.legende-du-budget button {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  transition: opacity 0.25s;
-}
-.legende-du-budget .eteinte {
-  opacity: 0.45;
-}
-.legende-du-budget svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--c);
-}
-.legende-du-budget span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.legende-du-budget b {
-  font-weight: calc(var(--fw, 300) + 100);
-}
-.trois-chiffres {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-bottom: 12px;
 }
-.trois-chiffres .panel {
-  padding: 10px 11px;
+.deux-vues .chip {
+  min-height: 44px;
 }
-.trois-chiffres b {
+.ou-j-en-suis {
+  display: grid;
+  grid-template-columns: minmax(0, 138px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.ou-j-en-suis .camembert {
+  width: 100%;
+  margin: 0;
+}
+.ou-j-en-suis .camembert .titre {
+  font-size: 36px;
+}
+.ou-j-en-suis .camembert text:not(.titre) {
+  font-size: 17px;
+}
+.ou-j-en-suis > div > b {
   display: block;
-  font-size: calc(19px * var(--fs, 1));
+  font-size: calc(29px * var(--fs, 1));
+  font-weight: inherit;
+  line-height: 1.15;
+}
+.ou-j-en-suis p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--edge);
+}
+.ou-j-en-suis p span {
+  white-space: nowrap;
+}
+.haut-du-budget small,
+.enveloppes small {
+  color: var(--soft);
+}
+.de-trop {
+  color: #ff7d7d;
+}
+body[data-m="light"] .de-trop {
+  color: #c22f2f;
+}
+.haut-du-budget .ligne-du-total,
+.lignes > button.ligne-du-total {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.ligne-du-total > span {
+  flex: 1;
+}
+.ligne-du-total > b,
+.planner .lignes .ligne-du-total > b {
+  color: inherit;
+  font-size: calc(23px * var(--fs, 1));
   font-weight: inherit;
   white-space: nowrap;
 }
-.trois-chiffres small {
-  display: block;
-  min-height: 1.4em;
+.haut-du-budget .ligne-du-total > b {
+  font-size: calc(31px * var(--fs, 1));
+}
+.ligne-du-total svg {
+  width: 20px;
+  height: 20px;
   color: var(--soft);
 }
+.ligne-du-total > u {
+  flex: none;
+  width: 18px;
+  color: var(--soft);
+  font-size: 22px;
+  text-align: center;
+  text-decoration: none;
+}
+.regler-le-total input:not([type="range"]) {
+  width: 100%;
+}
+.regler-le-total small {
+  display: block;
+  margin-top: 6px;
+}
+.pile {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin: 12px 0 6px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.pile i {
+  flex: none;
+  background: var(--c);
+}
+.pile .fixe {
+  background: repeating-linear-gradient(115deg, #8a9bb0 0 6px, #66768a 6px 12px);
+}
+.bouts {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
 .enveloppes > div {
-  padding: 8px 0;
+  padding: 12px 0 8px;
+}
+.enveloppes > div + div {
+  border-top: 1px solid var(--edge);
 }
 .enveloppes > div > span {
   display: flex;
   align-items: center;
   gap: 9px;
+}
+.enveloppes > div > span > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.enveloppes b {
+  font-size: calc(18px * var(--fs, 1));
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.enveloppes em {
+  min-width: 3.3em;
+  color: color-mix(in srgb, var(--c) 75%, var(--ink));
+  font-style: normal;
+  text-align: right;
+}
+.enveloppes em:empty {
+  display: none;
+}
+.enveloppes .trop em {
+  color: #ff7d7d;
+}
+body[data-m="light"] .enveloppes .trop em {
+  color: #c22f2f;
 }
 .enveloppes svg {
   flex: none;
@@ -773,32 +1044,64 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta)) {
   height: 21px;
   color: var(--c);
 }
-.enveloppes small {
-  color: var(--soft);
+/* Le rail se dessine à part : seul le rond, plus large qu'il n'en a l'air, répond au doigt. */
+.curseur-rond {
+  --k: var(--c);
+  position: relative;
+  height: 44px;
+  margin: 0 -8px;
 }
-.enveloppes span small {
-  margin-left: auto;
-  white-space: nowrap;
+.curseur-rond > div {
+  position: absolute;
+  inset: 17px 22px auto;
+  height: 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
-.jauge {
-  margin-top: 8px;
+.curseur-rond :is(i, u, s) {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 10px;
 }
-.jauge i {
-  display: block;
-  height: 100%;
-  border-radius: 6px;
+.curseur-rond i {
   background: var(--c);
 }
-.jauge.depasse i {
-  background: var(--sun);
+.curseur-rond u {
+  background: repeating-linear-gradient(115deg, #ff6a50 0 5px, #a32b18 5px 10px);
 }
-.jauge u {
-  position: absolute;
-  top: -4px;
+.curseur-rond s {
+  inset-block: -8px;
   width: 2px;
-  height: 14px;
-  border-radius: 2px;
+  margin-left: -1px;
   background: var(--ink);
+}
+.curseur-rond input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  pointer-events: none;
+}
+.curseur-rond input::-webkit-slider-runnable-track {
+  height: 44px;
+  background: none;
+  box-shadow: none;
+}
+.curseur-rond input::-webkit-slider-thumb {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 8px solid transparent;
+  background:
+    radial-gradient(circle at 35% 28%, #fff, transparent 42%) padding-box,
+    var(--k) padding-box;
+  box-shadow: inset 0 0 0 2px #ffffffd9;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.curseur-rond input:active::-webkit-slider-thumb {
+  box-shadow: inset 0 0 0 2px #fff;
 }
 .lignes > button > i {
   flex: none;
@@ -845,4 +1148,7 @@ label.btn {
 .ajout > span {
   flex: 1;
   align-self: center;
+}
+.charges.lignes > div > button.chip {
+  max-width: none;
 }

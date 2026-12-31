@@ -1379,7 +1379,29 @@ const PHRASE_DITE = () => {
     assert.deepEqual((await plan()).roue["2027-01"].a, [5, 5, 5, 5, 3, 5, 5, 5]);
 
     // La carte : toucher un pays, le chercher, agrandir sans sortir des bords.
-    await partie("Carte du monde");
+    await partie("Mes pays");
+    // Une carte par pays : flèches, recherche, bulles. Le dernier choisi se montre, et son contour tient dans son cadre.
+    const montre = async nom => assert.equal(await page.locator(".pays h2").innerText(), nom);
+    await montre("Japon");
+    assert.equal(await page.locator(".curiosite").count(), 4);
+    await page.click('[aria-label="Pays précédent"]');
+    await montre("Suède");
+    await page.click('[aria-label="Choisir mes pays"]');
+    await page.fill('[aria-label="Chercher un pays"]', "bres");
+    await page.click('.chip:text-is("Brésil")');
+    await montre("Brésil");
+    await page.locator("text=Rien d'écrit sur ce pays").waitFor();
+    await page.click('.chip:text-is("Suède")');
+    assert.deepEqual((await plan()).suivis, ["392", "578", "352", "ECO", "076"]);
+    // L'avion ouvre la carte, l'app s'en souvient, et Retour revient aux pays, puis au Planner.
+    await page.click('[aria-label="Mes voyages et la carte"]');
+    await page.locator(".cadre-du-monde path").first().waitFor();
+    await geste();
+    await montre("Japon");
+    await geste();
+    await page.locator(".planner .tile").first().waitFor();
+    await partie("Mes pays");
+    await page.click('[aria-label="Mes voyages et la carte"]');
     await page.locator('path[data-pays="076"]').click();
     assert.equal((await plan()).pays["076"], "r");
     await page.fill('[aria-label="Chercher un pays"]', "norv");
@@ -1404,7 +1426,9 @@ const PHRASE_DITE = () => {
     await page.click('text="Ajouter"');
     await page.click('[aria-label="Filtrer"]');
     await page.click('.chip:text-is("Calme")');
-    assert.equal(await page.locator(".lignes > div").count(), 5);
+    assert.equal(await page.locator(".lignes > div").count(), 6);
+    // Chacune a son adage, au pinceau.
+    assert.equal(await page.locator(".calligraphie").count(), 6);
     await page.click('text="Mon affirmation"');
     await horloge("2027-01-29");
     await page.click(".start");
@@ -1450,28 +1474,56 @@ const PHRASE_DITE = () => {
       ["Saturne", "Poissons"],
     ])
       assert.equal(await lire(astre), `${astre} en ${signe}`);
+    // Les flèches suivent l'ordre du cercle et bouclent ; aucune bulle n'en touche une autre.
+    const ronds = await page
+      .locator(".astre .rond")
+      .evaluateAll(l => l.map(c => [+c.getAttribute("cx"), +c.getAttribute("cy")]));
+    ronds.forEach(([x, y], i) =>
+      ronds.slice(i + 1).forEach(([a, b]) => assert(Math.hypot(x - a, y - b) > 33, "Deux astres se touchent")),
+    );
+    for (let i = 0; i < 8; i++) await page.click('[aria-label="Astre suivant"]');
+    assert.equal(await page.locator(".natale .lecture b").innerText(), "Saturne en Poissons");
+    await page.click('.elements button:has-text("Feu")');
+    assert.match(await page.locator(".explication").innerText(), /^Feu, /);
+    assert.equal(await page.locator(".savoir-plus").count(), 5);
     assert.equal(await page.locator(".nombres button").first().innerText(), "3\nChemin de vie");
     assert.match(await page.locator(".animal").innerText(), /Sanglier de bois/);
     assert.equal(await page.locator(".nombres button").count(), 6);
 
     // Le budget : à la main, puis un relevé de banque à l'ancienne, sans compter deux fois.
     await partie("Budget");
-    await page.locator('[aria-label="Montant par mois"]').first().fill("300");
-    await page.locator('[aria-label="Montant par mois"]').nth(1).fill("100,50");
-    await page.click('text="Enregistrer"');
-    const noter = 'text="Noter une dépense ou une rentrée"';
-    await page.click(noter);
+    const curseur = nom => page.locator(`[aria-label="${nom}"][type="range"]`);
+    // D'abord répartir : un curseur, puis un montant exact, ce que j'ai, et une charge fixe.
+    await curseur("Objectif : Courses").fill("300");
+    await page.click('[aria-label="Régler mes enveloppes"]');
+    await fiche.locator('[aria-label="Montant par mois"]').nth(1).fill("100,50");
+    await fiche.locator('text="Enregistrer"').click();
+    await page.click('text="Je répartis"');
+    await page.click(".haut-du-budget .ligne-du-total");
+    await page.fill('[aria-label="Le montant exact"]', "1500");
+    await page.click('text="+ Une charge fixe"');
+    await fiche.locator("input").first().fill("Musique");
+    await fiche.locator("input").nth(1).fill("9,99");
+    await fiche.locator("input").nth(2).fill("5");
+    await fiche.locator('text="Enregistrer"').click();
+    await page.locator(".haut-du-budget >> text=/1.090.€ à répartir/").waitFor();
+    // Puis dépenser : une ligne précise, et le reste à la louche. Le curseur ne passe pas sous ce qui est précis.
+    await page.click('text="Je dépense"');
+    await page.click('text="Noter une dépense ou une rentrée"');
     await fiche.locator("input").first().fill("12,40");
     await fiche.locator('text="Noter"').click();
-    await page.locator(".trois-chiffres >> text=/388.€/").waitFor();
-    // Ce qui revient tous les mois est noté une fois, et se retrouve dans chaque mois.
-    await page.click(noter);
-    await fiche.locator("input").first().fill("9,99");
-    await fiche.locator('input[type="date"]').fill("2027-01-05");
-    await fiche.locator(".question input").fill("Musique");
-    await fiche.locator('text="Tous les mois"').click();
-    await fiche.locator('text="Noter"').click();
-    await page.locator('.lignes:has-text("Musique")').waitFor();
+    await page.locator(".haut-du-budget >> text=/1.478.€/").waitFor();
+    await curseur("Dépensé : Courses").fill("100");
+    assert.deepEqual(
+      (await plan()).ops.map(o => [o.n, !!o.l]),
+      [
+        [12.4, false],
+        [87.6, true],
+      ],
+    );
+    await curseur("Dépensé : Courses").fill("0");
+    assert.equal((await plan()).ops.length, 1);
+    await curseur("Dépensé : Courses").fill("50");
     assert.equal(await page.locator('[aria-label="Mois suivant"]').isDisabled(), true);
     const releve = [
       "Compte courant;n° 123",
@@ -1483,6 +1535,7 @@ const PHRASE_DITE = () => {
       "25/01/2027;VIREMENT SALAIRE;;1 500,00",
       "06/01/2027;PRLV MUSIQUE;9,99;",
     ].join("\r\n");
+    await page.click('[aria-label="Mon relevé de banque"]');
     await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
       name: "releve.csv",
       mimeType: "text/csv",
@@ -1491,7 +1544,9 @@ const PHRASE_DITE = () => {
     await page.locator("text=2 lignes déjà dans ton budget").waitFor();
     assert.deepEqual(await page.locator(".lignes .chip.on").allInnerTexts(), ["Courses", "Sorties"]);
     await page.click('text="Ajouter à mon budget"');
-    const { ops } = await plan();
+    // Le relevé précise la louche et ce que j'avais annoncé : rien ne compte deux fois, et le mois d'après repart comme avant.
+    const { ops, avoirs } = await plan();
+    assert.deepEqual(avoirs, { "2027-01": 0, "2027-02": 1500 });
     assert.deepEqual(
       ops.map(o => [o.j, o.x, o.n, o.c, !!o.g]),
       [
@@ -1501,39 +1556,41 @@ const PHRASE_DITE = () => {
         ["2027-01-25", "VIREMENT SALAIRE", 1500, "", true],
       ],
     );
-    // Reçu 1 500, dépensé 175,49 : 12 %. Toucher une part filtre la liste.
-    assert.equal(await page.locator(".camembert .titre").textContent(), "12 %");
+    // 1 500 moins la charge fixe, dépensé 165,50 : 11 %. Toucher une part filtre la liste.
+    assert.equal(await page.locator(".camembert .titre").textContent(), "11 %");
     const montants = () => page.locator(".lignes .montant").allInnerTexts();
-    assert.equal((await montants()).length, 5);
+    assert.equal((await montants()).length, 4);
     await page.locator('.camembert [aria-label="Courses"]').dispatchEvent("click");
-    assert.equal((await montants()).length, 3);
+    assert.equal((await montants()).length, 2);
     await page.click('[aria-label="Filtrer et trier"]');
     await page.click('.chip:text-is("Montant")');
     assert.match((await montants())[0], /^122,10/);
     await page.click('[aria-label="Du plus grand"]');
-    assert.match((await montants())[0], /^9,99/);
+    assert.match((await montants())[0], /^12,40/);
     await page.click('.panel .chip:text-is("Courses")');
-    // Le mois d'après garde ce qui revient ; l'arrêter ne touche pas au passé.
+    // Le mois d'après garde la charge ; l'enlever ne touche pas au passé.
     await horloge("2027-02-10");
     await page.click(".start");
     await page.click(".phrase");
     await partie("Budget");
-    assert.deepEqual((await montants()).length, 1);
-    await page.click('.lignes button:has-text("Musique")');
-    await fiche.locator('text="Arrêter"').click();
-    assert.equal((await plan()).fixes[0].fin, "2027-02");
-    await page.click('.lignes button:has-text("Musique")');
-    await fiche.locator('text="Supprimer"').click();
+    assert.equal((await montants()).length, 0);
+    await page.click(".charges .ligne-du-total");
+    await page.click('.charges button:has-text("Musique")');
+    await fiche.locator('text="Enlever"').click();
     assert.equal((await plan()).fixes[0].fin, "2027-01");
-    assert.equal(await page.locator(".lignes").count(), 0);
+    assert.equal(await page.locator(".charges .montant").count(), 0);
+    await curseur("Dépensé : Sorties").fill("20");
     await page.click('[aria-label="Mois précédent"]');
-    await page.locator('.lignes:has-text("Musique")').waitFor();
+    await page.locator('.charges:has-text("Musique")').waitFor();
+    await page.click('[aria-label="Mon relevé de banque"]');
     await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
       name: "non.csv",
       mimeType: "text/csv",
       buffer: Buffer.from("coucou"),
     });
     await page.locator("text=Je ne reconnais pas ce fichier").waitFor();
+    await geste();
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
 
     // Une copie rendue garde tout le Planner.
     const complet = await garde(page);
@@ -1667,7 +1724,8 @@ const PHRASE_DITE = () => {
     });
     await page.click(".start");
     await page.click('[aria-label="Planner"]');
-    await page.click('.tile:has-text("Carte du monde")');
+    await page.click('.tile:has-text("Mes pays")');
+    await page.click('[aria-label="Choisir mes pays"]');
     await page.tap('[aria-label="Chercher un pays"]');
     const ok = page.locator(".clavier-fini");
     await ok.waitFor();
@@ -1704,6 +1762,65 @@ const PHRASE_DITE = () => {
       (await garde(page)).plan.ops.map(o => [o.x, o.n]),
       [["Courses", 25]],
     );
+    await page.context().close();
+  }
+
+  /** Un doigt qui fait défiler la page en passant sur un curseur ne change rien ; et un curseur d'argent se tient par son rond. */
+  async function curseurs() {
+    if (MOTEUR != "chromium") return;
+    const plan = {
+      env: [{ nom: "Courses", max: 300 }],
+      ops: [{ id: "a", j: "2027-01-03", x: "Marché", n: 32.5, c: "Courses" }],
+    };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, d: {}, plan });
+    await page.clock.setFixedTime(new Date("2027-01-03T12:00:00"));
+    await page.reload();
+    await page.click("text=Juste essayer");
+    const cdp = await page.context().newCDPSession(page);
+    /** Pose le doigt là, le déplace, puis le lève. */
+    const glisser = async (x, y, dx, dy) => {
+      const envoyer = (type, i) =>
+        cdp.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: type == "touchEnd" ? [] : [{ x: x + (dx * i) / 8, y: y + (dy * i) / 8 }],
+        });
+      await envoyer("touchStart", 0);
+      for (let i = 1; i <= 8; i++) {
+        await envoyer("touchMove", i);
+        await page.waitForTimeout(16);
+      }
+      await envoyer("touchEnd");
+      await page.waitForTimeout(300);
+    };
+    await page.click(".start");
+    await page.click(".tile >> nth=0");
+    const note = page.locator('input[type="range"]').first(),
+      n = await note.boundingBox();
+    await glisser(n.x + n.width * 0.8, n.y + n.height / 2, 0, -110);
+    assert.deepEqual((await garde(page)).d, {});
+    await note.scrollIntoViewIfNeeded();
+    const m = await note.boundingBox();
+    await glisser(m.x + m.width * 0.5, m.y + m.height / 2, 60, 0);
+    assert.notDeepEqual((await garde(page)).d, {});
+
+    await page.click('[aria-label="Planner"]');
+    await page.click('.tile:has-text("Budget")');
+    const rail = page.locator(".curseur-rond"),
+      depenses = async () => (await garde(page)).plan.ops.map(o => o.n);
+    await rail.scrollIntoViewIfNeeded();
+    const c = await rail.boundingBox(),
+      place = await rail.evaluate(e => +getComputedStyle(e).getPropertyValue("--fill")),
+      x = c.x + 22 + (c.width - 44) * place;
+    // À côté du rond : rien. Sur le rond, vers le haut : la page défile. Sans bouger : 32,50 n'est pas arrondi.
+    await page.touchscreen.tap(c.x + c.width * 0.8, c.y + 22);
+    await glisser(x, c.y + 22, 0, -60);
+    await rail.scrollIntoViewIfNeeded();
+    const d = await rail.boundingBox();
+    await page.touchscreen.tap(x, d.y + 22);
+    await page.waitForTimeout(200);
+    assert.deepEqual(await depenses(), [32.5]);
+    await glisser(x, d.y + 22, 80, 0);
+    assert.equal((await depenses()).length, 2);
     await page.context().close();
   }
 
@@ -2313,6 +2430,7 @@ const PHRASE_DITE = () => {
       planner,
       retours,
       clavier,
+      curseurs,
       ia,
       monNisshin,
       sons,
@@ -2345,6 +2463,7 @@ const PHRASE_DITE = () => {
     await planner();
     await retours();
     await clavier();
+    await curseurs();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();

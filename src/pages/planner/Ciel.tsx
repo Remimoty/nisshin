@@ -1,7 +1,8 @@
 import { useMemo, useState, type CSSProperties } from "react";
-import { Bouton, teinte } from "../../composants/Base";
+import { Bouton, BoutonIcone, teinte } from "../../composants/Base";
 import { ChercherVille } from "../../composants/ChercherVille";
-import { ASTRES, CarteDuCiel, Trace } from "../../composants/CarteDuCiel";
+import { ASTRES, CarteDuCiel, dansLOrdre, Trace } from "../../composants/CarteDuCiel";
+import { EnSavoirPlus } from "../../composants/EnSavoirPlus";
 import { Dessin, Picto } from "../../composants/Picto";
 import { Pinceau } from "../../composants/Pinceau";
 import * as astres from "../../outils/astres";
@@ -14,7 +15,7 @@ import { EnTeteDePartie } from "./Planner";
 
 type Naissance = NonNullable<Planner["ne"]>;
 const CARTES = [
-  ["ce", "Le ciel ce soir"],
+  ["ce", "La lune"],
   ["carte", "Ma carte du ciel"],
   ["elements", "Mes éléments"],
   ["nombres", "Mes nombres"],
@@ -40,7 +41,7 @@ export function Ciel() {
         />
       </EnTeteDePartie>
       {regle && <Reglages ne={ne} sans={sans} />}
-      {voir("ce") && <CeSoir />}
+      {voir("ce") && <LaLune ne={ne} />}
       {ne && natale && voir("carte") && <Natale natale={natale} ne={ne} unique={unique} />}
       {natale && voir("elements") && <Elements natale={natale} unique={unique} />}
       {ne && voir("nombres") && <Nombres ne={ne} nom={j.name} unique={unique} />}
@@ -56,11 +57,13 @@ export function Ciel() {
   );
 }
 
-/** La lune telle qu'on la verra, et des étoiles qui scintillent. */
-function CeSoir() {
+/** La lune telle qu'on la verra ce soir, puis en petit celle de la naissance. */
+function LaLune({ ne }: { ne?: Naissance }) {
   const [maintenant] = useState(Date.now),
     age = astres.age(maintenant),
-    jours = Math.round(astres.avantLaPleineLune(maintenant));
+    jours = Math.round(astres.avantLaPleineLune(maintenant)),
+    // Sans l'heure de naissance, midi : la phase ne change presque pas dans la journée.
+    premiere = ne && astres.instantDe(ne.j, ne.h ?? "12:00", ne.f);
   return (
     <div className="g panel nuit">
       <svg className="etoiles" viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -68,6 +71,7 @@ function CeSoir() {
           <circle key={i} cx={x} cy={y} r={r} opacity={clarte} style={{ animationDelay: -(i % 11) * 0.4 + "s" }} />
         ))}
       </svg>
+      <EnSavoirPlus fr="Phase lunaire" en="Lunar phase" />
       <Lune age={age} />
       <div>
         <small>{tr("Ce soir")}</small>
@@ -86,6 +90,23 @@ function CeSoir() {
             : tr("pleine lune aujourd'hui")}
         </small>
       </div>
+      <p>{tr(astres.SOIRS_DE_LUNE[astres.numeroDePhase(maintenant)][0])}</p>
+      {premiere && (
+        <div className="lune-de-naissance">
+          <Lune age={astres.age(premiere)} />
+          <span>
+            <small>{tr("Ma lune de naissance")}</small>
+            {tr(astres.phase(premiere)) +
+              frEn(" : ", ": ") +
+              tr(astres.SOIRS_DE_LUNE[astres.numeroDePhase(premiere)][1])}
+          </span>
+        </div>
+      )}
+      <small>
+        {tr(
+          "Côté science : aucun effet démontré de la lune sur le caractère. Sur le sommeil, quelques études voient un petit effet, discuté.",
+        )}
+      </small>
     </div>
   );
 }
@@ -136,12 +157,21 @@ function Natale({ natale, ne, unique }: { natale: MaCarte; ne: Naissance; unique
     choisi = natale.positions[astre] == null ? "Soleil" : astre,
     { couleur, role } = ASTRES[choisi],
     signe = astres.signe(natale.positions[choisi]),
-    nom = tr(astres.SIGNES[signe][0]);
+    nom = tr(astres.SIGNES[signe][0]),
+    ordre = dansLOrdre(natale.positions),
+    aller = (pas: number) => setAstre(ordre.at((ordre.indexOf(choisi) + pas) % ordre.length)!);
   return (
     <div className="g panel natale" style={teinte(unique ?? couleur)}>
       <h3>{tr("Ma carte du ciel")}</h3>
-      <small>{tr("Touche un astre.")}</small>
+      <EnSavoirPlus fr="Thème astral" en="Horoscope" />
       <CarteDuCiel positions={natale.positions} choisi={choisi} choisir={setAstre} unique={unique} />
+      <div className="entre">
+        <BoutonIcone icone="Retour" nom={tr("Astre précédent")} onClick={() => aller(-1)} />
+        <small>
+          {frEn(`${ordre.indexOf(choisi) + 1} sur ${ordre.length}`, `${ordre.indexOf(choisi) + 1} of ${ordre.length}`)}
+        </small>
+        <BoutonIcone icone="Avancer" nom={tr("Astre suivant")} onClick={() => aller(1)} />
+      </div>
       <div className="lecture" aria-live="polite">
         <Trace nom={choisi} />
         <div>
@@ -166,33 +196,40 @@ function Natale({ natale, ne, unique }: { natale: MaCarte; ne: Naissance; unique
   );
 }
 
-const ELEMENTS = [
-  ["Feu", "#ee5a3f", "flamme"],
-  ["Terre", "#2a9d8f", "montagne"],
-  ["Air", "#f2a541", "etoile"],
-  ["Eau", "#3fa9c9", "eau"],
-] as const;
-/** Combien d'astres dans chaque élément. */
+/** Combien d'astres dans chaque élément ; en toucher un l'explique. */
 function Elements({ natale, unique }: { natale: MaCarte; unique: string | null }) {
   const signes = Object.values(natale.positions).map(astres.signe),
-    combien = ELEMENTS.map((_, i) => signes.filter(s => s % 4 == i).length),
-    fort = combien.indexOf(Math.max(...combien)),
-    // Deux éléments à égalité : aucun ne mène.
-    seul = combien.lastIndexOf(combien[fort]) == fort;
+    combien = astres.ELEMENTS.map((_, i) => signes.filter(s => s % 4 == i).length),
+    [choisi, setChoisi] = useState(() => combien.indexOf(Math.max(...combien))),
+    { nom, couleur, sens, dit } = astres.ELEMENTS[choisi],
+    force = astres.force(combien[choisi] / signes.length);
   return (
-    <div className="g panel" style={teinte(unique ?? ELEMENTS[fort][1])}>
+    <div className="g panel" style={teinte(unique ?? couleur)}>
       <h3>{tr("Mes éléments")}</h3>
+      <EnSavoirPlus fr="Quatre éléments" en="Classical element" />
       <div className="elements">
-        {ELEMENTS.map(([nom, couleur, picto], i) => (
-          <div key={nom} style={teinte(unique ?? couleur, { "--part": combien[i] / signes.length } as CSSProperties)}>
+        {astres.ELEMENTS.map(({ nom, couleur, picto }, i) => (
+          <button
+            key={nom}
+            type="button"
+            aria-pressed={i == choisi}
+            style={teinte(unique ?? couleur, { "--part": combien[i] / signes.length } as CSSProperties)}
+            onClick={() => setChoisi(i)}
+          >
             <Picto nom={picto} />
             <span>{tr(nom)}</span>
             <i />
             <small>{frEn(`${combien[i]} sur ${signes.length}`, `${combien[i]} of ${signes.length}`)}</small>
-          </div>
+          </button>
         ))}
       </div>
-      <p>{tr(seul ? astres.TEMPERAMENTS[fort] : astres.EQUILIBRE)}</p>
+      <div className="explication" aria-live="polite">
+        <b>
+          {tr(nom) + ", " + tr(["plutôt discret chez toi", "bien présent chez toi", "très présent chez toi"][force])}
+        </b>
+        <p>{tr(sens)}</p>
+        <p>{tr(dit[force])}</p>
+      </div>
     </div>
   );
 }
@@ -230,6 +267,7 @@ function Nombres({ ne, nom, unique }: { ne: Naissance; nom: string; unique: stri
   return (
     <div className="g panel" style={teinte(unique ?? couleur)}>
       <h3>{tr("Mes nombres")}</h3>
+      <EnSavoirPlus fr="Numérologie" en="Numerology" />
       <div className="nombres">
         {nombres.map(([titre, n, couleur], i) => (
           <button
@@ -266,6 +304,7 @@ function Animal({ annee }: { annee: number }) {
   return (
     <div className="g panel" style={teinte("#ee5a3f")}>
       <h3>{tr("Mon animal japonais")}</h3>
+      <EnSavoirPlus fr="Astrologie chinoise" en="Chinese zodiac" />
       <div className="lecture animal">
         <Pinceau mots={signe} />
         <div>

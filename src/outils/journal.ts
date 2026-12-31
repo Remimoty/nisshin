@@ -110,6 +110,8 @@ export interface Depense {
   r?: boolean;
   /** C'est une rentrée d'argent. */
   g?: boolean;
+  /** Mise au curseur, à la louche : une seule par enveloppe et par mois. */
+  l?: boolean;
 }
 /** Ce qui revient tous les mois, du mois « depuis » au mois « fin » : voir outils/budget.ts. */
 export interface Fixe {
@@ -134,6 +136,8 @@ export interface Planner {
   roue?: Record<string, { a?: number[]; b?: number[] }>;
   /** Par numéro de pays : « r » rêvé, « v » visité. */
   pays?: Record<string, string>;
+  /** Les pays dont on veut lire les curiosités, dans l'ordre où on les a choisis. */
+  suivis?: string[];
   /** Mes propres affirmations, celle du moment, et si elle remplace l'adage du matin. */
   mots?: string[];
   mot?: string;
@@ -143,6 +147,8 @@ export interface Planner {
   /** Ce qu'on ne veut pas voir dans « Ciel et nombres ». */
   sans?: string[];
   env?: Enveloppe[];
+  /** Ce que j'ai, à partir de chaque mois où le montant a changé. */
+  avoirs?: Record<string, number>;
   fixes?: Fixe[];
   ops?: Depense[];
 }

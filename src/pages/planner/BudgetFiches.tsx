@@ -3,8 +3,10 @@ import { Bouton, Choix } from "../../composants/Base";
 import { ChoixDePicto, Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import {
+  garderLaCharge,
   garderLesEnveloppes,
   garderLOperation,
+  oterLaCharge,
   oterLOperation,
   peutSArreter,
   type Operation,
@@ -21,8 +23,8 @@ const PICTOS =
     ",",
   );
 
-/** Le dessin, le nom et le montant de chaque enveloppe. Sans « fermer », c'est la toute première fois. */
-export function Enveloppes({ depart, fermer }: { depart: Enveloppe[]; fermer?: () => void }) {
+/** Le dessin, le nom et le montant de chaque enveloppe. */
+export function Enveloppes({ depart, fermer }: { depart: Enveloppe[]; fermer: () => void }) {
   const [liste, setListe] = useState(depart.map(e => ({ ...e, avant: e.nom }))),
     /** L'enveloppe dont on choisit le dessin. */
     [dessinee, setDessinee] = useState(-1),
@@ -84,20 +86,18 @@ export function Enveloppes({ depart, fermer }: { depart: Enveloppe[]; fermer?: (
       </Bouton>
       <div className="chips fin">
         <Bouton
-          disabled={!bonnes.some(e => e.max > 0)}
+          disabled={!bonnes.length}
           onClick={() => {
-            garderLesEnveloppes(bonnes.filter(e => fermer || e.max > 0));
-            fermer?.();
+            garderLesEnveloppes(bonnes);
+            fermer();
           }}
         >
           {tr("Enregistrer")}
         </Bouton>
         {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
-        {fermer && (
-          <Bouton id="back" onClick={fermer}>
-            {tr("Fermer")}
-          </Bouton>
-        )}
+        <Bouton id="back" onClick={fermer}>
+          {tr("Fermer")}
+        </Bouton>
       </div>
     </div>
   );
@@ -110,7 +110,10 @@ export function UneOperation({ depart, noms, fermer }: { depart: Operation; noms
     connue = !!depart.n;
   const noter = () => {
     if (!o.n) return;
-    garderLOperation({ ...o, x: o.x.trim() || o.c || tr(o.g ? "Rentrée" : "Dépense") }, chaqueMois);
+    garderLOperation(
+      { ...o, c: chaqueMois ? "" : o.c, x: o.x.trim() || o.c || tr(o.g ? "Rentrée" : "Dépense") },
+      chaqueMois,
+    );
     fermer();
   };
   /** La touche OK du clavier note la dépense, dès qu'elle a un montant. */
@@ -166,7 +169,13 @@ export function UneOperation({ depart, noms, fermer }: { depart: Operation; noms
       <Bouton classe="bascule" role="switch" aria-checked={chaqueMois} onClick={() => setChaqueMois(!chaqueMois)}>
         <span>
           {tr("Tous les mois")}
-          <small>{tr("Loyer, abonnement, salaire… Noté une fois, il revient tout seul.")}</small>
+          <small>
+            {tr(
+              o.g
+                ? "Notée une fois, elle revient toute seule."
+                : "Elle passe dans les charges fixes, et revient seule.",
+            )}
+          </small>
         </span>
         <i />
       </Bouton>
@@ -194,6 +203,70 @@ export function UneOperation({ depart, noms, fermer }: { depart: Operation; noms
           <small>{tr("Changer vaut à partir de ce mois-ci. Arrêter garde ce mois-ci et coupe la suite.")}</small>
         </p>
       )}
+    </>
+  );
+}
+
+/** Une charge fixe : à ajouter, à changer ou à enlever, à partir du mois affiché. */
+export function UneCharge({ depart, mois, fermer }: { depart: Operation | null; mois: string; fermer: () => void }) {
+  const [x, setX] = useState(depart?.x ?? ""),
+    [n, setN] = useState(depart?.n ?? 0),
+    [jour, setJour] = useState(depart?.fixe?.jour ?? 1);
+  return (
+    <>
+      <h3>{tr("Charge fixe")}</h3>
+      <label className="question">
+        <span className="lab">{tr("Quoi")}</span>
+        <Saisie valeur={x} saisir={setX} placeholder={tr("Loyer")} />
+      </label>
+      <div className="deux-dates">
+        <label>
+          <span className="lab">{tr("Combien")}</span>
+          <Saisie
+            inputMode="decimal"
+            valeur={n || ""}
+            saisir={x => setN(Math.abs(lireMontant(x) ?? 0))}
+            placeholder="520"
+          />
+        </label>
+        <label>
+          <span className="lab">{tr("Le combien du mois")}</span>
+          <Saisie
+            inputMode="numeric"
+            valeur={jour}
+            saisir={x => setJour(Math.min(31, Math.max(1, parseInt(x) || 1)))}
+            placeholder="1"
+          />
+        </label>
+      </div>
+      <p>
+        <small>{tr("Vaut à partir du mois affiché. Les mois d'avant ne changent pas.")}</small>
+      </p>
+      <div className="chips fin">
+        <Bouton
+          disabled={!n || !x.trim()}
+          onClick={() => {
+            garderLaCharge({ x: x.trim(), n, jour }, mois, depart?.fixe);
+            fermer();
+          }}
+        >
+          {tr("Enregistrer")}
+        </Bouton>
+        {depart?.fixe && (
+          <Bouton
+            onClick={() => {
+              oterLaCharge(depart.fixe!, mois);
+              fermer();
+            }}
+          >
+            {tr("Enlever")}
+          </Bouton>
+        )}
+        {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
+        <Bouton id="back" onClick={fermer}>
+          {tr("Fermer")}
+        </Bouton>
+      </div>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { adageDe } from "../donnees/affirmations";
 import adages from "../donnees/adages.txt?raw";
 import { aujourdhui, decaler } from "./dates";
 import { journal, reponses, sommeil, type Journal } from "./journal";
@@ -28,6 +29,12 @@ const ADAGES = adages
     return { cle, moment, haut, bas, lu, fr, en };
   });
 
+/** Le japonais d'un adage, et comment il se lit. */
+export function japonais(cle: string | undefined) {
+  const a = ADAGES.find(a => a.cle == cle);
+  return a && { haut: a.haut, bas: a.bas, lu: a.lu };
+}
+
 /** Comment on se sent sans doute ce matin. Ce qui a été dur passe avant ce qui a été bien. */
 export function etatDuMatin(j: Journal, jour: string) {
   const nuit = sommeil(reponses(j, jour, "som")),
@@ -56,10 +63,10 @@ export function phraseDuJour(jour = aujourdhui()): Phrase | null {
   if (!cle) return null;
   if (cle == MIENNE) {
     const mienne = affirmationAuReveil();
-    return mienne ? { texte: tr(mienne) } : null;
+    return mienne ? { texte: tr(mienne), ...japonais(adageDe(mienne)) } : null;
   }
   const a = ADAGES.find(a => a.cle == cle);
-  return a ? { texte: anglais() ? a.en : a.fr, haut: a.haut, bas: a.bas, lu: a.lu } : null;
+  return a ? { texte: anglais() ? a.en : a.fr, ...japonais(cle) } : null;
 }
 
 const VISIBLE = "phrase du matin visible";

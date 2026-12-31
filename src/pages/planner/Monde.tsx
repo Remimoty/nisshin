@@ -1,16 +1,16 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { useZoom } from "../../animations/zoom";
 import { Bouton, Message, teinte } from "../../composants/Base";
+import { Dessin } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { aujourdhui } from "../../outils/dates";
 import { useJournal } from "../../outils/journal";
-import { anglais, frEn, tr } from "../../outils/langue";
+import { frEn, tr } from "../../outils/langue";
+import { retenir, seRappeler } from "../../outils/memoire";
+import { chercherUnPays, nomDuPays, suivisDe, useMonde, type Pays } from "../../outils/pays";
 import { planifier } from "../../outils/planner";
+import { MesPays } from "./MesPays";
 import { EnTeteDePartie } from "./Planner";
-
-/** Numéro, nom français, nom anglais, tracé ; et le centre d'un pays trop petit pour être touché. */
-type Pays = [string, string, string, string, [number, number]?];
-let carte: Pays[] | null = null;
 
 const LARGEUR = 360,
   HAUTEUR = 190,
@@ -19,24 +19,26 @@ const LARGEUR = 360,
   EUROPE = { x: 14, y: -117 },
   REVE = "#3fa9c9",
   VISITE = "#ee5a3f",
-  nomDe = (p: Pays) => p[anglais() ? 2 : 1],
-  sansAccents = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  VUE = "vue des pays";
+
+/** Mes pays à lire, ou mes voyages sur la carte : l'app rouvre la vue où l'on était. */
+export function Monde() {
+  const [carte, setCarte] = useState(() => seRappeler(VUE) == "carte"),
+    aller = (oui: boolean) => {
+      retenir(VUE, oui ? "carte" : "pays");
+      setCarte(oui);
+      scrollTo(0, 0);
+    };
+  return carte ? <Voyages retour={() => aller(false)} /> : <MesPays allerALaCarte={() => aller(true)} />;
+}
 
 /** Les pays rêvés et visités. Toucher un pays : j'en rêve, puis visité, puis rien. */
-export function Monde() {
+function Voyages({ retour }: { retour: () => void }) {
   const j = useJournal(),
     marques = j.plan?.pays ?? {},
-    [pays, setPays] = useState(carte),
-    [echec, setEchec] = useState(false),
+    { pays, echec } = useMonde(),
     [cherche, setCherche] = useState(""),
     [message, setMessage] = useState("");
-  useEffect(() => {
-    if (!carte)
-      void fetch("monde/pays.json")
-        .then(r => r.json())
-        .then(lue => setPays((carte = lue)))
-        .catch(() => setEchec(true));
-  }, []);
   const basculer = (cle: string) => {
     const suivant = { "": "r", r: "v", v: "" }[marques[cle] ?? ""],
       p = pays!.find(p => p[0] == cle)!;
@@ -44,13 +46,14 @@ export function Monde() {
       const siens = (p.pays ??= {});
       if (suivant) siens[cle] = suivant;
       else delete siens[cle];
+      // Un pays dont on rêve se lit aussi dans « Mes pays ».
+      if (suivant == "r" && !suivisDe(p).includes(cle)) p.suivis = [...suivisDe(p), cle];
     });
-    setMessage(`${nomDe(p)} : ${tr(suivant == "r" ? "j'en rêve" : suivant ? "visité" : "enlevé")}`);
+    setMessage(`${nomDuPays(p)} : ${tr(suivant == "r" ? "j'en rêve" : suivant ? "visité" : "enlevé")}`);
   };
   const parMarque = (marque: string) =>
-      (pays ?? []).filter(p => marques[p[0]] == marque).sort((a, b) => nomDe(a).localeCompare(nomDe(b))),
-    mot = sansAccents(cherche.trim()),
-    trouves = mot.length > 1 ? (pays ?? []).filter(p => sansAccents(nomDe(p)).includes(mot)).slice(0, 8) : [],
+      (pays ?? []).filter(p => marques[p[0]] == marque).sort((a, b) => nomDuPays(a).localeCompare(nomDuPays(b))),
+    trouves = chercherUnPays(pays ?? [], cherche),
     prochain = (j.voyages ?? []).filter(v => v.du > aujourdhui()).sort((a, b) => (a.du < b.du ? -1 : 1))[0];
   const puces = (liste: Pays[]) => (
     <div className="chips">
@@ -62,14 +65,16 @@ export function Monde() {
           style={teinte(marques[p[0]] == "v" ? VISITE : REVE)}
           onClick={() => basculer(p[0])}
         >
-          {nomDe(p)}
+          {nomDuPays(p)}
         </Bouton>
       ))}
     </div>
   );
   return (
     <>
-      <EnTeteDePartie titre="Carte du monde" />
+      <EnTeteDePartie titre="Mes voyages" retour={retour}>
+        <Dessin nom={tr("Revenir à mes pays")} picto="idee" onClick={retour} />
+      </EnTeteDePartie>
       <div className="g panel monde">
         <div className="chiffres">
           <div>
