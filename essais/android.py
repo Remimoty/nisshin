@@ -1,5 +1,5 @@
 """Essai sur émulateur : saisir une émotion, mettre à jour l'app, vérifier qu'elle est toujours là."""
-import base64, json, os, re, subprocess, sys, time
+import base64, json, os, re, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
 
 v1, v2, shots, part = sys.argv[1:]
@@ -33,6 +33,12 @@ def shot(name):
         f.write(adb("exec-out", "screencap", "-p", check=False))
 
 
+def picture(name):
+    """L'image, en texte dans le journal : c'est le seul endroit d'où on la relit."""
+    with open(f"{shots}/{name}.png", "rb") as f:
+        print("IMAGE", name, base64.b64encode(f.read()).decode(), flush=True)
+
+
 def find(text, seconds=150, required=True, foreign=False):
     end = time.time() + seconds
     nodes = []
@@ -56,6 +62,7 @@ def find(text, seconds=150, required=True, foreign=False):
         return None
     print("Émulateur :", adb("devices").decode())
     shot("echec")
+    picture("echec")
     print("Visible :", [label(n) for n in nodes if label(n)])
     print("--- Motif d'arrêt")
     print(adb("shell", "dumpsys", "activity", "exit-info", APP, check=False).decode(errors="replace"))
@@ -71,7 +78,7 @@ def find(text, seconds=150, required=True, foreign=False):
     sys.exit(f"Introuvable à l'écran : {text}")
 
 
-MENU = ("Accueil", "Raconte", "Cercle", "Bibliothèque", "Réglages")
+MENU = ("Accueil", "Raconte", "Cercle", "Bibliothèque", "Planner", "Réglages")
 
 
 def under_menu(node):
@@ -864,8 +871,98 @@ def sante():
     print("Écran :", minutes, flush=True)
 
 
+def ask_page(code):
+    """Une ligne de JavaScript dans la page de l'app d'essai : quand l'arbre des lecteurs d'écran ne se rafraîchit plus."""
+    # À part : un module installé pendant que Python tourne ne se trouve pas toujours tout seul.
+    tools = "/tmp/nisshin-outils"
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", tools, "--upgrade", "websocket-client"], check=True)
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import urllib.request, websocket
+    pid = adb("shell", "pidof", APP).decode().split()[0]
+    adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid}")
+    page = next(p for p in json.load(urllib.request.urlopen("http://localhost:9333/json")) if p["type"] == "page")
+    line = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=400, suppress_origin=True)
+    line.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
+                          "params": {"expression": code, "awaitPromise": True, "returnByValue": True}}))
+    while True:
+        said = json.loads(line.recv())
+        if said.get("id") == 1:
+            line.close()
+            assert "exceptionDetails" not in said["result"], said
+            return said["result"]["result"].get("value")
+
+
+# Écrit une phrase dans la page comme le ferait une main, et attend ce qu'en dit le traducteur.
+WRITE = """(async () => {
+  const wait = async (what, seconds) => {
+    for (let i = 0; i < seconds * 5; i++) {
+      const found = what();
+      if (found) return found;
+      await new Promise(r => setTimeout(r, 200));
+    }
+    throw Error("Rien : " + what);
+  };
+  const button = text => [...document.querySelectorAll("button")].find(b => b.textContent == text);
+  const said = () => [...document.querySelectorAll("[role=status]")].map(p => p.textContent).find(t => /redit|pas réussi/.test(t));
+  const before = said();
+  const field = document.querySelector('[aria-label="Une nouvelle affirmation"]');
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "%s");
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  button("Ajouter").click();
+  if (%s) (await wait(() => button("Les écrire en japonais"), 10)).click();
+  const answer = await wait(() => said() != before && said(), 330);
+  window.scrollTo(0, 0);
+  return answer + " | " + [...document.querySelectorAll(".affirmations .calligraphie")].slice(0, 2)
+    .map(c => [...c.querySelectorAll("[aria-label]")].map(x => x.getAttribute("aria-label")).join("/") || c.textContent).join(" ; ");
+})()"""
+
+
+def translation():
+    """Le vrai traducteur de Google : ses langues se téléchargent, puis une phrase à soi s'écrit en japonais."""
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    tap(find("Commencer la journée"))
+    tap(find("Planner"))
+    tap(find("Mes affirmations"))
+    time.sleep(4)
+    adb("root", check=False)
+    time.sleep(4)
+    print("Vers Google :", adb("shell", "curl -sS -m 20 -o /dev/null -w '%{http_code} %{speed_download}' "
+          "https://dl.google.com/android/repository/repository2-1.xml 2>&1", check=False).decode()[:300], flush=True)
+    done = threading.Event()
+
+    def follow():
+        """Où en est chaque langue qui se télécharge."""
+        while not done.wait(25):
+            rows = adb("shell", "content query --uri content://downloads/all_downloads "
+                       "--projection uri:status:current_bytes:total_bytes:lastmod 2>&1", check=False).decode()
+            print("Téléchargements :", rows.replace("\n", " ; ")[:900], flush=True)
+
+    threading.Thread(target=follow, daemon=True).start()
+    said = ask_page(WRITE % ("Je vais au bout", "true"))
+    done.set()
+    log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
+    for l in [l for l in log if re.search("Traducteur|MlKit|mlkit|ranslat|DownloadManager", l)][-60:]:
+        print("Journal :", l[:400], flush=True)
+    print("Traduit :", said, flush=True)
+    time.sleep(3)
+    shot("t1-japonais")
+    assert re.search("redit.*[぀-ヿ一-鿿]", said), said
+    # Sans réseau, tout doit encore marcher : rien ne sort du téléphone.
+    adb("shell", "svc wifi disable; svc data disable")
+    time.sleep(5)
+    said = ask_page(WRITE % ("Je crois en moi", "false"))
+    print("Sans réseau :", said, flush=True)
+    time.sleep(3)
+    shot("t2-sans-reseau")
+    assert re.search("redit.*[぀-ヿ一-鿿]", said), said
+
+
 time.sleep(8)
-if part == "sons":
+if part == "traduction":
+    translation()
+elif part == "sons":
     sounds()
 elif part == "widget":
     widget()
@@ -879,10 +976,9 @@ elif part == "protection":
     protection()
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
-if part == "widget":
-    for name in ("w1-proposition", "w2-accueil", "w3-lendemain"):
-        with open(f"{shots}/{name}.png", "rb") as f:
-            print("IMAGE", name, base64.b64encode(f.read()).decode(), flush=True)
+PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau")}
+for name in PICTURES.get(part, ()):
+    picture(name)
 
 report = exits()
 assert "CRASH" not in report and report.count("(ANR)") <= freezes, report

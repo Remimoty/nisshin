@@ -36,13 +36,25 @@ export function japonais(cle: string | undefined) {
   return a && { haut: a.haut, bas: a.bas, lu: a.lu };
 }
 
-/** L'adage d'un widget : celui du matin s'il a été dit, sinon le suivant de la liste, jour après jour. */
+/** La phrase d'un widget : la mienne si je l'ai choisie, celle du matin si elle a été dite, sinon l'adage suivant de la liste. */
 export function adageDuWidget(jour: string) {
-  const dit = phraseDuJour(jour),
+  const dit = laMienne() ?? phraseDuJour(jour),
     a = ADAGES[Math.floor(Date.parse(jour) / 86_400_000) % ADAGES.length];
-  return dit?.haut && dit.bas
-    ? { haut: dit.haut, bas: dit.bas, texte: dit.texte }
+  return dit
+    ? { haut: dit.haut ?? "", bas: dit.bas ?? "", texte: dit.texte }
     : { haut: a.haut, bas: a.bas, texte: anglais() ? a.en : a.fr };
+}
+
+/** L'affirmation choisie, avec son japonais : celui de l'adage qui dit la même chose, ou sa traduction. */
+function laMienne(): Phrase | null {
+  const mienne = affirmationAuReveil();
+  if (!mienne) return null;
+  return { texte: tr(mienne), ...(japonais(adageDe(mienne)) ?? traduite(journal().plan?.ja?.[mienne])) };
+}
+/** « haut/bas », tel que le journal le garde. */
+export function traduite(ja: string | undefined) {
+  const [haut, bas = ""] = (ja ?? "").split("/");
+  return haut ? { haut, bas } : undefined;
 }
 
 /** Comment on se sent sans doute ce matin. Ce qui a été dur passe avant ce qui a été bien. */
@@ -67,16 +79,23 @@ function dites(): [string, string][] {
 }
 const MIENNE = "mienne";
 
-/** Celle du jour, une fois dite ; null avant. */
+/** Celle du jour, une fois dite ; null avant. Changer d'affirmation, ou revenir à l'adage, se voit aussitôt. */
 export function phraseDuJour(jour = aujourdhui()): Phrase | null {
-  const cle = dites().find(([j]) => j == jour)?.[1];
-  if (!cle) return null;
-  if (cle == MIENNE) {
-    const mienne = affirmationAuReveil();
-    return mienne ? { texte: tr(mienne), ...japonais(adageDe(mienne)) } : null;
-  }
-  const a = ADAGES.find(a => a.cle == cle);
+  const dite = dites().find(([j]) => j == jour)?.[1];
+  if (!dite) return null;
+  const mienne = jour == aujourdhui() && laMienne();
+  if (mienne) return mienne;
+  const cle = dite == MIENNE ? adageQuiVient(jour) : dite,
+    a = ADAGES.find(a => a.cle == cle);
   return a ? { texte: anglais() ? a.en : a.fr, ...japonais(cle) } : null;
+}
+/** L'adage qui va à ce matin-là : parmi eux, celui qui attend depuis le plus longtemps. */
+function adageQuiVient(jour: string) {
+  const passees = dites(),
+    etat = etatDuMatin(journal(), jour);
+  return ADAGES.filter(a => a.moment == etat)
+    .map(({ cle }) => ({ cle, vu: passees.findLastIndex(([, c]) => c == cle) }))
+    .sort((x, y) => x.vu - y.vu)[0].cle;
 }
 
 const VISIBLE = "phrase du matin visible";
@@ -100,31 +119,46 @@ export function direLaPhrase() {
   if (deja && phraseRare()) return;
   diteIci = true;
   // L'affirmation a pu être choisie, ou quittée, depuis ce matin.
-  if (affirmationAuReveil() ? deja != MIENNE : !deja || deja == MIENNE) {
-    const etat = etatDuMatin(journal(), jour),
-      // La dernière place où chaque adage a été dit : on reprend celui qui attend depuis le plus longtemps.
-      choisi = ADAGES.filter(a => a.moment == etat)
-        .map(a => ({ a, vu: passees.findLastIndex(([, cle]) => cle == a.cle) }))
-        .sort((x, y) => x.vu - y.vu)[0].a;
+  if (affirmationAuReveil() ? deja != MIENNE : !deja || deja == MIENNE)
     retenir(
       "phrases",
       JSON.stringify([
         ...passees.filter(([j]) => j != jour).slice(-99),
-        [jour, affirmationAuReveil() ? MIENNE : choisi.cle],
+        [jour, affirmationAuReveil() ? MIENNE : adageQuiVient(jour)],
       ]),
     );
-  }
   revoirLaPhrase();
 }
 
 /** Les traits d'un signe : son contour, puis le chemin du pinceau. Tracés d'animCJK, voir public/pinceau. */
 type Traits = Record<string, [string, [number, number][]][]>;
-let traits: Traits | null = null,
-  demande: Promise<void> | null = null;
-export const lesTraits = () => traits;
-/** Une fois lus, ils restent. Sans eux, l'adage s'affiche avec la police du téléphone. */
-export const preparerLesTraits = () =>
-  (demande ??= fetch("pinceau/traits.json")
+const traits: Traits = {};
+let demande: Promise<void> | null = null,
+  lus = false;
+export const lesTraits = () => (lus ? traits : null);
+const chercher = (nom: string) =>
+  fetch(`pinceau/${nom}.json`)
     .then(r => r.json())
-    .then(lus => void (traits = lus))
+    .then(ceux => void Object.assign(traits, ceux));
+/** Les adages d'abord ; puis, par paquets, les signes d'une phrase à soi. Sans eux, on écrit avec la police du téléphone. */
+export async function preparerLesTraits(mots = "") {
+  await (demande ??= chercher("traits")
+    .then(() => void (lus = true))
     .catch(() => void (demande = null)));
+  const manquent = [...mots, ...(laMienne()?.haut ?? ""), ...(laMienne()?.bas ?? "")].filter(
+    s => !traits[s] && /[\u3040-\u30ff\u4e00-\u9fff]/.test(s),
+  );
+  await Promise.all([...new Set(manquent.map(s => s.codePointAt(0)! % 96))].map(paquet));
+}
+/** Vrai si tout ce mot peut s'écrire au pinceau. */
+export const traitsPrets = (mots: string) => lus && [...mots].every(s => traits[s]);
+const paquets = new Map<number, Promise<void>>();
+/** Un signe trop rare n'est dans aucun paquet : on ne le redemande pas. */
+const paquet = (n: number) => {
+  if (!paquets.has(n))
+    paquets.set(
+      n,
+      chercher("tous/" + n).catch(() => void paquets.delete(n)),
+    );
+  return paquets.get(n)!;
+};

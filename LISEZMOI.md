@@ -47,6 +47,9 @@ Pour changer…
 | les sortes de graines et leurs étapes | `src/outils/graines.ts` (ne pas changer les clés) |
 | les adages du matin, et quand chacun se dit | `src/donnees/adages.txt` et `src/outils/phrases.ts` ; leurs traits de pinceau dans `public/pinceau` |
 | l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel), `budget.ts` et `releve.ts` (banque) |
+| les catégories d'un relevé, et ce qui s'y range seul | `src/donnees/categories.ts` ; l'écran, `src/pages/planner/ReleveDeBanque.tsx` |
+| mes phrases en japonais | `src/outils/japonais.ts` et `Traducteur.java` ; leurs traits, `public/pinceau/tous` |
+| la relecture d'une phrase | `src/outils/francais.ts` ; les mots, `public/francais.bin`, fait par `essais/outils/mots.mjs` |
 | les affirmations toutes prêtes | `src/donnees/affirmations.ts` (le texte français sert de nom de rangement) |
 | la carte du monde | `public/monde/pays.json`, fait par `essais/outils/carte.mjs` |
 | les régions et les villes | `public/monde/regions`, faites par `essais/outils/regions.mjs` (Natural Earth, domaine public) |
@@ -86,6 +89,7 @@ Pour changer…
   rien ; ils entrent dans le journal, donc dans la copie.
 - L'IA est celle du téléphone (Gemini Nano) : le récit n'en sort pas. La bibliothèque de Google qui y mène voudrait envoyer des
   statistiques d'usage ; le service qui les envoie est retiré de l'app.
+- Mes phrases se traduisent sur le téléphone : il télécharge ses langues chez Google une fois, quand on le demande, et rien ne lui est envoyé.
 - Le relevé de banque se lit sur le téléphone, et seules les dépenses gardées entrent dans le journal, donc dans la copie.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
 - Les photos du jour et les états passés du journal vivent dans la base du navigateur (`src/outils/base.ts`), à côté du

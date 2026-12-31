@@ -11,15 +11,13 @@ import {
   peutSArreter,
   type Operation,
 } from "../../outils/budget";
-import { aujourdhui, jourEtMois } from "../../outils/dates";
-import type { Depense, Enveloppe } from "../../outils/journal";
+import { aujourdhui } from "../../outils/dates";
+import type { Enveloppe } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
-import { CHARGES, lireMontant, pictoDEnveloppe, type Releve } from "../../outils/releve";
-import { enEuros } from "./Budget";
-import { EnTeteDePartie } from "./Planner";
+import { CHARGES, lireMontant, pictoDEnveloppe } from "../../outils/releve";
 
 const PICTOS =
-  "maison,repas,ballon,voiture,avion,boucle,photo,musique,livres,medicament,chien,bebe,envie,fete,telephone,trefle,argent".split(
+  "panier,maison,repas,sac,the,ballon,pompe,peage,parking,outil,voiture,train,avion,boucle,photo,musique,livres,medicament,chien,bebe,envie,fete,telephone,trefle,cintre,coeur,paquet,billets,banque,argent".split(
     ",",
   );
 
@@ -277,71 +275,6 @@ export function UneCharge({ depart, mois, fermer }: { depart: Operation | null; 
           {tr("Fermer")}
         </Bouton>
       </div>
-    </>
-  );
-}
-
-/** Avant d'entrer dans le budget, chaque ligne du relevé se corrige d'un toucher. */
-export function Verifier({
-  releve,
-  noms,
-  fermer,
-  garder,
-}: {
-  releve: Releve;
-  noms: string[];
-  fermer: () => void;
-  garder: (lignes: Depense[]) => void;
-}) {
-  const [lignes, setLignes] = useState(releve.lignes),
-    choix = [...noms, ""];
-  return (
-    <>
-      <EnTeteDePartie titre="Mon relevé" retour={fermer} />
-      <div className="g panel lignes">
-        <small>{tr("Touche l'enveloppe si je me suis trompé. La croix laisse la ligne de côté.")}</small>
-        {releve.deja > 0 && (
-          <small>
-            {frEn(
-              `${releve.deja} ligne${releve.deja > 1 ? "s" : ""} déjà dans ton budget, laissée${releve.deja > 1 ? "s" : ""} de côté.`,
-              `${releve.deja} line${releve.deja > 1 ? "s" : ""} already in your budget, left out.`,
-            )}
-          </small>
-        )}
-        {lignes.map(o => (
-          <div key={o.id}>
-            <span>
-              {o.x}
-              <small>{jourEtMois(o.j) + " · " + enEuros(o.n)}</small>
-            </span>
-            {o.g ? (
-              <small>{tr("rentrée")}</small>
-            ) : (
-              <Bouton
-                classe="chip"
-                actif={!!o.c}
-                onClick={() =>
-                  setLignes(
-                    lignes.map(l => (l.id == o.id ? { ...l, c: choix[(choix.indexOf(l.c) + 1) % choix.length] } : l)),
-                  )
-                }
-              >
-                {o.c || tr("Sans enveloppe")}
-              </Bouton>
-            )}
-            <Bouton
-              classe="chip"
-              aria-label={tr("Laisser de côté")}
-              onClick={() => setLignes(lignes.filter(l => l.id != o.id))}
-            >
-              ×
-            </Bouton>
-          </div>
-        ))}
-      </div>
-      <Bouton classe="btn wide" disabled={!lignes.length} onClick={() => garder(lignes)}>
-        {tr("Ajouter à mon budget")}
-      </Bouton>
     </>
   );
 }

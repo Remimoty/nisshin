@@ -1169,8 +1169,6 @@ Effacer pour de bon|Erase for good
 Je range…|Sorting…
 Rangé par l'IA de ton téléphone : elle peut se tromper.|Sorted by your phone's AI: it can make mistakes.
 IA du téléphone|Phone AI
-Mieux ranger mes récits|Sort my stories better
-Dans Raconte. Ton récit ne quitte pas ton téléphone, et tu vérifies toujours avant d'enregistrer.|In Tell. Your story never leaves your phone, and you always check before saving.
 Android doit d'abord télécharger le modèle. Il est lourd : fais-le en wifi.|Android must download the model first. It's heavy: use wifi.
 Télécharger le modèle|Download the model
 Téléchargement en cours…|Downloading…
@@ -1390,9 +1388,6 @@ Quand|When
 Quoi (facultatif)|What (optional)
 Café|Coffee
 Noter|Save
-Touche l'enveloppe si je me suis trompé. La croix laisse la ligne de côté.|Tap the envelope if I got it wrong. The cross leaves the line out.
-Laisser de côté|Leave out
-Ajouter à mon budget|Add to my budget
 Seul le nom cherché est envoyé. Données : |Only the name you search is sent. Data: 
 Ensuite, la météo reçoit seulement la position arrondie de cette ville.|After that, the weather service only gets this city's rounded position.
 Ville de naissance, pour l'ascendant|Birthplace, for the rising sign
@@ -1490,7 +1485,6 @@ Changer vaut à partir de ce mois-ci. Arrêter garde ce mois-ci et coupe la suit
 Cette page n'a pas pu s'ouvrir|This page could not open
 Ton journal n'a rien perdu. Reviens en arrière, et montre cette ligne à Claude si ça recommence.|Your journal has lost nothing. Go back, and show this line to Claude if it happens again.
 En savoir plus : |Learn more: 
-Le japonais est un vrai adage, le français le dit à la première personne : la même idée, pas mot à mot.|The Japanese is a real saying; the English puts it in the first person: the same idea, not word for word.
 Ma lune de naissance|My birth moon
 La lune|The moon
 Côté science : aucun effet démontré de la lune sur le caractère. Sur le sommeil, quelques études voient un petit effet, discuté.|On the science side: no proven effect of the moon on character. On sleep, a few studies see a small, debated effect.
@@ -1880,3 +1874,76 @@ La vague|The wave
 Après « Commencer la journée ». La même toute la journée ; un toucher la passe.|After “Start the day”. The same one all day; a tap skips it.
 À chaque ouverture|Every time it opens
 Une fois par jour|Once a day
+Vérifier|Review
+Touche une ligne pour la corriger. Rien n'entre dans ton budget avant « Valider ».|Tap a line to correct it. Nothing enters your budget before “Check”.
+Sans catégorie|No category
+Rentrées|Income
+non compté|not counted
+Fichier bien lu|File read
+Opérations trouvées|Transactions found
+Déjà dans ton budget|Already in your budget
+, laissées de côté|, left out
+Rangées toutes seules|Sorted on their own
+À ranger|To sort
+Rien n'entre dans ton budget avant que tu valides, à la fin.|Nothing enters your budget until you check it, at the end.
+Chercher un nom ou un montant|Search a name or an amount
+Tout décocher|Untick all
+Tout cocher|Tick all
+Voir chaque opération : |See each transaction: 
+Tout est rangé.|All sorted.
+Ignorer|Ignore
+Vérifier, même incomplet|Check, even unfinished
+Quelle catégorie ?|Which category?
+Nom de la catégorie|Category name
++ Ma catégorie|+ My category
+Un virement d'un compte à l'autre : ni dépense, ni rentrée. Il n'entre pas dans le budget.|A transfer between accounts: neither spending nor income. It stays out of the budget.
+Ranger ici|Sort here
+ajouté le |added on 
+Relevés d'avant|Earlier statements
+ensemble|together
+Retirer : |Remove: 
+Ses opérations quittent ton budget. Ce que tu as noté à la main reste, et tes catégories aussi.|Its transactions leave your budget. What you noted by hand stays, and so do your categories.
+Oui, retirer|Yes, remove
+sans montant|no amount
+Je lis ton fichier…|Reading your file…
+Le téléphone traduit…|The phone is translating…
+Le japonais redit : |The Japanese says back: 
+Le téléphone n'a pas réussi à traduire. Vérifie ta connexion, puis réessaie.|The phone could not translate. Check your connection, then try again.
+Le japonais est un vrai adage, le français le dit à la première personne : la même idée, pas mot à mot. Les tiennes, elles, sont traduites.|The Japanese is a real proverb, the English says it in the first person: the same idea, not word for word. Yours are translated.
+Ton téléphone peut les écrire en japonais. Il télécharge ses langues une fois, environ 60 Mo ; ensuite, rien n'en sort.|Your phone can write them in Japanese. It downloads its languages once, about 60 MB; after that, nothing leaves it.
+Les écrire en japonais|Write them in Japanese
+Je crois qu'il y a une faute.|I think there is a mistake.
+Corriger|Correct
+Garder comme ça|Keep as is
+En français|In my words
+En japonais|In Japanese
+Facultatif|Optional
+Ici, il faut des signes japonais.|Japanese characters are needed here.
+Traduire à nouveau|Translate again
+Traduire|Translate
+Traduit par Google Traduction, sur ton téléphone. Une traduction de machine peut se tromper.|Translated by Google Translate, on your phone. A machine translation can be wrong.
+Entre mes comptes|Between my accounts
+Livraison|Delivery
+Péage|Tolls
+Essence|Fuel
+Garage|Garage
+Café, bar|Café, bar
+Logement|Housing
+Énergie|Energy
+Abonnements|Subscriptions
+Vêtements|Clothes
+Matériel|Gear
+Achats perso|Personal shopping
+Cadeaux|Gifts
+Retraits|Cash
+Frais, impôts|Fees, taxes
+Non, garder|No, keep
+Voir la dernière|Show the last one
+Proposées par l'IA du téléphone|Suggested by the phone's AI
+L'IA du téléphone cherche pour les autres…|The phone's AI is looking into the others…
+Relire et ranger|Review and sort
+Proposées|Suggested
+Ranger mes récits et mes relevés|Sort my stories and statements
+Dans Raconte et dans le Budget. Rien ne quitte ton téléphone, et tu vérifies toujours avant d'enregistrer.|In “Tell me” and in the Budget. Nothing leaves your phone, and you always check before saving.
+C'est bon, ranger le reste|Looks right, sort the rest
+Si ce n'est plus ton idée, dis-la plus simplement.|If that is no longer your idea, say it more simply.

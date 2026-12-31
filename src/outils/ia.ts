@@ -6,8 +6,8 @@ import { montre } from "./panneaux";
 import { simplifier, trierLeRecit, type Recit } from "./recit";
 import { brancher, telephone } from "./telephone";
 
-/* L'IA du téléphone, quand il en a une. Elle ne fait qu'une chose : découper un récit et le ranger. Elle recopie, elle n'écrit
-   pas ; si elle ajoute, oublie ou se tait, le tri par mots-clés reprend la main. */
+/* L'IA du téléphone, quand il en a une. Elle découpe un récit et le range, et propose une catégorie aux commerçants inconnus d'un
+   relevé. Elle recopie, elle n'écrit pas ; si elle ajoute, oublie ou se tait, le tri par mots-clés reprend la main. */
 
 export type EtatDeLIa = "absente" | "a-telecharger" | "telecharge" | "prete";
 const ia = creerMagasin({ etat: "absente" as EtatDeLIa, recu: 0 });
@@ -29,7 +29,7 @@ export const telechargerLIa = () => {
   ia.changer({ etat: "telecharge", recu: 0 });
   telephone!.iaTelecharger!();
 };
-const servir = () => ia.lire().etat == "prete" && montre(journal(), "ia");
+export const servir = () => ia.lire().etat == "prete" && montre(journal(), "ia");
 
 /** Au-delà, on n'attend plus : le tri par mots-clés est immédiat. */
 const PATIENCE = 15_000;
@@ -106,4 +106,35 @@ export async function rangerLeRecit(texte: string, connus: string[]): Promise<Re
   // Découpé, le récit se lit mieux : une information par phrase, au lieu d'une seule longue phrase dictée.
   const { trouvailles, personnes } = trierLeRecit(phrases.map(p => p.texte.replace(/[.!?…]*$/, ".")).join(" "), connus);
   return { phrases, trouvailles, personnes, ia: true };
+}
+
+/** Par petits paquets : une longue liste lui fait sauter des lignes. */
+const PAQUET = 10;
+/** Une catégorie pour chacun de ces commerçants, quand elle en voit une. Elle ne lit que les noms, jamais les montants. */
+export async function proposerDesCategories(noms: string[], categories: string[]) {
+  const trouvees = new Map<string, string>(),
+    justes = new Map(categories.map(c => [simplifier(c).trim(), c]));
+  for (let i = 0; servir() && i < noms.length; i += PAQUET) {
+    const ceux = noms.slice(i, i + PAQUET),
+      liste = ceux.map((nom, k) => `${k + 1}. ${nom}`).join("\n"),
+      reponse = await demander(
+        anglais()
+          ? `These are shop names from a bank statement. Give each one a single category among: ${categories.join("; ")}. If you are not sure, answer "?".\nOne line per shop, written as "number: category". Nothing else.\n${liste}`
+          : `Voici des commerçants français lus sur un relevé de banque. Donne à chacun une seule catégorie parmi : ${categories.join(" ; ")}. Si tu n'es pas sûr, réponds « ? ».\nUne ligne par commerçant, au format « numéro : catégorie ». Rien d'autre.\n${liste}`,
+      );
+    // Muette une fois, elle le restera : on ne fait pas attendre pour les suivants.
+    if (reponse == null) break;
+    for (const ligne of reponse.split("\n")) {
+      const vue = /^\D{0,4}(\d+)\s*[.:)-]+\s*(.+)$/.exec(ligne),
+        nom = vue && ceux[+vue[1] - 1],
+        // Le nom recopié devant la catégorie, des étoiles autour : seule la catégorie exacte compte.
+        dite =
+          vue &&
+          simplifier(vue[2].split(":").at(-1)!)
+            .replace(/[*«»".]/g, "")
+            .trim();
+      if (nom && dite && justes.has(dite)) trouvees.set(nom, justes.get(dite)!);
+    }
+  }
+  return trouvees;
 }

@@ -1,6 +1,6 @@
 // Prépare les traits de pinceau des adages (public/pinceau/traits.json). À relancer si adages.txt gagne un signe nouveau.
 // Usage : node essais/outils/pinceau.mjs dossier-d-animCJK      (git clone https://github.com/parsimonhi/animCJK)
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const dossier = process.argv[2],
   signes = new Set(
     readFileSync("src/donnees/adages.txt", "utf8")
@@ -22,3 +22,25 @@ if (absents.length) throw Error("Sans tracé : " + absents.join(" "));
 const texte = JSON.stringify(traits);
 writeFileSync("public/pinceau/traits.json", texte);
 console.log(`${signes.size} signes, ${Math.round(texte.length / 1024)} Ko`);
+
+// Tous les signes courants, pour écrire en japonais une phrase de la personne : par paquets, on ne lit que ceux qu'il faut.
+const PAQUETS = 96,
+  paquets = Array.from({ length: PAQUETS }, () => ({}));
+// Les signes de l'école et des prénoms : au-delà, la police du téléphone suffit.
+const courants = new Set(
+  readFileSync(`${dossier}/dictionaryJa.txt`, "utf8")
+    .split("\n")
+    .filter(l => /"set":\["g[1-8]"/.test(l))
+    .map(l => JSON.parse(l).character),
+);
+let combien = 0;
+for (const fichier of ["graphicsJa.txt", "graphicsJaKana.txt"])
+  for (const ligne of readFileSync(`${dossier}/${fichier}`, "utf8").split("\n").filter(Boolean)) {
+    const { character, strokes, medians } = JSON.parse(ligne);
+    if (signes.has(character) || (fichier == "graphicsJa.txt" && !courants.has(character))) continue;
+    paquets[character.codePointAt(0) % PAQUETS][character] = strokes.map((contour, i) => [contour, medians[i]]);
+    combien++;
+  }
+mkdirSync("public/pinceau/tous", { recursive: true });
+paquets.forEach((p, i) => writeFileSync(`public/pinceau/tous/${i}.json`, JSON.stringify(p)));
+console.log(`${combien} autres signes`);

@@ -135,8 +135,9 @@ export interface Depense {
   x: string;
   n: number;
   c: string;
-  /** Vient du relevé de la banque. */
+  /** Vient du relevé de la banque, et duquel : voir « releves ». */
   r?: boolean;
+  de?: string;
   /** C'est une rentrée d'argent. */
   g?: boolean;
   /** Mise au curseur, à la louche : une seule par enveloppe et par mois. */
@@ -157,6 +158,16 @@ export interface Enveloppe {
   nom: string;
   max: number;
   ico?: string;
+}
+/** Un relevé entré dans le budget, et ce qu'il y a changé : de quoi le retirer sans laisser de trace. */
+export interface ReleveGarde {
+  id: string;
+  /** Les mois qu'il couvre, et le jour où il est entré. */
+  mois: string[];
+  le: string;
+  /** Ce qu'il a pris à « la louche » d'une catégorie, [mois, catégorie, montant], et à « Ce que j'ai », par mois. */
+  louches: [string, string, number][];
+  avoirs: Record<string, number>;
 }
 /** Un widget composé par la personne : voir widget/mien.ts. */
 export interface MonWidget {
@@ -183,6 +194,8 @@ export interface Planner {
   mots?: string[];
   mot?: string;
   reveil?: boolean;
+  /** Le japonais de mes phrases, coupé en deux : « haut/bas ». */
+  ja?: Record<string, string>;
   /** Naissance : jour, heure, ville, sa place, et le fuseau du téléphone ce jour-là. */
   ne?: { j: string; h?: string; v?: string; la?: number; lo?: number; f?: string };
   /** Ce qu'on ne veut pas voir dans « Ciel et nombres ». */
@@ -192,6 +205,9 @@ export interface Planner {
   avoirs?: Record<string, number>;
   fixes?: Fixe[];
   ops?: Depense[];
+  releves?: ReleveGarde[];
+  /** La catégorie que j'ai donnée à chaque commerçant. */
+  regles?: Record<string, string>;
 }
 export interface Ville {
   name: string;

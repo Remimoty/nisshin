@@ -5,7 +5,6 @@ import { Dessin, DessinNeuf, Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { Volet } from "../../composants/Volet";
 import {
-  ajouterLeReleve,
   bilanDu,
   moisVoisin,
   regler,
@@ -16,6 +15,7 @@ import {
   type Operation,
   type Tri,
 } from "../../outils/budget";
+import { auCalme } from "../../animations/reglage";
 import { couleurDeRang } from "../../outils/couleurs";
 import { aujourdhui, jourEtMois, moisDe, nomDuMois } from "../../outils/dates";
 import { useJournal, type Planner } from "../../outils/journal";
@@ -23,9 +23,10 @@ import { frEn, langue, tr } from "../../outils/langue";
 import { useGarde } from "../../outils/magasin";
 import { nouvelIdentifiant } from "../../outils/planner";
 import { decoder, lireLeReleve, lireMontant, pictoDeCharge, pictoDEnveloppe, type Releve } from "../../outils/releve";
-import { Enveloppes, UneCharge, UneOperation, Verifier } from "./BudgetFiches";
+import { Enveloppes, UneCharge, UneOperation } from "./BudgetFiches";
 import { CurseurDEnveloppe, CurseurRond } from "./CurseurDEnveloppe";
 import { EnTeteDePartie } from "./Planner";
+import { Avancee, MesReleves, ReleveDeBanque } from "./ReleveDeBanque";
 
 const COULEUR = "#c9973f",
   FIXE = "#8a9bb0",
@@ -66,6 +67,11 @@ export function Budget() {
     [vue, setVue] = useGarde("tri du budget", { tri: "date" as Tri, inverse: false }),
     [releve, setReleve] = useState<Releve | null>(null),
     [message, setMessage] = useState(""),
+    /** La lecture d'un relevé, de 0 à 1 ; null : aucune. */
+    [lecture, setLecture] = useState<number | null>(null),
+    /** Les catégories sans montant sont repliées : celle qu'on ouvre, et si on montre celles qui n'ont pas servi. */
+    [depliee, setDepliee] = useState(""),
+    [toutesVues, setToutesVues] = useState(false),
     [volet, setVolet] = useState<"env" | "releve" | { charge: Operation | null } | { op: Operation } | null>(null),
     enveloppes = debute ? EXEMPLES.map(nom => ({ nom: tr(nom), max: 0 })) : p.env!,
     { ops, charges, recu, fixe, prevu } = bilanDu(p, mois),
@@ -79,7 +85,15 @@ export function Budget() {
     const fichier = e.target.files?.[0];
     e.target.value = "";
     if (!fichier) return;
-    const lu = lireLeReleve(decoder(await fichier.arrayBuffer()), p);
+    setMessage("");
+    // Le temps de voir la barre avancer : un relevé se lit en un clin d'œil, et rien ne dirait qu'il l'a été.
+    const pas = (n: number) => (setLecture(n), new Promise(suite => setTimeout(suite, auCalme() ? 0 : 260)));
+    await pas(0.15);
+    const contenu = decoder(await fichier.arrayBuffer());
+    await pas(0.55);
+    const lu = lireLeReleve(contenu, p);
+    await pas(1);
+    setLecture(null);
     setMessage(
       !lu
         ? "Je ne reconnais pas ce fichier. Il me faut un CSV avec une date, un libellé et un montant."
@@ -96,21 +110,14 @@ export function Budget() {
 
   if (releve)
     return (
-      <Verifier
+      <ReleveDeBanque
         releve={releve}
-        noms={debute ? [] : noms}
         fermer={() => setReleve(null)}
-        garder={lignes => {
-          ajouterLeReleve(lignes);
-          setMois(
-            moisDe(
-              lignes
-                .map(o => o.j)
-                .sort()
-                .at(-1)!,
-            ),
-          );
+        fini={dernier => {
+          setMois(dernier);
+          setGarde("dep");
           setReleve(null);
+          scrollTo(0, 0);
         }}
       />
     );
@@ -153,7 +160,12 @@ export function Budget() {
       vue.inverse,
     ),
     sens = TRIS.find(([cle]) => cle == vue.tri)![2][+vue.inverse],
-    ouvertes = chargesOuvertes ?? mode == "rep";
+    ouvertes = chargesOuvertes ?? mode == "rep",
+    // Un relevé amène beaucoup de catégories : au-delà de six, seules celles qui ont un montant gardent leur curseur.
+    beaucoup = enveloppes.length > 6,
+    estRepliee = (x: (typeof parts)[0]) => beaucoup && !!x.nom && !x.max && depliee != x.nom,
+    estCachee = (x: (typeof parts)[0]) => estRepliee(x) && !x.pris && !toutesVues,
+    cachees = parts.filter(estCachee).length;
   return (
     <>
       <EnTeteDePartie titre="Budget">
@@ -371,8 +383,22 @@ export function Budget() {
         <h3>{tr(mode == "dep" ? "Mes dépenses" : "Dépenses prévues")}</h3>
         {parts
           .filter(x => mode == "dep" || x.nom)
+          .filter(x => !estCachee(x))
           .map(x =>
-            x.nom ? (
+            estRepliee(x) ? (
+              <button
+                key={mode + mois + x.nom}
+                type="button"
+                className="repliee"
+                style={teinte(x.couleur)}
+                aria-expanded={false}
+                onClick={() => setDepliee(x.nom)}
+              >
+                <Picto nom={x.ico} />
+                <span>{x.titre}</span>
+                {mode == "dep" ? <b>{enEuros(x.pris)}</b> : <small>{tr("sans montant")}</small>}
+              </button>
+            ) : x.nom ? (
               <CurseurDEnveloppe
                 key={mode + mois + x.nom}
                 {...x}
@@ -392,6 +418,11 @@ export function Budget() {
               </div>
             ),
           )}
+        {cachees > 0 && (
+          <Bouton classe="chip" onClick={() => setToutesVues(true)}>
+            {cachees > 1 ? frEn(`Voir les ${cachees} autres`, `Show ${cachees} more`) : tr("Voir la dernière")}
+          </Bouton>
+        )}
         <p>
           <small>
             {tr(
@@ -446,7 +477,14 @@ export function Budget() {
                   )}
                 </small>
               </p>
+              {lecture != null && (
+                <>
+                  <Avancee part={lecture} />
+                  <p role="status">{tr("Je lis ton fichier…")}</p>
+                </>
+              )}
               <Message>{message && tr(message)}</Message>
+              <MesReleves />
               <div className="chips fin">
                 <label className="btn">
                   <input

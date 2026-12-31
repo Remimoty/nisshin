@@ -103,11 +103,11 @@ export function Pinceau({ mots }: { mots: string }) {
 
 /** Le même mot déjà écrit, sans animation : pour une liste. */
 export function Calligraphie({ haut, bas }: { haut: string; bas: string }) {
-  const [, setPret] = useState(!!lesTraits());
-  useEffect(() => void preparerLesTraits().then(() => setPret(true)), []);
+  const [, setPrets] = useState("");
+  useEffect(() => void preparerLesTraits(haut + bas).then(() => setPrets(haut + bas)), [haut, bas]);
   const traits = lesTraits(),
     // Court, il tient sur une ligne ; long, il se coupe là où il respire.
-    lignes = haut.length + bas.length > 8 ? [haut, bas] : [haut + bas];
+    lignes = bas && haut.length + bas.length > 8 ? [haut, bas] : [haut + bas];
   return (
     <span className="calligraphie" lang="ja">
       {lignes.map(mots => {

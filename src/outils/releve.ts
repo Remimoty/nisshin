@@ -1,8 +1,10 @@
 import { lireCsv } from "./csv";
+import { CATEGORIES, NEUTRE } from "../donnees/categories";
 import { nouvelIdentifiant } from "./planner";
 import { chargesDu, operationsDu } from "./budget";
 import { moisDe } from "./dates";
-import type { Depense, Planner } from "./journal";
+import { tr } from "./langue";
+import type { Depense, Enveloppe, Planner } from "./journal";
 
 /* Le relevé de la banque, en CSV. Chaque banque a sa façon : on devine le séparateur, la ligne des titres et les colonnes.
    Tout se lit sur le téléphone. */
@@ -74,14 +76,36 @@ const GENRES: [RegExp, RegExp, string][] = [
   [/epargne|saving/, /epargne|livret/, "trefle"],
 ];
 
-/** Le début d'un intitulé, sans les numéros ni les mots de la banque : de quoi reconnaître le même commerçant. */
-const commercant = (x: string) =>
-  simple(x)
-    .replace(/\b(cb|carte|paiement|achat|prlv|prelevement|sepa|vir|virement|du|le|par|facture)\b|[\d*/.:-]+/g, " ")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .join(" ");
+/** Ce que la banque ajoute autour du nom, et la forme d'une société. */
+const BRUIT =
+    /^(cb|carte|paiement|paiements|achat|achats|prlv|prelevement|prelevements|sepa|vir|virement|virt|inst|instantane|recu|emis|du|le|par|vers|pour|de|des|facture|fact|ref|europeen|recurrent|permanent|sas|sarl|sasu|eurl|sa|paypal|sumup|sum|up|zettle|stripe|google pay|fr|eu|france|www|com|internet|sans|contact|en|a|au|date|no|num|clt|client|votre|faveur|benefice|web|mobile|distributeur)$/,
+  /** Trop courant pour désigner quelqu'un à lui seul : on garde aussi le mot qui suit. */
+  VAGUE =
+    /^(la|les|l|chez|aux|grand|grande|petit|petite|saint|st|ste|super|hyper|bon|bonne|mr|mme|m|the|au|aux|city|my|mon|ma|big|new|uber|air|feu|just|too|leroy)$/;
+
+/** Les mots qui nomment un commerçant dans un intitulé de banque, sans les dates, les numéros ni les formules. */
+function motsUtiles(x: string) {
+  const mots = x
+      .replace(/[*/_,;:.()|-]+/g, " ")
+      .split(/\s+/)
+      .filter(m => m && !/\d/.test(m) && !/^[xX]+$/.test(m)),
+    bons = mots.filter(m => !BRUIT.test(simple(m)));
+  return bons.length ? bons : mots;
+}
+/** Le même pour toutes les opérations d'un commerçant, quels que soient la date et le numéro qui l'entourent. */
+export function commercant(x: string) {
+  const mots = motsUtiles(x).map(m => simple(m).replace(/[^a-z&]/g, "")),
+    combien = mots.findIndex(m => !VAGUE.test(m) && m.length > 2) + 1;
+  return mots.slice(0, Math.min(3, combien || 2)).join(" ");
+}
+/** Son nom tel qu'on le montre : « Vinci Autoroutes » pour « CB VINCI AUTOROUTES 0412 ». */
+export function nomDuCommercant(intitules: string[]) {
+  const tous = intitules.map(motsUtiles),
+    // Les premiers mots communs à toutes ses opérations.
+    communs = tous[0].filter((m, i) => i < 3 && tous.every(t => simple(t[i] ?? "") == simple(m))),
+    nom = (communs.length ? communs : tous[0].slice(0, 2)).join(" ");
+  return nom ? nom.toLowerCase().replace(/(?<![\p{L}'])\p{L}/gu, l => l.toUpperCase()) : intitules[0];
+}
 
 /** Les charges fixes les plus courantes, à poser d'un toucher : leur dessin, et comment on les reconnaît. */
 export const CHARGES: [string, string, RegExp][] = [
@@ -107,18 +131,39 @@ export const pictoDeCharge = (x: string) =>
   "boucle";
 /** Le dessin qui va à une enveloppe, d'après son nom. */
 export const pictoDEnveloppe = ({ nom, ico }: { nom: string; ico?: string }) =>
-  ico ?? GENRES.find(([noms]) => noms.test(simple(nom)))?.[2] ?? "argent";
+  ico ??
+  CATEGORIES.find(([c]) => simple(c) == simple(nom) || simple(tr(c)) == simple(nom))?.[1] ??
+  GENRES.find(([noms]) => noms.test(simple(nom)))?.[2] ??
+  "argent";
 
-export function devinerLEnveloppe(x: string, { env = [], ops = [] }: Planner) {
+const racine = (x: string) => simple(x).replace(/s$/, "");
+/** La catégorie d'un intitulé : ce que la personne a déjà décidé, puis ses propres catégories, puis celles de l'app. */
+export function devinerLEnveloppe(x: string, { env = [], ops = [], regles = {} }: Planner, rentree = false) {
   const qui = commercant(x),
-    // Déjà rangé une fois : la personne sait mieux que nous.
-    connue = ops.findLast(o => o.c && qui && commercant(o.x) == qui && env.some(e => e.nom == o.c));
+    regle = Object.hasOwn(regles, qui) ? regles[qui] : undefined;
+  if (rentree) return regle == NEUTRE ? NEUTRE : "";
+  if (regle) return regle;
+  const connue = ops.findLast(o => o.c && qui && commercant(o.x) == qui && env.some(e => e.nom == o.c));
   if (connue) return connue.c;
-  const mots = simple(x);
-  return env.find(e => GENRES.some(([nom, achats]) => nom.test(simple(e.nom)) && achats.test(mots)))?.nom ?? "";
+  const mots = simple(x),
+    sienne = env.find(e => GENRES.some(([nom, achats]) => nom.test(simple(e.nom)) && achats.test(mots))),
+    connu = CATEGORIES.find(([, , motif]) => motif.test(mots))?.[0],
+    // Sous le nom qu'elle lui donne : « Transport » vaut « Transports ».
+    trouvee = connu && (env.find(e => racine(e.nom) == racine(tr(connu)))?.nom ?? tr(connu));
+  // Une catégorie large à qui elle a fixé un montant garde ce qui lui va ; sinon, la plus précise.
+  return (sienne?.max ? sienne.nom : trouvee) || sienne?.nom || "";
+}
+
+/** Les catégories à proposer : les siennes, puis celles de l'app qu'elle n'a pas encore, et leur dessin. */
+export function categoriesDe(env: Enveloppe[] = []): { nom: string; ico: string }[] {
+  return [
+    ...env.map(e => ({ nom: e.nom, ico: pictoDEnveloppe(e) })),
+    ...CATEGORIES.map(([c, ico]) => ({ nom: tr(c), ico })).filter(c => !env.some(e => racine(e.nom) == racine(c.nom))),
+  ];
 }
 
 export interface Releve {
+  /** Les neuves ; « c » porte la catégorie devinée. */
   lignes: Depense[];
   /** Combien étaient déjà notées, donc laissées de côté. */
   deja: number;
@@ -130,12 +175,15 @@ export function lireLeReleve(contenu: string, plan: Planner): Releve | null {
       // Des lignes de présentation précèdent souvent les titres.
       titres = lignes.findIndex(
         l =>
-          l.length > 2 && l.some(c => /^"?date/.test(simple(c))) && l.some(c => /montant|debit|amount/.test(simple(c))),
+          l.length > 2 &&
+          l.some(c => /^"?date|date$/.test(simple(c))) &&
+          l.some(c => /montant|debit|amount/.test(simple(c))),
       );
     if (titres < 0) continue;
     const noms = lignes[titres].map(simple),
       ou = (...essais: RegExp[]) => essais.map(e => noms.findIndex(n => e.test(n))).find(i => i >= 0) ?? -1,
-      date = ou(/^date/),
+      // Revolut en anglais dit « Started Date ».
+      date = ou(/^date/, /date$/),
       debit = ou(/debit/),
       credit = ou(/credit/),
       montant = debit >= 0 ? debit : ou(/montant|amount/),
@@ -152,7 +200,8 @@ export function lireLeReleve(contenu: string, plan: Planner): Releve | null {
       return [
         {
           ...{ id: nouvelIdentifiant(), j, x: x || "?", n: Math.abs(combien), r: true },
-          ...(rentree ? { c: "", g: true } : { c: devinerLEnveloppe(x, plan) }),
+          ...{ c: devinerLEnveloppe(x, plan, rentree) },
+          ...(rentree && { g: true }),
         },
       ];
     });

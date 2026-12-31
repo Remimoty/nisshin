@@ -1509,12 +1509,50 @@ const PHRASE_DITE = () => {
     assert.equal(await page.locator(".lignes > div").count(), 6);
     // Chacune a son adage, au pinceau.
     assert.equal(await page.locator(".calligraphie").count(), 6);
-    await page.click('text="Mon affirmation"');
+    // Écrire la sienne suffit : elle prend la place de l'adage. Une faute se signale, et se corrige ou se garde.
+    await page.fill('[aria-label="Une nouvelle affirmation"]', "Je suis aller au bout, zblorf");
+    await page.click('text="Ajouter"');
+    assert.match(await page.locator(".relecture").innerText(), /«\sJe suis allé\s»[^]*«\szblorf\s»/);
+    await page.click('text="Corriger"');
+    assert.equal(await page.inputValue('[aria-label="Une nouvelle affirmation"]'), "Je suis allé au bout, zblorf");
+    await page.fill('[aria-label="Une nouvelle affirmation"]', "");
+    await page.click('.chip:text-is("À moi")');
+    // Son japonais, à la main : de vrais signes, coupés en deux et peints au pinceau.
+    await page.click('text="Modifier"');
+    await fiche.locator("input").nth(1).fill("bonjour");
+    assert.equal(await fiche.locator('text="Enregistrer"').isDisabled(), true);
+    await fiche.locator("input").nth(1).fill("最後までやり遂げる。");
+    await fiche.locator('text="Enregistrer"').click();
+    await page.locator(".affirmations .calligraphie svg").first().waitFor();
+    assert.deepEqual((await plan()).ja, { "J'apprends à finir": "最後まで/やり遂げる" });
     await horloge("2027-01-29");
     await page.click(".start");
     assert.equal(await page.locator(".phrase b").innerText(), "J'apprends à finir");
+    assert.equal(await page.locator(".phrase canvas").count(), 2);
     await geste();
     await page.locator(".phrase").waitFor({ state: "detached" });
+    // Revenir à l'adage, puis choisir une affirmation de l'app : l'ampoule suit aussitôt, sans rouvrir.
+    const ampoule = async () => {
+      await page.locator("nav button").first().click();
+      await page.click('[aria-label="Ta phrase de ce matin"]');
+      const dit = await page.locator(".phrase-relue p").innerText();
+      await geste();
+      return dit;
+    };
+    assert.equal(await ampoule(), "J'apprends à finir");
+    await partie("Mes affirmations");
+    await page.click('text="Un adage japonais"');
+    const adage = await ampoule();
+    assert.notEqual(adage, "J'apprends à finir");
+    assert.equal(await ampoule(), adage);
+    await partie("Mes affirmations");
+    await page.click('text="Mon affirmation"');
+    assert.equal(await ampoule(), "J'apprends à finir");
+    await partie("Mes affirmations");
+    await page.click('.lignes button:has-text("Je laisse demain à demain.")');
+    assert.equal(await ampoule(), "Je laisse demain à demain.");
+    await partie("Mes affirmations");
+    await page.click('.lignes button:has-text("J\'apprends à finir")');
 
     // Le ciel : des valeurs connues, à l'heure d'été de l'époque.
     await partie("Ciel et nombres");
@@ -1621,9 +1659,21 @@ const PHRASE_DITE = () => {
       mimeType: "text/csv",
       buffer: Buffer.from(releve, "latin1"),
     });
-    await page.locator("text=2 lignes déjà dans ton budget").waitFor();
-    assert.deepEqual(await page.locator(".lignes .chip.on").allInnerTexts(), ["Courses", "Sorties"]);
-    await page.click('text="Ajouter à mon budget"');
+    // Ce qui a été lu, puis la vérification : tout est reconnu, et deux lignes étaient déjà là.
+    assert.match(
+      (await page.locator(".releve-lu").innerText()).replace(/\s+/g, " "),
+      /trouvées 5 .*budget 2.*seules 3 À ranger 0/,
+    );
+    const avantLui = await plan();
+    await page.click('.wide:text-is("Vérifier")');
+    const verifie = async () =>
+      (await page.locator(".lignes > button").allInnerTexts()).map(t => t.replace(/\s+/g, " "));
+    assert.deepEqual(await verifie(), [
+      "Courses 1 opération 122,10 €",
+      "Sorties 1 opération 31 €",
+      "Rentrées 1 opération + 1 500 €",
+    ]);
+    await page.click('text="Valider"');
     // Le relevé précise la louche et ce que j'avais annoncé : rien ne compte deux fois, et le mois d'après repart comme avant.
     const { ops, avoirs } = await plan();
     assert.deepEqual(avoirs, { "2027-01": 0, "2027-02": 1500 });
@@ -1669,6 +1719,96 @@ const PHRASE_DITE = () => {
       buffer: Buffer.from("coucou"),
     });
     await page.locator("text=Je ne reconnais pas ce fichier").waitFor();
+    // Retirer le premier relevé rend le budget comme il était, à la louche et « Ce que j'ai » compris.
+    const garder = p => [p.ops.map(o => [o.j, o.x, o.n, o.c]).sort(), p.avoirs["2027-01"]];
+    await fiche.locator('[aria-label="Retirer : Janvier 2027"]').click();
+    await fiche.locator('text="Oui, retirer"').click();
+    const rendu = await plan();
+    assert.deepEqual(rendu.releves, []);
+    assert.deepEqual(
+      garder({ ...rendu, ops: rendu.ops.filter(o => o.c != "Sorties").map(o => ({ ...o, j: "2027-01-29" })) }),
+      garder({ ...avantLui, ops: avantLui.ops.map(o => ({ ...o, j: "2027-01-29" })) }),
+    );
+    // Un relevé plus long : les libellés d'un commerçant se réunissent, et se rangent à plusieurs.
+    const long = [
+      "Date;Libellé;Montant",
+      "02/01/2027;CB BIDULE MACHIN 0201 CARTE 1234;-10,00",
+      "05/01/2027;PAIEMENT CB 0501 BIDULE MACHIN;-20,50",
+      "06/01/2027;CB TRUCMUCHE 88;-7,00",
+      "07/01/2027;CB VINCI AUTOROUTES 0701;-4,10",
+      "08/01/2027;CB VINCI AUTOROUTES 0801;-5,90",
+      "09/01/2027;VIR INST ZOZO;-200,00",
+      "09/01/2027;VIR ZOZO RECU;200,00",
+      "10/01/2027;CB PERDU;-1,00",
+    ].join("\n");
+    const entrer = async () => {
+      await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
+        name: "long.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(long),
+      });
+      await page.locator(".releve-lu").waitFor();
+    };
+    await entrer();
+    await page.click('.wide:text-is("Ranger")');
+    const cocher = nom => page.locator(`.a-cocher > div:has-text("${nom}") [role="checkbox"]`).first();
+    assert.equal(await page.locator(".a-cocher > div").count(), 4);
+    assert.match((await cocher("Bidule Machin").innerText()).replace(/\s+/g, " "), /2 fois 30,50 €/);
+    await page.fill('[aria-label="Chercher un nom ou un montant"]', "20,5");
+    assert.equal(await page.locator(".a-cocher > div").count(), 1);
+    await page.fill('[aria-label="Chercher un nom ou un montant"]', "");
+    await page.click('.trier-le-releve >> text="Montant"');
+    assert.match(await page.locator(".a-cocher > div").first().innerText(), /Zozo/);
+    await cocher("Bidule").click();
+    await cocher("Trucmuche").click();
+    assert.match(await page.locator(".actions-du-releve p").innerText(), /3 opérations\s+37,50/);
+    await page.click('.actions-du-releve >> text="Catégorie"');
+    await fiche.locator('.categories button:has-text("Achats perso")').click();
+    await fiche.locator('text="Ranger ici"').click();
+    await cocher("Perdu").click();
+    await page.click('.actions-du-releve >> text="Ignorer"');
+    // Un virement entre ses comptes, dans les deux sens.
+    await page.click('.chip:text-is("Tout")');
+    await page.fill('[aria-label="Chercher un nom ou un montant"]', "zozo");
+    await page.click('text="Tout cocher"');
+    await page.click('.actions-du-releve >> text="Catégorie"');
+    await fiche.locator('.categories button:has-text("Entre mes comptes")').click();
+    await fiche.locator('text="Ranger ici"').click();
+    await page.click('.actions-du-releve >> text="Vérifier"');
+    assert.deepEqual(await verifie(), [
+      "Achats perso 3 opérations 37,50 €",
+      "Péage 2 opérations 10 €",
+      "Entre mes comptes 2 opérations non compté",
+    ]);
+    // Retour remonte d'une étape, sans rien perdre.
+    await geste();
+    await page.locator(".a-cocher").waitFor();
+    await page.click('.actions-du-releve >> text="Vérifier"');
+    await page.click('text="Valider"');
+    const p2 = await plan();
+    assert.deepEqual(p2.regles, { bidule: "Achats perso", trucmuche: "Achats perso", zozo: "Entre mes comptes" });
+    assert.equal(p2.ops.filter(o => o.de == p2.releves[0].id).length, 5);
+    assert.deepEqual(
+      p2.env
+        .slice(-2)
+        .map(e => [e.nom, e.max])
+        .sort(),
+      [
+        ["Achats perso", 0],
+        ["Péage", 0],
+      ],
+    );
+    // Retiré puis remis : tout se range seul.
+    await page.click('[aria-label="Mon relevé de banque"]');
+    await fiche.locator('[aria-label="Retirer : Janvier 2027"]').click();
+    await fiche.locator('text="Oui, retirer"').click();
+    await entrer();
+    assert.match(
+      (await page.locator(".releve-lu").innerText()).replace(/\s+/g, " "),
+      /seules 7 À ranger 1, chez 1 commerçant/,
+    );
+    await geste();
+    await page.click('[aria-label="Mon relevé de banque"]');
     await geste();
     await page.locator('[role="dialog"]').waitFor({ state: "detached" });
 
@@ -2765,6 +2905,57 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Le traducteur du téléphone : il arrive une fois téléchargé, puis chaque phrase écrite passe toute seule en japonais. */
+  async function japonais() {
+    const depart = { ...journal, plan: { mots: ["J'avance"], mot: "J'avance" } };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart, () => {
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+        traduireVerifier: () => setTimeout(() => window.traducteur("etat", "a-telecharger")),
+        traduire: (n, texte, depuis) =>
+          setTimeout(() =>
+            /raté/.test(texte)
+              ? window.traducteur("rate:" + n, "")
+              : window.traducteur("reponse:" + n, "私は前に進みます。\n" + depuis + " : " + texte),
+          ),
+      };
+    });
+    const ja = async () => (await garde(page)).plan.ja;
+    await page.click(".start");
+    await page.click('nav [aria-label="Planner"]');
+    await page.click('text="Mes affirmations"');
+    await page.click('text="Les écrire en japonais"');
+    await page.locator("text=Le japonais redit : « fr : J'avance ». Si ce n'est plus").waitFor();
+    assert.deepEqual(await ja(), { "J'avance": "私は前に/進みます" });
+    // Ses langues sont là : plus rien à demander.
+    await page.locator('text="Les écrire en japonais"').waitFor({ state: "detached" });
+    const ecrire = async x => {
+      await page.fill('[aria-label="Une nouvelle affirmation"]', x);
+      await page.click('text="Ajouter"');
+    };
+    await ecrire("Je crois en moi");
+    await page.locator("text=fr : Je crois en moi").waitFor();
+    assert.equal((await ja())["Je crois en moi"], "私は前に/進みます");
+    await ecrire("C'est raté");
+    await page.locator("text=n'a pas réussi à traduire").waitFor();
+    // Reprise à la main : le nouveau nom emmène tout, et la supprimer ne laisse rien.
+    await page.click('.affirmations > div:has-text("Je crois en moi") >> text="Modifier"');
+    const fiche = page.locator('[role="dialog"]');
+    await fiche.locator("input").first().fill("Je crois en nous");
+    await fiche.locator('text="Traduire à nouveau"').click();
+    await fiche.locator("text=fr : Je crois en nous").waitFor();
+    await fiche.locator('text="Enregistrer"').click();
+    assert.deepEqual(Object.keys(await ja()).sort(), ["J'avance", "Je crois en nous"]);
+    await page.click('.affirmations > div:has-text("Je crois en nous") >> text="Modifier"');
+    await fiche.locator('text="Supprimer"').click();
+    assert.deepEqual(Object.keys(await ja()), ["J'avance"]);
+    await page.context().close();
+  }
+
   /** L'IA du téléphone : elle range, et le tri par mots-clés la remplace dès qu'elle invente, oublie, échoue ou se tait. */
   async function ia() {
     const depart = { ...journal, people: [{ name: "Léa", rel: "Amis" }] };
@@ -2865,12 +3056,52 @@ const PHRASE_DITE = () => {
     assert.equal(await page.inputValue(zone), dictee);
     // Coupée dans les réglages : on ne lui demande plus rien.
     await page.click('[aria-label="Réglages"]');
-    await page.click('[role="switch"]:has-text("Mieux ranger")');
+    await page.click('[role="switch"]:has-text("Ranger mes récits")');
     await page.click('[aria-label="Raconte"]');
     const total = await demandes();
     await page.click('.ranger >> text="Ranger"');
     await page.locator('text="Vérifie, puis enregistre"').waitFor();
     assert.equal(await demandes(), total);
+    // Un relevé : elle propose pour les inconnus, on relit, et ce qu'elle invente ne compte pas.
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Contenu")');
+    await page.click('[role="switch"]:has-text("Ranger mes récits")');
+    await page.click('nav [aria-label="Planner"]');
+    await page.click('text="Budget"');
+    const importer = async () => {
+      const avant = await demandes();
+      await page.click('[aria-label="Mon relevé de banque"]');
+      await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
+        name: "r.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          "Date;Libellé;Montant\n02/01/2027;CB BIDULE;-10,00\n03/01/2027;CB TRUCMUCHE;-7,00\n04/01/2027;CB LIDL;-5,00\n05/01/2027;CB ZOZO;-3,00",
+        ),
+      });
+      await page.waitForFunction(n => window.demandes.length > n, avant);
+    };
+    const repondre = (type, texte) =>
+      page.evaluate(([t, x]) => window.ia(t + ":" + window.demandes.at(-1)[0], x), [type, texte]);
+    const lu = async () => (await page.locator(".releve-lu").innerText()).replace(/\s+/g, " ");
+    await importer();
+    const consigne = await page.evaluate(() => window.demandes.at(-1)[1]);
+    assert.match(consigne, /1\. Bidule\n2\. Trucmuche\n3\. Zozo$/);
+    // Seuls les noms lui sont donnés.
+    assert(!/10,00|2027|Lidl/.test(consigne), consigne);
+    await repondre("reponse", "1 : Restaurant\n2. Trucmuche : **Loisirs**\n3 : Astrologie\n9 : Santé");
+    await page.locator('.wide:text-is("Relire et ranger")').waitFor();
+    assert.match(await lu(), /seules 1 Proposées par l'IA du téléphone 2 À ranger 1, chez 1/);
+    await page.click('.wide:text-is("Relire et ranger")');
+    assert.match(await page.locator(".a-cocher").innerText(), /Bidule[^]*Restaurant[^]*Trucmuche[^]*Loisirs/);
+    await page.click(`text="C'est bon, ranger le reste"`);
+    assert.match(await page.locator(".a-cocher").innerText(), /^\s*Zozo/);
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
+    // En panne : on range soi-même, comme avant.
+    await importer();
+    await repondre("rate", "");
+    await page.locator('.wide:text-is("Ranger")').waitFor();
+    assert.match(await lu(), /seules 1 À ranger 3/);
     await page.context().close();
   }
 
@@ -3381,6 +3612,7 @@ const PHRASE_DITE = () => {
       voix,
       fois,
       ia,
+      japonais,
       monNisshin,
       sons,
       usage,
@@ -3419,6 +3651,7 @@ const PHRASE_DITE = () => {
     await voix();
     await fois();
     await ia();
+    await japonais();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();
