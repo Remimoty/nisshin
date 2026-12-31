@@ -34,7 +34,7 @@ jobs:
         run: |
           # Seules les parties qui essaient la mise à jour ont besoin de l'ancienne.
           for v in ${{ contains(fromJSON('["widget", "sons", "traduction", "univers"]'), matrix.partie) && '2' || '1 2' }}; do
-            android/gradlew --no-daemon -p android assembleDebug -PversionCode=$v
+            essais/outils/gradle.sh assembleDebug -PversionCode=$v
             cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/v$v.apk"
           done
       - name: Autoriser l'accélération de l'émulateur
@@ -102,7 +102,7 @@ jobs:
           if ! printf %s "${CLE#*:}" | base64 -d > "$NISSHIN_KEYSTORE" || ! keytool -list -keystore "$NISSHIN_KEYSTORE" -storepass "$NISSHIN_PASSWORD" > /dev/null; then
             echo "::error::Le secret NISSHIN_CLE est incomplet ou mal copié."; exit 1
           fi
-          android/gradlew --no-daemon -p android assembleRelease -PversionCode=${{ github.run_number }}
+          essais/outils/gradle.sh assembleRelease -PversionCode=${{ github.run_number }}
           rm "$NISSHIN_KEYSTORE"
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/nisshin.apk"
           signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)

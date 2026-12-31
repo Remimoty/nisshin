@@ -125,6 +125,7 @@ def tap(node):
 
 def tap_field(rank=0):
     # La page peut bouger entre la lecture et le toucher : on ne rend la main que si le bon champ est actif.
+    sure = False
     for _ in range(25):
         nodes = screen()
         fields = [k for k, n in enumerate(nodes) if n.get("class") == "android.widget.EditText"]
@@ -143,9 +144,16 @@ def tap_field(rank=0):
                 # Trois secondes : plus vite, un émulateur lent en fait un lancer, et la page saute d'un bout à l'autre.
                 adb("shell", "input", "swipe", COULOIR, a, COULOIR, b, "3000")
             elif field.get("focused") == "true":
-                return
+                # Un appui précédent, encore en route sur une machine lente, peut le quitter aussitôt : actif deux fois de suite, ou rien.
+                if sure:
+                    return
+                sure = True
+                time.sleep(2)
+                continue
             else:
+                sure = False
                 tap(field)
+                time.sleep(2)
         time.sleep(2)
     shot("echec")
     picture("echec")
@@ -160,6 +168,52 @@ def close_keyboard(beside):
     # Toucher à côté du champ range le clavier sans quitter la page. Celle-ci se décale ensuite : on attend qu'elle se pose.
     tap(find(beside))
     time.sleep(8)
+
+
+def ask_page(code):
+    """Une ligne de JavaScript dans la page de l'app d'essai : quand l'arbre des lecteurs d'écran ne se rafraîchit plus."""
+    # À part : un module installé pendant que Python tourne ne se trouve pas toujours tout seul.
+    tools = "/tmp/nisshin-outils"
+    if tools not in sys.path:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", tools, "--upgrade", "websocket-client"], check=True)
+        sys.path.insert(0, tools)
+    import urllib.request, websocket
+    pid = adb("shell", "pidof", APP).decode().split()[0]
+    adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid}")
+    page = next(p for p in json.load(urllib.request.urlopen("http://localhost:9333/json")) if p["type"] == "page")
+    line = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=400, suppress_origin=True)
+    line.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
+                          "params": {"expression": code, "awaitPromise": True, "returnByValue": True}}))
+    while True:
+        said = json.loads(line.recv())
+        if said.get("id") == 1:
+            line.close()
+            assert "exceptionDetails" not in said["result"], said
+            return said["result"]["result"].get("value")
+
+
+def fill(field, text):
+    """Remplit un champ dans la page même. Pour un mot de passe, un geste à côté ferait croire que la copie ne se relit pas."""
+    print("Rempli :", field, ask_page("""(() => {
+      const field = document.querySelector('[aria-label="%s"]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "%s");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      return field.value.length;
+    })()""" % (field, text)), flush=True)
+
+
+def press(button, answer, seconds=90):
+    """Touche un bouton dans la page, et attend qu'elle réponde."""
+    ask_page("""[...document.querySelectorAll("button")].find(b => b.textContent == "%s").click()""" % button)
+    end = time.time() + seconds
+    while time.time() < end:
+        if ask_page("""document.body.innerText.includes("%s")""" % answer):
+            print("Réponse :", answer, flush=True)
+            return
+        time.sleep(2)
+    shot("echec")
+    picture("echec")
+    sys.exit(f"Rien après « {button} » : {answer}")
 
 
 def launch():
@@ -526,12 +580,9 @@ def protection():
         if find("Chiffrer la copie", 12, required=False) is not None:
             break
     time.sleep(2)
-    for rank in (0, 1):
-        tap_field(rank)
-        adb("shell", "input", "text", SECRET)
-        close_keyboard("Note-le ailleurs")
-    tap(find("Chiffrer la copie"))
-    find("✓ La copie est chiffrée")
+    fill("Mot de passe (12 caractères au moins)", SECRET)
+    fill("Le même, une seconde fois", SECRET)
+    press("Chiffrer la copie", "✓ La copie est chiffrée")
     for _ in range(20):
         saved = adb("shell", f"cat /sdcard/Download/{BACKUP}").decode()
         if '"chiffre"' in saved:
@@ -549,24 +600,9 @@ def protection():
     tap(find(BACKUP, foreign=True))
     back_in_app("Cette sauvegarde est chiffrée")
     for attempt, answer in (("pas-le-bon", "Ce n'est pas le bon mot de passe"), (SECRET, "Remplacer par la sauvegarde")):
-        # Le premier champ est le prénom.
-        tap_field(1)
-        adb("shell", "input", "text", attempt)
-        close_keyboard("Cette sauvegarde est chiffrée")
-        # La page se remet en place quand le clavier se range : un appui peut tomber à côté.
-        for _ in range(3):
-            tap(find("Ouvrir"))
-            result = find(answer, 30, required=False)
-            if result is not None:
-                break
-        else:
-            shot("echec")
-            picture("echec")
-            print("Visible :", [(label(n), n.get("bounds"), n.get("enabled")) for n in screen() if label(n) or "Edit" in n.get("class")])
-            print("Dans la page :", ask_page("""JSON.stringify([...document.querySelectorAll("input, [role=status], .message, small")]
-                .map(e => [e.tagName, e.type, (e.value ?? "").length, e.textContent.slice(0, 90)]))"""))
-            sys.exit(f"Pas de réponse au mot de passe : {answer}")
-    tap(result)
+        fill("Mot de passe de la copie", attempt)
+        press("Ouvrir", answer)
+    tap(find("Remplacer par la sauvegarde"))
     leave_welcome()
     tap(find("Commencer la journée"))
     tap(find("Mental"))
@@ -905,28 +941,6 @@ def sante():
         time.sleep(2)
     assert minutes, "Aucune minute d'écran reçue"
     print("Écran :", minutes, flush=True)
-
-
-def ask_page(code):
-    """Une ligne de JavaScript dans la page de l'app d'essai : quand l'arbre des lecteurs d'écran ne se rafraîchit plus."""
-    # À part : un module installé pendant que Python tourne ne se trouve pas toujours tout seul.
-    tools = "/tmp/nisshin-outils"
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", tools, "--upgrade", "websocket-client"], check=True)
-    if tools not in sys.path:
-        sys.path.insert(0, tools)
-    import urllib.request, websocket
-    pid = adb("shell", "pidof", APP).decode().split()[0]
-    adb("forward", "tcp:9333", f"localabstract:webview_devtools_remote_{pid}")
-    page = next(p for p in json.load(urllib.request.urlopen("http://localhost:9333/json")) if p["type"] == "page")
-    line = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=400, suppress_origin=True)
-    line.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
-                          "params": {"expression": code, "awaitPromise": True, "returnByValue": True}}))
-    while True:
-        said = json.loads(line.recv())
-        if said.get("id") == 1:
-            line.close()
-            assert "exceptionDetails" not in said["result"], said
-            return said["result"]["result"].get("value")
 
 
 # Écrit une phrase dans la page comme le ferait une main, et attend ce qu'en dit le traducteur.
