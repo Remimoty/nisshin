@@ -143,6 +143,7 @@ def tap_field(rank=0):
                 tap(field)
         time.sleep(2)
     shot("echec")
+    picture("echec")
     print("Visible :", [(label(n), n.get("class"), n.get("bounds")) for n in nodes if label(n)])
     print("--- Arrêts :", adb("shell", "dumpsys", "activity", "exit-info", APP, check=False).decode(errors="replace")[:3000])
     log = adb("logcat", "-d", check=False).decode(errors="replace").splitlines()
@@ -333,6 +334,11 @@ def telephone():
     shot("6-reglages")
     adb("shell", "am", "startservice", "-n", f"{APP}/{CODE}.FausseMusique")
     player_got("LECTURE")
+    # Le clavier cache la barre du bas : on le range d'abord.
+    ok = find("OK", 5, required=False)
+    if ok is not None:
+        tap(ok)
+        time.sleep(3)
     tap(find("Accueil"))
     adb("shell", "input", "keyevent", "HOME")
     time.sleep(2)
@@ -509,9 +515,7 @@ def protection():
 
     # Mot de passe : le fichier doit devenir illisible, puis se rouvrir après réinstallation avec ce mot de passe seulement.
     SECRET = "karting-1234-nuit"
-    adb("shell", "input", "swipe", "270", "1000", "270", "200", "400")
-    time.sleep(2)
-    # La page glissait peut-être encore sous le doigt : le menu doit vraiment s'ouvrir.
+    # tap fait défiler lui-même jusqu'au menu : un geste de plus l'envoyait au-dessus de l'écran. Il doit vraiment s'ouvrir.
     for _ in range(3):
         tap(find("Mot de passe de la copie"))
         if find("Chiffrer la copie", 12, required=False) is not None:
@@ -688,6 +692,8 @@ def reminder():
 def widget():
     """Un widget composé se pose, dit ce qu'il montre, ouvre l'app, et change tout seul de jour."""
     tap(find("Réglages"))
+    # Les réglages se rouvrent sur l'onglet d'où l'on vient.
+    tap(find("Moi"))
     tap(find("Mes widgets"))
     tap(find("Composer un widget"))
     # L'écran d'accueil d'un émulateur lent laisse parfois tomber l'ajout : on vérifie qu'il est posé, sinon on redemande.
@@ -874,7 +880,8 @@ def sante():
         time.sleep(2)
     assert re.search(r"8\D?431", found[0]), found
     print("Reçu :", found, flush=True)
-    assert "Repas" in found[0], found
+    # Les repas ont leur propre interrupteur, et leur propre ligne.
+    find("Dernier repas reçu")
     # Le temps d'écran : Android compte, une fois l'accès donné.
     adb("shell", "appops", "set", APP, "GET_USAGE_STATS", "allow")
     adb("shell", "am", "force-stop", APP)
