@@ -1348,7 +1348,11 @@ const PHRASE_DITE = () => {
     await page.click('text="Modifier"');
     await fiche.locator("textarea").fill("Le début\nLe pont\nLa fin");
     await fiche.locator('text="Enregistrer"').click();
-    assert.deepEqual((await plan()).obj[0].etapes, [{ x: "Le début", ok: true }, { x: "Le pont" }, { x: "La fin" }]);
+    assert.deepEqual((await plan()).obj[0].etapes, [
+      { x: "Le début", ok: true, le: jour },
+      { x: "Le pont" },
+      { x: "La fin" },
+    ]);
     await geste();
     for (const nom of ["Deux", "Trois"]) {
       await page.click('text="Un nouvel objectif"');
@@ -1997,6 +2001,165 @@ const PHRASE_DITE = () => {
     // Tout survit à une copie rendue.
     const complet = await garde(page);
     assert(complet.wid && complet.reves && complet.plan.ops.length == 2);
+    await page.context().close();
+  }
+
+  /** Les panneaux se parlent : loisirs et bibliothèque, avancées et objectifs. Mot de l'année, portrait de goûts, export, couleur des widgets. */
+  async function liaisons() {
+    const jour = "2026-12-31",
+      oeuvre = (type, title, reste) => ({ type, title, status: "Terminé", log: {}, ...reste });
+    const depart = {
+      ...journal,
+      people: [{ name: "Léa", rel: "Amis" }],
+      hab: Array.from({ length: 5 }, (_, i) => ({ id: "h" + i, nom: "Habitude " + i, ico: "lecture", fois: 7 })),
+      hd: { [jour]: Object.fromEntries(Array.from({ length: 5 }, (_, i) => ["h" + i, 1])) },
+      dec: { [jour]: "1" },
+      d: { "2026-06-02": { bil: { "Meilleur moment": "J'ai enfin fini ce montage" } }, "2026-12-30": {} },
+      annees: { 2026: { x: "Finir" } },
+      lib: [
+        { type: "Série", title: "Dark", status: "En cours", log: { "2026-12-30": "Continué" } },
+        ...Array.from({ length: 9 }, (_, i) => oeuvre("Film", "Film " + i, { an: String(1970 + i * 6), note: 4 })),
+      ],
+      plan: { obj: [{ id: "o", nom: "Exposer", etapes: [{ x: "Trier" }], log: { "2026-12-30": "Vu une salle" } }] },
+      wid: [{ id: "w", forme: "carre", dans: ["lune"], fond: "encre" }],
+    };
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, depart, () => {
+      window.Telephone = {
+        barres() {},
+        agenda: () => '{"etat":"permission"}',
+        copieLieu: () => null,
+        copieChiffree: () => "non",
+        protection: () => "{}",
+        widgetMiens: x => (window.miens = JSON.parse(x)),
+        widgetPoserMien: () => true,
+        exporter: (nom, contenu) => (window.emporte = [nom, contenu]),
+      };
+    });
+    await page.clock.setFixedTime(new Date(jour + "T21:00:00"));
+    await page.reload();
+    const fiche = page.locator('[role="dialog"]'),
+      geste = () => page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click()),
+      tuile = async nom => {
+        await page.click('nav [aria-label="Accueil"]');
+        await page.click(`.tile:has-text("${nom}")`);
+      };
+
+    // Le mot de l'an passé revient avec ce qu'on en a écrit ; rangé, l'accueil propose le suivant, qui se cache.
+    await page.click('.fete:has-text("Ton mot de 2026 revient")');
+    await fiche.locator("text=J'ai enfin fini ce montage").waitFor();
+    await geste();
+    await fiche.waitFor({ state: "detached" });
+    await page.click('.fete:has-text("Ton mot de 2026")');
+    await fiche.locator('text="Le ranger"').click();
+    await page.click('.fete:has-text("Un mot pour 2027")');
+    await fiche.locator('text="Oser"').click();
+    await fiche.locator("text=Le cacher jusqu'en décembre").click();
+    assert.deepEqual((await garde(page)).annees, { 2026: { x: "Finir", vu: true }, 2027: { x: "Oser" } });
+    assert.equal(await page.locator('.fete:has-text("mot")').count(), 0);
+
+    // Cinq habitudes : l'appareil photo et l'ampoule ne touchent aucun rond.
+    await page.click(".start");
+    await page.click(".tout-fait");
+    const boites = async q => page.locator(q).evaluateAll(l => l.map(e => e.getBoundingClientRect().toJSON())),
+      ronds = await boites(".mes-habitudes .rond-habitude");
+    for (const b of await boites(".coin > *"))
+      for (const o of ronds)
+        assert(
+          b.right <= o.left || o.right <= b.left || b.bottom + 2 <= o.top || o.bottom <= b.top,
+          "Un bouton du coin touche un rond",
+        );
+
+    // Un dessin jamais touché se signale sur sa tuile, puis se tait.
+    await page.locator('.tile:has-text("Sommeil") .a-decouvrir').waitFor();
+    await tuile("Sommeil");
+    await page.click('.invite[aria-label="Atlas des rêves"]');
+    await page.click('nav [aria-label="Accueil"]');
+    assert.equal(await page.locator('.tile:has-text("Sommeil") .a-decouvrir').count(), 0);
+
+    // Loisirs : la série en cours s'offre, un film nouveau entre dans la bibliothèque, avec sa note et son avis.
+    await tuile("Découvertes");
+    await page.click('.chip:text-is("Série")');
+    await page.click('.oeuvres-du-jour .chip:text-is("Dark")');
+    await page.click('.oeuvre-du-jour .chip:text-is("Terminé")');
+    await page.click('.chip:text-is("Film")');
+    await page.fill('[aria-label="Quel film ?"]', "Stalker");
+    await page.click('.oeuvres-du-jour >> text="Ajouter"');
+    const avis = page.locator('.oeuvre-du-jour:has-text("Stalker") textarea');
+    await avis.fill("La zone, sous la pluie");
+    assert.equal(await page.locator(".dur input").count(), 0);
+    await page.click('.chip:text-is("Loisir")');
+    assert.equal(await page.locator(".dur input").count(), 2);
+    const lib = async () => (await garde(page)).lib;
+    let toutes = await lib();
+    assert.deepEqual(
+      toutes.slice(0, 2).map(o => [o.title, o.status, o.log[jour], o.avis]),
+      [
+        ["Stalker", "Terminé", "Terminé", "La zone, sous la pluie"],
+        ["Dark", "Terminé", "Terminé", undefined],
+      ],
+    );
+    // Un titre ajouté par erreur repart sans laisser de trace.
+    await page.fill('[aria-label="Quel film ?"]', "Erreur");
+    await page.keyboard.press("Enter");
+    assert.equal((await lib()).length, 12);
+    await page.click('[aria-label="Retirer de ma journée : Erreur"]');
+    assert.equal((await lib()).length, 11);
+
+    // Relations : les détails de l'interaction d'abord, « avec qui » ensuite, avec les personnes du Cercle.
+    await tuile("Relations et sorties");
+    await page.click('.chip:text-is("Rencontre")');
+    const haut = async q => (await page.locator(q).first().boundingBox()).y;
+    assert((await haut('.lab:has-text("Temps ensemble")')) < (await haut('.lab:has-text("Avec qui")')));
+    await page.click('.chip:text-is("Quelques heures")');
+    await page.click('.chip:text-is("Léa")');
+
+    // Avancer sur un objectif du Planner : la veille se rappelle, l'étape se coche des deux côtés.
+    await tuile("Plus");
+    await page.locator('.row:has(> .lab:has-text("Avancée sur un objectif")) >> .chip:text-is("Oui")').click();
+    await page.click('.kids .chip:text-is("Exposer")');
+    await page.locator("text=Vu une salle").waitFor();
+    await page.click('.oeuvre-du-jour .etape:has-text("Trier")');
+    await page.fill('[aria-label="Ce que j\'ai fait, et la suite"]', "Trié vingt images");
+    const [o] = (await garde(page)).plan.obj;
+    assert.deepEqual([o.log[jour], o.etapes], ["Trié vingt images", [{ x: "Trier", ok: true, le: jour }]]);
+    await page.click('text="Ouvrir mes objectifs"');
+    await page.click(".objectif");
+    await page.locator('.lignes:has-text("Trié vingt images"):has-text("Vu une salle")').waitFor();
+    await geste();
+    await geste();
+    await page.locator('h1:text-is("Plus")').waitFor();
+
+    // Le portrait : onze œuvres, une affiche peinte.
+    await page.click('[aria-label="Bibliothèque"]');
+    await page.click('[aria-label="Hall of Fame"]');
+    await page.click('text="Mon portrait de goûts"');
+    await page.locator(".epoques > div").first().waitFor();
+    await page.waitForFunction(() => {
+      const c = document.querySelector(".affiche-de-gouts canvas");
+      return c?.getContext("2d").getImageData(10, 10, 1, 1).data[0] == 233;
+    });
+    await geste();
+
+    // Un widget à ma couleur : clair, il s'écrit en foncé.
+    await page.click('[aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Moi")');
+    await page.click('summary:has-text("Mes widgets")');
+    await page.click('.chip:text-is("Ma couleur")');
+    await page.locator('[aria-label="Clarté"]').fill("88");
+    await page.waitForFunction(() => window.miens?.[0].encre == "#14110e");
+
+    // L'export : lisible, et sans les prénoms ni l'argent si on ne les a pas demandés.
+    await page.click('.onglet:has-text("Données")');
+    await page.click('summary:has-text("Export en texte")');
+    await page.click('text="Créer le fichier"');
+    const [nom, texte] = await page.evaluate(() => window.emporte);
+    assert.equal(nom, "nisshin-2026-12-31.txt");
+    for (const mot of ["Jeudi 31 décembre 2026", "Stalker", "La zone, sous la pluie", "J'ai enfin fini ce montage"])
+      assert(texte.includes(mot), mot);
+    assert(!texte.includes("Léa"), "Un prénom est parti dans l'export");
+    await page.click('.chip:text-is("Tableur")');
+    await page.click('text="Créer le fichier"');
+    assert.match((await page.evaluate(() => window.emporte))[1], /^\ufeff"Date";"Thème"/);
     await page.context().close();
   }
 
@@ -2667,6 +2830,7 @@ const PHRASE_DITE = () => {
       clavier,
       curseurs,
       nouveautes,
+      liaisons,
       ia,
       monNisshin,
       sons,
@@ -2701,6 +2865,7 @@ const PHRASE_DITE = () => {
     await clavier();
     await curseurs();
     await nouveautes();
+    await liaisons();
     await ia();
     await monNisshin();
     await reprendreLaVersion1();

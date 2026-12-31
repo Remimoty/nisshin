@@ -1,10 +1,10 @@
 import type { ChangeEvent, ReactNode } from "react";
-import { Bouton, Choix } from "../composants/Base";
+import { Choix } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
-import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
+import { A_VOIR, modifier, type Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
-import { allerVoir, BIBLIOTHEQUE, useNavigation } from "../outils/navigation";
+import { useNavigation } from "../outils/navigation";
 import { enVignette } from "../outils/vignette";
 
 /* La fiche d'une œuvre : où elle en est, sa note, son image. */
@@ -26,32 +26,9 @@ export const noter = (place: number, jour: string, choix: string) =>
     const o = j.lib![place];
     if (choix == A_VOIR) delete o.log[jour];
     else o.log[jour] = choix;
+    if (choix == "Terminé") o.le = jour;
     o.status = ["Terminé", "Arrêté", A_VOIR].includes(choix) ? choix : "En cours";
   });
-
-/** Dans la tuile Découvertes : ce qui est en cours de lecture ou de visionnage. */
-export function EnCours() {
-  const { lib = [] } = useJournal(),
-    { jour } = useNavigation(),
-    aSuivre = lib
-      .map((oeuvre, place) => ({ oeuvre, place }))
-      .filter(({ oeuvre }) => oeuvre.status == "En cours" || oeuvre.log[jour]);
-  return (
-    <div className="g panel" style={{ marginBottom: 12 }}>
-      <h3>{tr("En cours")}</h3>
-      {!aSuivre.length && <p>{tr("Rien en cours. Ajoute un livre ou une série dans la bibliothèque.")}</p>}
-      {aSuivre.map(({ oeuvre, place }) => (
-        <Fiche
-          key={place}
-          oeuvre={oeuvre}
-          place={place}
-          options={["Continué", "Pas aujourd'hui", "Terminé", "Arrêté"]}
-        />
-      ))}
-      <Bouton onClick={() => allerVoir(BIBLIOTHEQUE)}>{tr("Ouvrir la bibliothèque")}</Bouton>
-    </div>
-  );
-}
 
 export function Fiche({
   oeuvre,

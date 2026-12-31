@@ -6,7 +6,7 @@ import { modifier, type Oeuvre } from "../outils/journal";
 import { tr } from "../outils/langue";
 
 /** Ce qu'une œuvre peut laisser : le nom gardé dans le journal, son dessin, et le mot montré. */
-const RESSENTIS = [
+export const RESSENTIS = [
   ["emotion", "coeur", "Émotion"],
   ["rire", "rire", "Rire"],
   ["frissons", "frissons", "Frissons"],

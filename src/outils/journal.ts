@@ -50,6 +50,8 @@ export interface Oeuvre {
   par?: string;
   /** Son numéro chez TMDB, quand elle a été choisie dans la recherche en ligne. */
   ref?: string;
+  /** Le jour où elle est entrée ici, ou a été finie. */
+  le?: string;
   /** Sa place dans le top 5 de son rayon. */
   top?: number;
   /** Ce qui m'a marqué : des noms de ressentis séparés par des virgules, et quelques mots. */
@@ -96,7 +98,10 @@ export interface Objectif {
   pourquoi?: string;
   /** « Quand ce sera fait, je me sentirai… » */
   senti?: string;
-  etapes: { x: string; ok?: boolean }[];
+  /** le : le jour où l'étape a été cochée. */
+  etapes: { x: string; ok?: boolean; le?: string }[];
+  /** Ce que j'ai fait, jour par jour ; "" : j'ai avancé, sans rien en dire. */
+  log?: Record<string, string>;
   /** « p » en pause, « f » fini. */
   e?: string;
 }
@@ -136,6 +141,8 @@ export interface MonWidget {
   forme: string;
   dans: string[];
   fond: string;
+  /** Fond « perso » : teinte de 0 à 360, puis clarté de 0 à 100, « 210,30 ». */
+  teinte?: string;
   phrase?: string;
 }
 /** Tout l'onglet Planner : voir outils/planner.ts. */
@@ -271,6 +278,8 @@ export interface Journal extends Style {
   capsule?: { x: string; le: string; ouvre: string };
   /** L'expérience en cours : l'habitude, ce qu'on regarde, le début, le nombre de jours. Voir outils/essai.ts. */
   essai?: { h: string; m: string; debut: string; n: number };
+  /** Mon mot de l'année, par année : choisi une fois, caché, rendu fin décembre. Voir outils/annee.ts. */
+  annees?: Record<string, { x: string; vu?: boolean }>;
   /** L'atlas des rêves : les motifs à ne pas montrer, et les mots que je suis. */
   reves?: { non?: string[]; mots?: string[] };
   wid?: MonWidget[];

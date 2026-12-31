@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bouton, Choix, Message } from "../../composants/Base";
+import { Curseur } from "../../composants/Curseur";
 import { Saisie } from "../../composants/Saisie";
 import { aujourdhui } from "../../outils/dates";
 import { modifier, useJournal, type MonWidget } from "../../outils/journal";
@@ -84,6 +85,7 @@ export function MesWidgets() {
         valeur={w.fond}
         choisir={fond => changer({ fond })}
       />
+      {w.fond == "perso" && <MaCouleur valeur={w.teinte ?? "210,30"} changer={teinte => changer({ teinte })} />}
       {(w.dans.includes("objectif") || w.dans.includes("phrase")) && (
         <p>
           <small>{tr("Ce que tu mets ici se verra sur ton écran d'accueil, même par quelqu'un d'autre.")}</small>
@@ -107,6 +109,37 @@ export function MesWidgets() {
       <Message>
         {refuse && tr("Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.")}
       </Message>
+    </>
+  );
+}
+
+/** Une teinte, une clarté : l'écriture s'accorde seule. */
+function MaCouleur({ valeur, changer }: { valeur: string; changer: (teinte: string) => void }) {
+  const [t, c] = valeur.split(",").map(Number);
+  return (
+    <>
+      <span className="lab">{tr("Teinte")}</span>
+      <Curseur
+        min={0}
+        max={360}
+        pas={5}
+        nom={tr("Teinte")}
+        valeur={t}
+        couleur={v => `hsl(${v} 60% 55%)`}
+        afficher={() => ""}
+        valider={v => changer(`${v},${c}`)}
+      />
+      <span className="lab">{tr("Clarté")}</span>
+      <Curseur
+        min={8}
+        max={92}
+        pas={2}
+        nom={tr("Clarté")}
+        valeur={c}
+        couleur={v => `hsl(${t} 48% ${v}%)`}
+        afficher={() => ""}
+        valider={v => changer(`${t},${v}`)}
+      />
     </>
   );
 }

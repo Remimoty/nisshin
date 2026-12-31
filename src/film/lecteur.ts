@@ -2,7 +2,6 @@ import { creerInstruments } from "../sons/instruments";
 import { interpreter } from "../sons/morceaux";
 import { morceauChoisi } from "../sons/musique";
 import { allumer, eteindreDans } from "../sons/sortie";
-import { telephone } from "../outils/telephone";
 import { peindre } from "./dessin";
 import type { Film } from "./scenario";
 
@@ -96,32 +95,4 @@ export function jouer(
   return () => arreter();
 }
 
-/** Range la vidéo : dans la galerie du téléphone, sinon par la feuille de partage ou un téléchargement. */
-export async function rangerLaVideo(video: Blob, nom: string): Promise<boolean> {
-  const type = video.type.split(";")[0],
-    fichier = nom + (type == "video/mp4" ? ".mp4" : ".webm");
-  if (telephone?.videoMorceau) {
-    // Le pont vers Android ne porte que du texte : la vidéo passe par petits bouts.
-    const TAILLE = 384 * 1024;
-    if (!telephone.videoMorceau("debut", fichier, type)) return false;
-    for (let i = 0; i < video.size; i += TAILLE) {
-      const octets = new Uint8Array(await video.slice(i, i + TAILLE).arrayBuffer());
-      let texte = "";
-      for (let k = 0; k < octets.length; k += 8192) texte += String.fromCharCode(...octets.subarray(k, k + 8192));
-      if (!telephone.videoMorceau("suite", btoa(texte), "")) return false;
-    }
-    return telephone.videoMorceau("fin", "", "");
-  }
-  const f = new File([video], fichier, { type });
-  if (navigator.canShare?.({ files: [f] }))
-    return navigator.share({ files: [f] }).then(
-      () => true,
-      () => false,
-    );
-  const lien = document.createElement("a");
-  lien.href = URL.createObjectURL(f);
-  lien.download = fichier;
-  lien.click();
-  setTimeout(() => URL.revokeObjectURL(lien.href), 60_000);
-  return true;
-}
+export const nomDeLaVideo = (video: Blob, nom: string) => nom + (video.type.startsWith("video/mp4") ? ".mp4" : ".webm");

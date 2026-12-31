@@ -97,13 +97,15 @@ abstract class Mien extends AppWidgetProvider {
 
     private static RemoteViews view(Context context, JSONObject mine) {
         RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.mien);
-        Bitmap picture = mine == null ? null : today(mine.optJSONObject("images"));
+        String day = mine == null ? null : today(mine.optJSONObject("images"));
+        Bitmap picture = day == null ? null : decode(mine.optJSONObject("images").optString(day));
         v.setViewVisibility(R.id.vide, picture == null ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.heure, View.GONE);
         v.setOnClickPendingIntent(android.R.id.background, open(context, mine == null ? "Accueil" : mine.optString("page", "Accueil")));
         if (picture == null) return v;
         v.setImageViewBitmap(R.id.image, picture);
-        v.setContentDescription(R.id.image, mine.optString("dit"));
+        JSONObject said = mine.optJSONObject("dits");
+        v.setContentDescription(R.id.image, said == null ? "" : said.optString(day));
         String clock = mine.optString("heure");
         if (!clock.isEmpty()) {
             v.setViewVisibility(R.id.heure, View.VISIBLE);
@@ -118,8 +120,8 @@ abstract class Mien extends AppWidgetProvider {
         return v;
     }
 
-    /** L'image d'aujourd'hui ; l'app pas ouverte depuis longtemps, la dernière préparée. */
-    private static Bitmap today(JSONObject pictures) {
+    /** Le jour à montrer : aujourd'hui ; l'app pas ouverte depuis longtemps, le dernier préparé. */
+    private static String today(JSONObject pictures) {
         if (pictures == null) return null;
         String now = LocalDate.now().toString();
         String best = null;
@@ -127,8 +129,11 @@ abstract class Mien extends AppWidgetProvider {
             String day = days.next();
             if (day.compareTo(now) <= 0 && (best == null || day.compareTo(best) > 0)) best = day;
         }
-        if (best == null) return null;
-        byte[] png = Base64.decode(pictures.optString(best), Base64.DEFAULT);
+        return best;
+    }
+
+    private static Bitmap decode(String picture) {
+        byte[] png = Base64.decode(picture, Base64.DEFAULT);
         return BitmapFactory.decodeByteArray(png, 0, png.length);
     }
 

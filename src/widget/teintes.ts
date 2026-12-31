@@ -2,7 +2,7 @@ import { encreSur, estClair } from "../outils/couleurs";
 import type { Journal } from "../outils/journal";
 
 /** Une couleur du thème, en « #rrggbb » pour Android. */
-function enHexa(couleur: string) {
+export function enHexa(couleur: string) {
   const toile = document.createElement("canvas").getContext("2d")!;
   toile.fillStyle = "#000";
   toile.fillStyle = couleur;

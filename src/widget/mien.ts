@@ -9,7 +9,8 @@ import type { Journal, MonWidget } from "../outils/journal";
 import { langue, tr } from "../outils/langue";
 import { adageDuWidget, lesTraits, preparerLesTraits } from "../outils/phrases";
 import { anneau } from "./dessin";
-import { teintes } from "./teintes";
+import { encreSur } from "../outils/couleurs";
+import { enHexa, teintes } from "./teintes";
 
 /* Les widgets que la personne compose : une forme, ce qu'il y a dedans, un fond. La page les peint, avec ses polices et ses pinceaux ;
    Android ne fait que montrer l'image du jour. L'heure seule est écrite par Android, qui sait la faire avancer. */
@@ -37,7 +38,18 @@ export const FONDS: Record<string, { nom: string; fond: string; encre: string }>
   papier: { nom: "Papier", fond: "#e4d8bf", encre: "#1b1713" },
   nuit: { nom: "Nuit", fond: "#0f1a3a", encre: "#f4f9ff" },
   verre: { nom: "Transparent", fond: "#0b142066", encre: "#ffffff" },
+  // Ses couleurs se calculent : voir couleursDe.
+  perso: { nom: "Ma couleur", fond: "", encre: "" },
 };
+/** Le fond et l'encre d'un widget. Sur une couleur choisie, le texte reste lisible : clair sur foncé, foncé sur clair. */
+export function couleursDe(w: MonWidget, mien: { fond: string; encre: string }) {
+  if (w.fond == "perso") {
+    const [teinte = 210, clarte = 30] = (w.teinte ?? "").split(",").filter(Boolean).map(Number),
+      fond = enHexa(`hsl(${teinte} 48% ${clarte}%)`);
+    return { fond, encre: encreSur(fond) == "#fff" ? "#ffffff" : "#14110e" };
+  }
+  return w.fond == "style" || !FONDS[w.fond] ? mien : FONDS[w.fond];
+}
 export const DEPART: Omit<MonWidget, "id"> = { forme: "large", dans: ["adage", "lune"], fond: "encre" };
 
 const DESSINS = ["heure", "lune", "anneau", "habitudes"],
@@ -79,7 +91,7 @@ export async function peindreLeWidget(j: Journal, w: MonWidget, jour: string, mo
     toile = document.createElement("canvas"),
     c = toile.getContext("2d")!,
     mien = teintes(j),
-    { fond, encre } = w.fond == "style" || !FONDS[w.fond] ? mien : FONDS[w.fond],
+    { fond, encre } = couleursDe(w, mien),
     police = getComputedStyle(document.body).fontFamily,
     rond = w.forme == "rond",
     marge = rond ? 66 : 34;
@@ -267,6 +279,18 @@ export async function peindreLeWidget(j: Journal, w: MonWidget, jour: string, mo
   return toile;
 }
 
+/** Ce qu'un lecteur d'écran dira de l'image : ce qui s'y lit ce jour-là. */
+function direLeMorceau(j: Journal, w: MonWidget, quoi: string, jour: string) {
+  if (quoi == "adage") return adageDuWidget(jour).texte;
+  if (quoi == "lune") return tr(astres.phase(new Date(jour + "T21:00").getTime()));
+  if (quoi == "phrase") return w.phrase ?? "";
+  if (quoi == "anneau") {
+    const faites = jour == aujourdhui() ? avancementDuJour(j, jour) : [];
+    return `${tr("Anneau du jour")} ${Math.round((faites.filter(Boolean).length / (faites.length || 1)) * 100)} %`;
+  }
+  return tr(DEDANS[quoi]?.nom ?? "");
+}
+
 /** Une semaine d'avance pour ce qui change seul ; sinon, aujourd'hui puis un lendemain encore vide. */
 const AVANCE = 7;
 export async function preparerLesMiens(j: Journal) {
@@ -275,17 +299,18 @@ export async function preparerLesMiens(j: Journal) {
   return Promise.all(
     (j.wid ?? []).map(async w => {
       const change = w.dans.some(d => d == "adage" || d == "lune"),
-        images: Record<string, string> = {};
+        images: Record<string, string> = {},
+        dits: Record<string, string> = {};
       for (let i = 0; i < (change ? AVANCE : 2); i++) {
         const d = decaler(jour, i);
+        dits[d] = w.dans.map(quoi => direLeMorceau(j, w, quoi, d)).join(", ");
         images[d] = (await peindreLeWidget(j, w, d)).toDataURL("image/png").split(",")[1];
       }
       return {
-        ...{ id: w.id, forme: w.forme, images },
+        ...{ id: w.id, forme: w.forme, images, dits },
         heure: !w.dans.includes("heure") ? "" : w.dans.length > 1 ? "gauche" : "seule",
-        encre: w.fond == "style" ? mois.encre : (FONDS[w.fond] ?? FONDS.encre).encre,
+        encre: couleursDe(w, mois).encre,
         page: DEDANS[w.dans[0]]?.page ?? "Accueil",
-        dit: w.dans.map(d => tr(DEDANS[d].nom)).join(", "),
       };
     }),
   );

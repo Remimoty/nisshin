@@ -100,6 +100,13 @@ personne, ici comme dans les messages d'enregistrement.
 - Une question qui change de nom à l'écran s'ajoute à `RENOMMEES` (`langue.ts`) ; dans le journal, elle garde l'ancien.
 - Les régions des pays (3 Mo) ne se gardent pas hors ligne sur le web : elles se demandent pays par pays. Faites par `essais/outils/regions.mjs`.
 - L'accès au temps d'écran est un « paramètre restreint » d'Android pour une app installée hors du Play Store : l'écran l'explique.
+- « Loisirs » n'écrit que les réponses cochées : titre, état, note et avis vont dans la bibliothèque (`outils/bibliotheque.ts`), avec le jour dans
+  `log`. De même, « Avancée sur un objectif » écrit dans les objectifs du Planner (`log`, et `le` sur chaque étape). Un panneau qui a un
+  équivalent ailleurs l'utilise, il ne fait jamais saisir deux fois.
+- Le mot de l'année (`annee.ts`) ne se montre qu'entre le 26 décembre et le 31 janvier. Entre les deux, rien ne le trahit : c'est voulu.
+- Un petit dessin important et neuf passe par `DessinNeuf` et `nouveautes.ts` : il fait signe jusqu'au premier toucher, sa tuile aussi.
+- L'accueil lit la bibliothèque : une donnée abîmée ne doit pas l'emporter (`Array.isArray`), l'essai `retours` le vérifie.
+- Un essai avec une seule habitude ne montre rien : en mettre cinq, le rang va jusqu'au bord.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal. Une page qui s'allonge peut
   aussi perdre l'essai : ses gestes sont lents exprès, et cherchent dans les deux sens. Une seule partie se relance sur la branche :
   `gh api -X POST …/dispatches -f ref=<branche> -f 'inputs[partie]=protection' -F 'inputs[complet]=true'`, sans rien publier.
@@ -115,16 +122,13 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 1. **Direction artistique** : cinq univers en maquette (Sumi, Veille, Générique, Courbes, Pédalier), tous appréciés. Mis de côté exprès : un
    gros chantier, à ouvrir seulement quand la version actuelle sera peaufinée, et à titre de personnalisation. Ne pas y toucher d'ici là.
 
-**Maquettes à montrer avant de coder** : thème de l'année ; carte postale ; portrait de goûts ; export en texte.
-
 **Acceptées, sans ordre** : lecteur d'écran essayé pour de vrai ; écouter un souvenir.
 
 **Mises de côté** : la vitesse (journal réenregistré à chaque lettre ; `enTexte` a retiré la moitié du coût, le reste est
 l'écriture elle-même) ; prévenir quand un journal
 illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
-**Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social (la carte postale
-suffit, même si l'app devient publique) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
+**Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
 **Jamais vérifié** : Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un vrai relevé de banque (chaque banque a son CSV, l'essai en invente un) ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur

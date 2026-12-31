@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ANCIENS_EMOJIS, PICTOS } from "../donnees/pictos";
+import { useNouveau } from "../outils/nouveautes";
 import { Bouton } from "./Base";
 
 /** Le tracé d'un petit dessin, ou rien si c'est un emoji que l'app ne connaît pas. */
@@ -18,21 +19,47 @@ export function Picto({ nom }: { nom: string }) {
   );
 }
 
+/** Un dessin que la personne n'a pas encore découvert : il fait signe jusqu'à ce qu'on le touche. */
+export function DessinNeuf({
+  cle,
+  onClick,
+  ...reste
+}: {
+  cle: string;
+  nom: string;
+  picto: string;
+  onClick: () => void;
+}) {
+  const [neuf, toucher] = useNouveau(cle);
+  return (
+    <Dessin
+      {...reste}
+      neuf={neuf}
+      onClick={() => {
+        toucher();
+        onClick();
+      }}
+    />
+  );
+}
+
 /** Un bouton réduit à un petit dessin ; son nom reste lu par les lecteurs d'écran. */
 export const Dessin = ({
   nom,
   picto,
   actif,
+  neuf,
   onClick,
   children,
 }: {
   nom: string;
   picto: string;
   actif?: boolean;
+  neuf?: boolean;
   onClick: () => void;
   children?: ReactNode;
 }) => (
-  <Bouton classe="dessin" actif={actif} aria-label={nom} title={nom} onClick={onClick}>
+  <Bouton classe={"dessin" + (neuf ? " invite" : "")} actif={actif} aria-label={nom} title={nom} onClick={onClick}>
     <Picto nom={picto} />
     {children}
   </Bouton>

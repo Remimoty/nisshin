@@ -21,6 +21,7 @@ export type Morceau =
   | "capsule"
   | "essai"
   | "voyages"
+  | "annee"
   | "planner"
   | PartieDuPlanner;
 export type PartieDuPlanner = "plObj" | "plRoue" | "plMonde" | "plMots" | "plCiel" | "plBudget";
@@ -72,7 +73,7 @@ const enBref = (champ: Champ): Champ => ({ ...champ, sousChamps: champ.sousChamp
 /** Assez de journées pour savoir ce qui ne sert pas. */
 const ASSEZ = 30;
 /** Les questions arrivées ou sorties de leur cachette : on leur laisse le temps d'être vues. À vider quand la date est passée. */
-const NEUVES: Record<string, string> = { "loi|J'ai joué": "2027-04-01", "ali|Apports détaillés": "2027-06-01" };
+const NEUVES: Record<string, string> = { "ali|Apports détaillés": "2027-06-01" };
 const jamais = new WeakMap<object, Map<string, string[]>>();
 /** Celles auxquelles on n'a jamais répondu, en trente jours où ce thème a été rempli. Rien tant que la personne ne l'a pas demandé. */
 export function jamaisRemplies(j: Journal, theme: string): string[] {

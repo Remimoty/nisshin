@@ -4,6 +4,7 @@ import { journal } from "./journal";
 import { creerMagasin, garder } from "./magasin";
 import {
   ATLAS,
+  GOUTS,
   FILM,
   BIBLIOTHEQUE,
   BILAN,
@@ -20,7 +21,7 @@ import { brancher, protection, relireLeTelephone, telephone } from "./telephone"
 
 /** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
 export type Page = string | null;
-export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE, PLANNER, ATLAS, FILM };
+export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE, PLANNER, ATLAS, FILM, GOUTS };
 
 /** Un endroit quitté pour aller plus loin, et la hauteur où on l'avait laissé. */
 interface Endroit {
@@ -61,6 +62,7 @@ export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
         PLANNER,
         ATLAS,
         FILM,
+        GOUTS,
         REGLAGES,
       ].indexOf(page);
 

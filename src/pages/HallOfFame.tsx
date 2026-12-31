@@ -1,4 +1,6 @@
-import { teinte } from "../composants/Base";
+import { Bouton, teinte } from "../composants/Base";
+import { Picto } from "../composants/Picto";
+import { allerVoir, GOUTS } from "../outils/navigation";
 import { tr } from "../outils/langue";
 import { Affiche } from "./Etagere";
 import { ART, RANGS, useCandidats, type Candidat } from "./Podium";
@@ -17,6 +19,9 @@ type Gestes = { ouvrir: (candidat: Candidat) => void; choisir: (type: string, ra
 /** La vitrine : mon top 5 de tout, sur un seul écran. */
 export const HallOfFame = (gestes: Gestes) => (
   <div className="vitrine">
+    <Bouton classe="btn wide avec-dessin" onClick={() => allerVoir(GOUTS)}>
+      <Picto nom="envie" /> {tr("Mon portrait de goûts")}
+    </Bouton>
     {ETAGERES.map(([type, nom, couleur]) => (
       <Etagere key={type} type={type} nom={nom} couleur={couleur} {...gestes} />
     ))}

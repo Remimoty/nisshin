@@ -100,6 +100,18 @@ export function resumeDuJour(j: Journal, jour: string) {
         }
       };
     parcourir(champs);
+    if (id == "loi")
+      for (const { title, type, note, avis, log } of Array.isArray(j.lib) ? j.lib : [])
+        if (log[jour])
+          lignes.push([
+            tr(type == "Jeu" ? "Jeu vidéo" : type),
+            [title, tr(log[jour]).toLowerCase(), note && "★ " + note.toLocaleString(langue()), avis]
+              .filter(Boolean)
+              .join(" · "),
+          ]);
+    if (id == "obj")
+      for (const { nom, log } of j.plan?.obj ?? [])
+        if (log?.[jour] != null) lignes.push([nom, log[jour] || tr("J'ai avancé")]);
     return { id, nom: themeDe(id).nom, lignes };
   }).filter(theme => theme.lignes.length);
 }

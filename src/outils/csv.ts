@@ -25,3 +25,15 @@ export function lireCsv(contenu: string, separateur = ","): string[][] {
   finirLaCase();
   return lignes;
 }
+/** Des lignes pour un tableur. Une cellule qui commence par = + - ou @ y serait prise pour une formule : on l'en empêche. */
+export const ecrireCsv = (lignes: string[][]) =>
+  "\ufeff" +
+  lignes
+    .map(l =>
+      l
+        .map(x => (/^[=+\-@\t]/.test(x) ? "'" + x : x))
+        .map(x => `"${x.replaceAll('"', '""')}"`)
+        .join(";"),
+    )
+    .join("\r\n") +
+  "\r\n";

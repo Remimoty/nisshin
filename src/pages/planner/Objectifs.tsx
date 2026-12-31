@@ -3,6 +3,8 @@ import { Bouton, teinte } from "../../composants/Base";
 import { Saisie } from "../../composants/Saisie";
 import { Volet } from "../../composants/Volet";
 import { useJournal, type Objectif } from "../../outils/journal";
+import { aujourdhui, jourEcrit } from "../../outils/dates";
+import { ouvrirJour } from "../../outils/navigation";
 import { frEn, tr } from "../../outils/langue";
 import { garder, useGarde } from "../../outils/magasin";
 import { nouvelIdentifiant, planifier } from "../../outils/planner";
@@ -144,8 +146,10 @@ function Un({ o, fermer, modifier }: { o: Objectif; fermer: () => void; modifier
             onClick={() =>
               changer(o.id, o => {
                 const celle = o.etapes[i];
-                if (celle.ok) delete celle.ok;
-                else celle.ok = true;
+                if (celle.ok) {
+                  delete celle.ok;
+                  delete celle.le;
+                } else Object.assign(celle, { ok: true, le: aujourdhui() });
               })
             }
           >
@@ -168,6 +172,23 @@ function Un({ o, fermer, modifier }: { o: Objectif; fermer: () => void; modifier
           <Bouton onClick={ajouter}>{tr("Ajouter")}</Bouton>
         </div>
       </div>
+      {Object.keys(o.log ?? {}).length > 0 && (
+        <div className="g panel lignes">
+          <h3>{tr("Mes avancées")}</h3>
+          {Object.keys(o.log!)
+            .sort()
+            .reverse()
+            .slice(0, 30)
+            .map(jour => (
+              <button key={jour} type="button" onClick={() => ouvrirJour(jour)}>
+                <span>
+                  <small>{jourEcrit(jour)}</small>
+                  {o.log![jour] || tr("J'ai avancé")}
+                </span>
+              </button>
+            ))}
+        </div>
+      )}
       <div className="chips">
         {o.e ? (
           <Bouton disabled={enCours >= AU_PLUS} onClick={() => passer()}>
@@ -198,11 +219,12 @@ function Fiche({ depart, fermer }: { depart: Objectif; fermer: () => void }) {
       ...(o.pourquoi?.trim() && { pourquoi: o.pourquoi.trim() }),
       ...(o.senti?.trim() && { senti: o.senti.trim() }),
       ...(o.e && { e: o.e }),
+      ...(depart.log && { log: depart.log }),
       etapes: etapes
         .split("\n")
         .map(x => x.trim())
         .filter(Boolean)
-        .map(x => ({ x, ...(depart.etapes.some(e => e.x == x && e.ok) && { ok: true }) })),
+        .map(x => depart.etapes.find(e => e.x == x) ?? { x }),
     };
     planifier(p => {
       const liste = (p.obj ??= []),

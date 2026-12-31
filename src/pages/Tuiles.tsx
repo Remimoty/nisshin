@@ -8,6 +8,7 @@ import { terminee } from "../outils/avancement";
 import { useAgenda } from "../outils/agenda";
 import { couleurDeTuile } from "../outils/couleurs";
 import { aujourdhui, jourEtMois } from "../outils/dates";
+import { useADecouvrir } from "../outils/nouveautes";
 import { estBref } from "../outils/journee";
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
@@ -24,6 +25,7 @@ export function Tuiles() {
     peu = tuiles.length <= 4,
     bref = estBref(j, jour);
   useAgenda();
+  const aDecouvrir = useADecouvrir(j);
   return (
     <>
       <header>
@@ -64,6 +66,7 @@ export function Tuiles() {
             >
               <Icone nom={tuile.nom} />
               <span>{tr(tuile.titre)}</span>
+              {aDecouvrir(tuile.nom) && <i className="a-decouvrir" />}
             </Bouton>
           ))}
         </div>

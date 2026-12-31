@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bouton, Choix, Message, teinte } from "../composants/Base";
 import { EnTete } from "../composants/EnTete";
 import { peindre } from "../film/dessin";
-import { jouer, rangerLaVideo, saitEnregistrer } from "../film/lecteur";
+import { rangerLeFichier } from "../outils/fichiers";
+import { jouer, nomDeLaVideo, saitEnregistrer } from "../film/lecteur";
 import { ecrireLeFilm, filmPossible, marquerLeFilmVu, TAILLES, type Choix as Voulu } from "../film/scenario";
 import { useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
@@ -62,7 +63,7 @@ export function Film() {
         setPart(0);
         if (!video) return setEtat("");
         setEtat("range");
-        const range = await rangerLaVideo(video, "Nisshin " + edition.nom).catch(() => false);
+        const range = await rangerLeFichier(video, nomDeLaVideo(video, "Nisshin " + edition.nom)).catch(() => false);
         setMessage(range ? "Ton film est rangé avec tes vidéos." : "Le film n'a pas pu être rangé.");
         setEtat("");
       },
