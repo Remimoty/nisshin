@@ -2929,7 +2929,7 @@ const PHRASE_DITE = () => {
     await page.click('nav [aria-label="Planner"]');
     await page.click('text="Mes affirmations"');
     await page.click('text="Les écrire en japonais"');
-    await page.locator("text=Le japonais redit : « fr : J'avance »").waitFor();
+    await page.locator("text=Le japonais redit : « fr : J'avance ». Si ce n'est plus").waitFor();
     assert.deepEqual(await ja(), { "J'avance": "私は前に/進みます" });
     // Ses langues sont là : plus rien à demander.
     await page.locator('text="Les écrire en japonais"').waitFor({ state: "detached" });

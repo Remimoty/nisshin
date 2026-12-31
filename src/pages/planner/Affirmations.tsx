@@ -51,7 +51,13 @@ export function Affirmations() {
     const trouve = await traduire(x);
     if (trouve) planifier(p => void ((p.ja ??= {})[x] = trouve.ja));
     setDit(
-      trouve ? tr("Le japonais redit : ") + "« " + trouve.retour + " »" : "Le téléphone n'a pas réussi à traduire.",
+      trouve
+        ? tr("Le japonais redit : ") +
+            "« " +
+            trouve.retour +
+            " ». " +
+            tr("Si ce n'est plus ton idée, dis-la plus simplement.")
+        : "Le téléphone n'a pas réussi à traduire. Vérifie ta connexion, puis réessaie.",
     );
   };
   const garder = (x: string) => {
@@ -282,8 +288,12 @@ function MaPhrase({ phrase, fermer }: { phrase: string; fermer: () => void }) {
               if (trouve) setJa(trouve.ja);
               setDit(
                 trouve
-                  ? tr("Le japonais redit : ") + "« " + trouve.retour + " »"
-                  : "Le téléphone n'a pas réussi à traduire.",
+                  ? tr("Le japonais redit : ") +
+                      "« " +
+                      trouve.retour +
+                      " ». " +
+                      tr("Si ce n'est plus ton idée, dis-la plus simplement.")
+                  : "Le téléphone n'a pas réussi à traduire. Vérifie ta connexion, puis réessaie.",
               );
             }}
           >

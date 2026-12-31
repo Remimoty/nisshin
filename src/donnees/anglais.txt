@@ -1908,7 +1908,7 @@ sans montant|no amount
 Je lis ton fichier…|Reading your file…
 Le téléphone traduit…|The phone is translating…
 Le japonais redit : |The Japanese says back: 
-Le téléphone n'a pas réussi à traduire.|The phone could not translate.
+Le téléphone n'a pas réussi à traduire. Vérifie ta connexion, puis réessaie.|The phone could not translate. Check your connection, then try again.
 Le japonais est un vrai adage, le français le dit à la première personne : la même idée, pas mot à mot. Les tiennes, elles, sont traduites.|The Japanese is a real proverb, the English says it in the first person: the same idea, not word for word. Yours are translated.
 Ton téléphone peut les écrire en japonais. Il télécharge ses langues une fois, environ 60 Mo ; ensuite, rien n'en sort.|Your phone can write them in Japanese. It downloads its languages once, about 60 MB; after that, nothing leaves it.
 Les écrire en japonais|Write them in Japanese
@@ -1946,3 +1946,4 @@ Proposées|Suggested
 Ranger mes récits et mes relevés|Sort my stories and statements
 Dans Raconte et dans le Budget. Rien ne quitte ton téléphone, et tu vérifies toujours avant d'enregistrer.|In “Tell me” and in the Budget. Nothing leaves your phone, and you always check before saving.
 C'est bon, ranger le reste|Looks right, sort the rest
+Si ce n'est plus ton idée, dis-la plus simplement.|If that is no longer your idea, say it more simply.

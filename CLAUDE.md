@@ -106,6 +106,8 @@ personne, ici comme dans les messages d'enregistrement.
 - Une catégorie est une enveloppe sans montant. Au-delà de six, celles-là se replient en une ligne dans le budget.
 - Choisir une affirmation allume `plan.reveil` ; la phrase du jour se relit à chaque fois (`phraseDuJour`), jamais figée. Son japonais est dans `plan.ja`,
   « haut/bas ». Le traducteur (`Traducteur.java`) pèse par processeur : l'APK publié ne sert que l'arm64, l'essai Android `traduction` le prouve.
+  Il se trompe parfois de sens (« au bout » devient « en dernier ») : montrer toujours ce que le japonais redit en français.
+- `uiautomator` lit parfois un arbre périmé dans une longue page : passer par `ask_page` (`android.py`), et `picture` pour voir l'écran d'un échec.
 - La relecture (`francais.ts`) ne signale que ce qui est sûr et laisse toujours garder : une règle de plus s'essaie d'abord sur de vraies phrases.
 - « Finances » et le budget disent la même chose (`noterLArgent` et `changer`, dans `budget.ts`) : toute écriture de `plan.ops` passe par `changer`.
 - `jamaisRemplies` (`panneaux.ts`) cacherait une question toute neuve : l'inscrire dans `NEUVES` avec une date.
