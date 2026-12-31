@@ -240,7 +240,7 @@ time.sleep(10)
 # En silencieux, l'app se tait : l'émulateur n'a pas de vraie sortie audio. La partie « sons » le remet en marche.
 adb("shell", "cmd", "audio", "set-ringer-mode", "SILENT", check=False)
 # La mise à jour a sa propre partie : la refaire avant chacune des autres coûtait trois minutes à chaque publication.
-light = part in ("widget", "sons", "traduction")
+light = part in ("widget", "sons", "traduction", "univers")
 adb("install", v2 if light else v1)
 launch()
 # La page de bienvenue, vue une seule fois.
@@ -987,8 +987,51 @@ def translation():
     assert re.search("redit.*[぀-ヿ一-鿿]", said), said
 
 
+# Dans la page : ouvrir les réglages de style, choisir un univers, puis aller voir une autre page.
+WORLD = """(async () => {
+  const rest = ms => new Promise(r => setTimeout(r, ms));
+  const wait = async what => {
+    for (let i = 0; i < 100; i++, await rest(200)) if (what()) return what();
+    throw Error("Rien : " + what);
+  };
+  const touch = async what => (await wait(what)).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  const menu = name => () => document.querySelector(`nav [aria-label="${name}"]`);
+  await touch(menu("Réglages"));
+  await touch(() => [...document.querySelectorAll(".onglet")].find(b => b.textContent.trim() == "Style"));
+  if (!document.querySelector(".cartes-d-univers"))
+    await touch(() => [...document.querySelectorAll(".bascule")].find(b => /Changer d'univers/.test(b.textContent)));
+  await touch(() => document.querySelector(".carte-%s"));
+  await wait(() => document.body.dataset.u == "%s");
+  await touch(menu("Accueil"));
+  await wait(() => document.querySelector("[data-tuile]"));
+  await document.fonts.ready;
+  await rest(1500);
+  const missing = [...document.fonts].filter(f => f.status == "error").map(f => f.family);
+  const broken = [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src);
+  return JSON.stringify({ missing, broken, wide: document.documentElement.scrollWidth - innerWidth });
+})()"""
+
+
+def worlds():
+    """Les cinq univers dans le navigateur d'Android : leurs polices et leurs images sont là, rien ne déborde, et tout s'éteint."""
+    tap(find("Réglages"))
+    find("Style")
+    for name in ("sumi", "veille", "generique", "courbes", "pedalier"):
+        said = json.loads(ask_page(WORLD % (name, name)))
+        print("Univers", name, said, flush=True)
+        shot("u-" + name)
+        assert not said["missing"] and not said["broken"] and said["wide"] <= 0, said
+    # Rouverte, l'app garde le sien, et son ouverture passe.
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    assert ask_page("document.body.dataset.u") == "pedalier"
+    shot("u-ouverte")
+
+
 time.sleep(8)
-if part == "traduction":
+if part == "univers":
+    worlds()
+elif part == "traduction":
     translation()
 elif part == "sons":
     sounds()
@@ -1004,7 +1047,8 @@ elif part == "protection":
     protection()
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
-PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau")}
+PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
+            "univers": ("u-sumi", "u-veille", "u-generique", "u-courbes", "u-pedalier", "u-ouverte")}
 for name in PICTURES.get(part, ()):
     picture(name)
 
