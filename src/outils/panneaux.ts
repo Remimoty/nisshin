@@ -69,11 +69,41 @@ export const etapesDe = (j: Journal) => tuilesDe(j).filter(tuile => tuile.nom !=
 
 const enBref = (champ: Champ): Champ => ({ ...champ, sousChamps: champ.sousChamps.filter(c => c.type == "duree") });
 
+/** Assez de journées pour savoir ce qui ne sert pas. */
+const ASSEZ = 30;
+/** Les questions arrivées ou sorties de leur cachette : on leur laisse le temps d'être vues. À vider quand la date est passée. */
+const NEUVES: Record<string, string> = { "loi|J'ai joué": "2027-04-01", "ali|Apports détaillés": "2027-06-01" };
+const jamais = new WeakMap<object, Map<string, string[]>>();
+/** Celles auxquelles on n'a jamais répondu, en trente jours où ce thème a été rempli. Rien tant que la personne ne l'a pas demandé. */
+export function jamaisRemplies(j: Journal, theme: string): string[] {
+  if (j.pan?.vides != "0") return [];
+  // Le journal est neuf à chaque changement, mais les jours ne le sont pas : le calcul se garde avec eux.
+  const gardes = jamais.get(j.d) ?? new Map<string, string[]>();
+  jamais.set(j.d, gardes);
+  if (!gardes.has(theme)) {
+    const reponses = Object.values(j.d).flatMap(jour => (jour[theme] ? [jour[theme]] : [])),
+      vues = new Set(reponses.flatMap(r => Object.keys(r))),
+      aujourdhui = new Date().toISOString().slice(0, 10);
+    gardes.set(
+      theme,
+      reponses.length < ASSEZ
+        ? []
+        : themeDe(theme)
+            .champs.filter(c => !c.sousChamps.some(d => vues.has(d.nom)))
+            .map(c => c.nom)
+            // Le poids se garde à part, une fois par mois.
+            .filter(nom => !vues.has(nom) && !/^Poids/.test(nom) && !((NEUVES[theme + "|" + nom] ?? "") > aujourdhui)),
+    );
+  }
+  return gardes.get(theme)!;
+}
+
 /** Les questions d'un thème : celles montrées d'emblée, et celles derrière « Détails ». */
 export function champsDe(j: Journal, theme: string): { principaux: Champ[]; autres: Champ[] } {
-  const { champs } = themeDe(theme);
+  const { champs: tous } = themeDe(theme),
+    champs = tous.filter(c => !jamaisRemplies(j, theme).includes(c.nom));
   if (niveau(j, theme) == "1")
-    return { principaux: RAPIDES[theme].map(nom => enBref(champs.find(c => c.nom == nom)!)), autres: [] };
+    return { principaux: RAPIDES[theme].flatMap(nom => champs.filter(c => c.nom == nom)).map(enBref), autres: [] };
   const estPrincipal = (c: Champ) => CHAMPS_PRINCIPAUX[theme].includes(c.nom);
   return { principaux: champs.filter(estPrincipal), autres: champs.filter(c => !estPrincipal(c)) };
 }
@@ -85,7 +115,7 @@ const ESSENTIEL: Record<string, Niveau> = {
 export type Formule = "essentiel" | "complet" | "carte";
 
 /** Les jours de travail, la montre, l'IA et le Planner se règlent à part : aucune formule n'y touche. */
-const estAPart = (cle: string) => ["jours", "sante", "ia"].includes(cle) || cle.startsWith("pl");
+const estAPart = (cle: string) => ["jours", "sante", "ia", "vides", "ecran"].includes(cle) || cle.startsWith("pl");
 
 export function appliquerFormule(j: Journal, formule: Formule) {
   const gardes = Object.entries(j.pan ?? {}).filter(([cle]) => estAPart(cle));

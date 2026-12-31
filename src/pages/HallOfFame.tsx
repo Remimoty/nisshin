@@ -6,6 +6,8 @@ import { ART, RANGS, useCandidats, type Candidat } from "./Podium";
 const ETAGERES: [string, string, string][] = [
   ["Film", "Films", "#d0607e"],
   ["Série", "Séries", "#3fa9c9"],
+  ["Animé", "Animés", "#e0763c"],
+  ["Jeu", "Jeux vidéo", "#2a9d8f"],
   ["Livre", "Livres", "#8a6d4b"],
   ["Album", "Albums", "#8b6fc0"],
   [ART, "Art", "#ee5a3f"],

@@ -35,8 +35,8 @@ nav button,
 }
 .coin {
   position: absolute;
-  top: 6px;
-  right: 10px;
+  top: 9px;
+  right: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -497,4 +497,115 @@ nav button,
 
 .panel.tout-fait {
   padding-block: 10px;
+}
+/* Une réponse pour le matin, une pour l'après-midi. */
+.moitie {
+  padding: 4px 0 10px;
+}
+.moitie + .moitie {
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.moitie small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--soft);
+}
+.ttl:has(.dessin) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* L'atlas des rêves : du papier et de l'encre, quel que soit le style. */
+.atlas {
+  display: grid;
+  min-height: 300px;
+  place-items: center;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #e9dfca;
+  color: #1d1a17;
+}
+.atlas svg {
+  display: block;
+  width: 100%;
+}
+.atlas > p {
+  max-width: 17em;
+  margin: 0;
+  text-align: center;
+}
+.motif {
+  cursor: pointer;
+}
+.motif:focus-visible {
+  outline: 0;
+}
+.motif > circle {
+  fill: #e9dfca;
+}
+.motif:is(.on, :focus-visible) > circle {
+  fill: #f3b7a8;
+}
+.motif .tour {
+  fill: none;
+  stroke: #1d1a17;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+.motif .dessin-du-motif * {
+  fill: none;
+  stroke: #1d1a17;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.motif text {
+  fill: #1d1a17;
+  font-size: 14px;
+  text-anchor: middle;
+}
+/* Le film d'une saison. */
+.ecran-du-film {
+  text-align: center;
+}
+.ecran-du-film canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 58vh;
+  margin: 0 auto;
+  border-radius: 14px;
+}
+.ecran-du-film progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 10px 0;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  appearance: none;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.ecran-du-film progress::-webkit-progress-bar {
+  background: transparent;
+}
+.ecran-du-film progress::-webkit-progress-value {
+  background: var(--c);
+}
+.ecran-du-film .chips {
+  justify-content: center;
+}
+.lignes > div > button.chip:only-child {
+  max-width: none;
+}
+/* Beaucoup de chiffres à la suite, comme les apports d'un repas : deux par ligne. */
+.kids:has(> .row:nth-of-type(6) input[type="number"]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0 12px;
+}
+.kids:has(> .row:nth-of-type(6) input[type="number"]) > :is(.kids, .row:has(.chk)) {
+  grid-column: 1 / -1;
 }

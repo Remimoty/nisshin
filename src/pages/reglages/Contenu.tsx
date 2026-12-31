@@ -57,6 +57,12 @@ export function Contenu() {
           actif={montre(j, "jours")}
           basculer={oui => regler("jours", oui ? "2" : "0")}
         />
+        <Bascule
+          nom="Cacher les questions jamais remplies"
+          aide="Après trente jours où un thème a été rempli. Elles reviennent dès que tu coupes ce réglage."
+          actif={j.pan?.vides == "0"}
+          basculer={oui => regler("vides", oui ? "0" : "2")}
+        />
       </Famille>
       <Famille nom="Mes thèmes">
         <Themes />

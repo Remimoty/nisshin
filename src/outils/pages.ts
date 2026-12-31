@@ -7,6 +7,10 @@ export const RACONTE = "Raconte",
   CALENDRIER = "Calendrier",
   /** Objectifs, roue de la vie, carte du monde… : un onglet qui se coupe d'un bouton. */
   PLANNER = "Planner",
+  /** Ce qui revient dans les rêves. */
+  ATLAS = "Atlas des rêves",
+  /** Une saison en images, en musique. */
+  FILM = "Film de saison",
   /** Une saison ou une année à relire. */
   LIVRE = "Livre",
   /** La semaine en bref, dans le calendrier : seulement demandée par un rappel. */

@@ -136,6 +136,24 @@ c:Mangé sous stress
 c:Fringales
 c:Faim excessive
 c:Au-delà de la satiété
+c:Apports détaillés
+>k:Calories (kcal)
+>k:Protéines (g)
+>k:Glucides (g)
+>k:Sucres (g)
+>k:Lipides (g)
+>k:Acides gras saturés (g)
+>k:Fibres (g)
+>k:Sel (g)
+>c:Vitamines et minéraux
+>>k:Vitamine C (mg)
+>>k:Vitamine D (µg)
+>>k:Vitamine B12 (µg)
+>>k:Fer (mg)
+>>k:Calcium (mg)
+>>k:Magnésium (mg)
+>>k:Potassium (mg)
+>>k:Zinc (mg)
 x:Commentaire`,
   ),
   theme(
@@ -220,7 +238,7 @@ o:Rangement=Aucun,Léger,Moyen,Important`,
     "Loisirs",
     "#c25b9c",
     `
-m:Écrans=Film,Série,Documentaire,Éducatif
+m:Écrans=Film,Série,Animé,Documentaire,Éducatif
 >x:Titre
 >d:Durée visionnage
 >n:Note
@@ -353,7 +371,7 @@ export const CHAMPS_PRINCIPAUX: Record<string, string[]> = {
   men: ["Émotions", "Esprit", "Petit bonheur du jour", "Exercice pour le cerveau", "Anxiété", "Événement émotionnel"],
   soc: ["Ressenti des relations", "Interactions", "Moment marquant"],
   sor: ["Cadre de la journée", "Type de sortie", "Sortie dehors", "Nouvel endroit"],
-  loi: ["Écrans", "Quantité de lecture", "Lecture", "Musique", "Créativité"],
+  loi: ["Écrans", "J'ai joué", "Quantité de lecture", "Lecture", "Musique", "Créativité"],
   dev: ["Découvertes"],
   tec: ["Temps d'écran total", "Comportements"],
   ali: ["Quantité mangée", "Repas"],
@@ -391,6 +409,9 @@ export const CHAMPS_NEUTRES = [
   "Calories (facultatif)",
   "Calories cardio",
   "Coût (€)",
+  ...["Calories (kcal)", "Protéines (g)", "Glucides (g)", "Sucres (g)", "Lipides (g)", "Acides gras saturés (g)"],
+  ...["Fibres (g)", "Sel (g)", "Vitamine C (mg)", "Vitamine D (µg)", "Vitamine B12 (µg)", "Fer (mg)", "Calcium (mg)"],
+  ...["Magnésium (mg)", "Potassium (mg)", "Zinc (mg)"],
   "Distance (km)",
 ];
 

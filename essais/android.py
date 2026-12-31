@@ -746,7 +746,7 @@ def sounds():
     tap(find("Planner"))
     tap(find("Mes pays"))
     tap(find("Mes voyages et la carte"))
-    find("Touche un pays")
+    find("Touche un pays pour l'ouvrir.")
     shot("carte-du-monde")
     for name in ("Cercle", "Bibliothèque", "Raconte", "Réglages", "Accueil") * 3:
         tap(find(name))
@@ -766,7 +766,7 @@ def sounds():
 
 def sante():
     """Health Connect, le vrai : une fausse montre y range une nuit et des pas, l'app demande l'accès et les lit."""
-    for name in ("WRITE_SLEEP", "WRITE_STEPS"):
+    for name in ("WRITE_SLEEP", "WRITE_STEPS", "WRITE_NUTRITION"):
         print(adb("shell", f"pm grant {APP} android.permission.health.{name} 2>&1", check=False).decode(), flush=True)
     adb("shell", "am", "force-stop", APP)
     launch()
@@ -813,6 +813,22 @@ def sante():
         time.sleep(2)
     assert re.search(r"8\D?431", found[0]), found
     print("Reçu :", found, flush=True)
+    assert "Repas" in found[0], found
+    # Le temps d'écran : Android compte, une fois l'accès donné.
+    adb("shell", "appops", "set", APP, "GET_USAGE_STATS", "allow")
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    tap(find("Commencer la journée"))
+    tap(find("Réglages"))
+    tap(find("Temps d'écran"))
+    tap(find("Remplir mon temps d'écran"))
+    for _ in range(15):
+        minutes = [label(n) for n in screen() if re.match(r"^\d+ ?(min|h)", label(n))]
+        if minutes:
+            break
+        time.sleep(2)
+    assert minutes, "Aucune minute d'écran reçue"
+    print("Écran :", minutes, flush=True)
 
 
 time.sleep(8)

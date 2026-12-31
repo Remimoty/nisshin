@@ -6,12 +6,13 @@ import { direHeure, surDouze } from "../../outils/heures";
 import { modifier, useJournal } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { montre } from "../../outils/panneaux";
-import { etatDeLaSante } from "../../outils/sante";
+import { etatDeLaSante, etatDeLEcran } from "../../outils/sante";
 import { telephone, useTelephone } from "../../outils/telephone";
 import { rappelsActifs, useRappels } from "../../outils/rappels";
 import { Famille, Menu, Rangee, Segment } from "./Menu";
 import { AgendaGoogle, VilleDeLaMeteo } from "./Meteo";
-import { Montre } from "./Montre";
+import { MesWidgets } from "./MesWidgets";
+import { Montre, TempsDEcran } from "./Montre";
 import { Rappels } from "./Rappels";
 
 /** Qui je suis : prénom, ville, agenda, rappels et widget. */
@@ -59,6 +60,19 @@ export function Moi() {
       <Menu nom="Rappels" valeur={rappelsActifs() ? heures.map(direHeure).join(" · ") : tr("Aucun")}>
         <Rappels />
       </Menu>
+      {etatDeLEcran() != "absent" && (
+        <Menu
+          nom="Temps d'écran"
+          valeur={tr(etatDeLEcran() == "ok" && j.pan?.ecran == "2" ? "Connecté" : "Non connecté")}
+        >
+          <TempsDEcran />
+        </Menu>
+      )}
+      {telephone?.widgetPoserMien && (
+        <Menu nom="Mes widgets">
+          <MesWidgets />
+        </Menu>
+      )}
       {telephone?.widgetPoser && (
         <Menu nom="Widget">
           <PoserLeWidget />

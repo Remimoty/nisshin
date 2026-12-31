@@ -40,10 +40,11 @@ function kalimba(): Goutte[] {
     { de: note * 3.01, a: note * 3, duree: 0.07, volume: 0.02 },
   ];
 }
-export type Jeu = "" | "kalimba" | "non";
+export type Jeu = "" | "kalimba" | "vibre" | "non";
 
 /** Sonne sous le doigt. Un téléphone sans sortie audio disponible reste muet : le son ne doit jamais gêner le toucher. */
 export function sonner(grave: boolean) {
+  if (journal().clic == "vibre") return void navigator.vibrate?.(grave ? 16 : 9);
   if (journal().clic == "non" || telephone?.silencieux?.()) return;
   try {
     jouer(grave);

@@ -13,8 +13,10 @@ import android.health.connect.LocalTimeRangeFilter;
 import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.ReadRecordsResponse;
 import android.health.connect.TimeInstantRangeFilter;
+import android.health.connect.datatypes.NutritionRecord;
 import android.health.connect.datatypes.SleepSessionRecord;
 import android.health.connect.datatypes.StepsRecord;
+import android.health.connect.datatypes.units.Mass;
 import android.os.Build;
 import android.os.OutcomeReceiver;
 
@@ -28,7 +30,9 @@ import java.time.Period;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -56,11 +60,15 @@ class Sante {
 
     @TargetApi(34)
     static String[] permissions() {
-        return new String[]{HealthPermissions.READ_SLEEP, HealthPermissions.READ_STEPS};
+        return new String[]{HealthPermissions.READ_SLEEP, HealthPermissions.READ_STEPS, HealthPermissions.READ_NUTRITION};
     }
 
     private boolean allowed(String permission) {
         return app.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    boolean meals() {
+        return possible() && allowed(HealthPermissions.READ_NUTRITION);
     }
 
     String state() {
@@ -83,7 +91,7 @@ class Sante {
     void read() {
         if (!state().equals("ok")) return;
         try {
-            sleep(new JSONObject());
+            meals(new JSONObject());
         } catch (RuntimeException e) {
             fail(e);
         }
@@ -91,6 +99,77 @@ class Sante {
 
     private void fail(Exception e) {
         answer.accept("{\"erreur\":" + JSONObject.quote(e.getClass().getSimpleName()) + "}");
+    }
+
+    /** Ce que contient un repas : nos noms, et comment Health Connect donne la valeur, en kilocalories, grammes ou milligrammes. */
+    @TargetApi(34)
+    private static Map<String, Double> contents(NutritionRecord meal) {
+        Map<String, Double> all = new LinkedHashMap<>();
+        if (meal.getEnergy() != null) all.put("kcal", meal.getEnergy().getInCalories() / 1000);
+        put(all, "prot", meal.getProtein(), 1);
+        put(all, "gluc", meal.getTotalCarbohydrate(), 1);
+        put(all, "sucr", meal.getSugar(), 1);
+        put(all, "lip", meal.getTotalFat(), 1);
+        put(all, "sat", meal.getSaturatedFat(), 1);
+        put(all, "fib", meal.getDietaryFiber(), 1);
+        // Un gramme de sodium vient de deux grammes et demi de sel.
+        put(all, "sel", meal.getSodium(), 2.5);
+        put(all, "vitc", meal.getVitaminC(), 1000);
+        put(all, "vitd", meal.getVitaminD(), 1_000_000);
+        put(all, "vitb12", meal.getVitaminB12(), 1_000_000);
+        put(all, "fer", meal.getIron(), 1000);
+        put(all, "calc", meal.getCalcium(), 1000);
+        put(all, "magn", meal.getMagnesium(), 1000);
+        put(all, "pota", meal.getPotassium(), 1000);
+        put(all, "zinc", meal.getZinc(), 1000);
+        return all;
+    }
+
+    @TargetApi(34)
+    private static void put(Map<String, Double> all, String name, Mass mass, double times) {
+        if (mass != null) all.put(name, mass.getInGrams() * times);
+    }
+
+    /** Le total de chaque jour. Deux applis de repas compteraient deux fois : on garde celle qui en dit le plus. */
+    @TargetApi(34)
+    private void meals(JSONObject found) {
+        if (!allowed(HealthPermissions.READ_NUTRITION)) {
+            sleep(found);
+            return;
+        }
+        ReadRecordsRequestUsingFilters<NutritionRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(NutritionRecord.class)
+                        .setTimeRangeFilter(new TimeInstantRangeFilter.Builder()
+                                .setStartTime(LocalDate.now().minusDays(DAYS - 1).atStartOfDay(ZoneId.systemDefault()).toInstant())
+                                .setEndTime(Instant.now()).build())
+                        .setPageSize(PAGE).build();
+        app.getSystemService(HealthConnectManager.class).readRecords(request, worker,
+                new Then<ReadRecordsResponse<NutritionRecord>>(found) {
+                    @Override
+                    void add(ReadRecordsResponse<NutritionRecord> response) throws JSONException {
+                        Map<String, Map<String, Map<String, Double>>> byDay = new HashMap<>();
+                        for (NutritionRecord meal : response.getRecords()) {
+                            String day = meal.getStartTime().atZone(ZoneId.systemDefault()).toLocalDate().toString();
+                            Map<String, Double> total = byDay.computeIfAbsent(day, d -> new HashMap<>())
+                                    .computeIfAbsent(String.valueOf(meal.getMetadata().getDataOrigin().getPackageName()), p -> new LinkedHashMap<>());
+                            contents(meal).forEach((name, n) -> total.merge(name, n, Double::sum));
+                        }
+                        JSONObject meals = new JSONObject();
+                        for (Map.Entry<String, Map<String, Map<String, Double>>> day : byDay.entrySet()) {
+                            Map<String, Double> best = Collections.max(day.getValue().values(),
+                                    Comparator.comparingDouble(m -> m.getOrDefault("kcal", 0.0)));
+                            JSONObject one = new JSONObject();
+                            for (Map.Entry<String, Double> n : best.entrySet()) one.put(n.getKey(), Math.round(n.getValue() * 10) / 10.0);
+                            meals.put(day.getKey(), one);
+                        }
+                        found.put("repas", meals);
+                    }
+
+                    @Override
+                    void next() {
+                        sleep(found);
+                    }
+                });
     }
 
     @TargetApi(34)

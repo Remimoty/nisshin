@@ -83,9 +83,28 @@ const commercant = (x: string) =>
     .slice(0, 2)
     .join(" ");
 
-/** Le dessin qui va à une charge fixe. */
+/** Les charges fixes les plus courantes, à poser d'un toucher : leur dessin, et comment on les reconnaît. */
+export const CHARGES: [string, string, RegExp][] = [
+  ["Loyer", "maison", /loyer|\brent\b|copropriete|credit immo/],
+  ["Électricité", "eclair", /electricite|\bedf\b|engie|\bgaz\b|electric/],
+  ["Eau", "eau", /\beau\b|veolia|\bwater\b/],
+  ["Internet", "wifi", /internet|\bbox\b|fibre|wifi/],
+  ["Téléphone", "telephone", /telephone|mobile|forfait|phone/],
+  ["Assurance", "bouclier", /assurance|insurance|\bmaif\b|\bmacif\b|\baxa\b/],
+  ["Mutuelle", "medicament", /mutuelle|health cover/],
+  ["Parking", "parking", /parking|garage/],
+  ["Transports", "voiture", /transport|navigo|\bbus\b|\btrain\b/],
+  ["Abonnement", "boucle", /abonnement|netflix|spotify|disney|subscription/],
+  ["Musique", "casque", /musique|music|deezer/],
+  ["Salle de sport", "muscu", /sport|\bgym\b|fitness/],
+  ["Crédit", "argent", /credit|\bpret\b|\bloan\b/],
+  ["Impôts", "bilan", /impot|taxe|\btax/],
+];
+/** Le dessin qui va à une charge fixe, d'après son nom. */
 export const pictoDeCharge = (x: string) =>
-  GENRES.find(([noms, achats]) => noms.test(simple(x)) || achats.test(simple(x)))?.[2] ?? "boucle";
+  (CHARGES.find(([, , motif]) => motif.test(simple(x))) ??
+    GENRES.map(([, achats, p]) => ["", p, achats] as const).find(([, , motif]) => motif.test(simple(x))))?.[1] ??
+  "boucle";
 /** Le dessin qui va à une enveloppe, d'après son nom. */
 export const pictoDEnveloppe = ({ nom, ico }: { nom: string; ico?: string }) =>
   ico ?? GENRES.find(([noms]) => noms.test(simple(nom)))?.[2] ?? "argent";

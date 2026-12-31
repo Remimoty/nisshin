@@ -1174,3 +1174,57 @@ label.btn {
   display: inline-block;
   padding: 10px 0;
 }
+/* Les charges les plus courantes, à poser d'un toucher. */
+.charges-connues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.charges-connues button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 6px 2px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: none;
+}
+.charges-connues button.on {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 24%, transparent);
+}
+.charges-connues svg {
+  width: 21px;
+  height: 21px;
+  color: var(--c);
+}
+.charges-connues small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Un pays en grand, avec ses régions et ses villes. */
+.cadre-du-pays {
+  aspect-ratio: 360 / 320;
+}
+.cadre-du-pays path {
+  stroke-width: 1px;
+}
+.ville {
+  pointer-events: none;
+}
+.cadre-du-pays .ville circle {
+  fill: var(--ink);
+}
+.ville text {
+  fill: var(--ink);
+  stroke: color-mix(in srgb, var(--bg) 75%, transparent);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 10px;
+}

@@ -13,6 +13,8 @@ interface Telephone {
   santeEtat?(): string;
   santeLire?(): void;
   santeAutoriser?(): void;
+  /** L'accès à l'alimentation, venu après les autres. */
+  santeRepas?(): boolean;
   /** L'IA du téléphone. Elle répond plus tard, par ia(). */
   iaVerifier?(): void;
   iaTelecharger?(): void;
@@ -40,11 +42,22 @@ interface Telephone {
   rappelsAutoriser?(): void;
   /** Enregistre un fichier CSV là où la personne le choisit. */
   exporter?(nom: string, contenu: string): void;
+  /** Range une vidéo dans la galerie, par morceaux : « debut » (nom, type), « suite » (base 64), « fin ». */
+  videoMorceau?(etape: string, contenu: string, type: string): boolean;
+  /** Temps d'écran : « absent », « permission » ou « ok ». La lecture répond plus tard, par ecran(). */
+  ecranEtat?(): string;
+  ecranLire?(): void;
+  ecranAutoriser?(): void;
+  /** Les fiches de réglages d'Android pour cette app. */
+  ouvrirSesReglages?(): void;
   /** Imprime la page, ou l'enregistre en PDF. */
   imprimer?(nom: string): void;
   widget?(contenu: string): void;
   /** Faux si l'écran d'accueil ne sait pas poser un widget sur demande. */
   widgetPoser?(grand: boolean): boolean;
+  /** Les widgets composés par la personne, puis en poser un. */
+  widgetMiens?(contenu: string): void;
+  widgetPoserMien?(id: string, forme: string): boolean;
 }
 
 /** Les fonctions que l'app Android appelle dans la page. */
@@ -56,6 +69,7 @@ interface AppelsDuTelephone {
   mediaState: (joue: boolean) => void;
   revenir: () => void;
   sante: (releve: string) => void;
+  ecran: (minutes: string) => void;
   ia: (type: string, valeur: string) => void;
   ouvrirPage: (page: string) => void;
 }

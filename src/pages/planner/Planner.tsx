@@ -5,7 +5,7 @@ import { couleurUnique } from "../../outils/couleurs";
 import { aujourdhui, nomDuMois } from "../../outils/dates";
 import { useJournal, type Journal } from "../../outils/journal";
 import { enPhrase, frEn, tr } from "../../outils/langue";
-import { PLANNER } from "../../outils/navigation";
+import { lieu, PLANNER, reculer } from "../../outils/navigation";
 import { montre, type PartieDuPlanner } from "../../outils/panneaux";
 import { moment, ouvrirLaPartie, PARTIES, usePartie } from "../../outils/planner";
 import { Affirmations } from "./Affirmations";
@@ -65,7 +65,8 @@ export function Planner() {
 /** L'en-tête d'une partie ; Retour ramène à l'onglet. */
 export const EnTeteDePartie = ({
   titre,
-  retour = () => ouvrirLaPartie(""),
+  // Venu d'une autre page, Retour y ramène ; sinon, à l'onglet.
+  retour = () => (lieu().chemin.length ? reculer() : ouvrirLaPartie("")),
   children,
 }: {
   titre: string;

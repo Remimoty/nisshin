@@ -7,8 +7,9 @@ import { aujourdhui } from "../../outils/dates";
 import { useJournal } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
 import { retenir, seRappeler } from "../../outils/memoire";
-import { chercherUnPays, nomDuPays, suivisDe, useMonde, type Pays } from "../../outils/pays";
-import { planifier } from "../../outils/planner";
+import { chercherUnPays, nomDuPays, useMonde, type Pays } from "../../outils/pays";
+import { useGarde } from "../../outils/magasin";
+import { UnPays } from "./UnPays";
 import { MesPays } from "./MesPays";
 import { EnTeteDePartie } from "./Planner";
 
@@ -38,19 +39,9 @@ function Voyages({ retour }: { retour: () => void }) {
     marques = j.plan?.pays ?? {},
     { pays, echec } = useMonde(),
     [cherche, setCherche] = useState(""),
-    [message, setMessage] = useState("");
-  const basculer = (cle: string) => {
-    const suivant = { "": "r", r: "v", v: "" }[marques[cle] ?? ""],
-      p = pays!.find(p => p[0] == cle)!;
-    planifier(p => {
-      const siens = (p.pays ??= {});
-      if (suivant) siens[cle] = suivant;
-      else delete siens[cle];
-      // Un pays dont on rêve se lit aussi dans « Mes pays ».
-      if (suivant == "r" && !suivisDe(p).includes(cle)) p.suivis = [...suivisDe(p), cle];
-    });
-    setMessage(`${nomDuPays(p)} : ${tr(suivant == "r" ? "j'en rêve" : suivant ? "visité" : "enlevé")}`);
-  };
+    /** Le pays ouvert, avec ses régions. */
+    [ouvert, setOuvert] = useGarde("pays ouvert", ""),
+    choisi = pays?.find(p => p[0] == ouvert);
   const parMarque = (marque: string) =>
       (pays ?? []).filter(p => marques[p[0]] == marque).sort((a, b) => nomDuPays(a).localeCompare(nomDuPays(b))),
     trouves = chercherUnPays(pays ?? [], cherche),
@@ -63,13 +54,14 @@ function Voyages({ retour }: { retour: () => void }) {
           classe="chip"
           actif={!!marques[p[0]]}
           style={teinte(marques[p[0]] == "v" ? VISITE : REVE)}
-          onClick={() => basculer(p[0])}
+          onClick={() => setOuvert(p[0])}
         >
           {nomDuPays(p)}
         </Bouton>
       ))}
     </div>
   );
+  if (choisi) return <UnPays pays={choisi} retour={() => setOuvert("")} />;
   return (
     <>
       <EnTeteDePartie titre="Mes voyages" retour={retour}>
@@ -92,13 +84,13 @@ function Voyages({ retour }: { retour: () => void }) {
             </div>
           )}
         </div>
-        {pays ? <Carte pays={pays} marques={marques} toucher={basculer} /> : <div className="cadre-du-monde" />}
+        {pays ? <Carte pays={pays} marques={marques} toucher={setOuvert} /> : <div className="cadre-du-monde" />}
         {echec ? (
           <p>{tr("La carte n'a pas pu s'ouvrir.")}</p>
         ) : (
           <Message>
             {/* Seulement une fois la carte là : l'essai Android s'y fie. */}
-            {pays && <small>{message || tr("Touche un pays : j'en rêve, puis visité.")}</small>}
+            {pays && <small>{tr("Touche un pays pour l'ouvrir.")}</small>}
           </Message>
         )}
       </div>

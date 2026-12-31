@@ -90,6 +90,7 @@ export const REGLES: Regle[] = [
   regle("soc", /rencontre\b|\bmet\b/, "Interactions", ["Rencontre"]),
   regle("loi", /\bfilms?\b|\bmovies?\b/, "Écrans", ["Film"], "Durée visionnage"),
   regle("loi", /\bseries?\b|\bepisodes?\b/, "Écrans", ["Série"], "Durée visionnage"),
+  regle("loi", /\banimes?\b|\bmangas? animes?\b/, "Écrans", ["Animé"], "Durée visionnage"),
   regle("loi", /documentaires?|documentary/, "Écrans", ["Documentaire"], "Durée visionnage"),
   regle(
     "loi",

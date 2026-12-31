@@ -31,6 +31,8 @@ function horsLigne(): Plugin {
       const fichiers = readdirSync("dist", { recursive: true, withFileTypes: true })
         .filter(f => f.isFile() && f.name != "sw.js")
         .map(f => join(f.parentPath, f.name).slice("dist/".length))
+        // Trois mégaoctets de régions : seulement celles des pays qu'on ouvre.
+        .filter(f => !f.startsWith("monde/regions/"))
         .sort();
       const lourds = fichiers.filter(f => /^(fonts|oeuvres)\//.test(f)),
         pages = fichiers.filter(f => !lourds.includes(f)),

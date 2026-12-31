@@ -1,6 +1,5 @@
 import type { Mouvement } from "../animations/reglage";
 import { lireFinesse } from "../animations/reglage";
-import { encreSur, estClair } from "../outils/couleurs";
 import { aujourdhui, decaler } from "../outils/dates";
 import { motDuJour } from "../outils/duJour";
 import { CLES_DE_STYLE, FICTIF, type Journal } from "../outils/journal";
@@ -10,37 +9,14 @@ import { photographier } from "../outils/photographier";
 import { telephone } from "../outils/telephone";
 import { anneau, decor } from "./dessin";
 import { embleme } from "./embleme";
+import { preparerLesMiens } from "./mien";
+import { teintes } from "./teintes";
 
 /* Le widget de l'écran d'accueil (Android). Tout le monde peut le voir : on n'y met que l'avancement de la journée et le
    mot du jour, jamais ce qui est écrit dans le journal. */
 
 /** Assez de mots d'avance pour deux semaines sans ouvrir l'app. */
 const JOURS_D_AVANCE = 14;
-
-/** Une couleur du thème, en « #rrggbb » pour Android. */
-function enHexa(couleur: string) {
-  const toile = document.createElement("canvas").getContext("2d")!;
-  toile.fillStyle = "#000";
-  toile.fillStyle = couleur;
-  toile.fillRect(0, 0, 1, 1);
-  const [r, v, b] = toile.getImageData(0, 0, 1, 1).data;
-  return "#" + [r, v, b].map(n => n.toString(16).padStart(2, "0")).join("");
-}
-
-function teintes(j: Journal) {
-  const style = getComputedStyle(document.body),
-    lire = (nom: string) => enHexa(style.getPropertyValue(nom)),
-    accent = lire("--sun"),
-    papier = j.mouv == "encre" && !j.skin;
-  return {
-    // Le papier de l'ouverture à l'encre, sauf si un autre style est choisi.
-    fond: !papier ? enHexa(style.backgroundColor) : estClair(j) ? "#e4d8bf" : "#1a1816",
-    encre: !papier ? lire("--ink") : estClair(j) ? "#1b1713" : "#eae0cc",
-    doux: !papier ? lire("--soft") : estClair(j) ? "#6d6151" : "#b3a78f",
-    accent,
-    surAccent: encreSur(accent) == "#fff" ? "#ffffff" : "#0b0d10",
-  };
-}
 
 async function preparer(j: Journal) {
   const jour = aujourdhui(),
@@ -76,6 +52,29 @@ async function preparer(j: Journal) {
       return { jour: jourDuMot, ...motDuJour(jourDuMot) };
     }),
   };
+}
+
+let derniersMiens = "",
+  attenteDesMiens: ReturnType<typeof setTimeout>;
+/** Les widgets composés : redessinés seulement quand ce qu'ils montrent a changé. */
+export function actualiserLesMiens(j: Journal) {
+  if (FICTIF || !telephone?.widgetMiens || (!j.wid && !derniersMiens)) return;
+  clearTimeout(attenteDesMiens);
+  attenteDesMiens = setTimeout(async () => {
+    const jour = aujourdhui(),
+      signature = JSON.stringify([
+        ...[jour, j.lang, j.wid, avancementDuJour(j, jour), j.hab, j.hd?.[jour], j.plan?.obj],
+        CLES_DE_STYLE.map(cle => j[cle]),
+      ]);
+    if (signature == derniersMiens) return;
+    derniersMiens = signature;
+    try {
+      const contenu = JSON.stringify(await preparerLesMiens(j));
+      if (signature == derniersMiens) telephone!.widgetMiens!(contenu);
+    } catch {
+      derniersMiens = "";
+    }
+  }, 700);
 }
 
 let dernier = "",

@@ -134,6 +134,7 @@ const PLANNER: Record<string, Convertisseur> = {
       : undefined,
   roue: objet(x => trier(x, huitNotes, cle => cle == "a" || cle == "b"), estMois),
   pays: objet(siBon(x => x == "r" || x == "v")),
+  regions: objet(siBon(x => x == "r" || x == "v")),
   mots: textes,
   mot: texte,
   reveil: siBon(x => x === true),
@@ -178,6 +179,7 @@ const FORME: Record<string, Convertisseur> = {
   d: parJour(objet(objet(reponse))),
   w: x => trier(x, nombre, estMois),
   o: parJour(textes),
+  demi: parJour(objet(x => (Array.isArray(x) && x.length == 2 ? x.map(m => textes(m, "") ?? []) : undefined))),
   told: parJour(liste("t", "x")),
   meet: parJour(liste("name")),
   why: parJour(objet(objetSimple)),
@@ -197,6 +199,14 @@ const FORME: Record<string, Convertisseur> = {
   jours: parJour(siBon(x => x == "t" || x == "e" || x == "l")),
   boulot: textes,
   sem: parJour(texte),
+  wid: x =>
+    Array.isArray(x)
+      ? x
+          .filter(w => estObjet(w) && [w.id, w.forme, w.fond].every(estTexte) && Array.isArray(w.dans))
+          .map(w => ({ ...trier(w, texte), dans: textes(w.dans, "") }))
+          .slice(0, 6)
+      : undefined,
+  reves: objet(textes, cle => cle == "non" || cle == "mots"),
   capsule: siBon(x => estObjet(x) && estTexte(x.x) && [x.le, x.ouvre].every(d => estTexte(d) && estJour(d as string))),
   essai: siBon(
     x =>

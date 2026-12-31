@@ -2,13 +2,25 @@ import { TUILES } from "../donnees/themes";
 import { aujourdhui } from "./dates";
 import { journal } from "./journal";
 import { creerMagasin, garder } from "./magasin";
-import { BIBLIOTHEQUE, BILAN, CALENDRIER, CERCLE, HABITUDES, LIVRE, PLANNER, RACONTE, REGLAGES } from "./pages";
+import {
+  ATLAS,
+  FILM,
+  BIBLIOTHEQUE,
+  BILAN,
+  CALENDRIER,
+  CERCLE,
+  HABITUDES,
+  LIVRE,
+  PLANNER,
+  RACONTE,
+  REGLAGES,
+} from "./pages";
 import { tuilesDe } from "./panneaux";
 import { brancher, protection, relireLeTelephone, telephone } from "./telephone";
 
 /** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
 export type Page = string | null;
-export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE, PLANNER };
+export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE, PLANNER, ATLAS, FILM };
 
 /** Un endroit quitté pour aller plus loin, et la hauteur où on l'avait laissé. */
 interface Endroit {
@@ -47,6 +59,8 @@ export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
         CERCLE,
         BIBLIOTHEQUE,
         PLANNER,
+        ATLAS,
+        FILM,
         REGLAGES,
       ].indexOf(page);
 

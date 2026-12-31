@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState } from "react";
+import { Bouton, Choix, Message } from "../../composants/Base";
+import { Saisie } from "../../composants/Saisie";
+import { aujourdhui } from "../../outils/dates";
+import { modifier, useJournal, type MonWidget } from "../../outils/journal";
+import { frEn, tr } from "../../outils/langue";
+import { nouvelIdentifiant } from "../../outils/planner";
+import { telephone } from "../../outils/telephone";
+import { DEDANS, DEPART, FONDS, FORMES, peindreLeWidget } from "../../widget/mien";
+
+const TROIS = 3;
+
+/** Composer ses widgets : la forme, ce qu'il y a dedans, le fond. L'aperçu change aussitôt, et ceux déjà posés suivent. */
+export function MesWidgets() {
+  const j = useJournal(),
+    { wid = [] } = j,
+    [place, setPlace] = useState(0),
+    [refuse, setRefuse] = useState(false),
+    w = wid[place] ?? wid[0];
+  const ajouter = () => {
+      modifier(j => void (j.wid ??= []).push({ id: nouvelIdentifiant(), ...DEPART, dans: [...DEPART.dans] }));
+      setPlace(wid.length);
+    },
+    changer = (partie: Partial<MonWidget>) => modifier(j => void Object.assign(j.wid![wid.indexOf(w)], partie));
+  if (!w)
+    return (
+      <>
+        <p>
+          {tr("Choisis une forme, ce que tu veux dedans et un fond. Tu pourras en poser plusieurs, tous différents.")}
+        </p>
+        <Bouton onClick={ajouter}>{tr("Composer un widget")}</Bouton>
+      </>
+    );
+  const { max } = FORMES[w.forme] ?? FORMES.large;
+  /** Au-delà de ce que la forme contient, le plus ancien choix laisse sa place ; il en reste toujours un. */
+  const basculer = (cle: string) => {
+    const dans = w.dans.includes(cle) ? w.dans.filter(d => d != cle) : [...w.dans, cle].slice(-max);
+    if (dans.length) changer({ dans });
+  };
+  return (
+    <>
+      {(wid.length > 1 || wid.length < TROIS) && (
+        <div className="chips">
+          {wid.map((x, i) => (
+            <Bouton key={x.id} classe="chip" actif={x == w} onClick={() => setPlace(i)}>
+              {frEn("Le mien ", "Mine ") + (i + 1)}
+            </Bouton>
+          ))}
+          {wid.length < TROIS && (
+            <Bouton classe="chip" onClick={ajouter}>
+              {tr("+ Un autre")}
+            </Bouton>
+          )}
+        </div>
+      )}
+      <Apercu widget={w} />
+      <span className="lab">{tr("Forme")}</span>
+      <Choix
+        options={Object.entries(FORMES).map(([cle, { nom }]) => [cle, tr(nom)] as const)}
+        valeur={w.forme}
+        choisir={forme => changer({ forme, dans: w.dans.slice(0, FORMES[forme].max) })}
+      />
+      <span className="lab">
+        {max > 1 ? frEn(`Dedans, ${max} au plus`, `Inside, ${max} at most`) : tr("Dedans, un seul")}
+      </span>
+      <div className="chips">
+        {Object.entries(DEDANS).map(([cle, { nom }]) => (
+          <Bouton key={cle} classe="chip" actif={w.dans.includes(cle)} onClick={() => basculer(cle)}>
+            {tr(nom)}
+          </Bouton>
+        ))}
+      </div>
+      {w.dans.includes("phrase") && (
+        <Saisie
+          valeur={w.phrase}
+          saisir={phrase => changer({ phrase: phrase.slice(0, 120) })}
+          placeholder={tr("Écris ta phrase")}
+          aria-label={tr("Ma phrase")}
+        />
+      )}
+      <span className="lab">{tr("Fond")}</span>
+      <Choix
+        options={Object.entries(FONDS).map(([cle, { nom }]) => [cle, tr(nom)] as const)}
+        valeur={w.fond}
+        choisir={fond => changer({ fond })}
+      />
+      {(w.dans.includes("objectif") || w.dans.includes("phrase")) && (
+        <p>
+          <small>{tr("Ce que tu mets ici se verra sur ton écran d'accueil, même par quelqu'un d'autre.")}</small>
+        </p>
+      )}
+      <div className="chips fin">
+        {telephone?.widgetPoserMien && (
+          <Bouton onClick={() => setRefuse(!telephone!.widgetPoserMien!(w.id, w.forme))}>
+            {tr("Poser sur mon écran")}
+          </Bouton>
+        )}
+        <Bouton
+          onClick={() => {
+            modifier(j => void (j.wid = j.wid!.filter(x => x.id != w.id)));
+            setPlace(0);
+          }}
+        >
+          {tr("Supprimer")}
+        </Bouton>
+      </div>
+      <Message>
+        {refuse && tr("Ton écran d'accueil préfère que tu le fasses : appui long sur un espace vide, puis Widgets.")}
+      </Message>
+    </>
+  );
+}
+
+/** Le widget sur un fond d'écran, peint comme il le sera. */
+function Apercu({ widget }: { widget: MonWidget }) {
+  const j = useJournal(),
+    cadre = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let perime = false;
+    void peindreLeWidget(j, widget, aujourdhui(), true).then(toile => {
+      if (perime) return;
+      toile.setAttribute("role", "img");
+      toile.setAttribute("aria-label", widget.dans.map(d => tr(DEDANS[d].nom)).join(", "));
+      cadre.current?.replaceChildren(toile);
+    });
+    return () => void (perime = true);
+  }, [j, widget]);
+  return <div ref={cadre} className={"apercu-du-widget " + widget.forme} />;
+}

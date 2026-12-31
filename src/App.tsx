@@ -14,9 +14,11 @@ import { appliquerApparence } from "./outils/apparence";
 import { FICTIF, journal, useJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
 import {
+  ATLAS,
   BIBLIOTHEQUE,
   CALENDRIER,
   CERCLE,
+  FILM,
   HABITUDES,
   glisserVers,
   lieu,
@@ -38,6 +40,8 @@ import { Bibliotheque } from "./pages/Bibliotheque";
 import { Calendrier } from "./pages/Calendrier";
 import { Livre } from "./pages/Livre";
 import { PorteDuCercle } from "./pages/PorteDuCercle";
+import { Atlas } from "./pages/Atlas";
+import { Film } from "./pages/Film";
 import { Habitudes } from "./pages/Habitudes";
 import { PageDeTuile } from "./pages/PageDeTuile";
 import { quitterLeFictif } from "./outils/fictif";
@@ -46,7 +50,7 @@ import { Raconte, useRecit } from "./pages/Raconte";
 import { Reglages } from "./pages/Reglages";
 import { Tuiles } from "./pages/Tuiles";
 import { sonner } from "./sons/toucher";
-import { actualiserLeWidget } from "./widget/envoi";
+import { actualiserLeWidget, actualiserLesMiens } from "./widget/envoi";
 
 /** Toute l'app : la page en cours, la barre du bas, et ce qui s'affiche par-dessus. */
 export function App() {
@@ -67,6 +71,7 @@ export function App() {
   }, [j, vue]);
   useEffect(() => {
     actualiserLeWidget(j);
+    actualiserLesMiens(j);
     envoyerLesRappels(j);
   }, [j]);
   // Une partie du Planner s'ouvre comme une page.
@@ -114,6 +119,10 @@ export function App() {
             <Calendrier />
           ) : page == LIVRE ? (
             <Livre />
+          ) : page == ATLAS ? (
+            <Atlas />
+          ) : page == FILM ? (
+            <Film />
           ) : page == HABITUDES ? (
             <Habitudes />
           ) : page == PLANNER ? (

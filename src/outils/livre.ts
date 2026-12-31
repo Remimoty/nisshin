@@ -86,6 +86,17 @@ const BONS_MOMENTS: [string, string][] = [
   ["bil", "Ce qui m'a rendu heureux"],
 ];
 
+/** Ce qui s'est passé de bon ce jour-là, avec les mots de la personne ; rien d'une journée difficile. */
+export function bonMoment(j: Journal, jour: string) {
+  const note = reponses(j, jour, "bil")["Note de la journée"] as number | undefined;
+  if (note != null && note < 5) return "";
+  return (
+    BONS_MOMENTS.map(([theme, champ]) => reponses(j, jour, theme)[champ])
+      .map(r => (typeof r == "string" ? r.trim() : ""))
+      .find(t => t.length > 3) ?? ""
+  );
+}
+
 /** n éléments répartis sur toute la liste, plutôt que les n premiers. */
 const repartir = <T>(liste: T[], n: number) =>
   liste.length <= n ? liste : Array.from({ length: n }, (_, i) => liste[Math.floor((i * liste.length) / n)]);
@@ -100,9 +111,7 @@ export function composer(j: Journal, { debut, fin, voyage }: Edition, photos: Re
       return typeof r == "string" ? r.trim() : "";
     };
   const moments = jours.flatMap(jour => {
-    const note = reponses(j, jour, "bil")["Note de la journée"] as number | undefined;
-    if (note != null && note < 5) return [];
-    const texte = BONS_MOMENTS.map(([theme, champ]) => texteDe(jour, theme, champ)).find(t => t.length > 3);
+    const texte = bonMoment(j, jour);
     return texte ? [{ jour, texte }] : [];
   });
   const vus = new Map<string, number>();

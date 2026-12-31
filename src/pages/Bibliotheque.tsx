@@ -26,15 +26,27 @@ const COULEUR = "#8a6d4b",
     ["Livre", "Livres"],
     ["Film", "Films"],
     ["Série", "Séries"],
+    ["Animé", "Animés"],
+    ["Jeu", "Jeux vidéo"],
     ["Album", "Albums"],
     [ART, "Art"],
   ];
 
 /** Ce qui est fait, et ce qui attend, avec le mot qui convient à chaque rayon. */
-const FAITES: Record<string, string> = { Livre: "Lus", Film: "Vus", Série: "Vues", Album: "Écoutés" };
+const FAITES: Record<string, string> = {
+  Livre: "Lus",
+  Film: "Vus",
+  Série: "Vues",
+  Animé: "Vus",
+  Jeu: "Joués",
+  Album: "Écoutés",
+};
 
 /** Ce qui se finit en une fois : jamais « en cours ». */
 const DUNE_TRAITE = ["Film", "Album"];
+
+/** Une série rangée au mauvais endroit se déplace d'un toucher. */
+const AUTRE_RAYON: Record<string, string> = { Série: "Animé", Animé: "Série" };
 
 /** Les rayons dont la liste à cocher a déjà été ouverte : son dessin ne s'agite plus. */
 const listesOuvertes = () => (seRappeler("listesOuvertes") ?? "").split(",");
@@ -325,6 +337,14 @@ export function Bibliotheque() {
               <Note oeuvre={choisie} place={ouverte!} />
               <Ressenti key={ouverte} oeuvre={choisie} place={ouverte!} />
             </>
+          )}
+          {AUTRE_RAYON[choisie.type] && (
+            <Bouton
+              classe="lien-discret"
+              onClick={() => modifier(j => void (j.lib![ouverte!].type = AUTRE_RAYON[choisie.type]))}
+            >
+              {tr(choisie.type == "Série" ? "Ranger dans les animés" : "Ranger dans les séries")}
+            </Bouton>
           )}
           <div className="chips">
             <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>

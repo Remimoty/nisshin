@@ -2,4 +2,7 @@
     <string name="widget_grand">Cercle du jour et mot du jour</string>
     <string name="widget_petit">Cercle du jour</string>
     <string name="ouvrir">Ouvre Nisshin une fois</string>
+    <string name="mien_large">Le mien, large</string>
+    <string name="mien_bandeau">Le mien, en bandeau</string>
+    <string name="mien_petit">Le mien, petit</string>
 </resources>

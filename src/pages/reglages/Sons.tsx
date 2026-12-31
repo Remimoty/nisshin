@@ -38,6 +38,7 @@ export function Sons() {
             ["non", "Aucun"],
             ["", "Discret"],
             ["kalimba", "Kalimba"],
+            ...("vibrate" in navigator ? [["vibre", "Vibration"] as [Jeu, string]] : []),
           ]}
           valeur={(clic ?? "") as Jeu}
           choisir={jeu => {

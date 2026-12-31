@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bouton, Icone, LienExterne, teinte } from "../composants/Base";
 import { CapsuleDuJour } from "../composants/Capsule";
-import { LivreTermine } from "../composants/Invitations";
+import { FilmTermine, LivreTermine } from "../composants/Invitations";
 import { Logo } from "../composants/Logo";
 import { Volet } from "../composants/Volet";
 import { Picto } from "../composants/Picto";
@@ -62,6 +62,7 @@ export function Accueil() {
       <Anniversaires />
       <CapsuleDuJour />
       <LivreTermine />
+      <FilmTermine />
       {montre(j, "oeuvre") && <OeuvreEncadree />}
       {montre(j, "mot") && <MotDuJour />}
       <Bouton classe="btn start" onClick={commencerLaJournee}>
