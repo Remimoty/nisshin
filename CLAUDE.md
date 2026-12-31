@@ -88,6 +88,8 @@ personne, ici comme dans les messages d'enregistrement.
 - Budget : les charges fixes sont retirées dès le premier jour et ne sont pas dans la liste ; « À la louche » (`l`) complète les dépenses
   notées, et un relevé la réduit d'autant, comme « Ce que j'ai » (`avoirs`).
 - Les curiosités de `pays.txt` se vérifient sur Wikipédia une par une (`index.php?action=raw`, lentement), l'API bloque vite.
+- « Surprends-moi » (`surprise.ts`) cherche sur Wikipédia en anglais, garde ce qui nomme le pays, et montre le résumé français. `NON` écarte
+  sportifs, politiques et drames. `fr.wikipedia.org` ne s'atteint pas d'ici : l'essai le simule.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal. Une page qui s'allonge peut
   aussi perdre l'essai : ses gestes sont lents exprès, et cherchent dans les deux sens. Une seule partie se relance sur la branche :
   `gh api -X POST …/dispatches -f ref=<branche> -f 'inputs[partie]=protection' -F 'inputs[complet]=true'`, sans rien publier.

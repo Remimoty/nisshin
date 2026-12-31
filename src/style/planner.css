@@ -549,7 +549,7 @@ body[data-m="light"] :is(.etape small, .lignes b:not(.delta, .ligne-du-total > b
   width: 18px;
   height: 18px;
 }
-.planner > .defiler {
+.planner > .entre.defiler {
   margin: 0 0 12px;
 }
 .points {
@@ -1151,4 +1151,26 @@ label.btn {
 }
 .charges.lignes > div > button.chip {
   max-width: none;
+}
+.curiosite b {
+  display: block;
+}
+.surprise > img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.surprise {
+  scroll-margin-bottom: 120px;
+}
+.surprise h3 {
+  margin: 0;
+}
+.surprise > a {
+  display: inline-block;
+  padding: 10px 0;
 }
