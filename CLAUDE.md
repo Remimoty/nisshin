@@ -143,6 +143,8 @@ personne, ici comme dans les messages d'enregistrement.
 - Tout accès donné au téléphone (montre, repas, agenda, écran) garde un interrupteur visible une fois accordé.
 - Le mot de l'année (`annee.ts`) ne se montre qu'entre le 26 décembre et le 31 janvier. Entre les deux, rien ne le trahit : c'est voulu.
 - Un petit dessin important et neuf passe par `DessinNeuf` et `nouveautes.ts` : il fait signe jusqu'au premier toucher, sa tuile aussi.
+- Une page qui plante fait nettoyer le journal une fois (`reparer.ts`), comme une sauvegarde ; l'original va dans `journalAbime`. L'essai `abime` le vérifie.
+- Le moteur de Safari passe toute l'app sur GitHub (`safari1` à `safari4`, dans `GROUPES`) : un essai nouveau s'ajoute à un groupe, sinon il n'y passe pas.
 - L'accueil lit la bibliothèque : une donnée abîmée ne doit pas l'emporter (`Array.isArray`), l'essai `retours` le vérifie.
 - Un essai avec une seule habitude ne montre rien : en mettre cinq, le rang va jusqu'au bord.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal. Une page qui s'allonge peut
@@ -162,7 +164,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Acceptées, sans ordre** : lecteur d'écran à faire essayer par quelqu'un qui s'en sert.
 
-**Mises de côté** : prévenir quand un journal illisible est mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
+**Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 

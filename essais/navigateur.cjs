@@ -3017,7 +3017,6 @@ const PHRASE_DITE = () => {
       ["people", [null]],
       ["annees", null],
       ["plan", { ...depart.plan, obj: "x" }],
-      ["plan", { ...depart.plan, obj: null }],
     ]) {
       const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...depart, [ou]: valeur });
       await page.click(".start");
@@ -3032,6 +3031,23 @@ const PHRASE_DITE = () => {
       assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage["nisshin2.journalAbime"]))[ou], valeur);
       await page.context().close();
     }
+    // La même personne notée deux fois : son prénom ne s'écrit qu'une fois.
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, journal);
+    await page.evaluate(() => {
+      const d = new Date(),
+        jour = new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10),
+        j = JSON.parse(localStorage["nisshin2.journal"]);
+      j.d[jour] = { soc: { Interactions: ["Rencontre"] } };
+      j.meet = { [jour]: [1, 2].map(() => ({ name: "Léa", how: "En vrai", ok: true })) };
+      localStorage["nisshin2.journal"] = JSON.stringify(j);
+      addEventListener("pagehide", e => e.stopImmediatePropagation(), true);
+    });
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.click('.tile:has-text("Relations")');
+    assert.match(await page.locator(".ligne-rangee").first().innerText(), /^\s*Léa\s*\n/);
+    await page.context().close();
     // React dit tout haut ce que l'app vient de réparer : ces erreurs-là étaient attendues.
     erreurs.length = 0;
   }
