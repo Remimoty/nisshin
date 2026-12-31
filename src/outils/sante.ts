@@ -101,12 +101,15 @@ brancher("sante", texte => {
   const lu = JSON.parse(texte) as Lu;
   sante.ecrire({ lu });
   // Les réglages ont pu changer pendant la lecture.
-  if (!FICTIF && montre(journal(), "sante")) verser(lu);
+  if (FICTIF) return;
+  const { nuits, pas, repas } = lu;
+  verser({ ...(montre(journal(), "sante") && { nuits, pas }), ...(montre(journal(), "repas") && { repas }) });
 });
 
 /** À l'ouverture, à chaque retour dans l'app, et dès que l'accès est donné. La réponse arrive par sante(). */
 export function lireLaSante() {
-  if (!FICTIF && montre(journal(), "sante") && etatDeLaSante() == "ok") telephone!.santeLire!();
+  const j = journal();
+  if (!FICTIF && (montre(j, "sante") || montre(j, "repas")) && etatDeLaSante() == "ok") telephone!.santeLire!();
 }
 
 export function autoriserLaSante() {

@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.os.Bundle;
 import android.util.Base64;
 import android.util.TypedValue;
 import android.view.View;
@@ -31,12 +32,15 @@ import java.util.Iterator;
  * Un widget composé par la personne. L'app a peint une image par jour et les dépose dans miens.json ; ici, on montre celle du jour. L'heure
  * seule est écrite par Android, qui sait la faire avancer. Chaque widget posé retient lequel il montre.
  */
-abstract class Mien extends AppWidgetProvider {
+public abstract class Mien extends AppWidgetProvider {
     private static final String REFRESH = "fr.nisshin.WIDGET";
     private static final String LINKS = "miens";
 
     /** Le prochain widget posé montrera celui-ci. */
     static final String NEXT = "suivant";
+
+    /** L'aperçu passe d'une appli à l'autre : une image trop lourde ferait échouer la demande. */
+    private static final int PREVIEW = 520;
 
     abstract String[] shapes();
 
@@ -74,6 +78,19 @@ abstract class Mien extends AppWidgetProvider {
         links.apply();
     }
 
+    /** Le widget tel qu'il sera, pour la fenêtre où Android demande où le poser. null : pas encore peint, Android montre l'exemple. */
+    public static Bundle preview(Context context, String wanted) {
+        JSONArray all = read(context);
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject one = all.optJSONObject(i);
+            if (one == null || !wanted.equals(one.optString("id")) || today(one.optJSONObject("images")) == null) continue;
+            Bundle extras = new Bundle();
+            extras.putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, view(context, one, PREVIEW));
+            return extras;
+        }
+        return null;
+    }
+
     private static JSONArray read(Context context) {
         try {
             byte[] file = Files.readAllBytes(context.getFileStreamPath("miens.json").toPath());
@@ -96,6 +113,11 @@ abstract class Mien extends AppWidgetProvider {
     }
 
     private static RemoteViews view(Context context, JSONObject mine) {
+        return view(context, mine, 0);
+    }
+
+    /** widest : largeur à ne pas dépasser, ou 0. */
+    private static RemoteViews view(Context context, JSONObject mine, int widest) {
         RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.mien);
         String day = mine == null ? null : today(mine.optJSONObject("images"));
         Bitmap picture = day == null ? null : decode(mine.optJSONObject("images").optString(day));
@@ -103,6 +125,8 @@ abstract class Mien extends AppWidgetProvider {
         v.setViewVisibility(R.id.heure, View.GONE);
         v.setOnClickPendingIntent(android.R.id.background, open(context, mine == null ? "Accueil" : mine.optString("page", "Accueil")));
         if (picture == null) return v;
+        if (widest > 0 && picture.getWidth() > widest)
+            picture = Bitmap.createScaledBitmap(picture, widest, picture.getHeight() * widest / picture.getWidth(), true);
         v.setImageViewBitmap(R.id.image, picture);
         JSONObject said = mine.optJSONObject("dits");
         v.setContentDescription(R.id.image, said == null ? "" : said.optString(day));

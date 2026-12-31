@@ -97,6 +97,19 @@ const bibliotheque: Convertisseur = x =>
             ...reste,
             ...(estImage(img) && { img }),
             log: aPlat(e.log),
+            ...(estObjet(e.vu) && {
+              vu: trier(
+                e.vu,
+                v =>
+                  estObjet(v)
+                    ? {
+                        ...(estTexte(v.ou) && { ou: v.ou }),
+                        ...(Array.isArray(v.avec) && { avec: textes(v.avec, "") }),
+                      }
+                    : undefined,
+                estJour,
+              ),
+            }),
           };
         })
     : undefined;

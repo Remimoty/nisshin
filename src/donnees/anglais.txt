@@ -452,7 +452,6 @@ L’œuvre du jour|Artwork of the day
 Commencer la journée|Start the day
 Combien ?|How many?
 Avec qui ?|With whom?
-Nouvelle personne|New person
 En vrai|In person
 Message|Message
 Replier|Collapse
@@ -1741,7 +1740,6 @@ Quelle série ?|Which series?
 Quel animé ?|Which anime?
 Quel jeu ?|Which game?
 Quel livre ?|Which book?
-Quel album ?|Which album?
 Jeu vidéo|Video game
 Loisir|Leisure
 Temps ensemble|Time together
@@ -1810,3 +1808,23 @@ Créer le fichier|Create the file
 Ma couleur|My colour
 Clarté|Lightness
 En soirée|Evening
+Quel documentaire ?|Which documentary?
+Quelle BD ?|Which comic?
+Quel nouvel album ?|Which new album?
+Quel album en entier ?|Which full album?
+Ailleurs|Elsewhere
++ Avec quelqu'un|+ With someone
+Chercher ou ajouter quelqu'un|Search or add someone
+Quel artiste|Which artist
+Quel morceau|Which track
+Quel concert|Which concert
+Utiliser mon agenda|Use my calendar
+Sur l'accueil, dans le calendrier, et pour deviner mes jours de travail.|On the home page, in the calendar, and to guess my work days.
+Nisshin ne lit plus ton agenda.|Nisshin no longer reads your calendar.
+Retirer aussi l'autorisation d'Android|Also remove the Android permission
+Remplir mes repas|Fill in my meals
+Calories et apports, donnés par Yazio ou une autre appli. Coupé, ce qui est déjà noté reste.|Calories and nutrients, from Yazio or another app. Turned off, what is already logged stays.
+Aucun repas reçu|No meal received
+2 ans|2 years
+la dernière fois|last time
+Aucun poids noté sur cette période. Une fois par mois suffit.|No weight logged in this period. Once a month is enough.

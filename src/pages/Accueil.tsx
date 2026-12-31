@@ -28,7 +28,7 @@ import { protection, telephone } from "../outils/telephone";
 /** Page de bienvenue : météo, agenda, œuvre et mot du jour. */
 export function Accueil() {
   const j = useJournal(),
-    avecAgenda = !!telephone && montre(j, "agenda"),
+    avecAgenda = !!telephone && montre(j, "agenda") && montre(j, "google"),
     bonjour = new Date().getHours() < 18 ? frEn("Bonjour", "Hello") : frEn("Bonsoir", "Good evening");
   useEffect(() => void preparerLesTraits(), []);
   const commencerLaJournee = () => {

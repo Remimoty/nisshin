@@ -40,6 +40,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import fr.nisshin.widget.Mien;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -483,7 +485,7 @@ public class MainActivity extends Activity {
             if (widgets == null || !widgets.isRequestPinAppWidgetSupported()) return false;
             getSharedPreferences("miens", MODE_PRIVATE).edit().putString("suivant", id).commit();
             String kind = shape.equals("bandeau") ? "MienBandeau" : shape.equals("large") ? "MienLarge" : "MienPetit";
-            return widgets.requestPinAppWidget(new ComponentName(MainActivity.this, "fr.nisshin.widget." + kind), null, null);
+            return widgets.requestPinAppWidget(new ComponentName(MainActivity.this, "fr.nisshin.widget." + kind), Mien.preview(MainActivity.this, id), null);
         }
 
         /** Les heures des rappels et leurs textes ; rien du journal. */

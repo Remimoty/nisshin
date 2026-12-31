@@ -78,7 +78,7 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
         nom != "Réveils nocturnes" &&
         (estOuvert(champ, valeur) || pasDeLaMontre) && (
           <div className="kids">
-            <ListeDeChamps champs={champ.sousChamps} theme={theme} jour={jour} />
+            <ListeDeChamps champs={champ.sousChamps.filter(c => estDemande(c, valeur))} theme={theme} jour={jour} />
           </div>
         )}
       {nom == "Interactions" && (
@@ -133,6 +133,15 @@ function estOuvert({ type, nom }: Champ, valeur: Reponse | undefined) {
   if (type == "choixMultiple") return Array.isArray(valeur) && valeur.some(x => !SANS_DETAIL.includes(x));
   return type == "nombre" && valeur != null;
 }
+
+/** Ceux-là ne se demandent que si leur réponse est cochée. */
+const POUR: Record<string, string> = {
+  "Quel artiste": "Nouvel artiste",
+  "Quel morceau": "Nouveau morceau",
+  "Quel concert": "Concert",
+};
+const estDemande = ({ nom }: Champ, valeur: Reponse | undefined) =>
+  !POUR[nom] || (Array.isArray(valeur) && valeur.includes(POUR[nom]));
 
 interface ProprietesDeReponse {
   champ: Champ;

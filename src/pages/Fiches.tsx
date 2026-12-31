@@ -2,6 +2,7 @@ import type { ChangeEvent, ReactNode } from "react";
 import { Choix } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
+import { jourEtMois } from "../outils/dates";
 import { A_VOIR, modifier, type Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { useNavigation } from "../outils/navigation";
@@ -30,6 +31,17 @@ export const noter = (place: number, jour: string, choix: string) =>
     o.status = ["Terminé", "Arrêté", A_VOIR].includes(choix) ? choix : "En cours";
   });
 
+/** « Cinéma, avec Léa · 12/03 » */
+function derniereFois({ vu = {} }: Oeuvre) {
+  const [jour, { ou, avec }] = Object.entries(vu)
+    .filter(([, v]) => v.ou || v.avec?.length)
+    .sort()
+    .at(-1) ?? ["", {}];
+  if (!jour) return "";
+  const qui = avec?.length ? frEn("avec ", "with ") + avec.join(", ") : "";
+  return [ou && tr(ou), qui].filter(Boolean).join(", ") + " · " + jourEtMois(jour);
+}
+
 export function Fiche({
   oeuvre,
   place,
@@ -57,6 +69,7 @@ export function Fiche({
             .filter(Boolean)
             .join(" · ")}
         </small>
+        {derniereFois(oeuvre) && <small className="derniere-fois">{derniereFois(oeuvre)}</small>}
         <Choix
           options={options.map(o => [o, mot(o)] as const)}
           valeur={valeur}

@@ -13,7 +13,10 @@ export const anglais = () => journal().lang == "en";
 export const langue = () => journal().lang || "fr";
 
 /** Des questions qui ont changé de nom à l'écran : dans le journal, elles gardent l'ancien. */
-const RENOMMEES: Record<string, string> = { "Durée visionnage": "Temps passé" };
+const RENOMMEES: Record<string, string> = {
+  "Durée visionnage": "Temps passé",
+  "Artiste, album, commentaire": "Commentaire",
+};
 
 /** Traduit un texte de l'app si l'anglais est choisi. Ne jamais l'appeler sur ce que la personne a écrit. */
 export const tr = (texte: string) => (anglais() ? enAnglais(texte) : RENOMMEES[texte]) || texte;

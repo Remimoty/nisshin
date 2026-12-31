@@ -4,7 +4,7 @@ import { Evolution } from "../composants/Evolution";
 import { MESURES, type Mesure } from "../donnees/statistiques";
 import type { Theme } from "../donnees/themes";
 import { moyenne as moyenneDe, parMorceaux } from "../outils/bilan";
-import { arrondi, decaler, jourEtMois } from "../outils/dates";
+import { arrondi, decaler, jourEtMois, moisPlusTot } from "../outils/dates";
 import { reponses, useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
@@ -38,23 +38,31 @@ export function Statistiques({
 }) {
   const j = useJournal(),
     { jour } = useNavigation(),
-    [duree, setDuree] = useGarde("duree des courbes", 14),
-    [choisi, setChoisi] = useGarde<string | null>("jour lu", null),
     mesure = suite ?? MESURES[theme.id],
+    // Le poids se note une fois par mois : sa courbe compte en mois, pas en jours.
+    enMois = mesure.forme == "poids",
+    [duree, setDuree] = useGarde(enMois ? "mois du poids" : "duree des courbes", enMois ? 12 : 14),
+    [choisi, setChoisi] = useGarde<string | null>(enMois ? "mois lu" : "jour lu", null),
     enPart = mesure.forme == "ouiNon",
     // Une part de jours réussis se dessine en colonnes, pas en points.
     ouiNon = enPart && duree <= 30;
   // La période, précédée d'une autre de même longueur pour comparer.
   const tous: Point[] = Array.from({ length: duree * 2 }, (_, i) => {
+      if (enMois) {
+        const mois = moisPlusTot(jour, duree * 2 - 1 - i);
+        return { date: mois + "-01", valeur: j.w[mois] ?? null };
+      }
       const date = decaler(jour, i - duree * 2 + 1);
       const moities = duree <= 30 ? mesure.moities?.(date, j) : undefined;
       return { date, valeur: mesure.lire(reponses(j, date, theme.id), date, j), ...(moities && { moities }) };
     }),
     jours = tous.slice(duree),
-    points = reunir(jours, duree),
+    points = enMois ? jours : reunir(jours, duree),
     remplis = points.filter(estRempli),
     reussis = jours.filter(p => p.valeur).length,
-    enMoyenne = moyenne(jours);
+    enMoyenne = moyenne(jours),
+    pesees = enMois ? tous.filter(estRempli) : [],
+    ecrire = (date: string) => (enMois ? date.slice(5, 7) + "/" + date.slice(0, 4) : jourEtMois(date));
   const dire = (v: number) =>
     ouiNon ? tr(v ? "Oui" : "Non") : enPart ? Math.round(v * 100) + " %" : arrondi(v).toLocaleString(langue());
   if (
@@ -72,30 +80,54 @@ export function Statistiques({
     <>
       <h3>{tr(mesure.titre)}</h3>
       {mesure.aide && <small>{tr(mesure.aide)}</small>}
-      {!suite && (
+      {(!suite || MESURES[theme.id].forme == "poids") && (
         <Choix
-          options={[14, 30, 90, 365].map(n => [n, direLaDuree(n)] as const)}
+          options={
+            enMois
+              ? [6, 12, 24].map(n => [n, n == 12 ? tr("1 an") : n == 24 ? tr("2 ans") : tr("6 mois")] as const)
+              : [14, 30, 90, 365].map(n => [n, direLaDuree(n)] as const)
+          }
           valeur={duree}
           choisir={changerDuree}
         />
       )}
       {enMoyenne == null ? (
-        <p>{tr("Rien à afficher. Remplis une journée et reviens.")}</p>
+        <p>
+          {tr(
+            enMois
+              ? "Aucun poids noté sur cette période. Une fois par mois suffit."
+              : "Rien à afficher. Remplis une journée et reviens.",
+          )}
+        </p>
       ) : (
         <>
           <div className="figure">
-            <b>{enPart ? `${reussis}/${jours.filter(estRempli).length}` : dire(enMoyenne)}</b>
+            <b>
+              {enPart
+                ? `${reussis}/${jours.filter(estRempli).length}`
+                : dire(enMois ? pesees.at(-1)!.valeur : enMoyenne)}
+            </b>
             <div>
               <small>
-                {tr(enPart ? "jours réussis, parmi les jours remplis" : "en moyenne, sur les jours remplis")}
+                {tr(
+                  enMois
+                    ? "la dernière fois"
+                    : enPart
+                      ? "jours réussis, parmi les jours remplis"
+                      : "en moyenne, sur les jours remplis",
+                )}
               </small>
               {!enPart && (
                 <Evolution
-                  valeur={arrondi(enMoyenne)}
-                  avant={moyenne(tous.slice(0, duree))}
+                  valeur={enMois ? pesees.at(-1)!.valeur : arrondi(enMoyenne)}
+                  avant={enMois ? pesees.at(-2)?.valeur : moyenne(tous.slice(0, duree))}
                   sens={mesure.sens ?? 1}
                   afficher={dire}
-                  suite={frEn(" vs la période d'avant", " vs previous period")}
+                  suite={
+                    enMois
+                      ? frEn(" vs la fois d'avant", " vs the time before")
+                      : frEn(" vs la période d'avant", " vs previous period")
+                  }
                 />
               )}
             </div>
@@ -108,7 +140,8 @@ export function Statistiques({
             choisir={setChoisi}
             enMoyenne={enMoyenne}
             dire={dire}
-            quand={date => (duree <= 30 ? "" : frEn("à partir du ", "from ")) + jourEtMois(date)}
+            ecrire={ecrire}
+            quand={date => (enMois || duree <= 30 ? "" : frEn("à partir du ", "from ")) + ecrire(date)}
           />
           <details>
             <summary>{tr("Voir les chiffres")}</summary>
@@ -116,7 +149,7 @@ export function Statistiques({
               <tbody>
                 {remplis.toReversed().map(p => (
                   <tr key={p.date}>
-                    <td>{jourEtMois(p.date)}</td>
+                    <td>{ecrire(p.date)}</td>
                     <td>{dire(p.valeur)}</td>
                   </tr>
                 ))}
@@ -151,10 +184,11 @@ interface ProprietesDuDessin {
   choisir: (date: string) => void;
   enMoyenne: number;
   dire: (v: number) => string;
+  ecrire: (date: string) => string;
   /** Le jour du point, ou le début de la période qu'il réunit. */
   quand: (date: string) => string;
 }
-function Dessin({ mesure, ouiNon, points, choisi, choisir, enMoyenne, dire, quand }: ProprietesDuDessin) {
+function Dessin({ mesure, ouiNon, points, choisi, choisir, enMoyenne, dire, ecrire, quand }: ProprietesDuDessin) {
   const { forme, titre } = mesure,
     courbe = forme == "note" || forme == "poids",
     remplis = points.filter(estRempli),
@@ -236,13 +270,13 @@ function Dessin({ mesure, ouiNon, points, choisi, choisir, enMoyenne, dire, quan
           </>
         )}
         <text x="0" y="161" textAnchor="start">
-          {jourEtMois(points[0].date)}
+          {ecrire(points[0].date)}
         </text>
         <text x={x(Math.floor(points.length / 2))} y="161" textAnchor="middle">
-          {jourEtMois(points[Math.floor(points.length / 2)].date)}
+          {ecrire(points[Math.floor(points.length / 2)].date)}
         </text>
         <text x={LARGEUR} y="161" textAnchor="end">
-          {jourEtMois(points.at(-1)!.date)}
+          {ecrire(points.at(-1)!.date)}
         </text>
       </svg>
       <p className="readout">

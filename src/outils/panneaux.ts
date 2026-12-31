@@ -17,6 +17,8 @@ export type Morceau =
   | "question"
   | "jours"
   | "sante"
+  | "repas"
+  | "google"
   | "ia"
   | "capsule"
   | "essai"
@@ -115,8 +117,9 @@ const ESSENTIEL: Record<string, Niveau> = {
 };
 export type Formule = "essentiel" | "complet" | "carte";
 
-/** Les jours de travail, la montre, l'IA et le Planner se règlent à part : aucune formule n'y touche. */
-const estAPart = (cle: string) => ["jours", "sante", "ia", "vides", "ecran"].includes(cle) || cle.startsWith("pl");
+/** Les jours de travail, la montre, les repas, Google Agenda, l'IA et le Planner se règlent à part : aucune formule n'y touche. */
+const estAPart = (cle: string) =>
+  ["jours", "sante", "repas", "google", "ia", "vides", "ecran"].includes(cle) || cle.startsWith("pl");
 
 export function appliquerFormule(j: Journal, formule: Formule) {
   const gardes = Object.entries(j.pan ?? {}).filter(([cle]) => estAPart(cle));

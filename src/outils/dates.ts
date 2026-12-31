@@ -13,8 +13,13 @@ export function decaler(jour: string, n: number) {
 export const moisDe = (jour: string) => jour.slice(0, 7);
 
 export function moisPrecedent(jour: string) {
+  return moisPlusTot(jour, 1);
+}
+
+/** Le mois situé n mois plus tôt, « AAAA-MM ». */
+export function moisPlusTot(jour: string, n: number) {
   const date = new Date(moisDe(jour) + "-15T12:00");
-  date.setMonth(date.getMonth() - 1);
+  date.setMonth(date.getMonth() - n);
   return moisDe(enJour(date));
 }
 
