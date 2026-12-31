@@ -866,6 +866,8 @@ def sante():
 
 def translation():
     """Le vrai traducteur de Google : ses langues se téléchargent, puis une phrase à soi s'écrit en japonais."""
+    adb("shell", "am", "force-stop", APP)
+    launch()
     tap(find("Commencer la journée"))
     tap(find("Planner"))
     tap(find("Mes affirmations"))
