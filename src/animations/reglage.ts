@@ -1,4 +1,4 @@
-import { JAMAIS_OUVERT, journal, useJournal, type Style } from "../outils/journal";
+import { FICTIF, JAMAIS_OUVERT, journal, useJournal, type Style } from "../outils/journal";
 import { creerMagasin } from "../outils/magasin";
 import { oublier, retenir, seRappeler } from "../outils/memoire";
 
@@ -22,7 +22,8 @@ const calme = matchMedia("(prefers-reduced-motion: reduce)");
 export const auCalme = () => calme.matches;
 
 /* La page de bienvenue ne s'affiche qu'une fois. Quittée en cours de route, elle revient au lancement suivant. */
-const accueillir = JAMAIS_OUVERT || seRappeler("bienvenue") == "encours";
+// Sur les données fictives, il n'y a personne à accueillir.
+const accueillir = (JAMAIS_OUVERT && !FICTIF) || seRappeler("bienvenue") == "encours";
 if (accueillir) retenir("bienvenue", "encours");
 const bienvenue = creerMagasin({ visible: accueillir });
 export const useBienvenue = () => bienvenue.utiliser().visible;
