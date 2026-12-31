@@ -102,6 +102,18 @@ export function MesWidgets() {
         choisir={fond => changer({ fond })}
       />
       {w.fond == "perso" && <MaCouleur valeur={w.teinte ?? "210,30"} changer={teinte => changer({ teinte })} />}
+      <Bouton
+        classe="bascule"
+        role="switch"
+        aria-checked={w.micro != "non"}
+        onClick={() => changer({ micro: w.micro == "non" ? "oui" : "non" })}
+      >
+        <span>
+          {tr("Le micro")}
+          <small>{tr("En bas à droite. Le toucher ouvre Raconte.")}</small>
+        </span>
+        <i />
+      </Bouton>
       {(w.dans.includes("objectif") || w.dans.includes("phrase")) && (
         <p>
           <small>{tr("Ce que tu mets ici se verra sur ton écran d'accueil, même par quelqu'un d'autre.")}</small>

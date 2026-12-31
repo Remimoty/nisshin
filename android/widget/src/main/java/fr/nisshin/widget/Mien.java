@@ -124,7 +124,10 @@ public abstract class Mien extends AppWidgetProvider {
         v.setViewVisibility(R.id.vide, picture == null ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.heure, View.GONE);
         v.setOnClickPendingIntent(android.R.id.background, open(context, mine == null ? "Accueil" : mine.optString("page", "Accueil")));
+        boolean micro = picture != null && mine.optBoolean("micro");
+        v.setViewVisibility(R.id.micro, micro ? View.VISIBLE : View.GONE);
         if (picture == null) return v;
+        if (micro) v.setOnClickPendingIntent(R.id.micro, open(context, "Raconte"));
         if (widest > 0 && picture.getWidth() > widest)
             picture = Bitmap.createScaledBitmap(picture, widest, picture.getHeight() * widest / picture.getWidth(), true);
         v.setImageViewBitmap(R.id.image, picture);

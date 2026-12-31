@@ -1877,7 +1877,6 @@ Une fois par jour|Once a day
 Vérifier|Review
 Touche une ligne pour la corriger. Rien n'entre dans ton budget avant « Valider ».|Tap a line to correct it. Nothing enters your budget before “Check”.
 Sans catégorie|No category
-Rentrées|Income
 non compté|not counted
 Fichier bien lu|File read
 Opérations trouvées|Transactions found
@@ -1947,3 +1946,10 @@ Ranger mes récits et mes relevés|Sort my stories and statements
 Dans Raconte et dans le Budget. Rien ne quitte ton téléphone, et tu vérifies toujours avant d'enregistrer.|In “Tell me” and in the Budget. Nothing leaves your phone, and you always check before saving.
 C'est bon, ranger le reste|Looks right, sort the rest
 Si ce n'est plus ton idée, dis-la plus simplement.|If that is no longer your idea, say it more simply.
+Rangées|Sorted
+Argent reçu|Money in
+à la main|by hand
+Changer la catégorie|Change the category
+C'est bon|Looks right
+Le micro|The microphone
+En bas à droite. Le toucher ouvre Raconte.|Bottom right. Tapping it opens “Tell me”.

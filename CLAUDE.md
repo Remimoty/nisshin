@@ -98,11 +98,12 @@ personne, ici comme dans les messages d'enregistrement.
 - Le film (`src/film`) ne dépend que de l'instant t : l'aperçu et l'enregistrement donnent le même. Il s'enregistre en se jouant, et passe à
   Android par morceaux (`Video.java`). Une saison finie et six photos au moins, sinon il n'apparaît nulle part.
 - Les widgets composés (`widget/mien.ts`) sont peints par la page, une image par jour ; Android n'écrit que l'heure (`Mien.java`). Chaque
-  widget posé retient lequel il montre (préférences « miens »).
+  widget posé retient lequel il montre (préférences « miens »). Le micro est peint dans l'image ; `mien.xml` pose par-dessus une zone qui répond au doigt.
 - `demi.ts` coupe une réponse en matin et après-midi ; la réponse du jour reste la réunion des deux, seule lue par le reste de l'app.
 - Un relevé (`ReleveDeBanque.tsx`) réunit les opérations par `commercant` (`releve.ts`) et retient la catégorie donnée (`plan.regles`). Il note ce qu'il
   prend à la louche et à « Ce que j'ai » (`plan.releves`), pour se retirer sans trace. « Entre mes comptes » n'entre pas dans le budget.
   L'IA du téléphone propose une catégorie aux seuls inconnus, d'après leur nom ; c'est à relire, jamais appris tel quel dans `regles`.
+  Une ligne traitée reste en bas de sa colonne, cochée, et se reprend d'un toucher : la faire disparaître empêchait de rattraper une erreur.
 - Une catégorie est une enveloppe sans montant. Au-delà de six, celles-là se replient en une ligne dans le budget.
 - Choisir une affirmation allume `plan.reveil` ; la phrase du jour se relit à chaque fois (`phraseDuJour`), jamais figée. Son japonais est dans `plan.ja`,
   « haut/bas ». Le traducteur (`Traducteur.java`) pèse par processeur : l'APK publié ne sert que l'arm64, l'essai Android `traduction` le prouve.
@@ -165,7 +166,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un vrai relevé de banque (chaque banque a son CSV, l'essai en invente un) ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
+**Jamais vérifié** : Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
 

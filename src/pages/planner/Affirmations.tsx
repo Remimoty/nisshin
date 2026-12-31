@@ -34,9 +34,9 @@ export function Affirmations() {
     /** Ce que dit le traducteur, et la phrase dont la fiche est ouverte. */
     [dit, setDit] = useState(""),
     [ouverte, setOuverte] = useState<string | null>(null),
-    // Les miennes d'abord. Seules celles de l'app se traduisent, et ont leur adage.
+    // Les miennes d'abord, la dernière écrite tout en haut. Seules celles de l'app se traduisent, et ont leur adage.
     toutes = [
-      ...mots.map(x => ({ x, sorte: A_MOI, ja: traduite(ja[x]), lu: "" })),
+      ...mots.toReversed().map(x => ({ x, sorte: A_MOI, ja: traduite(ja[x]), lu: "" })),
       ...AFFIRMATIONS.flatMap(([sorte, textes]) =>
         textes.map(([x, cle]) => ({ x, sorte, ja: japonais(cle), lu: japonais(cle)?.lu })),
       ),
@@ -68,7 +68,8 @@ export function Affirmations() {
     });
     setNeuve("");
     setFautes([]);
-    setFiltre(A_MOI);
+    // Elle arrive en tête, avec toutes les autres dessous.
+    setFiltre(TOUTES);
     if (pret) void enJaponais(x);
   };
   const ajouter = async () => {
@@ -97,45 +98,6 @@ export function Affirmations() {
       <div className="g panel">
         <h3>{tr("Le matin, me dire")}</h3>
         <AuReveil />
-      </div>
-      <div className="g panel lignes affirmations">
-        <small>{tr("Touche celle qui t'accompagne en ce moment.")}</small>
-        {visibles.map(({ x, sorte, ja, lu }) => (
-          <div key={sorte + x}>
-            <button
-              type="button"
-              aria-pressed={choisie(x)}
-              onClick={() =>
-                planifier(p => {
-                  // La choisir suffit : elle prend la place de l'adage. La quitter le ramène.
-                  if (choisie(x)) {
-                    delete p.mot;
-                    delete p.reveil;
-                  } else {
-                    p.mot = x;
-                    p.reveil = true;
-                  }
-                })
-              }
-            >
-              {ja && <Calligraphie {...ja} />}
-              <span>{sorte == A_MOI ? x : tr(x)}</span>
-              <small>{lu || tr(A_MOI)}</small>
-              {choisie(x) && <b>{tr("choisie")}</b>}
-            </button>
-            {sorte == A_MOI && filtre == A_MOI && (
-              <Bouton classe="chip" onClick={() => setOuverte(x)}>
-                {tr("Modifier")}
-              </Bouton>
-            )}
-          </div>
-        ))}
-        {!visibles.length && <p>{tr("Rien ici. Écris la première.")}</p>}
-        <small>
-          {tr(
-            "Le japonais est un vrai adage, le français le dit à la première personne : la même idée, pas mot à mot. Les tiennes, elles, sont traduites.",
-          )}
-        </small>
       </div>
       <div className="g panel">
         <h3>{tr("En écrire une")}</h3>
@@ -184,6 +146,45 @@ export function Affirmations() {
             </Bouton>
           </>
         )}
+      </div>
+      <div className="g panel lignes affirmations">
+        <small>{tr("Touche celle qui t'accompagne en ce moment.")}</small>
+        {visibles.map(({ x, sorte, ja, lu }) => (
+          <div key={sorte + x}>
+            <button
+              type="button"
+              aria-pressed={choisie(x)}
+              onClick={() =>
+                planifier(p => {
+                  // La choisir suffit : elle prend la place de l'adage. La quitter le ramène.
+                  if (choisie(x)) {
+                    delete p.mot;
+                    delete p.reveil;
+                  } else {
+                    p.mot = x;
+                    p.reveil = true;
+                  }
+                })
+              }
+            >
+              {ja && <Calligraphie {...ja} />}
+              <span>{sorte == A_MOI ? x : tr(x)}</span>
+              <small>{lu || tr(A_MOI)}</small>
+              {choisie(x) && <b>{tr("choisie")}</b>}
+            </button>
+            {sorte == A_MOI && (
+              <Bouton classe="chip" onClick={() => setOuverte(x)}>
+                {tr("Modifier")}
+              </Bouton>
+            )}
+          </div>
+        ))}
+        {!visibles.length && <p>{tr("Rien ici. Écris la première.")}</p>}
+        <small>
+          {tr(
+            "Le japonais est un vrai adage, le français le dit à la première personne : la même idée, pas mot à mot. Les tiennes, elles, sont traduites.",
+          )}
+        </small>
       </div>
       {ouverte != null && <MaPhrase phrase={ouverte} fermer={() => setOuverte(null)} />}
     </>

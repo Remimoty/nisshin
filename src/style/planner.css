@@ -1453,3 +1453,25 @@ body[data-m="light"] .a-cocher .plus {
 body[data-m="light"] :is(.relecture b, .trier-le-releve button:not([aria-pressed])) {
   color: #8a5a10;
 }
+/* Déjà rangée : elle reste en bas de sa colonne, plus discrète. */
+.a-cocher .traitee {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 48px 8px 14px;
+  border-top: 1px solid var(--edge);
+  color: var(--soft);
+  text-align: left;
+}
+.a-cocher .traitee:first-child {
+  border-top: 0;
+}
+.a-cocher .traitee i {
+  border-color: transparent;
+  color: var(--dawn);
+}
+body[data-m="light"] .a-cocher .traitee i {
+  color: #8a5a10;
+}

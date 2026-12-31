@@ -54,6 +54,9 @@ export const DEPART: Omit<MonWidget, "id"> = { forme: "large", dans: ["adage", "
 
 const DESSINS = ["heure", "lune", "anneau", "habitudes"],
   SOLEIL = "#ee5a3f";
+/** Le micro peint en bas à droite : son diamètre. Android pose par-dessus un bouton invisible (mien.xml). */
+const MICRO = 104,
+  TRACE_DU_MICRO = '<path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z"/>';
 interface Zone {
   x: number;
   y: number;
@@ -261,11 +264,14 @@ export async function peindreLeWidget(j: Journal, w: MonWidget, jour: string, mo
     },
     phrase: z => texte(w.phrase?.trim() || tr("Écris ta phrase"), z, 40),
   };
-  const zones = ranger(
-    w.dans.filter(d => morceau[d]),
-    { x: marge, y: marge, l: L - 2 * marge, h: H - 2 * marge },
-    w.forme == "bandeau",
-  );
+  const micro = w.micro != "non",
+    // Le contenu lui laisse sa place : à droite s'il y a de la largeur, sinon un peu des deux côtés.
+    place = !micro ? [0, 0] : rond ? [26, 26] : w.forme == "carre" ? [40, 56] : [MICRO - 8, 0],
+    zones = ranger(
+      w.dans.filter(d => morceau[d]),
+      { x: marge, y: marge, l: L - 2 * marge - place[0], h: H - 2 * marge - place[1] },
+      w.forme == "bandeau",
+    );
   for (const [quoi, z] of zones) {
     // Un peu d'air entre deux voisins.
     const air = zones.length > 1 ? 12 : 0;
@@ -275,6 +281,25 @@ export async function peindreLeWidget(j: Journal, w: MonWidget, jour: string, mo
       l: z.l - 2 * air,
       h: z.h - (zones.length > 2 ? 12 : 0),
     });
+  }
+  if (micro) {
+    const r = MICRO / 2,
+      x = L - r - (rond ? 14 : 18),
+      y = H - r - (rond ? 14 : 18),
+      p = MICRO * 0.5;
+    c.fillStyle = SOLEIL;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+    c.drawImage(
+      await image(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${TRACE_DU_MICRO}</svg>`,
+      ),
+      x - p / 2,
+      y - p / 2,
+      p,
+      p,
+    );
   }
   return toile;
 }
@@ -310,6 +335,7 @@ export async function preparerLesMiens(j: Journal) {
         ...{ id: w.id, forme: w.forme, images, dits },
         heure: !w.dans.includes("heure") ? "" : w.dans.length > 1 ? "gauche" : "seule",
         encre: couleursDe(w, mois).encre,
+        micro: w.micro != "non",
         page: DEDANS[w.dans[0]]?.page ?? "Accueil",
       };
     }),
