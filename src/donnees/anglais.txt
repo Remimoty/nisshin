@@ -1945,3 +1945,4 @@ Relire et ranger|Review and sort
 Proposées|Suggested
 Ranger mes récits et mes relevés|Sort my stories and statements
 Dans Raconte et dans le Budget. Rien ne quitte ton téléphone, et tu vérifies toujours avant d'enregistrer.|In “Tell me” and in the Budget. Nothing leaves your phone, and you always check before saving.
+C'est bon, ranger le reste|Looks right, sort the rest

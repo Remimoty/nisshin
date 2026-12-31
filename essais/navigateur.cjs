@@ -3093,6 +3093,8 @@ const PHRASE_DITE = () => {
     assert.match(await lu(), /seules 1 Proposées par l'IA du téléphone 2 À ranger 1, chez 1/);
     await page.click('.wide:text-is("Relire et ranger")');
     assert.match(await page.locator(".a-cocher").innerText(), /Bidule[^]*Restaurant[^]*Trucmuche[^]*Loisirs/);
+    await page.click(`text="C'est bon, ranger le reste"`);
+    assert.match(await page.locator(".a-cocher").innerText(), /^\s*Zozo/);
     await page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
     await page.evaluate(() => [...document.querySelectorAll("#back")].pop()?.click());
     // En panne : on range soi-même, comme avant.

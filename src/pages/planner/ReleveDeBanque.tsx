@@ -434,8 +434,10 @@ function Ranger({
             </div>
           </>
         ) : (
-          <Bouton classe="btn plein" onClick={suite}>
-            {tr(aRanger ? "Vérifier, même incomplet" : "Vérifier")}
+          <Bouton classe="btn plein" onClick={filtre == "propose" && aRanger ? () => filtrer("ranger") : suite}>
+            {tr(
+              !aRanger ? "Vérifier" : filtre == "propose" ? "C'est bon, ranger le reste" : "Vérifier, même incomplet",
+            )}
           </Bouton>
         )}
       </div>
