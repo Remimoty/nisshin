@@ -33,6 +33,12 @@ def shot(name):
         f.write(adb("exec-out", "screencap", "-p", check=False))
 
 
+def picture(name):
+    """L'image, en texte dans le journal : c'est le seul endroit d'où on la relit."""
+    with open(f"{shots}/{name}.png", "rb") as f:
+        print("IMAGE", name, base64.b64encode(f.read()).decode(), flush=True)
+
+
 def find(text, seconds=150, required=True, foreign=False):
     end = time.time() + seconds
     nodes = []
@@ -56,6 +62,7 @@ def find(text, seconds=150, required=True, foreign=False):
         return None
     print("Émulateur :", adb("devices").decode())
     shot("echec")
+    picture("echec")
     print("Visible :", [label(n) for n in nodes if label(n)])
     print("--- Motif d'arrêt")
     print(adb("shell", "dumpsys", "activity", "exit-info", APP, check=False).decode(errors="replace"))
@@ -873,12 +880,18 @@ def translation():
     tap(find("Mes affirmations"))
     # La liste repliée sur les siennes, le champ est tout près.
     # Un appui pendant que la page arrive ne compte pas : on attend, et on insiste.
-    for _ in range(4):
+    for turn in range(3):
         time.sleep(4)
-        tap(find("Filtrer"))
-        mine = find("À moi", 12, required=False)
+        button = find("Filtrer")
+        print("Filtre :", button.get("bounds"), button.get("clickable"), flush=True)
+        tap(button)
+        shot(f"t0-filtre{turn}")
+        print("Relevé de l'écran :", adb("shell", "uiautomator dump /sdcard/ui.xml 2>&1", check=False).decode()[:200], flush=True)
+        mine = find("À moi", 15, required=False)
         if mine is not None:
             break
+        if turn < 2:
+            picture(f"t0-filtre{turn}")
     tap(mine if mine is not None else find("À moi", 5))
     tap_field()
     adb("shell", "input", "text", "Je%svais%sau%sbout")
@@ -925,10 +938,8 @@ elif part == "protection":
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
 PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau")}
-if part in PICTURES:
-    for name in PICTURES[part]:
-        with open(f"{shots}/{name}.png", "rb") as f:
-            print("IMAGE", name, base64.b64encode(f.read()).decode(), flush=True)
+for name in PICTURES.get(part, ()):
+    picture(name)
 
 report = exits()
 assert "CRASH" not in report and report.count("(ANR)") <= freezes, report
