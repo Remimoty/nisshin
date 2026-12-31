@@ -11,8 +11,10 @@ import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
 import { aujourdhui } from "./outils/dates";
-import { quandMemoirePleine, rattraperLeJournal } from "./outils/journal";
+import { APERCU, essayerLeFictif } from "./outils/fictif";
+import { FICTIF, quandMemoirePleine, rattraperLeJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
+import { oublier } from "./outils/memoire";
 import { rafraichirMeteo } from "./outils/meteo";
 import { ouvrirDepuisLeWidget } from "./outils/navigation";
 import { brancher, relireLeTelephone, telephone } from "./outils/telephone";
@@ -73,6 +75,11 @@ suivreLaTaille();
 suivreLesBarres();
 // Safari sur iPhone ignore l'interdiction de zoomer écrite dans la page : il faut refuser le geste lui-même.
 addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+// L'aperçu n'a jamais de vrai journal : il s'ouvre sur un an inventé.
+if (APERCU && !FICTIF) {
+  oublier("bienvenue");
+  void essayerLeFictif();
+}
 createRoot(document.getElementById("racine")!).render(
   <Secours revenir={() => location.reload()}>
     <App />
@@ -87,4 +94,5 @@ void Promise.race([
 lireLaSante();
 lireLEcran();
 verifierLIa();
-if (!telephone) void import("./horsLigne");
+// Sur l'aperçu, rien n'est gardé hors ligne : recharger montre toujours le dernier essai.
+if (!telephone && !APERCU) void import("./horsLigne");

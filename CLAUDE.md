@@ -6,7 +6,7 @@ personne, ici comme dans les messages d'enregistrement.
 
 ## Travailler avec la personne
 
-- Elle ne code pas. Répondre en français, en la tutoyant, court et franc. Dire ce qui n'a pas été vérifié.
+- Elle ne code pas. Répondre en français, en la tutoyant, court et franc. Commencer par le résultat, sans annoncer qu'on va vérifier plutôt que deviner. Dire ce qui n'a pas été vérifié.
 - Correction ou petit réglage : coder directement. Nouvel écran ou nouvelle fonction : donner son avis, montrer une maquette en
   image, et attendre l'accord.
 - Pendant le travail, une phrase quand une étape importante est franchie, pas plus. À la fin : les deux liens, ce qui change, quoi vérifier.
@@ -49,7 +49,9 @@ personne, ici comme dans les messages d'enregistrement.
 3. `essais/outils/essayer.sh` avec les essais touchés. Ajouter un essai pour tout bug corrigé.
 4. `node essais/outils/regarder.cjs` : **regarder vraiment les images**, en sombre, en clair, et en 360x640.
    `entetes.cjs` si le haut des pages a changé ; `parcourir.cjs` quand beaucoup a bougé : il touche chaque bouton et fait Retour.
-5. `essais/outils/publier.sh "Ce qui change"` en tâche de fond. `[skip ci]` évite un passage inutile sur la branche.
+5. Changement qui se juge à l'œil : `essais/outils/apercevoir.sh "Ce qui change"` d'abord, donner l'adresse `apercu.…`, attendre « c'est bon », et corriger là.
+   Retouche minime et évidente : publier directement. Un doute : demander en une phrase si elle veut l'aperçu.
+   Puis `essais/outils/publier.sh "Ce qui change"` en tâche de fond. `[skip ci]` évite un passage inutile sur la branche.
 6. Vérifier que la version publiée est la nouvelle avant de donner les liens. L'adresse n'est pas ici : elle est dans la
    conversation, ou à demander.
 

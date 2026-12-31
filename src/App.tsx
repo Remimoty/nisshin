@@ -11,6 +11,7 @@ import { Menu } from "./composants/Menu";
 import { PhraseDuMatin } from "./composants/PhraseDuMatin";
 import { Secours } from "./composants/Secours";
 import { appliquerApparence } from "./outils/apparence";
+import { APERCU } from "./outils/fictif";
 import { FICTIF, journal, useJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
 import {
@@ -100,7 +101,8 @@ export function App() {
     <>
       {/* Rien n'est touchable ni lu derrière l'animation d'ouverture. */}
       <main id="app" inert={ouvertureEnCours}>
-        {FICTIF && (
+        {APERCU && <p className="fictif">{tr("Aperçu · tout est inventé, rien n'est gardé dans ton app")}</p>}
+        {FICTIF && !APERCU && (
           <button type="button" className="fictif" onClick={quitterLeFictif}>
             {tr("Données fictives · revenir à mon journal")}
           </button>

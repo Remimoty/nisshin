@@ -1855,3 +1855,4 @@ Reprendre mes voix|Restore my recordings
 Rien de nouveau dans ce fichier.|Nothing new in this file.
 Ce fichier ne contient pas de voix.|This file contains no recordings.
 Pas encore réglé|Not set yet
+Aperçu · tout est inventé, rien n'est gardé dans ton app|Preview · everything is made up, nothing is saved in your app
