@@ -1052,7 +1052,14 @@ def worlds():
     # Rouverte, l'app garde le sien, et son ouverture passe.
     adb("shell", "am", "force-stop", APP)
     launch()
-    assert ask_page("document.body.dataset.u") == "pedalier"
+    # Tuée juste après un changement, l'app le retrouve par le filet (la base), une seconde ou deux après son premier dessin.
+    for _ in range(30):
+        shown = ask_page("document.body.dataset.u ?? 'aucun'")
+        print("Rouverte :", shown, flush=True)
+        if shown == "pedalier":
+            break
+        time.sleep(2)
+    assert shown == "pedalier", shown
     shot("u-ouverture")
     find("Commencer la journée")
     time.sleep(5)
