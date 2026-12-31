@@ -1828,3 +1828,5 @@ Aucun repas reçu|No meal received
 2 ans|2 years
 la dernière fois|last time
 Aucun poids noté sur cette période. Une fois par mois suffit.|No weight logged in this period. Once a month is enough.
+Faire vibrer|Vibrate
+Trois vibrations franches, pour qui n'entend pas toujours son téléphone. « Ne pas déranger » reste respecté.|Three strong vibrations, for anyone who doesn't always hear their phone. Do Not Disturb is still respected.

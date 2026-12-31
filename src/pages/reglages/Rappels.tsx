@@ -8,9 +8,12 @@ import { MAXIMUM, rappelsActifs, rappelsPossibles, reglerLesRappels, useRappels 
 import { telephone } from "../../outils/telephone";
 import { Bascule } from "./Menu";
 
+/** La même que celle des rappels dans Rappel.java : on la sent en l'activant. */
+const VIBRATION = [400, 200, 400, 200, 600];
+
 /** Des rappels discrets, trois par jour au plus. */
 export function Rappels() {
-  const { actifs, heures, familles } = useRappels(),
+  const { actifs, heures, familles, vibre } = useRappels(),
     j = useJournal();
   if (!rappelsPossibles)
     return (
@@ -63,6 +66,15 @@ export function Rappels() {
               {tr("+ Un autre rappel")}
             </Bouton>
           )}
+          <Bascule
+            nom="Faire vibrer"
+            aide="Trois vibrations franches, pour qui n'entend pas toujours son téléphone. « Ne pas déranger » reste respecté."
+            actif={!!vibre}
+            basculer={oui => {
+              reglerLesRappels({ vibre: oui }, j);
+              if (oui) navigator.vibrate?.(VIBRATION);
+            }}
+          />
           <Bascule
             nom="Rappels personnels"
             aide="Ils citent ton journal et ton Cercle. Android peut les montrer sur l'écran verrouillé."

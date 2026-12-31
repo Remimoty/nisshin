@@ -30,6 +30,9 @@ import java.time.format.DateTimeParseException;
 public class Rappel extends BroadcastReceiver {
     private static final String RING = "fr.nisshin.RAPPEL";
     private static final String CHANNEL = "rappels";
+    /** Le même, qui vibre : Android ne laisse plus changer la vibration d'un canal une fois créé. */
+    private static final String CHANNEL_VIBRATING = "rappels-vibre";
+    private static final long[] PATTERN = {0, 400, 200, 400, 200, 600};
     private static final int MAX = 3;
     private static final int NOTIFICATION = 1;
 
@@ -92,8 +95,8 @@ public class Rappel extends BroadcastReceiver {
         }
     }
 
-    private static Notification.Builder face(Context context, String text) {
-        return new Notification.Builder(context, CHANNEL)
+    private static Notification.Builder face(Context context, String channel, String text) {
+        return new Notification.Builder(context, channel)
                 .setSmallIcon(R.drawable.rappel)
                 .setColor(0xFFEE5A3F)
                 .setContentTitle("Nisshin")
@@ -102,13 +105,15 @@ public class Rappel extends BroadcastReceiver {
     }
 
     private static void show(Context context, String content, int rank) {
-        String neutral = "", text, page, picture, channel = "Nisshin";
+        String neutral = "", text, page, picture, name = "Nisshin";
+        boolean vibrate;
         try {
             JSONObject json = new JSONObject(content);
             JSONArray texts = json.optJSONArray("textes");
             // Un texte différent chaque jour.
             if (texts != null && texts.length() > 0) neutral = texts.optString((int) (LocalDate.now().toEpochDay() % texts.length()));
-            channel = json.optString("canal", channel);
+            name = json.optString("canal", name);
+            vibrate = json.optBoolean("vibre");
             JSONObject messages = json.optJSONObject("messages");
             JSONArray today = messages == null ? null : messages.optJSONArray(LocalDate.now().toString());
             JSONObject message = today == null ? null : today.optJSONObject(rank);
@@ -122,16 +127,23 @@ public class Rappel extends BroadcastReceiver {
             return;
         }
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
-        notifications.createNotificationChannel(
-                new NotificationChannel(CHANNEL, channel, NotificationManager.IMPORTANCE_DEFAULT));
+        String channel = vibrate ? CHANNEL_VIBRATING : CHANNEL;
+        NotificationChannel wanted = new NotificationChannel(channel, name, NotificationManager.IMPORTANCE_DEFAULT);
+        if (vibrate) {
+            wanted.enableVibration(true);
+            wanted.setVibrationPattern(PATTERN);
+        }
+        notifications.createNotificationChannel(wanted);
+        // Un seul des deux dans les réglages d'Android ; l'autre y retrouve ses choix s'il revient.
+        notifications.deleteNotificationChannel(vibrate ? CHANNEL : CHANNEL_VIBRATING);
         Intent open = new Intent(context, MainActivity.class).setAction(Intent.ACTION_MAIN).putExtra("page", page)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         byte[] png = Base64.decode(picture, Base64.DEFAULT);
-        notifications.notify(NOTIFICATION, face(context, text)
+        notifications.notify(NOTIFICATION, face(context, channel, text)
                 .setLargeIcon(BitmapFactory.decodeByteArray(png, 0, png.length))
                 // Si Android cache le contenu sensible sur l'écran verrouillé, seule la phrase neutre s'y voit.
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setPublicVersion(face(context, neutral).build())
+                .setPublicVersion(face(context, channel, neutral).build())
                 .setContentIntent(PendingIntent.getActivity(context, 0, open,
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
