@@ -60,12 +60,14 @@
 [data-s="liquid"]:after {
   display: none;
 }
+[data-s="liquid"] :is(.tile, nav, .btn) {
+  backdrop-filter: blur(26px) saturate(1.9);
+}
 [data-s="liquid"] .tile,
 [data-s="liquid"] .panel,
 [data-s="liquid"] nav,
 [data-s="liquid"] .btn {
   background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(26px) saturate(1.9);
   border-radius: 30px;
   box-shadow:
     inset 1px 1px 1px rgba(255, 255, 255, 0.55),

@@ -17,7 +17,7 @@ import { useGarde } from "../../outils/magasin";
 import { simplifier } from "../../outils/recit";
 import { RondDArtiste } from "../../composants/MonArtiste";
 import { Appui } from "../Etagere";
-import { EnTeteDeMusique } from "./EnTeteDeMusique";
+import { EnTeteDeListe } from "../../composants/EnTeteDeListe";
 import { useGrille } from "./grille";
 import { combienDePersonnes } from "../ParPersonne";
 import { combienDe } from "../Remplir";
@@ -81,7 +81,7 @@ export function Artistes({ ouvrir, importer }: { ouvrir: (cle: string) => void; 
   return (
     <div style={teinte(COULEUR_DES_ARTISTES)}>
       <div className="g panel">
-        <EnTeteDeMusique
+        <EnTeteDeListe
           titre={choisis ? frEn("Choix", "Selected") : tr("Artistes")}
           combien={choisis?.size ?? liste.length}
           cherche={cherche}
@@ -107,7 +107,7 @@ export function Artistes({ ouvrir, importer }: { ouvrir: (cle: string) => void; 
             onClick={basculerLaGrille}
           />
           <Dessin nom={tr("Trier")} picto="filtres" actif={reglages} onClick={() => setReglages(!reglages)} />
-        </EnTeteDeMusique>
+        </EnTeteDeListe>
         {reglages && (
           <div className="filtres">
             <span className="lab">{tr("Trier par")}</span>

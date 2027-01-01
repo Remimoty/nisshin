@@ -931,7 +931,6 @@ Continuer sans verrou|Continue without a lock
 Tu pourras changer d'avis dans Réglages, Données, Protection.|You can change your mind in Settings, Data, Protection.
 Mon top 5|My top 5
 Dans mon top 5|In my top 5
-rien ici pour l'instant. Ajoute un titre juste au-dessus.|nothing here yet. Add a title just above.
 Voir en liste|View as list
 Voir en grille|View as grid
 Page d'import|Import page
@@ -2181,7 +2180,7 @@ Le tiroir, en haut : raconter ou coller une liste, toucher les plus connus, ou l
 Raconter ce que j'ai vu|Tell what I've watched
 « J'ai vu Dark, j'ai arrêté Lost » : l'app reconnaît les titres et où tu en es. « Toutes les séries Marvel » ou « tous les albums de Metallica » marchent aussi.|“I've seen Dark, I stopped Lost”: the app recognises the titles and where you are with them. “All the Marvel series” or “every Metallica album” work too.
 Ajouter un seul titre|Add a single title
-Écris-le dans la recherche, puis choisis-le. Le marque-page, à côté, montre ce qui t'attend encore.|Type it in the search, then choose it. The bookmark, next to it, shows what is still waiting.
+La loupe, puis son nom, et tu le choisis. Ce que le panneau montre s'ouvre aussi : « À lire » ou « À voir », c'est ce qui t'attend encore.|The magnifier, then its name, and you pick it. What the panel shows opens too: “To read” or “To watch” is what still awaits you.
 Mon Hall of Fame|My Hall of Fame
 Retrouver les tableaux du jour|Find the paintings of the day
 Ceux qui sont passés à l'accueil sont accrochés dans le rayon « Art », à revoir en grand.|Those shown on the home page hang on the “Art” shelf, to see again full size.

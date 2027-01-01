@@ -47,6 +47,7 @@ import "./style/web.css";
 import "./style/reglages.css";
 import "./style/bibliotheque.css";
 import "./style/morceaux.css";
+import "./style/liste.css";
 import "./style/musique.css";
 import "./style/carnet.css";
 import "./style/planner.css";

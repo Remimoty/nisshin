@@ -31,7 +31,7 @@ import { Notes } from "./Accordages";
 import { Ambiance } from "../musique/Ambiance";
 import { AjouterCeQueJeJoue } from "../musique/AjouterCeQueJeJoue";
 import { DansMaReserve } from "../musique/DansMaReserve";
-import { EnTeteDeMusique } from "../musique/EnTeteDeMusique";
+import { EnTeteDeListe } from "../../composants/EnTeteDeListe";
 import { useGrille } from "../musique/grille";
 import { FicheDeMorceau } from "./FicheDeMorceau";
 import { MesInstruments, Vignette } from "./Instruments";
@@ -239,7 +239,7 @@ export function Morceaux({
   };
   /** choix : combien on en a pris, pendant qu'on choisit. */
   const entete = (combien: number | string, outils: ReactNode, choix?: number) => (
-    <EnTeteDeMusique
+    <EnTeteDeListe
       titre={
         choix != null
           ? frEn("Choix", "Selected")
@@ -265,7 +265,7 @@ export function Morceaux({
       ajouter={() => ajouter({ t: cherche!.trim() })}
     >
       {outils}
-    </EnTeteDeMusique>
+    </EnTeteDeListe>
   );
   const groupes = joue && vue.tri == "niveau" ? [1, 2, 3, 0] : null;
   return (

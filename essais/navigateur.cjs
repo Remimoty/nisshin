@@ -481,6 +481,12 @@ const PHRASE_DITE = () => {
     await page.click(`[data-vue]:has-text("${vue}")`);
     await page.locator(".menu-flottant").waitFor({ state: "detached" });
   }
+  /** La loupe d'abord. Le champ reste le même du premier au dernier caractère : on tape lettre à lettre pour le prouver. */
+  async function chercher(page, texte) {
+    await page.click('button[aria-label="Chercher ou ajouter"]');
+    await page.locator('input[aria-label="Chercher ou ajouter"]').pressSequentially(texte);
+    assert.equal(await page.inputValue('input[aria-label="Chercher ou ajouter"]'), texte);
+  }
   /** Ce que le titre ouvre : une playlist, ou « À écouter ». */
   async function leChoix(page, nom) {
     await page.click(".titre-a-menu");
@@ -518,15 +524,15 @@ const PHRASE_DITE = () => {
     await page.click("#back");
     await page.locator("text=2021 · ★ 4,5").waitFor();
     // Ceux à voir ont leur rayon ; un film vu passe tout seul de l'un à l'autre.
-    await page.click('.outils [aria-label="À voir"]');
+    await leChoix(page, "À voir");
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.fill('[aria-label="Chercher ou ajouter"]', "Stalker");
+    await chercher(page, "Stalker");
     await page.click('text="Ajouter"');
     await page.click('.vu:has-text("Stalker")');
     await page.click('.card >> text="Terminé"');
     await page.click('text="Fermer"');
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.click('.outils [aria-label="Vus"]');
+    await leChoix(page, "Vus");
     await page.click('.vu:has-text("Stalker")');
     await page.click('.card >> text="Supprimer"');
     await page.click('.card >> text="Confirmer la suppression"');
@@ -541,10 +547,10 @@ const PHRASE_DITE = () => {
     await tenir("Le Bon");
     await page.click('.card >> text="Remettre dans « À voir »"');
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.click('.outils [aria-label="À voir"]');
+    await leChoix(page, "À voir");
     await tenir("Le Bon");
     await page.click('.card >> text="Marquer comme vu"');
-    await page.click('.outils [aria-label="Vus"]');
+    await leChoix(page, "Vus");
     assert.equal(await page.locator(".vu").count(), 2);
     // Le top 5 : prendre une place occupée fait descendre l'autre d'une marche.
     for (const titre of ["Dune", "Le Bon"]) {
@@ -601,9 +607,9 @@ const PHRASE_DITE = () => {
     await page.click('.card >> text="Retour"');
     await page.click('.card >> text="Fermer"');
     // La recherche passe par tous les rayons, et trouve aussi une année.
-    await page.fill('[aria-label="Chercher ou ajouter"]', "1985");
+    await chercher(page, "1985");
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.fill('[aria-label="Chercher ou ajouter"]', "");
+    await page.click('[aria-label="Fermer la recherche"]');
     // Chaque tri a deux sens.
     await page.click('[aria-label="Filtrer et trier"]');
     await page.click('.filtres .chip:text-is("Année")');
@@ -726,8 +732,7 @@ const PHRASE_DITE = () => {
     await page.route("https://coverartarchive.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
     await musique(page, "Albums");
     // Choisi dans ce que la recherche en ligne propose ; ce qui est déjà là ne se propose plus.
-    await page.click('.tete-de-musique [aria-label="Chercher ou ajouter"]');
-    await page.fill('[aria-label="Chercher ou ajouter"]', "rust in pea");
+    await chercher(page, "rust in pea");
     await page.locator(".proposition").nth(1).waitFor();
     // Safari finit ces textes par un retour à la ligne.
     const proposees = await page.locator(".proposition > span:not(.affiche)").allInnerTexts();
@@ -3371,7 +3376,7 @@ const PHRASE_DITE = () => {
     page = await ouvrir(options, { ...vide, lib }, () => {});
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
-    await page.click(".outils button >> nth=1");
+    await leChoix(page, "À lire");
     await page.click(".au-hasard");
     const volet = page.locator('[role="dialog"]');
     for (let n = 0; n < 2; n++) {
@@ -4425,8 +4430,7 @@ const PHRASE_DITE = () => {
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
     await musique(page, "Titres");
-    await page.click('.tete-de-musique [aria-label="Chercher ou ajouter"]');
-    await page.fill('[aria-label="Chercher ou ajouter"]', "Time");
+    await chercher(page, "Time");
     await page.click('.recherche-ouverte >> text="Ajouter"');
     await page.locator('[role="dialog"] h3:text-is("Time")').waitFor();
     await page.click('[role="dialog"] .rangs .chip:text-is("1")');
@@ -4904,7 +4908,7 @@ const PHRASE_DITE = () => {
     await laVue(page, "Titres");
     await leChoix(page, "Likes");
     const retirer = async noms => {
-      await page.click('.tete-de-musique [aria-label="En choisir plusieurs"]');
+      await page.click('.tete-de-liste [aria-label="En choisir plusieurs"]');
       for (const n of noms) await page.click(`.titre-de-reserve button:has-text("${n}")`);
       await page.click(".barre-de-choix .danger");
     };
@@ -4958,7 +4962,7 @@ const PHRASE_DITE = () => {
     await laVue(page, "Artistes");
     await page.locator('.mur-d-artistes button:has-text("Avenged Sevenfold"):has-text("3 préférés")').waitFor();
     // Retirer un artiste laisse ses albums.
-    await page.click('.tete-de-musique [aria-label="En choisir plusieurs"]');
+    await page.click('.tete-de-liste [aria-label="En choisir plusieurs"]');
     await page.click('.mur-d-artistes button:has-text("Avenged Sevenfold")');
     await page.click(".barre-de-choix .danger");
     assert.equal(await page.locator('.mur-d-artistes button:has-text("Avenged")').count(), 0);

@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { Bouton } from "../../composants/Base";
-import { Dessin, Picto } from "../../composants/Picto";
-import { Saisie } from "../../composants/Saisie";
-import { ARTISTE } from "../../outils/artistes";
-import { useJournal } from "../../outils/journal";
-import { tr } from "../../outils/langue";
-import { useGarde } from "../../outils/magasin";
-import { MORCEAU } from "../../outils/morceaux";
-import { useNouveau } from "../../outils/nouveautes";
-import { montre } from "../../outils/panneaux";
-import { sonner } from "../../sons/toucher";
+import { Bouton } from "./Base";
+import { Dessin, Picto } from "./Picto";
+import { Saisie } from "./Saisie";
+import { ARTISTE } from "../outils/artistes";
+import { useJournal } from "../outils/journal";
+import { tr } from "../outils/langue";
+import { useGarde } from "../outils/magasin";
+import { MORCEAU } from "../outils/morceaux";
+import { useNouveau } from "../outils/nouveautes";
+import { montre } from "../outils/panneaux";
+import { sonner } from "../sons/toucher";
 
-/* Le haut de chaque vue de la musique tient sur une ligne : ce qu'on regarde, à gauche, qui s'ouvre quand il y a le choix ; à droite, la
-   loupe, le dessin doré qui mène aux autres vues, et les outils de la liste. */
+/* Le haut d'un rayon de la bibliothèque tient sur une ligne, dans son panneau : ce qu'on regarde, à gauche, qui s'ouvre quand il y a le choix ;
+   à droite, la loupe, le dessin doré de la musique qui mène à ses autres vues, et les outils de la liste. */
 
 type Vue = "artistes" | "albums" | "titres" | "joue";
 const VUES: [Vue, string, string][] = [
@@ -132,7 +132,7 @@ function MenuDesVues() {
   );
 }
 
-export function EnTeteDeMusique({
+export function EnTeteDeListe({
   titre,
   combien,
   choix,
@@ -141,6 +141,7 @@ export function EnTeteDeMusique({
   cherche,
   chercher,
   ajouter,
+  vues = true,
   children,
 }: {
   titre: string;
@@ -154,6 +155,8 @@ export function EnTeteDeMusique({
   chercher: (texte: string | null) => void;
   /** Ajouter ce qui est tapé. */
   ajouter?: () => void;
+  /** Le dessin doré : seule la musique a plusieurs vues. */
+  vues?: boolean;
   /** Les outils de cette liste. */
   children?: ReactNode;
 }) {
@@ -161,7 +164,7 @@ export function EnTeteDeMusique({
     cadre = useDehors(ouvert, () => setOuvert(false));
   if (cherche != null)
     return (
-      <div className="tete-de-musique recherche-ouverte">
+      <div className="tete-de-liste recherche-ouverte">
         <Saisie
           autoFocus
           valeur={cherche}
@@ -184,7 +187,7 @@ export function EnTeteDeMusique({
     </>
   );
   return (
-    <div className="tete-de-musique" ref={cadre}>
+    <div className="tete-de-liste" ref={cadre}>
       {choix && choix.length > 1 ? (
         <button type="button" className="titre-a-menu" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>
           {nom}
@@ -196,7 +199,7 @@ export function EnTeteDeMusique({
         <h3>{nom}</h3>
       )}
       <Dessin nom={tr("Chercher ou ajouter")} picto="loupe" onClick={() => chercher("")} />
-      <MenuDesVues />
+      {vues && <MenuDesVues />}
       {children}
       {ouvert && (
         <div className="menu-flottant a-gauche">

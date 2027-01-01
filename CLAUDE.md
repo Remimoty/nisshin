@@ -97,7 +97,7 @@ personne, ici comme dans les messages d'enregistrement.
   ou un avis se demande avant. Dans le Cercle, « Choisir » est au bout des groupes : l'appui long y décroche déjà une bulle.
 - « Musique » est un seul rayon à quatre vues (`pages/musique`) : Artistes, Albums, Titres, Je joue. Dans le code, `onglet` garde `ARTISTE`, `Album` ou `MORCEAU`,
   et `cote` dit Titres ou Je joue. L'artiste est au centre, pas la playlist : l'app ne joue pas la musique, elle n'imite pas un service d'écoute.
-- Le haut de ces vues (`EnTeteDeMusique.tsx`) tient sur une ligne, **dans le panneau**, jamais en haut de la page : le titre, qui s'ouvre quand il y a le choix, la
+- Le haut de ces vues (`EnTeteDeListe.tsx`) tient sur une ligne, **dans le panneau**, jamais en haut de la page : le titre, qui s'ouvre quand il y a le choix, la
   loupe, le dessin doré qui mène aux autres vues, et les outils. En 360 px, un dessin de plus couperait le titre.
 - Les pochettes des titres (`pochettes.ts`) se demandent à MusicBrainz par codes ISRC, soixante d'un coup ; par leur nom seulement ce qu'on regarde. La clé est
   l'album, pas le titre. Elles sont dans la base du téléphone (`pochettes`), jamais dans la copie. Tidal ne donne pas ses images sans clé.

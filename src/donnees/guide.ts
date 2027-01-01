@@ -400,7 +400,8 @@ export const GUIDE: Rubrique[] = [
       },
       {
         nom: "Ajouter un seul titre",
-        texte: "Écris-le dans la recherche, puis choisis-le. Le marque-page, à côté, montre ce qui t'attend encore.",
+        texte:
+          "La loupe, puis son nom, et tu le choisis. Ce que le panneau montre s'ouvre aussi : « À lire » ou « À voir », c'est ce qui t'attend encore.",
         aller: rayon("Livre"),
         cible: "@Chercher ou ajouter",
         cache: cachee("biblio"),
@@ -445,7 +446,7 @@ export const GUIDE: Rubrique[] = [
         texte:
           "Appuie longtemps sur un titre, puis « En choisir plusieurs ». Toucher un artiste prend tous ses albums. Après, tu as quelques secondes pour annuler.",
         aller: rayon("Film"),
-        cible: ".vu, .grille, .outils",
+        cible: ".vu, .grille, .tete-de-liste",
         cache: cachee("biblio"),
       },
       {
@@ -453,7 +454,7 @@ export const GUIDE: Rubrique[] = [
         texte:
           "Les albums sont réunis par artiste : touche un nom pour voir les siens. « Filtrer et trier » change ce rangement, et par année, chaque titre reparaît seul.",
         aller: rayon("Album"),
-        cible: ".tete-de-musique, .outils",
+        cible: ".tete-de-liste",
         cache: cachee("biblio"),
       },
       {
@@ -461,7 +462,7 @@ export const GUIDE: Rubrique[] = [
         texte:
           "Ouvre un album, un film ou un livre : « Ses autres albums », à déplier, montre ce que la même personne a fait. Un toucher, et c'est vu ou à voir.",
         aller: rayon("Film"),
-        cible: ".vu, .grille, .outils",
+        cible: ".vu, .grille, .tete-de-liste",
         cache: cachee("biblio"),
       },
       {
@@ -472,7 +473,7 @@ export const GUIDE: Rubrique[] = [
           garder("rayon", "envie");
           rayon("Film")();
         },
-        cible: ".au-hasard, .outils",
+        cible: ".au-hasard, .tete-de-liste",
         cache: cachee("biblio"),
       },
       {
