@@ -9,8 +9,9 @@ import type { Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { retenir, seRappeler } from "../outils/memoire";
 import { simplifier } from "../outils/recit";
-import { Piece } from "../univers";
+import { Piece, useUnivers } from "../univers";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
+import { combienDePersonnes, ParAnnee, ParPersonne, regrouper } from "./ParPersonne";
 import { Bascule } from "./reglages/Menu";
 
 /* Ce qui est lu ou vu, ou ce qu'on veut lire ou voir, avec de quoi filtrer et trier. */
@@ -33,8 +34,13 @@ interface Tri {
   /** Ce qu'on compare, du plus grand au plus petit au départ. Ce qui n'a pas de valeur va toujours à la fin. */
   valeur?: (oeuvre: Oeuvre, an?: string) => number | undefined;
 }
+/** Le tri qui regroupe ; celui de départ pour les albums, seul de ces rayons où l'on cherche d'abord qui. */
+const QUI_LA_FAIT = "qui",
+  SE_REGROUPENT = ["Album", "Film", "Livre"];
 const DECROISSANT: [string, string] = ["Décroissant", "Croissant"],
   TRIS: Tri[] = [
+    // Son nom change avec le rayon : artiste, réalisateur, auteur.
+    { cle: QUI_LA_FAIT, nom: "", sens: ["De A à Z", "De Z à A"] },
     { cle: "", nom: "Ajout", sens: ["Récent d'abord", "Ancien d'abord"] },
     { cle: "note", nom: "Note", sens: DECROISSANT, valeur: o => o.note },
     { cle: "an", nom: "Année", sens: DECROISSANT, valeur: (_, an) => +(an || 0) || undefined },
@@ -50,6 +56,8 @@ interface Vue {
   tri: string;
   /** L'autre sens du tri choisi. */
   inverse: boolean;
+  /** Le tri propre à un rayon ; sans lui, celui d'avant, commun à tous. */
+  tris?: Record<string, { tri: string; inverse: boolean }>;
 }
 const DEPART: Vue = { grille: false, colonnes: 3, note: "", tri: "", inverse: false };
 function useVue() {
@@ -111,6 +119,10 @@ export function Finies({
   autres: Oeuvre[];
 }) {
   const [vue, changer] = useVue(),
+    duRayon = vue.tris?.[type] ?? (type == "Album" ? { tri: QUI_LA_FAIT, inverse: false } : vue),
+    { inverse } = duRayon,
+    trier = (tri: string, inverse: boolean) => changer({ tris: { ...vue.tris, [type]: { tri, inverse } } }),
+    univers = useUnivers(),
     [combien, setCombien] = useState(PAR_PAGE),
     [reglages, setReglages] = useState(false),
     [genre, setGenre] = useState(""),
@@ -129,11 +141,13 @@ export function Finies({
       noms: compter(tous.flatMap(d => (!genre || d?.genres.includes(genre) ? (d?.par ?? []) : []))),
     };
   }, [liste, details, genre, enTravaux]);
-  const tris = TRIS.filter(({ cle }) => !aVoir || (cle != "note" && cle != "vu")),
-    tri = tris.find(({ cle }) => cle == vue.tri) ?? TRIS[0],
+  const tris = TRIS.filter(
+      ({ cle }) => (!aVoir || (cle != "note" && cle != "vu")) && (cle != QUI_LA_FAIT || SE_REGROUPENT.includes(type)),
+    ),
+    tri = tris.find(({ cle }) => cle == duRayon.tri) ?? tris.find(({ cle }) => !cle)!,
     bonneNote = (!aVoir && NOTES.find(([cle]) => cle == vue.note)?.[2]) || NOTES[0][2],
     enPlace = [!aVoir && vue.note, genre, par].filter(Boolean).length,
-    signe = vue.inverse ? -1 : 1,
+    signe = inverse ? -1 : 1,
     anDe = (oeuvre: Oeuvre) => oeuvre.an ?? detailsDe(details, oeuvre)?.an,
     ranger = (a: Oeuvre, b: Oeuvre) => {
       if (tri.cle == "titre") return signe * comparer(a.title, b.title);
@@ -145,9 +159,16 @@ export function Finies({
       const d = detailsDe(details, oeuvre);
       return bonneNote(oeuvre.note) && (!genre || d?.genres.includes(genre)) && (!par || d?.par.includes(par));
     });
-  if (tri.cle) retenues.sort((a, b) => ranger(a.oeuvre, b.oeuvre));
-  else if (vue.inverse) retenues.reverse();
-  const montrees = retenues.slice(0, combien),
+  if (tri.valeur || tri.cle == "titre") retenues.sort((a, b) => ranger(a.oeuvre, b.oeuvre));
+  else if (!tri.cle && inverse) retenues.reverse();
+  // Trop de noms manquent encore : les artistes attendent d'être là, sans quoi les lignes sauteraient une à une.
+  const sansNom = liste.filter(({ oeuvre }) => !detailsDe(details, oeuvre)?.par[0]).length,
+    personnes =
+      tri.cle == QUI_LA_FAIT && !(enTravaux && sansNom > PEU) ? regrouper(retenues, details, inverse) : undefined,
+    personnesMontrees = personnes?.slice(0, combien),
+    reste = (personnes ?? retenues).length - combien,
+    parAnnee = tri.cle == "an",
+    montrees = personnesMontrees?.flatMap(p => p.rangees) ?? retenues.slice(0, combien),
     aLEcran = montrees.map(r => r.place).join();
   // Ce qui est à l'écran d'abord, puis tout le reste : les filtres en ont besoin.
   useEffect(
@@ -168,6 +189,7 @@ export function Finies({
         <h3>
           {tr(titre)} · {retenues.length < liste.length && retenues.length + "/"}
           {liste.length}
+          {personnes && " · " + combienDePersonnes(type, personnes.filter(p => p.nom).length)}
         </h3>
         <Dessin
           nom={tr(vue.grille ? "Voir en liste" : "Voir en grille")}
@@ -187,15 +209,17 @@ export function Finies({
           <span className="lab">{tr("Trier par")}</span>
           <div className="tri">
             <Choix
-              options={tris.map(({ cle, nom }) => [cle, tr(cle == "vu" ? QUAND[type] : nom)] as const)}
+              options={tris.map(
+                ({ cle, nom }) => [cle, tr(cle == "vu" ? QUAND[type] : cle == QUI_LA_FAIT ? qui : nom)] as const,
+              )}
               valeur={tri.cle}
-              choisir={tri => changer({ tri, inverse: false })}
+              choisir={tri => trier(tri, false)}
             />
             <Dessin
-              nom={tr(tri.sens[+vue.inverse])}
+              nom={tr(tri.sens[+inverse])}
               // « De A à Z » part du plus petit ; les autres tris, du plus grand.
-              picto={vue.inverse == (tri.cle == "titre") ? "descend" : "monte"}
-              onClick={() => changer({ inverse: !vue.inverse })}
+              picto={inverse == (tri.sens[0] == "De A à Z") ? "descend" : "monte"}
+              onClick={() => trier(tri.cle, !inverse)}
             />
           </div>
           {!aVoir && (
@@ -273,7 +297,23 @@ export function Finies({
         </div>
       )}
       {!retenues.length && <p>{tr("Rien avec ces filtres.")}</p>}
-      {vue.grille ? (
+      {personnesMontrees ? (
+        <ParPersonne
+          personnes={personnesMontrees}
+          type={type}
+          colonnes={vue.grille ? vue.colonnes : undefined}
+          {...gestes}
+        />
+      ) : parAnnee && (vue.grille || !univers) ? (
+        <ParAnnee
+          rangees={montrees}
+          toutes={retenues}
+          anDe={({ oeuvre }) => anDe(oeuvre)}
+          type={type}
+          colonnes={vue.grille ? vue.colonnes : undefined}
+          {...gestes}
+        />
+      ) : vue.grille ? (
         <Etagere rangees={montrees} colonnes={vue.colonnes} {...gestes} />
       ) : (
         <Piece
@@ -298,9 +338,9 @@ export function Finies({
           )}
         </small>
       )}
-      {retenues.length > combien && (
+      {reste > 0 && (
         <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => setCombien(combien + PAR_PAGE)}>
-          {frEn(`Voir la suite (${retenues.length - combien})`, `Show more (${retenues.length - combien})`)}
+          {frEn(`Voir la suite (${reste})`, `Show more (${reste})`)}
         </Bouton>
       )}
     </div>

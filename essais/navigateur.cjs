@@ -4109,7 +4109,8 @@ const PHRASE_DITE = () => {
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
     await page.click('.rayons >> text="Albums"');
-    await page.locator('.vu:has-text("Gravity"), .grille button:has-text("Gravity")').first().click();
+    await page.locator(".personne button").click();
+    await page.click('.ses-oeuvres button:has-text("Gravity")');
     const pochette = nom => page.locator(`.ses-autres .grille button[aria-label^="${nom}"]`),
       ligne = page.locator(".ses-autres .deplier"),
       // La pochette d'un album est carrée, et pas celle d'un livre.
@@ -4168,6 +4169,81 @@ const PHRASE_DITE = () => {
     await page.locator('h1:text-is("Bibliothèque")').waitFor();
     const fin = await rayon();
     assert.ok(fin.includes("Slipknot · Terminé") && fin.includes("Iowa · À voir"), fin.join(", "));
+    await page.context().close();
+  }
+
+  /** Le rayon des albums par artiste, puis par année : là, plus rien n'est caché sous un nom. */
+  async function artistes() {
+    const album = (title, an, par, note) => ({
+        type: "Album",
+        title,
+        status: "Terminé",
+        log: {},
+        an,
+        par,
+        ...(note && { note }),
+      }),
+      lib = [
+        ...[
+          album("Magma", "2016", "Gojira", 4),
+          album("Nevermind", "1991", "Nirvana"),
+          album("Fortitude", "2021", "Gojira", 5),
+        ],
+        ...[
+          album("Iowa", "2001", "Slipknot"),
+          album("Sans nom", "2021"),
+          album("Venom", "2015", "Bullet for My Valentine"),
+        ],
+        { type: "Film", title: "Tenet", status: "Terminé", log: {}, an: "2020", par: "Christopher Nolan" },
+        { type: "Film", title: "Dune", status: "Terminé", log: {}, an: "2021", par: "Denis Villeneuve" },
+        { type: "Film", title: "Memento", status: "Terminé", log: {}, an: "2000", par: "Christopher Nolan" },
+      ],
+      page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, lib }),
+      noms = async () =>
+        (await page.locator(".vu > span:not(.tas-de-pochettes):not(.affiche)").allInnerTexts()).map(t => t.trim());
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    // Les films gardent leur ordre : on ne les regroupe que si on le demande.
+    await page.click('.rayons >> text="Films"');
+    assert.deepEqual(await noms(), ["Tenet", "Dune", "Memento"]);
+    await page.click('.rayons >> text="Albums"');
+    await page.locator("h3:has-text('4 artistes')").waitFor();
+    // Seul Gojira a deux albums ; sans artiste connu, à la fin.
+    assert.deepEqual(await noms(), ["Venom", "Gojira", "Nevermind", "Iowa", "Sans nom"]);
+    const gojira = page.locator('.personne [aria-expanded]:has-text("Gojira")');
+    assert.match(await gojira.innerText(), /2 albums · ★\s4,5/);
+    await gojira.click();
+    assert.deepEqual(
+      (await page.locator(".ses-oeuvres b").allInnerTexts()).map(t => t.trim()),
+      ["Magma", "Fortitude"],
+    );
+    // Sa fiche s'ouvre ; refermée, l'artiste est toujours ouvert.
+    await page.click('.ses-oeuvres button:has-text("Fortitude")');
+    await page.locator('.card .book:has-text("Fortitude")').waitFor();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.locator(".card").waitFor({ state: "detached" });
+    assert.equal(await gojira.getAttribute("aria-expanded"), "true");
+    // En grille : une pile, et la même ouverture.
+    await page.click('[aria-label="Voir en grille"]');
+    await gojira.click();
+    await gojira.click();
+    await page.locator(".par-personne.grille .ses-oeuvres").waitFor();
+    const large = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(large <= 0, "la grille déborde");
+    await page.click('[aria-label="Voir en liste"]');
+    // Par année, chaque album de 2021 est là, seul, sous son année.
+    await page.click('[aria-label="Filtrer et trier"]');
+    await page.click('.filtres .chip:text-is("Année")');
+    assert.deepEqual(await noms(), ["Fortitude", "Sans nom", "Magma", "Venom", "Iowa", "Nevermind"]);
+    assert.equal((await page.locator(".par-annee h4").first().innerText()).trim(), "2021 · 2 albums");
+    // Le choix est propre au rayon, et il reste.
+    await page.click('.rayons >> text="Films"');
+    assert.deepEqual(await noms(), ["Tenet", "Dune", "Memento"]);
+    await page.click('[aria-label="Filtrer et trier"]');
+    await page.click('.filtres .tri .chip:text-is("Réalisateur")');
+    assert.deepEqual(await noms(), ["Christopher Nolan", "Dune"]);
+    await page.click('.rayons >> text="Albums"');
+    await page.locator(".par-annee").first().waitFor();
     await page.context().close();
   }
 
@@ -5319,6 +5395,7 @@ const PHRASE_DITE = () => {
       proches,
       titres,
       autres,
+      artistes,
       guide,
       ludique,
       cases,
@@ -5344,7 +5421,7 @@ const PHRASE_DITE = () => {
     // « usage » en dernier : il coupe le serveur, pour essayer hors ligne.
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "envies", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases", "lecture", "envois"],
-    safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres", "autres"],
+    safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres", "autres", "artistes"],
     safari4: [
       "suites",
       "voix",
@@ -5398,6 +5475,7 @@ const PHRASE_DITE = () => {
     await proches();
     await titres();
     await autres();
+    await artistes();
     await guide();
     await ludique();
     await cases();

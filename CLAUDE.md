@@ -85,6 +85,8 @@ personne, ici comme dans les messages d'enregistrement.
   de `#back` : c'est de là qu'Android quitte l'app. Une page qui plante est remplacée par `Secours.tsx`, le menu reste.
 - « Ses autres albums, films, livres » (`SesAutres.tsx`) : le dessin est commun ; `AutresOeuvres.tsx` range aussitôt, `MesTitres.tsx` attend « Ranger » (`joint`).
   Rien ne se cherche avant d'avoir déplié. Ce qui porte une note, une date ou un avis ne s'enlève ni ne recule d'un toucher. Ni séries ni jeux.
+- « Artiste », « Réalisateur » et « Auteur » sont des tris (`ParPersonne.tsx`), pas un réglage : trier par autre chose remontre chaque titre seul. Par année, un
+  titre par année. Chaque rayon retient son tri (`tris`) ; celui des albums part sur « Artiste ». Tant que trop de noms manquent, rien ne se regroupe.
 - Après « tous les albums de X », un nom qui suit est un autre artiste (`avant`, dans `titres.ts`), ou un titre si on ne lui trouve rien (`peutEtre`). MusicBrainz muette
   et un seul album chez Wikipédia : c'est une panne, pas une discographie.
 - Le calendrier marque d'un trait les jours travaillés (`jourConnu`) ; un jour jamais dit reste sans rien. `retenirLeTravail` garde ceux que l'agenda a devinés, sur
@@ -209,9 +211,6 @@ personne, ici comme dans les messages d'enregistrement.
 Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée. Une ou deux par version, pas plus.
 
 **Acceptées, sans ordre** : lecteur d'écran à faire essayer par quelqu'un qui s'en sert.
-
-**Maquette montrée, accord attendu** : regrouper les albums par artiste (`Finies.tsx`) : une ligne qui se déplie sur place en liste, une pile en grille ; un artiste
-d'un seul album garde son album. Interrupteur dans « Filtrer et trier ». La classe `pile` est déjà prise.
 
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 

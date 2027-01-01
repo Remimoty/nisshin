@@ -433,3 +433,111 @@ main:has(.vitrine) > header {
 .ses-autres .pas b {
   color: var(--soft);
 }
+
+/* Le rayon rangé par artiste : la même largeur pour une pile et pour une pochette seule, et les noms s'alignent. */
+:is(.par-personne, .par-annee) .vu {
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 2px 14px;
+  align-content: center;
+  min-height: 68px;
+}
+:is(.par-personne, .par-annee) .vu > * {
+  grid-column: 2;
+  line-height: 1.3;
+}
+:is(.par-personne, .par-annee) .vu > span:not(.affiche) {
+  align-self: end;
+}
+:is(.par-personne, .par-annee) .vu > small {
+  align-self: start;
+}
+:is(.par-personne, .par-annee) .vu > .affiche,
+:is(.par-personne, .par-annee) .vu > .tas-de-pochettes {
+  align-self: center;
+  grid-row: 1 / 3;
+  grid-column: 1;
+}
+:is(.par-personne, .par-annee) .vu .affiche {
+  width: 48px;
+}
+:is(.par-personne, .par-annee) .vu .date-en-bref {
+  display: inline;
+  text-align: left;
+}
+:is(.par-personne, .par-annee) .vu .date-en-bref::before {
+  content: " · ";
+}
+:is(.par-personne, .par-annee) .vu[aria-expanded] {
+  padding-right: 32px;
+}
+:is(.par-personne, .par-annee) .vu > svg {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: 2px;
+  width: 20px;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tas-de-pochettes {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+/* La dernière est devant ; les autres dépassent à droite. */
+.tas-de-pochettes .affiche:last-child {
+  position: relative;
+  width: 82.7%;
+  box-shadow: 2px 0 5px #0007;
+}
+.tas-de-pochettes .affiche:not(:last-child) {
+  position: absolute;
+  top: 5%;
+  right: 8%;
+  width: 74%;
+  height: 90%;
+  aspect-ratio: auto;
+  font-size: 0;
+  opacity: 0.75;
+}
+.tas-de-pochettes .affiche:nth-last-child(3) {
+  top: 10%;
+  right: 0;
+  width: 66%;
+  height: 80%;
+  opacity: 0.5;
+}
+:is(.par-personne, .par-annee) .vu .tas-de-pochettes .affiche:last-child {
+  width: 48px;
+}
+:is(.par-personne, .par-annee) .vu .tas-de-pochettes .affiche:not(:last-child) {
+  width: 42px;
+}
+.par-personne.grille {
+  grid-auto-flow: dense;
+}
+.par-personne.grille .personne button {
+  width: 100%;
+}
+/* Ouverte, elle prend toute la largeur sous sa rangée ; les suivantes remplissent les places libres. */
+.ses-oeuvres {
+  grid-column: 1 / -1;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--edge);
+}
+.par-personne.grille .ses-oeuvres {
+  padding: 2px 0 16px;
+  border-top: 1px solid var(--edge);
+}
+.par-annee .vu {
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+.par-annee h4 {
+  margin: 18px 0 4px;
+  color: var(--soft);
+  font-weight: inherit;
+}

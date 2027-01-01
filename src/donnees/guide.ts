@@ -373,6 +373,14 @@ export const GUIDE: Rubrique[] = [
         cache: cachee("biblio"),
       },
       {
+        nom: "Ranger par artiste, réalisateur ou auteur",
+        texte:
+          "Les albums sont réunis par artiste : touche un nom pour voir les siens. « Filtrer et trier » change ce rangement, et par année, chaque titre reparaît seul.",
+        aller: rayon("Album"),
+        cible: ".outils",
+        cache: cachee("biblio"),
+      },
+      {
         nom: "Voir ce qu'il me reste de quelqu'un",
         texte:
           "Ouvre un album, un film ou un livre : « Ses autres albums », à déplier, montre ce que la même personne a fait. Un toucher, et c'est vu ou à voir.",

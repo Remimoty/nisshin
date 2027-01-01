@@ -2531,3 +2531,6 @@ La liste se cherche en ligne. Seul ce nom est envoyé.|The list is looked up onl
 Rien d'autre trouvé à ce nom.|Nothing else found under this name.
 Voir ce qu'il me reste de quelqu'un|See what I have left from someone
 Ouvre un album, un film ou un livre : « Ses autres albums », à déplier, montre ce que la même personne a fait. Un toucher, et c'est vu ou à voir.|Open an album, a movie or a book: “Their other albums” unfolds to show what the same person made. One tap, and it's seen or to see.
+Sans année|No year
+Ranger par artiste, réalisateur ou auteur|Sort by artist, director or author
+Les albums sont réunis par artiste : touche un nom pour voir les siens. « Filtrer et trier » change ce rangement, et par année, chaque titre reparaît seul.|Albums are grouped by artist: tap a name to see theirs. “Filter and sort” changes this, and by year, each title shows up on its own again.
