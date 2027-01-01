@@ -14,8 +14,8 @@ android {
         minSdk 26
         targetSdk 35
         versionCode((project.findProperty('versionCode') ?: '1').toInteger())
-        // Les essais lancés à la main prennent aussi un numéro : la version 3 compte depuis la publication 108, la 4 depuis la 122, puis la 123, puis la 125, puis la 128.
-        versionName versionCode < 108 ? "2.${versionCode}" : versionCode < 122 ? "3.${versionCode - 108}" : "4.${versionCode - (versionCode < 124 ? 122 : versionCode < 130 ? 123 : versionCode < 135 ? 125 : 128)}"
+        // Les essais lancés à la main prennent aussi un numéro : la version 3 compte depuis la publication 108, la 4 depuis la 122, puis la 123, puis la 125, puis la 129.
+        versionName versionCode < 108 ? "2.${versionCode}" : versionCode < 122 ? "3.${versionCode - 108}" : "4.${versionCode - (versionCode < 124 ? 122 : versionCode < 130 ? 123 : versionCode < 135 ? 125 : 129)}"
     }
 
     signingConfigs {

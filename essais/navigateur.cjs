@@ -4959,7 +4959,8 @@ const PHRASE_DITE = () => {
   };
   /** Les mêmes essais, répartis : le moteur de Safari les passe tous sur GitHub, en quatre machines à la fois. */
   const GROUPES = {
-    safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage", "envies"],
+    // « usage » en dernier : il coupe le serveur, pour essayer hors ligne.
+    safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "envies", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases"],
     safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
     safari4: [
