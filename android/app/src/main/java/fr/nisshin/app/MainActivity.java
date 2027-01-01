@@ -167,7 +167,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        askedPage = pageOf(intent);
+        // Rappelée sans page pendant qu'elle se recharge, l'app n'oublie pas celle qu'une notification vient de demander.
+        String page = pageOf(intent);
+        if (page != null) askedPage = page;
         // Sinon, onPageFinished s'en charge : la page n'est pas encore là, ou va être rechargée.
         if (loadedOn != null && web.getProgress() == 100 && LocalDate.now().equals(loadedOn)) openAskedPage();
     }

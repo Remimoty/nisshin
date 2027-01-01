@@ -196,6 +196,7 @@ personne, ici comme dans les messages d'enregistrement.
 - L'instant au hasard et la quête passent par les notifications ludiques : trois par jour en tout (`AU_PLUS`), et leur clé n'a pas de deux-points. Huit questions
   sans réponse : Android demande lui-même s'il continue (`lasse`), et la page l'apprend par `ludiqueLasse`.
 - Deux notifications sans groupe s'empilent d'elles-mêmes, et toucher la pile ouvre l'accueil : chaque sorte a son `setGroup`. L'essai `ludique` ne le voyait que lancé le soir.
+- Au changement de jour, la page se recharge : ce qu'on lui demande entre-temps attend dans `askedPage`, et rien ne doit l'effacer avant qu'elle soit ouverte.
 - Les pastilles NFC (`Pastille.java`, `pastilles.ts`) ne portent qu'un numéro. Android répond et retient, la page range. Un coucher du soir va à la nuit du lendemain.
 - Secouer (`secouer.ts`) n'existe pas sur iPhone : Safari redemanderait la permission à chaque ouverture.
 - La voix qui raconte : `raconter.ts` écrit les phrases (l'accueil, et la journée du soir), `lecture.ts` les joue, `Parole.java` les prononce. Les voix (Piper, par
