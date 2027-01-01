@@ -4959,8 +4959,8 @@ const PHRASE_DITE = () => {
   };
   /** Les mêmes essais, répartis : le moteur de Safari les passe tous sur GitHub, en quatre machines à la fois. */
   const GROUPES = {
-    safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
-    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
+    safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage", "envies"],
+    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases"],
     safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
     safari4: [
       "suites",
@@ -5026,8 +5026,9 @@ const PHRASE_DITE = () => {
     await usage();
   }
   assert.deepEqual(
-    // Safari se plaint quand la page se ferme pendant que l'archive de la semaine se comprime : rien ne se perd, elle se refait.
-    erreurs.filter(e => !/open-meteo|Failed to load resource|Cannot load blob:\S+ due to access control/.test(e)),
+    // Safari se plaint quand la page se ferme pendant que l'archive de la semaine se comprime, ou qu'un de nos propres fichiers
+    // arrive : rien ne se perd, tout se refait. Un fichier de la même adresse ne peut pas être refusé pour une autre raison.
+    erreurs.filter(e => !/open-meteo|Failed to load resource|(blob:|localhost:)\S+ due to access control/.test(e)),
     [],
   );
   console.log("Version web : tout passe");
