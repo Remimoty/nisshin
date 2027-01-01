@@ -1,5 +1,5 @@
 import { useMemo, useRef, type KeyboardEvent } from "react";
-import { familleDe, MOI } from "../outils/famille";
+import { descendDe, familleDe, MOI } from "../outils/famille";
 import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
 import { traceDe } from "../composants/Picto";
 import { useJournal, type Personne } from "../outils/journal";
@@ -37,6 +37,11 @@ const DEMI_LARGEUR = 215,
   CRANS = [1.3, 1.6] as const,
   /** La bulle tenue est sur une autre à cette distance, dans le repère de la carte. */
   DESSUS = 40,
+  /** Lâcher en plein sur quelqu'un passe avant « entre les deux ». */
+  EN_PLEIN = 14,
+  /** Jusqu'où l'on est « sous » un couple. */
+  DESSOUS = 56,
+  ENTRE = "entre|",
   /** Les noms des étages passent par-dessus les liens, leurs lignes dessous. */
   NOMS = 100;
 /** De 0, de loin, à 1, chacun à son étage. */
@@ -54,21 +59,33 @@ interface Proprietes {
   jeter: (personne: Personne) => void;
   /** Une bulle a été lâchée sur une autre, ou sur moi. */
   relier: (a: string, b: string) => void;
+  /** Lâchée entre deux parents, ou juste en dessous : leur enfant. */
+  enfanter: (enfant: string, parents: string[]) => void;
   /** On en choisit plusieurs : les noms pris. */
   choisies?: Set<string>;
   choisir: (noms: string[] | null) => void;
 }
 
 /** La carte : moi au centre, un quartier par lien, une bulle par personne. */
-export function Carte({ personnes, selection, changer, jeter, relier, choisies, choisir: prendre }: Proprietes) {
+export function Carte({
+  personnes,
+  selection,
+  changer,
+  jeter,
+  relier,
+  enfanter,
+  choisies,
+  choisir: prendre,
+}: Proprietes) {
   const mouvement = useMouvement(),
     { taille } = useFinesse(),
     j = useJournal(),
     { noms } = j,
     // Un seul groupe montré : pas d'étages, seulement ces gens-là.
+    famille = useMemo(() => familleDe(j), [j.people, j.moi]),
     enEtages = useMemo(
-      () => (selection.lien ? null : tracerLesEtages(personnes, familleDe(j))),
-      [personnes, selection.lien, j.people, j.moi],
+      () => (selection.lien ? null : tracerLesEtages(personnes, famille)),
+      [personnes, selection.lien, famille],
     ),
     places = useMemo(
       () => enEtages?.places ?? tracerLePlan(personnes, selection.lien),
@@ -87,6 +104,7 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
     elements = useRef<Elements[]>([]),
     fibres = useRef<(SVGPathElement | null)[]>([]),
     alliances = useRef<(SVGPathElement | null)[]>([]),
+    entreDeux = useRef<(SVGCircleElement | null)[]>([]),
     sols = useRef<(SVGGElement | null)[]>([]),
     orbite = useRef<SVGCircleElement>(null),
     /** Où en est chaque bulle, à cet instant : ses proches y accrochent leur lien. */
@@ -135,6 +153,8 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
       (x, y, tenue) => {
         let mieux = DESSUS,
           qui: string | null = null;
+        const la = ({ a, b }: { a: string; b: string }) =>
+          [a, b].map(cle => (cle == MOI ? ([0, 0] as const) : (centres.current.get(cle) ?? [Infinity, 0])));
         for (const p of places) {
           const [cx, cy] = centres.current.get(p.cle) ?? [Infinity, 0],
             loin = Math.hypot(cx - x, cy - y);
@@ -142,11 +162,36 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
           mieux = loin;
           qui = p.tronc ? MOI : p.cle;
         }
-        return qui ?? (Math.hypot(x, y) < DESSUS ? MOI : null);
+        if (!qui && Math.hypot(x, y) < DESSUS) qui = MOI;
+        if (qui && mieux < EN_PLEIN) return qui;
+        // Entre les deux d'un couple, ou juste en dessous : leur enfant. L'étage suivant est tout près : le plus proche du doigt l'emporte.
+        const enfant = nomDeCle(tenue);
+        for (const c of enEtages?.couples ?? []) {
+          const [[x1, y1], [x2, y2]] = la(c),
+            [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2],
+            loin = Math.hypot(x - mx, y - Math.max(my, Math.min(my + DESSOUS, y)));
+          if (loin > DESSUS || (loin >= mieux && ![c.a, c.b].includes(qui ?? ""))) continue;
+          if ([c.a, c.b].includes(tenue) || [c.a, c.b].some(cle => descendDe(famille, nomDeCle(cle), enfant))) continue;
+          mieux = loin;
+          qui = ENTRE + c.a + ENTRE + c.b;
+        }
+        return qui;
       },
-      (place, cible) => relier(place.personne!.name, nomDeCle(cible)),
+      (place, cible) =>
+        cible.startsWith(ENTRE)
+          ? enfanter(place.personne!.name, cible.split(ENTRE).slice(1).map(nomDeCle))
+          : relier(place.personne!.name, nomDeCle(cible)),
     ),
     nomDeCle = (cle: string) => places.find(p => p.cle == cle)?.personne?.name ?? MOI,
+    direLaCible = (qui: string, cible: string | null) => {
+      if (!cible) return tr("Lâche-la sur quelqu'un, ou entre deux parents");
+      const noms = (cible.startsWith(ENTRE) ? cible.split(ENTRE).slice(1) : [cible])
+        .map(nomDeCle)
+        .map(n => (n == MOI ? frEn("toi", "you") : n));
+      return noms[1]
+        ? frEn(`${qui} : l'enfant de ${noms[0]} et ${noms[1]}`, `${qui}: child of ${noms[0]} and ${noms[1]}`)
+        : frEn(`Relier ${qui} à ${noms[0]}`, `Link ${qui} to ${noms[0]}`);
+    },
     allure = useAllure(
       mouvement,
       places,
@@ -170,9 +215,7 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
     tailleDuNom = Math.max(9, Math.min(22, 15 / Math.sqrt(echelle)));
   // Des fibres très fines relient les voisins d'un même groupe, comme dans un réseau de neurones.
   const voisins = places.flatMap((p, i) =>
-    p.personne && !p.parente && places[i + 1]?.personne && !places[i + 1].parente && p.lien == places[i + 1].lien
-      ? [i]
-      : [],
+    !enEtages && p.personne && places[i + 1]?.personne && p.lien == places[i + 1].lien ? [i] : [],
   );
 
   useHorloge(t => {
@@ -207,15 +250,21 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
       if (enEtages && !place.parente) p = { ...p, angle: Math.atan2(p.y / ETIREMENT, p.x) };
       if (place.tronc) p = { ...p, x: 0, y: 0 };
       if (place.sources?.length) {
-        const points = place.sources.map(cle => (cle == MOI ? ([0, 0] as const) : centres.current.get(cle)));
-        if (points.every(x => x))
-          p = {
-            ...p,
-            origine: [
-              points.reduce((s, x) => s + x![0], 0) / points.length,
-              points.reduce((s, x) => s + x![1], 0) / points.length,
-            ],
-          };
+        const points = place.sources.map((cle): readonly [number, number] => {
+          if (cle == MOI) return [0, 0];
+          const deja = centres.current.get(cle);
+          if (deja) return deja;
+          // À la toute première image, personne n'a encore de place.
+          const la = places.find(x => x.cle == cle);
+          return la ? [entre(la.x, la.pres?.x ?? la.x, q), entre(la.y, la.pres?.y ?? la.y, q)] : [0, 0];
+        });
+        p = {
+          ...p,
+          origine: [
+            points.reduce((s, x) => s + x[0], 0) / points.length,
+            points.reduce((s, x) => s + x[1], 0) / points.length,
+          ],
+        };
       }
       const centre = allure.placer(
         elements.current[i],
@@ -231,6 +280,7 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
       const [x1, y1] = a == MOI ? [0, 0] : (centres.current.get(a) ?? [0, 0]),
         [x2, y2] = b == MOI ? [0, 0] : (centres.current.get(b) ?? [0, 0]);
       alliances.current[i]?.setAttribute("d", `M${x1} ${y1}L${x2} ${y2}`);
+      entreDeux.current[i]?.setAttribute("transform", `translate(${(x1 + x2) / 2} ${(y1 + y2) / 2 + 8})`);
     });
     voisins.forEach((i, n) => {
       const [x1, y1] = ici[i],
@@ -317,13 +367,13 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
                 className={"alliance" + (fini ? " finie" : "")}
               />
             ))}
-            {places.map(({ cle, lien, personne, tronc, sources }, i) => (
+            {places.map(({ cle, lien, personne, tronc, sources, paleur }, i) => (
               <g
                 key={cle}
                 className={
                   "link" + (personne || tronc ? "" : " vers-plus") + (sources && !sources.length ? " sans-lien" : "")
                 }
-                style={teinte(COULEURS_DES_LIENS[lien])}
+                style={teinte(COULEURS_DES_LIENS[lien], paleur ? { opacity: paleur } : undefined)}
               >
                 <path
                   ref={element(i, "trait")}
@@ -337,6 +387,15 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
                 <circle ref={element(i, "impulsion")} r="3" />
               </g>
             ))}
+            {prise.tenue &&
+              enEtages?.couples.map(({ a, b }, i) => (
+                <circle
+                  key={a + b}
+                  ref={c => void (entreDeux.current[i] = c)}
+                  className={"entre-deux" + (prise.cible == ENTRE + a + ENTRE + b ? " visee" : "")}
+                  r="11"
+                />
+              ))}
             <g className={"me" + (prise.cible == MOI ? " visee" : "")} {...bouton(tr("Tout mon cercle"), toutMontrer)}>
               <circle r="46" className="base" />
               {mouvement == "jarvis" && <Nuage nombre={70} rayon={70} grain={1.2} />}
@@ -385,16 +444,7 @@ export function Carte({ personnes, selection, changer, jeter, relier, choisies, 
             ))}
           </g>
         </svg>
-        {prise.tenue && (
-          <p className="vers-qui">
-            {prise.cible
-              ? frEn(
-                  `Relier ${nomDeCle(prise.tenue)} à ${prise.cible == MOI ? "toi" : nomDeCle(prise.cible)}`,
-                  `Link ${nomDeCle(prise.tenue)} to ${prise.cible == MOI ? "you" : nomDeCle(prise.cible)}`,
-                )
-              : tr("Lâche-la sur quelqu'un pour les relier")}
-          </p>
-        )}
+        {prise.tenue && <p className="vers-qui">{direLaCible(nomDeCle(prise.tenue), prise.cible)}</p>}
         {prise.tenue && (
           <div ref={prise.corbeille} className={"corbeille" + (prise.surLaCorbeille ? " pleine" : "")}>
             <Icone nom="Effacer" />
@@ -553,7 +603,13 @@ function Noeud({
 }
 
 /** Les liens présents et leur nombre de personnes ; toucher n'en montre qu'un. */
-function Legende({ personnes, selection, changer, choisies, choisir }: Omit<Proprietes, "jeter" | "relier">) {
+function Legende({
+  personnes,
+  selection,
+  changer,
+  choisies,
+  choisir,
+}: Omit<Proprietes, "jeter" | "relier" | "enfanter">) {
   return (
     <div className="legend">
       {!choisies && (

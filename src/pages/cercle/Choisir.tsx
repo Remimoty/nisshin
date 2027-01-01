@@ -13,6 +13,7 @@ export function ChoisirQuelquun({
   f,
   sauf,
   incomplets,
+  rel = "Famille éloignée",
   choisir,
   fermer,
   unSeul,
@@ -21,6 +22,8 @@ export function ChoisirQuelquun({
   sauf: string[];
   /** Écarte ceux qui ont déjà leurs deux parents. */
   incomplets?: boolean;
+  /** Le lien avec moi de quelqu'un de nouveau : l'enfant d'un ami n'est pas de ma famille. */
+  rel?: string;
   choisir: (id: string) => void;
   fermer: () => void;
   /** Se ferme dès le premier choix. */
@@ -48,7 +51,7 @@ export function ChoisirQuelquun({
   };
   const ajouter = (g: "f" | "h") => {
     const name = voulu.trim();
-    modifier(j => void (j.people ??= []).push({ name, rel: "Famille éloignée", g }));
+    modifier(j => void (j.people ??= []).push({ name, rel, g }));
     choisir(name);
     // Un arrière-grand-parent est dans l'arbre, pas sur la carte des gens de ma vie.
     modifier(j => {

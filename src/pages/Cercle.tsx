@@ -63,6 +63,11 @@ export function Cercle() {
   };
   const jeter = ({ name }: Personne) =>
     agir(name + frEn(" n'est plus dans ton cercle.", " has left your circle."), j => oterDuCercle(j, [name]));
+  const enfanter = (enfant: string, parents: string[]) => {
+    const [a, b] = parents.map(x => (x == MOI ? frEn("toi", "you") : x));
+    retenir(frEn(`${enfant} : l'enfant de ${a} et ${b}.`, `${enfant}: child of ${a} and ${b}.`));
+    enfantDe(enfant, parents);
+  };
   const annuler = () => {
     modifier(j => {
       j.people = jetee!.gens;
@@ -107,11 +112,7 @@ export function Cercle() {
             ouvrir={personne => changer({ personne, ajout: null })}
             ajouter={() => changer({ ajout: { rel: "Famille proche" }, personne: null })}
             relier={(a, b) => setDuo([a, b])}
-            enfanter={(enfant, parents) => {
-              const [a, b] = parents.map(x => (x == MOI ? frEn("toi", "you") : x));
-              retenir(frEn(`${enfant} : l'enfant de ${a} et ${b}.`, `${enfant}: child of ${a} and ${b}.`));
-              enfantDe(enfant, parents);
-            }}
+            enfanter={enfanter}
           />
         ) : vue == "ages" && people.length > 0 ? (
           <Ages ouvrir={personne => changer({ personne, ajout: null })} />
@@ -126,6 +127,7 @@ export function Cercle() {
                 selection={{ ...selection, lien }}
                 {...{ changer, jeter, choisies, choisir }}
                 relier={(a, b) => setDuo([a, b])}
+                enfanter={enfanter}
               />
             }
           />

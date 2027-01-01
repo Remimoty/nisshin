@@ -4672,6 +4672,60 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Les amis, du plus proche au plus lointain, et leurs enfants sous eux. */
+  async function pyramide() {
+    const qui = (name, rel, plus = {}) => ({ name, rel, ...plus }),
+      people = [
+        ...[qui("Luc", "Connaissances"), qui("Inès", "Amis"), qui("Hugo", "Amis"), qui("Karim", "Meilleurs amis")],
+        ...[qui("Marie", "Amis proches", { couples: [{ avec: "Titouan" }] }), qui("Titouan", "Amis proches")],
+        ...[qui("Charlotte", "Amis proches"), qui("Théo", "Amis proches")],
+      ],
+      page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, people }),
+      boite = async nom => {
+        const b = await page.locator(`.node[aria-label^="${nom}"] .base`).boundingBox();
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2, l: b.width };
+      };
+    await page.click(".start");
+    await page.click('nav [aria-label="Cercle"]');
+    const hauteurs = [];
+    for (const nom of ["Karim", "Théo", "Inès", "Luc"]) hauteurs.push((await boite(nom)).y);
+    assert.deepEqual(
+      hauteurs,
+      hauteurs.toSorted((a, b) => a - b),
+    );
+    // Lâchée juste sous ses parents, elle devient leur enfant, même si l'étage suivant est tout près.
+    const [c, m, t] = [await boite("Charlotte"), await boite("Marie"), await boite("Titouan")];
+    assert.ok(Math.hypot(m.x - t.x, m.y - t.y) > m.l, "Marie et Titouan se chevauchent");
+    await page.mouse.move(c.x, c.y);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.move((m.x + t.x) / 2, (m.y + t.y) / 2 + 40, { steps: 6 });
+    await page.locator('.vers-qui:has-text("Charlotte : l\'enfant de")').waitFor();
+    await page.mouse.up();
+    const la = (await garde(page)).people.find(p => p.name == "Charlotte");
+    assert.deepEqual(la.parents.toSorted(), ["Marie", "Titouan"]);
+    await page.locator('[aria-label="Zoomer"]').dispatchEvent("click");
+    const [c2, m2, t2, i2] = [
+      await boite("Charlotte"),
+      await boite("Marie"),
+      await boite("Titouan"),
+      await boite("Inès"),
+    ];
+    assert.ok(c2.y > m2.y && c2.y < i2.y && c2.l < m2.l, "Charlotte sous ses parents, en plus petit");
+    assert.ok(Math.abs(c2.x - (m2.x + t2.x) / 2) < 6);
+    assert.deepEqual(await page.locator(".sols text").allTextContents(), [
+      ...["Ma génération", "Meilleurs amis", "Amis proches", "Amis", "Connaissances"],
+    ]);
+    // L'enfant d'amis, ajouté depuis leur fiche, n'entre pas dans ma famille.
+    await page.mouse.click(m2.x, m2.y);
+    await page.click('text="Un lien est faux ?"');
+    await page.click('.zone-d-enfants:has-text("Avec Titouan") [aria-label="Ajouter un enfant"]');
+    await page.fill('[aria-label="Un prénom, connu ou nouveau"]', "Jules");
+    await page.click('text="Ajouter Jules (lui)"');
+    assert.equal((await garde(page)).people.find(p => p.name == "Jules").rel, "Amis proches");
+    await page.context().close();
+  }
+
   /** Une envie dite en racontant se retrouve dans ce qui attend ; et les albums proposent les morceaux qu'on joue. */
   async function souhaits() {
     const cors = { "access-control-allow-origin": "*" },
@@ -4708,8 +4762,11 @@ const PHRASE_DITE = () => {
               : { results: [] },
       });
     });
+    let refus = 0;
     await page.route("https://musicbrainz.org/**", route => {
       const lue = new URL(route.request().url());
+      // Débordée, elle refuse plusieurs fois de suite : on insiste, et on le dit.
+      if (lue.pathname.endsWith("/release") && refus++ < 3) return route.fulfill({ headers: cors, status: 503 });
       if (lue.pathname.endsWith("/release/premiere"))
         return route.fulfill({
           headers: cors,
@@ -4786,6 +4843,7 @@ const PHRASE_DITE = () => {
     await page.click('.morceaux .segment >> text="Je joue"');
     assert.equal(await page.locator(".depuis-mes-albums .rangee button").count(), 1);
     await page.click('.depuis-mes-albums .rangee button:has-text("Blackbird")');
+    await page.locator("text=La base est occupée, je réessaie").waitFor();
     await page.click('.une-piste:has-text("Ties That Bind")');
     await page.click('.une-piste:has-text("Come to Life")');
     await page.click('.une-piste:has-text("Come to Life")');
@@ -4795,6 +4853,17 @@ const PHRASE_DITE = () => {
       joues.map(m => [m.t, m.par, m.alb, m.j[0].n]),
       [["Ties That Bind", "Alter Bridge", "Blackbird", 2]],
     );
+    // Trouvée une fois, la liste ne se redemande plus, même après avoir fermé l'app.
+    refus = -99;
+    await page.route("https://musicbrainz.org/**", route => route.abort());
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Morceaux"');
+    await page.click('.morceaux .segment >> text="Je joue"');
+    await page.click('.depuis-mes-albums .rangee button:has-text("Blackbird")');
+    await page.locator('.une-piste:has-text("Come to Life")').waitFor({ timeout: 3000 });
     await page.context().close();
   }
 
@@ -5952,6 +6021,7 @@ const PHRASE_DITE = () => {
       morceaux,
       famille,
       glisser,
+      pyramide,
       souhaits,
       guide,
       ludique,
@@ -6007,6 +6077,7 @@ const PHRASE_DITE = () => {
       "morceaux",
       "famille",
       "glisser",
+      "pyramide",
       "souhaits",
     ],
   };
@@ -6054,6 +6125,7 @@ const PHRASE_DITE = () => {
     await morceaux();
     await famille();
     await glisser();
+    await pyramide();
     await souhaits();
     await guide();
     await ludique();

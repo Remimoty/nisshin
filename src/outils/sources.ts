@@ -4,6 +4,7 @@ import { ANIMES } from "../donnees/animes";
 import { JEUX } from "../donnees/jeux";
 import { SERIES } from "../donnees/series";
 import type { Oeuvre } from "./journal";
+import { creerMagasin } from "./magasin";
 import { simplifier } from "./recit";
 import { ressemblance } from "./titres";
 
@@ -235,16 +236,62 @@ export const enMots = (texte: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 
-/** MusicBrainz n'accepte qu'une demande par seconde : chacune attend son tour. */
-const PAS_DE_MUSICBRAINZ = 1_100;
-let tour = Promise.resolve();
-function aSonTour<T>(demande: () => Promise<T>): Promise<T> {
-  const reponse = tour.then(demande);
-  tour = reponse.catch(() => {}).then(() => new Promise(fin => setTimeout(fin, PAS_DE_MUSICBRAINZ)));
-  return reponse;
+/** MusicBrainz n'accepte qu'une demande par seconde : chacune attend son tour. Ce qu'on attend devant l'écran passe avant les pochettes. */
+const PAS_DE_MUSICBRAINZ = 1_100,
+  attendre = (ms: number) => new Promise(fin => setTimeout(fin, ms)),
+  pressees: (() => Promise<void>)[] = [],
+  tranquilles: (() => Promise<void>)[] = [];
+let enService = false;
+async function servirLaFile() {
+  if (enService) return;
+  enService = true;
+  for (let d = pressees.shift() ?? tranquilles.shift(); d; d = pressees.shift() ?? tranquilles.shift()) {
+    await d();
+    await attendre(PAS_DE_MUSICBRAINZ);
+  }
+  enService = false;
+}
+const aSonTour = <T>(demande: () => Promise<T>, presse: boolean) =>
+  new Promise<T>((bien, mal) => {
+    (presse ? pressees : tranquilles).push(() => demande().then(bien, mal));
+    void servirLaFile();
+  });
+
+const musique = creerMagasin({ occupee: false });
+/** La base vient de répondre « trop de monde » ; on insiste. */
+export const useBaseOccupee = () => musique.utiliser().occupee;
+/** Ce qu'on attend devant l'écran ; une recherche pendant qu'on tape ; une pochette, qui reviendra plus tard. */
+const INSISTER = 8,
+  EN_TAPANT = 4,
+  SANS_PRESSER = 2;
+/** Une question à MusicBrainz. Elle est souvent débordée et répond « 503, reviens dans une seconde » : on revient. */
+async function musicbrainz<T>(chemin: string, options: Record<string, string>, essais = INSISTER): Promise<T | null> {
+  const presse = essais > SANS_PRESSER;
+  for (let n = 1; ; n++) {
+    try {
+      const lu = await aSonTour(
+        () => demander<T>("https://musicbrainz.org/ws/2/" + chemin, { fmt: "json", ...options }),
+        presse,
+      );
+      if (presse) musique.changer({ occupee: false });
+      return lu;
+    } catch (erreur) {
+      // Son refus arrive parfois sans les en-têtes qu'il faut : le navigateur n'y voit alors qu'une coupure.
+      const debordee =
+        erreur instanceof Patience ||
+        /^5\d\d$/.test((erreur as Error).message) ||
+        (erreur instanceof TypeError && navigator.onLine);
+      if (n >= (debordee ? essais : 2)) {
+        if (presse) musique.changer({ occupee: false });
+        throw erreur;
+      }
+      if (presse && debordee) musique.changer({ occupee: true });
+      await attendre(Math.min(3_000, n * 500));
+    }
+  }
 }
 
-async function albumsDeMusicBrainz(voulu: string): Promise<AlbumTrouve[]> {
+async function albumsDeMusicBrainz(voulu: string, essais: number): Promise<AlbumTrouve[]> {
   type Groupe = {
     id: string;
     title: string;
@@ -261,14 +308,11 @@ async function albumsDeMusicBrainz(voulu: string): Promise<AlbumTrouve[]> {
       .map((mot, i) => (i == mots.length - 1 && mot.length > 1 ? `(${mot} OR ${mot}*)` : mot))
       .map(mot => `(releasegroup:${mot} OR artist:${mot})`)
       .join(" AND "),
-    interroger = () =>
-      aSonTour(() =>
-        demander<{ "release-groups"?: Groupe[] }>("https://musicbrainz.org/ws/2/release-group", {
-          ...{ fmt: "json", limit: "40", query: question + " AND (primarytype:album OR primarytype:ep)" },
-        }),
-      ),
-    // Elle répond souvent « occupée » ; la seconde demande passe en général.
-    lu = await interroger().catch(interroger);
+    lu = await musicbrainz<{ "release-groups"?: Groupe[] }>(
+      "release-group",
+      { limit: "40", query: question + " AND (primarytype:album OR primarytype:ep)" },
+      essais,
+    );
   const entier = mots.join(" "),
     artisteDe = (g: Groupe) => g["artist-credit"]?.[0]?.name ?? "",
     /** Le bon artiste ou le bon titre d'abord, puis les vrais albums avant les compilations et les concerts. */
@@ -306,8 +350,8 @@ function genresDe(etiquettes: { name: string; count: number }[]) {
  * Les deux bases à la fois. MusicBrainz connaît presque tout, et les genres ; Wikipédia prend le relais quand elle ne
  * répond pas, et donne une pochette dont on est sûr qu'elle existe.
  */
-export async function chercherDesAlbums(voulu: string): Promise<AlbumTrouve[]> {
-  const [grande, petite] = await Promise.allSettled([albumsDeMusicBrainz(voulu), albumsDeWikipedia(voulu)]);
+export async function chercherDesAlbums(voulu: string, essais = EN_TAPANT): Promise<AlbumTrouve[]> {
+  const [grande, petite] = await Promise.allSettled([albumsDeMusicBrainz(voulu, essais), albumsDeWikipedia(voulu)]);
   if (grande.status == "rejected" && petite.status == "rejected") throw petite.reason;
   const premiers = grande.status == "fulfilled" ? grande.value : [],
     seconds = petite.status == "fulfilled" ? petite.value : [],
@@ -321,13 +365,9 @@ export async function chercherDesAlbums(voulu: string): Promise<AlbumTrouve[]> {
 }
 /** « Bullet from My Valentine » : l'artiste le plus proche de ce qui a été entendu, s'il l'est assez. */
 async function nomDeLArtiste(entendu: string) {
-  const interroger = () =>
-      aSonTour(() =>
-        demander<{ artists?: { name: string }[] }>("https://musicbrainz.org/ws/2/artist", {
-          ...{ fmt: "json", limit: "10", dismax: "true", query: enMots(entendu).join(" ") },
-        }),
-      ),
-    lu = await interroger().catch(interroger),
+  const lu = await musicbrainz<{ artists?: { name: string }[] }>("artist", {
+      ...{ limit: "10", dismax: "true", query: enMots(entendu).join(" ") },
+    }),
     [meilleur] = (lu?.artists ?? [])
       .map(({ name }) => [ressemblance(entendu, name), name] as const)
       .sort((a, b) => b[0] - a[0]);
@@ -338,7 +378,7 @@ interface TitreTrouve extends Trouvaille {
   alb: string;
 }
 /** Des titres, avec leur artiste et l'album d'où ils viennent : le disque d'origine plutôt qu'une compilation. */
-export async function chercherDesTitres(voulu: string, par = ""): Promise<TitreTrouve[]> {
+export async function chercherDesTitres(voulu: string, par = "", essais = EN_TAPANT): Promise<TitreTrouve[]> {
   type Disque = {
     title: string;
     "release-group"?: { id: string; "primary-type"?: string; "secondary-types"?: string[] };
@@ -357,13 +397,11 @@ export async function chercherDesTitres(voulu: string, par = ""): Promise<TitreT
       .map(mot => (par ? `recording:${mot}` : `(recording:${mot} OR artist:${mot})`))
       .concat(enMots(par).map(mot => `artist:${mot}`))
       .join(" AND "),
-    interroger = () =>
-      aSonTour(() =>
-        demander<{ recordings?: Titre[] }>("https://musicbrainz.org/ws/2/recording", {
-          ...{ fmt: "json", limit: "40", query: question + " AND status:official" },
-        }),
-      ),
-    lu = await interroger().catch(interroger),
+    lu = await musicbrainz<{ recordings?: Titre[] }>(
+      "recording",
+      { limit: "40", query: question + " AND status:official" },
+      essais,
+    ),
     vus = new Set<string>();
   return (lu?.recordings ?? []).flatMap(r => {
     const qui = r["artist-credit"]?.[0]?.name ?? "",
@@ -404,13 +442,9 @@ export async function chercherLesPistes(album: string, par: string): Promise<str
       .map(m => `release:${m}`)
       .concat(enMots(par).map(m => `artist:${m}`))
       .join(" AND "),
-    chercher = () =>
-      aSonTour(() =>
-        demander<{ releases?: Disque[] }>("https://musicbrainz.org/ws/2/release", {
-          ...{ fmt: "json", limit: "50", query: question + " AND status:official" },
-        }),
-      ),
-    lu = await chercher().catch(chercher),
+    lu = await musicbrainz<{ releases?: Disque[] }>("release", {
+      ...{ limit: "50", query: question + " AND status:official" },
+    }),
     disque = (lu?.releases ?? [])
       .filter(r => enMots(r.title).join() == mots.join())
       // Un single porte parfois le nom de l'album ; une date absente passe après les autres.
@@ -421,15 +455,11 @@ export async function chercherLesPistes(album: string, par: string): Promise<str
           (a["track-count"] ?? 99) - (b["track-count"] ?? 99),
       )[0];
   if (!disque) return [];
-  const lire = () =>
-      aSonTour(() =>
-        demander<Contenu>("https://musicbrainz.org/ws/2/release/" + disque.id, { fmt: "json", inc: "recordings" }),
-      ),
-    contenu = await lire().catch(lire);
+  const contenu = await musicbrainz<Contenu>("release/" + disque.id, { inc: "recordings" });
   return (contenu?.media ?? []).flatMap(m => (m.tracks ?? []).map(t => t.title.replaceAll("’", "'")));
 }
 async function chercherLeMorceau({ title, par }: Oeuvre): Promise<Trouvaille> {
-  const titres = await chercherDesTitres(title, par);
+  const titres = await chercherDesTitres(title, par, SANS_PRESSER);
   return titres.find(t => enMots(t.nom).join() == enMots(title).join()) ?? RIEN;
 }
 /** Les albums d'un artiste, sans les concerts ni les compilations. MusicBrainz d'abord ; Wikipédia si elle ne répond pas. */
@@ -453,16 +483,10 @@ async function discographieExacte(artiste: string): Promise<AlbumTrouve[]> {
       enMots(nom)
         .filter(m => m != "the")
         .join() == mots.filter(m => m != "the").join(),
-    interroger = () =>
-      aSonTour(() =>
-        demander<{ "release-groups"?: Groupe[] }>("https://musicbrainz.org/ws/2/release-group", {
-          ...{ fmt: "json", limit: "100" },
-          query: mots.map(m => `artist:${m}`).join(" AND ") + " AND primarytype:album",
-        }),
-      ),
-    lu = await interroger()
-      .catch(interroger)
-      .catch(() => undefined),
+    lu = await musicbrainz<{ "release-groups"?: Groupe[] }>("release-group", {
+      limit: "100",
+      query: mots.map(m => `artist:${m}`).join(" AND ") + " AND primarytype:album",
+    }).catch(() => undefined),
     siens = (lu?.["release-groups"] ?? []).filter(
       g => memeNom(g["artist-credit"]?.[0]?.name) && !g["secondary-types"]?.length && g["first-release-date"],
     ),
@@ -487,7 +511,7 @@ async function discographieExacte(artiste: string): Promise<AlbumTrouve[]> {
   return petite;
 }
 async function chercherLAlbum({ title, par }: Oeuvre): Promise<Trouvaille> {
-  const albums = await chercherDesAlbums([title, par].filter(Boolean).join(" ")),
+  const albums = await chercherDesAlbums([title, par].filter(Boolean).join(" "), SANS_PRESSER),
     memeTitre = albums.filter(a => enMots(a.nom).join() == enMots(title).join());
   return memeTitre[0] ?? albums[0] ?? RIEN;
 }

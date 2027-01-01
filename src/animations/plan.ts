@@ -27,6 +27,8 @@ export interface Place {
   tronc?: boolean;
   /** De 0 à 1 : elle flotte de moins en moins. */
   calme?: number;
+  /** L'opacité de son lien : plus on est loin de moi, plus il est pâle. */
+  paleur?: number;
   /** Épaisseur de son lien, de 1 à moins : beaucoup de monde demande des liens fins. */
   finesse: number;
 }
@@ -93,7 +95,9 @@ export function desserrer(places: Place[]) {
       }
       const rayon = Math.hypot(a.x, a.y),
         minimum = centre.cote + A.haut + 14;
-      if (rayon < minimum) {
+      if (rayon < minimum - 0.5) {
+        // Repoussée par « Moi », elle en touche peut-être une autre : encore un tour.
+        serre = true;
         a.x *= minimum / rayon;
         a.y *= minimum / rayon;
       }
@@ -103,18 +107,10 @@ export function desserrer(places: Place[]) {
   return places;
 }
 
-/** Une part du tour, quand ma famille occupe déjà le reste ; sans « + », qui prendraient la place. */
-export interface Secteur {
-  debut: number;
-  ouverture: number;
-  rayon: number;
-}
 /** seul : ne montrer que ce lien. */
-export function tracerLePlan(personnes: Personne[], seul: string | null, secteur?: Secteur): Place[] {
+export function tracerLePlan(personnes: Personne[], seul: string | null): Place[] {
   const quartiers = LIENS.filter(lien =>
-      seul || secteur
-        ? lien == seul || (!!secteur && personnes.some(p => lienDe(p) == lien))
-        : lien != "Autre" || personnes.some(p => lienDe(p) == lien),
+      seul ? lien == seul : lien != "Autre" || personnes.some(p => lienDe(p) == lien),
     ).map(lien => ({
       lien,
       // Les plus importants d'abord : ils seront au plus près.
@@ -135,17 +131,15 @@ export function tracerLePlan(personnes: Personne[], seul: string | null, secteur
   const poser = (place: Omit<Place, "x" | "y" | "finesse">, rayon: number) =>
     places.push({ ...place, finesse, x: Math.cos(place.angle) * rayon, y: Math.sin(place.angle) * rayon * etirement });
 
-  const tour = secteur?.ouverture ?? 2 * Math.PI,
-    premier = secteur?.rayon ?? PREMIER_RANG;
-  let debut = secteur?.debut ?? -Math.PI / 2;
+  let debut = -Math.PI / 2;
   quartiers.forEach(({ lien, membres }, q) => {
-    const ouverture = (poids[q] / total) * tour;
+    const ouverture = (poids[q] / total) * 2 * Math.PI;
     if (!membres.length) poser({ cle: lien + "|+", lien, angle: debut + ouverture / 2, taille: 1 }, PREMIER_RANG);
     let place = 0;
     for (let rang = 0; place < membres.length; rang++) {
-      const rayon = premier + rang * entreRangs,
+      const rayon = PREMIER_RANG + rang * entreRangs,
         // Au premier rang, une demi-place est gardée pour le « + ».
-        reserve = rang || secteur ? 0 : 0.6,
+        reserve = rang ? 0 : 0.6,
         capacite = Math.max(1, Math.floor((ouverture * rayon) / largeur - reserve)),
         ceRang = membres.slice(place, place + capacite),
         pas = ouverture / (ceRang.length + reserve);
@@ -161,7 +155,7 @@ export function tracerLePlan(personnes: Personne[], seul: string | null, secteur
           rayon,
         ),
       );
-      if (!rang && !secteur)
+      if (!rang)
         poser(
           { cle: lien + "|+", lien, angle: debut + (ceRang.length + reserve / 2) * pas, taille: 0.5 },
           PREMIER_RANG - 22,
@@ -170,5 +164,5 @@ export function tracerLePlan(personnes: Personne[], seul: string | null, secteur
     }
     debut += ouverture;
   });
-  return secteur ? places : desserrer(places);
+  return desserrer(places);
 }

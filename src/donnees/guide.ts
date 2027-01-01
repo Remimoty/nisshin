@@ -339,7 +339,7 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Relier deux personnes",
         texte:
-          "Appuie longtemps sur une bulle, puis lâche-la sur une autre : sa fille, son frère, sa moitié… Dans l'arbre, lâche-la entre deux parents. En zoomant sur la carte, chacun se range à son étage.",
+          "Appuie longtemps sur une bulle, puis lâche-la sur une autre : sa fille, son frère, sa moitié… Lâchée entre deux parents, elle devient leur enfant. En zoomant sur la carte, chacun se range à son étage.",
         aller() {
           garder("vue du cercle", "carte");
           allerVoir(CERCLE);
