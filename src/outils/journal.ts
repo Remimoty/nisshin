@@ -328,6 +328,8 @@ export interface Journal extends Style {
   pasProches?: string[];
   /** Ce qu'on est en train de dire de ses proches : voir pages/MesProches.tsx. */
   presente?: string;
+  /** Les titres qu'on est en train de dire : voir pages/MesTitres.tsx. */
+  titres?: string;
   lib?: Oeuvre[];
   /** Mes habitudes, ce qui en a été fait jour par jour, et la découverte gagnée chaque jour. */
   hab?: Habitude[];

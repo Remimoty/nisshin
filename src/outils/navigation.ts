@@ -13,6 +13,7 @@ import {
   HABITUDES,
   LIVRE,
   MES_PROCHES,
+  MES_TITRES,
   PLANNER,
   RACONTE,
   REGLAGES,
@@ -35,6 +36,7 @@ export {
   FILM,
   GOUTS,
   MES_PROCHES,
+  MES_TITRES,
 };
 
 /** Un endroit quitté pour aller plus loin, et la hauteur où on l'avait laissé. */
@@ -74,6 +76,7 @@ export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
         CERCLE,
         MES_PROCHES,
         BIBLIOTHEQUE,
+        MES_TITRES,
         PLANNER,
         ATLAS,
         FILM,

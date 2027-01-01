@@ -12,7 +12,7 @@ export const direMessage = (message: string) => voix.changer({ message });
 export const niveau = motionValue(0);
 
 /** Où va ce qui est dicté : le récit du jour, ou la présentation de ses proches. */
-let champ: "draft" | "presente" = "draft";
+let champ: "draft" | "presente" | "titres" = "draft";
 export const dicterDans = (ou: typeof champ) => void (champ = ou);
 
 const ERREURS: Record<string, string> = {

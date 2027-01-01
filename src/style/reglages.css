@@ -587,3 +587,66 @@ body[data-m="light"] .fictif {
   background: var(--accent);
   box-shadow: inset 0 0 0 4px color-mix(in srgb, currentColor 0%, transparent);
 }
+
+/* Remplir la bibliothèque : trois façons, puis une liste à vérifier (ses lignes sont celles des proches, .proche-trouve). */
+.facon {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  min-height: 74px;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  background: none;
+  text-align: left;
+}
+h3 + .facon {
+  margin-top: 12px;
+}
+.facon svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--dawn);
+}
+.facon span {
+  min-width: 0;
+  line-height: 1.3;
+}
+.facon small {
+  display: block;
+  color: var(--soft);
+}
+.card .ou-le-trouver {
+  margin-top: 22px;
+}
+.corriger-un-titre {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.corriger-un-titre input {
+  flex: 1;
+  min-width: 0;
+}
+.corriger-un-titre .btn {
+  flex: none;
+}
+.proche-trouve .chips + .lab {
+  display: block;
+  margin-top: 14px;
+}
+.chips + .proche-trouve {
+  margin-top: 12px;
+}
+label.btn.wide {
+  text-align: center;
+}
+/* Un long titre passe à la ligne ; son état reste à droite. */
+.titre-trouve [aria-expanded] {
+  flex-wrap: nowrap;
+}
+.titre-trouve [aria-expanded] > .chip {
+  flex: none;
+}

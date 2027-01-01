@@ -151,6 +151,9 @@ personne, ici comme dans les messages d'enregistrement.
 - Lire des prénoms (`proches.ts`, liste dans `donnees/prenoms.txt`) : la liste, la majuscule et les mots d'à côté. Un motif de plus s'essaie sur de vraies
   phrases dictées, souvent sans ponctuation. « Mes proches » n'écrit rien dans la journée ; `dicterDans` dit à la dictée où écrire. Dans un récit, quelqu'un
   est « Juste évoqué » dans le doute : mieux vaut une rencontre à ajouter qu'une rencontre inventée. Ignoré, un prénom va dans `pasProches`.
+- Remplir la bibliothèque (`MesTitres.tsx`) : raconter (`titres.ts`), cocher, ou lire un fichier (`listes.ts`, colonnes trouvées seules) passent tous par une
+  liste à vérifier. Aucune note n'est devinée : « j'ai adoré » n'en donne pas. Un titre raconté et inconnu se cherche en ligne, seulement avec l'accord. Ce qui
+  entre d'un coup n'a pas de `le`, sinon le mois compterait cent nouveautés. Une plateforme de plus : un faux fichier dans l'essai `titres` d'abord.
 - Le carnet de santé (`carnet.ts`, `plan.soins`) : sa dépense (`soin:` + identifiant) se pose par `garderLeSoin`, le jour venu, pour ce qui reste à charge ;
   le relevé la reconnaît (`dejaAuCarnet`) et demande. L'agenda se lit un an d'un coup (`agendaEntre`) ; un rendez-vous suivi garde son numéro (`a`), et l'app
   n'y écrit jamais : `agendaAjouter` ouvre l'appli d'agenda. Son rappel (`sante` dans `rappels.ts`) marche sans les autres (`seul`, lu par `Rappel.java`).
@@ -177,7 +180,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
+**Jamais vérifié** : un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
 

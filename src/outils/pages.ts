@@ -13,6 +13,7 @@ export const RACONTE = "Raconte",
   GOUTS = "Mes goûts",
   /** Présenter tous ses proches d'une traite. */
   MES_PROCHES = "Mes proches",
+  MES_TITRES = "Mes titres",
   /** Une saison en images, en musique. */
   FILM = "Film de saison",
   /** Une saison ou une année à relire. */

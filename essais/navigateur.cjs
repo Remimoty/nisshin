@@ -457,6 +457,11 @@ const PHRASE_DITE = () => {
     await grande.context().close();
   }
 
+  /** Le tiroir de la bibliothèque, puis une de ses trois façons de la remplir. */
+  async function remplir(page, facon) {
+    await page.click("header .outil");
+    await page.click(`.facon:has-text("${facon}")`);
+  }
   /** La bibliothèque lit le ZIP de Letterboxd sans qu'on l'ouvre, et les séries se cochent. */
   async function bibliotheque() {
     // Sans la copie hors ligne : dans le moteur de Safari, elle empêche l'essai de répondre à la place de Wikipédia.
@@ -464,7 +469,7 @@ const PHRASE_DITE = () => {
     await page.click(".start");
     await page.click('[aria-label="Bibliothèque"]');
     await page.click('text="Films"');
-    await page.click('[aria-label="Remplir avec Letterboxd"]');
+    await remplir(page, "Lire un fichier");
     const zip = `${CAPTURES}/letterboxd.zip`;
     fs.writeFileSync(
       zip,
@@ -475,11 +480,13 @@ const PHRASE_DITE = () => {
         "watchlist.csv": "Date,Name,Year,Letterboxd URI\n2024-01-01,Dune,2021,x\n2024-01-01,Ran,1985,x",
       }),
     );
-    for (const attendu of ["2 titre(s) importé(s). Et 1 à voir", "0 titre"]) {
-      await page.setInputFiles('[aria-label="Importer mon fichier"]', zip);
-      await page.locator(`text=${attendu}`).waitFor();
-    }
-    await page.click('text="Valider"');
+    await page.setInputFiles('[aria-label="Choisir mon fichier"]', zip);
+    await page.click('text="Ranger les 3 dans mes films"');
+    // Le même fichier, une seconde fois : tout y est déjà.
+    await remplir(page, "Lire un fichier");
+    await page.setInputFiles('[aria-label="Choisir mon fichier"]', zip);
+    await page.locator('text="3 titres y étaient déjà."').waitFor();
+    await page.click("#back");
     await page.locator("text=2021 · ★ 4,5").waitFor();
     // Ceux à voir ont leur rayon ; un film vu passe tout seul de l'un à l'autre.
     await page.click('.outils [aria-label="À voir"]');
@@ -550,7 +557,8 @@ const PHRASE_DITE = () => {
     await reculer();
     await page.locator(".rayons").waitFor();
     // Repartir vers Letterboxd : un titre avec une virgule reste entier.
-    await page.click('[aria-label="Remplir avec Letterboxd"]');
+    await remplir(page, "Lire un fichier");
+    await page.click('.card >> text="Letterboxd"');
     const [export_] = await Promise.all([page.waitForEvent("download"), page.click('.card >> text="Vus · 2"')]);
     assert.equal(
       fs
@@ -560,7 +568,8 @@ const PHRASE_DITE = () => {
         .join("\n"),
       ',"Le Bon, la Brute",1966,\n,Dune,2021,4.5\ntmdbID,Title,Year,Rating',
     );
-    await page.click('text="Valider"');
+    await page.click('.card >> text="Retour"');
+    await page.click('.card >> text="Fermer"');
     // La recherche passe par tous les rayons, et trouve aussi une année.
     await page.fill('[aria-label="Chercher ou ajouter"]', "1985");
     assert.equal(await page.locator(".vu").count(), 1);
@@ -575,7 +584,7 @@ const PHRASE_DITE = () => {
     await page.click('.filtres .chip:text-is("Ajout")');
     await page.click('[aria-label="Filtrer et trier"]');
     // La liste à cocher reconnaît un film importé sous son nom anglais, et ne l'efface pas : il a une note.
-    await page.click('[aria-label="Tu as vu lesquels ?"]');
+    await remplir(page, "Choisir parmi");
     await page.click('.chip.on:text-is("Dune : Première partie")');
     assert.equal(await page.locator(".card .chip.on").count(), 1);
     await page.click('.chip:text-is("Whiplash")');
@@ -620,7 +629,7 @@ const PHRASE_DITE = () => {
     });
     await page.route("https://static.tvmaze.com/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
     await page.click('text="Séries"');
-    await page.click('[aria-label="Tu as vu lesquelles ?"]');
+    await remplir(page, "Choisir parmi");
     await page.click('text="Dark"');
     await page.click('text="Lost : Les Disparus"');
     await page.click('text="Valider"');
@@ -639,7 +648,7 @@ const PHRASE_DITE = () => {
     await page.click('text="Art"');
     assert.deepEqual(await hautDesRayons(), avant);
     await page.click('text="Séries"');
-    await page.click('[aria-label="Tu as vu lesquelles ?"]');
+    await remplir(page, "Choisir parmi");
     await page.click('.chip.on:text-is("Dark")');
     await page.click('text="Valider"');
     // Un album : l'artiste et la pochette viennent de Wikipédia, dont on lit la description.
@@ -2081,7 +2090,7 @@ const PHRASE_DITE = () => {
     await page.click('.rayons >> text="Animés"');
     await page.locator('.vu:has-text("Death Note")').waitFor();
     await page.click('.rayons >> text="Jeux vidéo"');
-    await page.click('[aria-label="Tu as joué auxquels ?"]');
+    await remplir(page, "Choisir parmi");
     await page.click('.chip:text-is("Journey")');
     await page.click('text="Valider"');
     assert.deepEqual(
@@ -3022,6 +3031,130 @@ const PHRASE_DITE = () => {
     await page.click('.affirmations > div:has-text("Je crois en nous") >> text="Modifier"');
     await fiche.locator('text="Supprimer"').click();
     assert.deepEqual(Object.keys(await ja()), ["J'avance"]);
+    await page.context().close();
+  }
+
+  /** Raconter ses séries, ou lire le fichier d'une plateforme : tout se vérifie avant d'entrer. */
+  async function titres() {
+    const page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        {
+          ...journal,
+          lib: [
+            { type: "Série", title: "Shōgun", status: "À voir", log: {} },
+            { type: "Série", title: "Breaking Bad", status: "Terminé", log: {} },
+          ],
+        },
+      ),
+      lib = async () =>
+        (await garde(page)).lib.map(o => [o.type, o.title, o.status, o.an, o.note, o.quand].filter(x => x).join(" · ")),
+      ligne = nom => page.locator(`.proche-trouve:has-text("${nom}")`),
+      coches = async () =>
+        (
+          await page
+            .locator('.proche-trouve [role="checkbox"]')
+            .evaluateAll(l => l.map(b => (b.ariaChecked == "true" ? "✓ " : "") + b.ariaLabel))
+        ).sort(),
+      demandes = [];
+    await page.route("https://api.tvmaze.com/search/**", route => {
+      const q = new URL(route.request().url()).searchParams.get("q");
+      demandes.push(q);
+      const trouve =
+        { "Obi wan kénobie": ["Obi-Wan Kenobi", "2022"], Zibouin: [], Assoka: ["Ahsoka", "2023"] }[q] ?? [];
+      route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json: trouve.length ? [{ show: { name: trouve[0], premiered: trouve[1] + "-01-01" } }] : [],
+      });
+    });
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Séries"');
+    // Retour enlève une couche à la fois : la liste à cocher, les trois façons, puis rien.
+    await remplir(page, "Choisir parmi");
+    await page.locator('.card .chip.on:text-is("Breaking Bad")').waitFor();
+    await page.evaluate(() => document.querySelector("#back").click());
+    await page.locator(".facon").first().waitFor();
+    await page.evaluate(() => document.querySelector("#back").click());
+    await page.locator(".card").waitFor({ state: "detached" });
+
+    await remplir(page, "Raconter");
+    await page.fill(
+      "textarea",
+      "J'ai vu Dark et The Crown, j'ai adoré. Shōgun j'ai adoré. J'ai fini Breaking Bad. Lost j'ai arrêté. Je regarde Andor et Obi wan kénobie. J'ai vu Naruto, Zibouin, Assoka. J'aimerais voir Chernobyl.",
+    );
+    await page.click('text="Trouver les titres"');
+    // Rien ne part en ligne sans accord.
+    await page.locator('h3:text-is("Pas vérifié")').waitFor();
+    assert.deepEqual(demandes, []);
+    await page.click('text="Chercher en ligne"');
+    await page.locator('h3:text-is("Pas trouvé")').waitFor();
+    assert.deepEqual([...new Set(demandes)], ["Obi wan kénobie", "Zibouin", "Assoka"]);
+    assert.deepEqual(await coches(), [
+      ...["Ahsoka", "Zibouin", "✓ Andor", "✓ Chernobyl", "✓ Dark", "✓ Lost : Les Disparus", "✓ Naruto"],
+      ...["✓ Obi-Wan Kenobi", "✓ Shōgun", "✓ The Crown"],
+    ]);
+    assert.match(await ligne("Ahsoka").innerText(), /Tu as dit « Assoka »/);
+    assert.match(await ligne("Shōgun").innerText(), /Était : à voir/);
+    // « J'ai adoré » ne donne pas de note : c'est à la personne de la mettre.
+    assert.equal(await page.locator('.proche-trouve:has-text("★")').count(), 0);
+    await ligne("The Crown").locator("[role=checkbox]").click();
+    await ligne("Dark").locator("[aria-expanded]").click();
+    await ligne("Dark").locator('.chip:text-is("En cours")').click();
+    // Retour garde le texte.
+    await page.click("#back");
+    assert.match(await page.locator("textarea").inputValue(), /Zibouin/);
+    await page.click('text="Trouver les titres"');
+    await ligne("Dark").locator("[aria-expanded]").click();
+    await ligne("Dark").locator('.chip:text-is("En cours")').click();
+    await ligne("The Crown").locator("[role=checkbox]").click();
+    await page.click('text="Ranger les 7 dans ma bibliothèque"');
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    assert.deepEqual((await lib()).sort(), [
+      "Animé · Naruto · Terminé",
+      "Série · Andor · En cours",
+      "Série · Breaking Bad · Terminé",
+      "Série · Chernobyl · À voir",
+      "Série · Dark · En cours",
+      "Série · Lost : Les Disparus · Arrêté",
+      "Série · Obi-Wan Kenobi · En cours · 2022",
+      "Série · Shōgun · Terminé",
+    ]);
+    const apres = await garde(page);
+    assert.deepEqual([apres.titres, apres.draft ?? ""], ["", ""]);
+
+    // Le fichier de Netflix : les épisodes se réunissent, les films vont à part, et ce qui est déjà là ne revient pas.
+    const donner = async (nom, texte) => {
+      await remplir(page, "Lire un fichier");
+      await page.setInputFiles('[aria-label="Choisir mon fichier"]', {
+        name: nom,
+        mimeType: "text/csv",
+        buffer: texte,
+      });
+    };
+    await donner(
+      "NetflixViewingHistory.csv",
+      Buffer.from(
+        'Title,Date\n"Arcane: Saison 2: Un","3/25/24"\n"Arcane: Saison 1: Deux","3/2/23"\n"Breaking Bad: Saison 1: Pilote","1/2/20"\n"Spider-Man: Homecoming","2/5/21"',
+      ),
+    );
+    await page.locator('text="4 épisodes, réunis par série."').or(page.locator("text=1 titre y était déjà.")).waitFor();
+    assert.match(await ligne("Arcane").innerText(), /2 épisodes · 25 mars 2024/);
+    await page.click('text="Ranger les 2 dans ma bibliothèque"');
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    const avecNetflix = await lib();
+    for (const attendu of ["Arcane · Terminé · 2024-03-25", "Spider-Man: Homecoming · Terminé · 2021-02-05"])
+      assert.ok(
+        avecNetflix.some(o => o.endsWith(attendu)),
+        attendu,
+      );
+    // Un tableau inconnu, séparé par des points-virgules, avec des notes sur vingt.
+    await donner("liste.csv", Buffer.from("Titre;Ma note;Vu le\nFargo;18;31/12/2023\nDark;12;01/01/2022"));
+    await page.click('text="Ranger dans mes séries"');
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    assert.ok((await lib()).includes("Série · Fargo · Terminé · 4.5 · 2023-12-31"));
+    // Un PDF : on dit quoi faire, et rien n'entre.
+    await donner("liste.pdf", Buffer.from("%PDF-1.4"));
+    await page.locator("text=Un PDF ne se lit pas.").waitFor();
     await page.context().close();
   }
 
@@ -4172,6 +4305,7 @@ const PHRASE_DITE = () => {
       abime,
       univers,
       proches,
+      titres,
       soins,
       monNisshin,
       sons,
@@ -4190,7 +4324,7 @@ const PHRASE_DITE = () => {
   const GROUPES = {
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
-    safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins"],
+    safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
     safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin"],
   };
   if (GROUPES[MOITIE])
@@ -4229,6 +4363,7 @@ const PHRASE_DITE = () => {
     await abime();
     await univers();
     await proches();
+    await titres();
     await soins();
     await monNisshin();
     await reprendreLaVersion1();
