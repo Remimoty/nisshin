@@ -408,9 +408,9 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Mes morceaux",
         texte:
-          "« J'écoute » garde les titres que tu adores, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
+          "« Musique » a quatre vues. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
         aller: rayon("Morceau"),
-        cible: ".morceaux .segment, .outils",
+        cible: ".rayons + .segment, .outils",
         cache: cachee("biblio"),
       },
       {
@@ -424,12 +424,20 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Ajouter les morceaux que je joue",
         texte:
-          "Dans « Morceaux », « Je joue » montre tes albums : touche-en un, puis les titres que tu joues. Rien à taper.",
+          "Dans « Musique », « Je joue » te laisse piocher dans une playlist, chez un artiste ou dans un album : touche les titres que tu joues. Rien à taper.",
         aller() {
           garder("côté des morceaux", "joue");
           rayon("Morceau")();
         },
-        cible: ".morceaux .segment, .outils",
+        cible: ".rayons + .segment, .outils",
+        cache: cachee("biblio"),
+      },
+      {
+        nom: "Importer mes playlists Tidal",
+        texte:
+          "Le tiroir, en haut de « Musique » : un fichier tiré de Tidal apporte tes playlists, tes albums et tes artistes. L'app demande où va chaque chose. Recommence quand tu veux : seul ce qui est nouveau s'ajoute.",
+        aller: rayon("Album"),
+        cible: ".outil",
         cache: cachee("biblio"),
       },
       {

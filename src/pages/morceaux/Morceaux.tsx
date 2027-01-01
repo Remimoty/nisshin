@@ -5,7 +5,7 @@ import { Dessin, Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { Volet } from "../../composants/Volet";
 import { activerLesAffiches, chercherLesAffiches, connaitreLImage, useAffiches } from "../../outils/affiches";
-import { modifier, useJournal, type Journal, type Morceau, type Oeuvre } from "../../outils/journal";
+import { modifier, useJournal, type Journal, type Morceau } from "../../outils/journal";
 import { frEn, langue, tr } from "../../outils/langue";
 import { useGarde } from "../../outils/magasin";
 import { retenir, seRappeler } from "../../outils/memoire";
@@ -24,16 +24,19 @@ import {
 } from "../../outils/morceaux";
 import { oublierLeMorceau } from "../../outils/prises";
 import { simplifier } from "../../outils/recit";
+import { ambiancesDe, useMaReserve } from "../../outils/reserve";
 import { chercherDesTitres } from "../../outils/sources";
 import { Affiche, Appui } from "../Etagere";
 import { combienDe } from "../Remplir";
-import { Segment } from "../reglages/Menu";
 import { Notes } from "./Accordages";
-import { DepuisMesAlbums, PistesDeLAlbum } from "./DepuisMesAlbums";
+import { Ambiance } from "../musique/Ambiance";
+import { AjouterCeQueJeJoue } from "../musique/AjouterCeQueJeJoue";
+import { DansMaReserve } from "../musique/DansMaReserve";
 import { FicheDeMorceau } from "./FicheDeMorceau";
 import { MesInstruments, Vignette } from "./Instruments";
 
-const COULEUR = "#d9a441";
+const COULEUR = "#d9a441",
+  AMBIANCES_MONTREES = 5;
 type Cote = "ecoute" | "joue";
 interface Vue {
   /** Serrée : une ligne par morceau, sans image. */
@@ -91,10 +94,24 @@ const trier = (liste: Morceau[], tri: string) =>
             : liste;
 
 /** Le rayon des morceaux : ceux que j'adore écouter, et ceux que je joue. */
-export function Morceaux({ ouvert, ouvrir }: { ouvert: string | null; ouvrir: (id: string | null) => void }) {
+export function Morceaux({
+  cote,
+  ouvert,
+  ouvrir,
+  importer,
+}: {
+  cote: Cote;
+  ouvert: string | null;
+  ouvrir: (id: string | null) => void;
+  /** Tant qu'on n'a rien importé. */
+  importer?: () => void;
+}) {
   const j = useJournal(),
     { morceaux = [], instruments = [] } = j,
-    [cote, setCote] = useGarde<Cote>("côté des morceaux", "ecoute"),
+    /** La playlist montrée, au lieu de ceux que j'adore. */
+    [ambiance, setAmbiance] = useGarde("ambiance", ""),
+    [toutes, setToutes] = useState(false),
+    { r, nom } = useMaReserve(),
     [vue, changer] = useVue(cote),
     { actives } = useAffiches(),
     image = useImageDeMorceau(),
@@ -103,11 +120,11 @@ export function Morceaux({ ouvert, ouvrir }: { ouvert: string | null; ouvrir: (i
     [instrument, setInstrument] = useState(""),
     [accord, setAccord] = useState(""),
     [chezMoi, setChezMoi] = useState(false),
-    /** L'album dont on choisit les morceaux. */
-    [album, setAlbum] = useState<Oeuvre | null>(null),
     [choisis, setChoisis] = useState<Set<string>>(),
     [avant, setAvant] = useState<{ liste: Morceau[]; partis: string[] } | null>(null),
     joue = cote == "joue",
+    ambiances = !joue && r ? ambiancesDe(r, j) : [],
+    laquelle = ambiances.find(l => l.n == ambiance),
     duCote = morceaux.filter(m => (joue ? m.j : m.e)),
     mot = simplifier(cherche).trim(),
     filtres = duCote.filter(
@@ -213,17 +230,27 @@ export function Morceaux({ ouvert, ouvrir }: { ouvert: string | null; ouvrir: (i
         />
         {mot && <Bouton onClick={() => ajouter({ t: cherche.trim() })}>{tr("Ajouter")}</Bouton>}
       </div>
-      <Segment
-        options={[
-          ["ecoute", "J'écoute"],
-          ["joue", "Je joue"],
-        ]}
-        valeur={cote}
-        choisir={c => {
-          setCote(c);
-          setChoisis(undefined);
-        }}
-      />
+      {!joue && ambiances.length > 0 && !choisis && (
+        <div className="chips ambiances">
+          <Bouton classe="chip" actif={!laquelle} onClick={() => setAmbiance("")}>
+            {tr("Que j'adore")}
+          </Bouton>
+          {/* Une vingtaine de playlists prendrait la moitié de l'écran : les plus longues d'abord, et celle qu'on regarde. */}
+          {ambiances
+            .filter((l, i) => toutes || i < AMBIANCES_MONTREES || l == laquelle)
+            .map(l => (
+              <Bouton key={l.n} classe="chip" actif={l == laquelle} onClick={() => setAmbiance(l.n)}>
+                {nom(l.n)}
+              </Bouton>
+            ))}
+          {ambiances.length > AMBIANCES_MONTREES && (
+            <Bouton classe="chip" aria-expanded={toutes} onClick={() => setToutes(!toutes)}>
+              {toutes ? "−" : "+ " + (ambiances.length - AMBIANCES_MONTREES)}
+            </Bouton>
+          )}
+        </div>
+      )}
+      {mot && !laquelle && r && <DansMaReserve mot={mot} />}
       {mot && <EnLigne voulu={cherche.trim()} ajouter={ajouter} deja={duCote} />}
       {joue && !instruments.length && !mot && (
         <div className="g panel sans-instrument">
@@ -233,92 +260,102 @@ export function Morceaux({ ouvert, ouvrir }: { ouvert: string | null; ouvrir: (i
         </div>
       )}
       {joue && !mot && !choisis && <CeSoir liste={duCote} ouvrir={ouvrir} j={j} />}
-      {joue && !mot && !choisis && <DepuisMesAlbums ouvrir={setAlbum} />}
-      {(duCote.length > 0 || !mot) && (
-        <div className="g panel">
-          <div className="entete-de-liste">
-            <h3>
-              {tr(joue ? "Je joue" : "J'adore écouter")} · {filtres.length < duCote.length && filtres.length + "/"}
-              {duCote.length}
-            </h3>
-            <Dessin
-              nom={tr(vue.serre ? "Voir en détail" : "Voir en liste serrée")}
-              picto={vue.serre ? "grille" : "rangs"}
-              onClick={() => changer({ serre: !vue.serre })}
-            />
-            <Dessin
-              nom={tr("Filtrer et trier")}
-              picto="filtres"
-              actif={reglages}
-              onClick={() => setReglages(!reglages)}
-            >
-              {!!(instrument || accord) && <i>{+!!instrument + +!!accord}</i>}
-            </Dessin>
-          </div>
-          {reglages && (
-            <div className="filtres">
-              <span className="lab">{tr("Trier par")}</span>
-              <Choix
-                options={TRIS[cote].map(([cle, nom]) => [cle, tr(nom)] as const)}
-                valeur={vue.tri}
-                choisir={tri => changer({ tri })}
+      {joue && !mot && !choisis && (
+        <AjouterCeQueJeJoue instrument={instrument || instrumentHabituel(j)} importer={importer} />
+      )}
+      {laquelle ? (
+        <Ambiance
+          key={laquelle.n}
+          liste={laquelle}
+          mot={mot ? x => simplifier([x.t, x.par, x.alb].join(" ")).includes(mot) : undefined}
+        />
+      ) : (
+        (duCote.length > 0 || !mot) && (
+          <div className="g panel">
+            <div className="entete-de-liste">
+              <h3>
+                {tr(joue ? "Je joue" : "Que j'adore")} · {filtres.length < duCote.length && filtres.length + "/"}
+                {duCote.length}
+              </h3>
+              <Dessin
+                nom={tr(vue.serre ? "Voir en détail" : "Voir en liste serrée")}
+                picto={vue.serre ? "grille" : "rangs"}
+                onClick={() => changer({ serre: !vue.serre })}
               />
-              {joue && serviables.length > 1 && (
-                <>
-                  <span className="lab">{tr("Instrument")}</span>
-                  <Choix
-                    options={[["", tr("Tous")] as const, ...serviables.map(i => [i.id, nomDe(i)] as const)]}
-                    valeur={instrument}
-                    choisir={setInstrument}
-                  />
-                </>
-              )}
-              {joue && accords.length > 1 && (
-                <>
-                  <span className="lab">{tr("Accordage")}</span>
-                  <Choix
-                    options={[
-                      ["", tr("Tous")] as const,
-                      ...accords.map(a => [a, a.replaceAll(" ", "") + " · " + tr(nomDAccordage(a))] as const),
-                    ]}
-                    valeur={accord}
-                    choisir={setAccord}
-                  />
-                </>
-              )}
-              {joue && (
-                <div className="chips">
-                  <Bouton onClick={() => setChezMoi(true)}>{tr("Mes instruments")}</Bouton>
-                </div>
-              )}
+              <Dessin
+                nom={tr("Filtrer et trier")}
+                picto="filtres"
+                actif={reglages}
+                onClick={() => setReglages(!reglages)}
+              >
+                {!!(instrument || accord) && <i>{+!!instrument + +!!accord}</i>}
+              </Dessin>
             </div>
-          )}
-          {!duCote.length ? (
-            <p>
-              {tr(
-                joue
-                  ? "Ceux que tu joues, ou que tu voudrais jouer. Écris un titre juste au-dessus."
-                  : "Les titres que tu ne te lasses pas d'écouter. Écris le premier juste au-dessus.",
-              )}
-            </p>
-          ) : !liste.length ? (
-            <p>{tr("Rien avec ces filtres.")}</p>
-          ) : groupes ? (
-            groupes.map(n => {
-              const siens = liste.filter(m => niveauDe(m) == n);
-              return (
-                siens.length > 0 && (
-                  <section key={n}>
-                    <h4>{tr(GROUPES[n])}</h4>
-                    {siens.map(ligne)}
-                  </section>
-                )
-              );
-            })
-          ) : (
-            liste.map(ligne)
-          )}
-        </div>
+            {reglages && (
+              <div className="filtres">
+                <span className="lab">{tr("Trier par")}</span>
+                <Choix
+                  options={TRIS[cote].map(([cle, nom]) => [cle, tr(nom)] as const)}
+                  valeur={vue.tri}
+                  choisir={tri => changer({ tri })}
+                />
+                {joue && serviables.length > 1 && (
+                  <>
+                    <span className="lab">{tr("Instrument")}</span>
+                    <Choix
+                      options={[["", tr("Tous")] as const, ...serviables.map(i => [i.id, nomDe(i)] as const)]}
+                      valeur={instrument}
+                      choisir={setInstrument}
+                    />
+                  </>
+                )}
+                {joue && accords.length > 1 && (
+                  <>
+                    <span className="lab">{tr("Accordage")}</span>
+                    <Choix
+                      options={[
+                        ["", tr("Tous")] as const,
+                        ...accords.map(a => [a, a.replaceAll(" ", "") + " · " + tr(nomDAccordage(a))] as const),
+                      ]}
+                      valeur={accord}
+                      choisir={setAccord}
+                    />
+                  </>
+                )}
+                {joue && (
+                  <div className="chips">
+                    <Bouton onClick={() => setChezMoi(true)}>{tr("Mes instruments")}</Bouton>
+                  </div>
+                )}
+              </div>
+            )}
+            {!duCote.length ? (
+              <p>
+                {tr(
+                  joue
+                    ? "Ceux que tu joues, ou que tu voudrais jouer. Écris un titre juste au-dessus."
+                    : "Les titres que tu ne te lasses pas d'écouter. Écris le premier juste au-dessus.",
+                )}
+              </p>
+            ) : !liste.length ? (
+              <p>{tr("Rien avec ces filtres.")}</p>
+            ) : groupes ? (
+              groupes.map(n => {
+                const siens = liste.filter(m => niveauDe(m) == n);
+                return (
+                  siens.length > 0 && (
+                    <section key={n}>
+                      <h4>{tr(GROUPES[n])}</h4>
+                      {siens.map(ligne)}
+                    </section>
+                  )
+                );
+              })
+            ) : (
+              liste.map(ligne)
+            )}
+          </div>
+        )
       )}
       {choisis && (
         <BarreDeChoix>
@@ -349,23 +386,16 @@ export function Morceaux({ ouvert, ouvrir }: { ouvert: string | null; ouvrir: (i
           }}
         />
       )}
-      {(fiche || chezMoi || album) && (
+      {(fiche || chezMoi) && (
         <Volet
           fermer={() => {
             ouvrir(null);
             setChezMoi(false);
-            setAlbum(null);
           }}
           style={teinte(COULEUR)}
         >
           {fiche ? (
             <FicheDeMorceau key={fiche.id} morceau={fiche} cote={coteDeLaFiche} fermer={() => ouvrir(null)} />
-          ) : album ? (
-            <PistesDeLAlbum
-              album={album}
-              instrument={instrument || instrumentHabituel(j)}
-              fermer={() => setAlbum(null)}
-            />
           ) : (
             <MesInstruments retour={() => setChezMoi(false)} neuf={() => setChezMoi(false)} />
           )}

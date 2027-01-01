@@ -24,6 +24,10 @@ import { allerVoir, APPRIS, BIBLIOTHEQUE, MES_TITRES, useNavigation } from "../o
 import { simplifier } from "../outils/recit";
 import { AutresOeuvres } from "./AutresOeuvres";
 import { Morceaux } from "./morceaux/Morceaux";
+import { Artistes } from "./musique/Artistes";
+import { Importer } from "./musique/Importer";
+import { Segment } from "./reglages/Menu";
+import { useReserve } from "../outils/reserve";
 import { ALAveugle } from "./ALAveugle";
 import { Envoyer } from "./Envoyer";
 import { EnLigne } from "./EnLigne";
@@ -37,15 +41,16 @@ import { ART, ChoixDuRang, Podium, type Candidat } from "./Podium";
 import { Ressenti } from "./Ressenti";
 import { A_COCHER, ACocher, Facons, LireUnFichier, mes } from "./Remplir";
 
-const COULEUR = "#8a6d4b",
+/** Un seul rayon, et quatre vues : artistes, albums, titres, et ce que je joue. */
+const MUSIQUE = "Musique",
+  COULEUR = "#8a6d4b",
   TYPES = [
     ["Livre", "Livres"],
     ["Film", "Films"],
     ["Série", "Séries"],
     ["Animé", "Animés"],
     ["Jeu", "Jeux vidéo"],
-    ["Album", "Albums"],
-    [MORCEAU, "Morceaux"],
+    [MUSIQUE, MUSIQUE],
     [ART, "Art"],
   ];
 
@@ -62,6 +67,8 @@ const FAITES: Record<string, string> = {
 /** Ce qui se finit en une fois : jamais « en cours ». */
 const DUNE_TRAITE = ["Film", "Album"];
 
+const nomDuRayon = (type: string) => (type == "Album" ? "Albums" : (TYPES.find(([t]) => t == type)?.[1] ?? type));
+
 /** Une série rangée au mauvais endroit se déplace d'un toucher. */
 const AUTRE_RAYON: Record<string, string> = { Série: "Animé", Animé: "Série" };
 
@@ -70,8 +77,14 @@ export function Bibliotheque() {
   const j = useJournal(),
     { lib = [], appris = {} } = j,
     [onglet, setType] = useGarde("onglet", "Livre"),
-    types = TYPES.filter(([t]) => t != MORCEAU || montre(j, "morceaux")),
-    type = types.some(([t]) => t == onglet) ? onglet : "Livre",
+    avecMorceaux = montre(j, "morceaux"),
+    musicaux = [ARTISTE, "Album", ...(avecMorceaux ? [MORCEAU] : [])],
+    [cote, setCote] = useGarde<"ecoute" | "joue">("côté des morceaux", "ecoute"),
+    enMusique = musicaux.includes(onglet),
+    type = enMusique || TYPES.some(([t]) => t == onglet && t != MUSIQUE) ? onglet : "Livre",
+    /** On apporte ses playlists, ou l'on revoit où elles vont. */
+    [importe, setImporte] = useState<"" | "fichier" | "revoir">(""),
+    reserve = useReserve(),
     [rayon, setRayon] = useGarde<"fait" | "envie">("rayon", "fait"),
     [titre, setTitre] = useState(""),
     [aConfirmer, setAConfirmer] = useState<number | null>(null),
@@ -94,6 +107,7 @@ export function Bibliotheque() {
     [direct, setDirect] = useState(false),
     [vitrineQuittee, oublierLaVitrine] = useGarde("vitrine quittée", false),
     [vitrine, setVitrine] = useState(vitrineQuittee),
+    [musicale, setMusicale] = useGarde("vue de la musique", ARTISTE),
     /** Le tableau décroché du mur. */
     [tableau, setTableau] = useState<string | null>(null),
     /** Celui qu'on tient d'un appui long. */
@@ -177,6 +191,7 @@ export function Bibliotheque() {
       else if (c.type == MORCEAU) {
         setVitrine(false);
         setVolet(null);
+        setImporte("");
         setType(MORCEAU);
         setMorceau(c.id);
       } else setOuverte(+c.id);
@@ -227,11 +242,13 @@ export function Bibliotheque() {
         {vitrine && !choisis && <OutilsDeVitrine reglages={reglagesVitrine} regler={setReglagesVitrine} />}
         {!vitrine && !choisis && (
           <>
-            {A_COCHER[type] && (
+            {(A_COCHER[type] || enMusique) && (
               <button
                 type="button"
                 className={"outil" + (seRappeler("tiroirOuvert") ? "" : " invite")}
-                aria-label={frEn("Remplir ", "Fill in ") + mes(type)}
+                aria-label={
+                  frEn("Remplir ", "Fill in ") + (A_COCHER[type] ? mes(type) : frEn("ma musique", "my music"))
+                }
                 onClick={() => {
                   retenir("tiroirOuvert", 1);
                   setVolet("facons");
@@ -264,10 +281,11 @@ export function Bibliotheque() {
       ) : (
         <div className="rayons">
           <Choix
-            options={types.map(([t, nom]) => [t, tr(nom)] as const)}
-            valeur={type}
+            options={TYPES.map(([t, nom]) => [t, tr(nom)] as const)}
+            valeur={enMusique ? MUSIQUE : type}
             choisir={t => {
-              setType(t);
+              setType(t == MUSIQUE ? (enMusique ? type : musicale) : t);
+              setImporte("");
               setTitre("");
               setChoisis(undefined);
               fermer();
@@ -276,8 +294,42 @@ export function Bibliotheque() {
           />
         </div>
       )}
-      {vitrine ? null : type == MORCEAU ? (
-        <Morceaux ouvert={morceau} ouvrir={setMorceau} />
+      {!vitrine && enMusique && !importe && (
+        <Segment
+          options={[
+            [ARTISTE, "Artistes"],
+            ["Album", "Albums"],
+            ...(avecMorceaux
+              ? ([
+                  ["ecoute", "Titres"],
+                  ["joue", "Je joue"],
+                ] as const)
+              : []),
+          ]}
+          valeur={type == MORCEAU ? cote : type}
+          choisir={v => {
+            const t = v == "ecoute" || v == "joue" ? MORCEAU : v;
+            if (v == "ecoute" || v == "joue") setCote(v);
+            setType(t);
+            setMusicale(t);
+            setTitre("");
+            setChoisis(undefined);
+            fermer();
+          }}
+        />
+      )}
+      {vitrine ? null : importe ? (
+        <Importer key={importe} revoir={importe == "revoir"} fermer={() => setImporte("")} />
+      ) : type == ARTISTE ? (
+        <Artistes ouvrir={setArtiste} importer={reserve ? undefined : () => setImporte("fichier")} />
+      ) : type == MORCEAU ? (
+        <Morceaux
+          key={cote}
+          cote={cote}
+          ouvert={morceau}
+          ouvrir={setMorceau}
+          importer={reserve ? undefined : () => setImporte("fichier")}
+        />
       ) : type == ART ? (
         <>
           <div className="outils">
@@ -314,8 +366,8 @@ export function Bibliotheque() {
           </div>
           {voulu && (
             <small>
-              {tr("Titre, nom ou année, dans tous les rayons. « Ajouter » le range dans")}{" "}
-              {tr(TYPES.find(([t]) => t == type)![1])} · {tr(aVoir ? aFaire(type) : FAITES[type])}.
+              {tr("Titre, nom ou année, dans tous les rayons. « Ajouter » le range dans")} {tr(nomDuRayon(type))} ·{" "}
+              {tr(aVoir ? aFaire(type) : FAITES[type])}.
             </small>
           )}
           {!voulu && !choisis && enCours.length > 0 && (
@@ -337,7 +389,7 @@ export function Bibliotheque() {
             </p>
           )}
           {voulu && <Trouvees lib={lib} voulu={voulu} {...gestes} />}
-          {voulu && <EnLigne key={type} type={type} nom={TYPES.find(([t]) => t == type)![1]} voulu={voulu} />}
+          {voulu && <EnLigne key={type} type={type} nom={nomDuRayon(type)} voulu={voulu} />}
           {!voulu && aVoir && rangees.length >= ASSEZ && (
             <Bouton classe="btn au-hasard" style={teinte(COULEUR)} onClick={() => setVolet("aveugle")}>
               <Picto nom="des" /> {tr("Choisir à l'aveugle")}
@@ -370,6 +422,22 @@ export function Bibliotheque() {
               cocher={() => setVolet("liste")}
               lire={() => setVolet("fichier")}
               envoyer={() => setVolet("envoyer")}
+              importer={
+                enMusique
+                  ? () => {
+                      fermerLeVolet();
+                      setImporte("fichier");
+                    }
+                  : undefined
+              }
+              revoir={
+                enMusique && reserve
+                  ? () => {
+                      fermerLeVolet();
+                      setImporte("revoir");
+                    }
+                  : undefined
+              }
             />
           )}
           {volet == "fichier" && (

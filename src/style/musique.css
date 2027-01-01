@@ -1,0 +1,134 @@
+/* Le rayon « Musique » : artistes, titres, et l'arrivée des playlists. */
+.rayons + .segment {
+  margin: 12px 0;
+}
+.mur-d-artistes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 10px;
+  margin: 16px 0;
+}
+.mur-d-artistes > button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.25;
+  text-align: center;
+}
+.mur-d-artistes .rond-d-artiste {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 5px;
+}
+.rond-d-artiste > i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* Sept teintes autour de celle du rayon : on les distingue, sans arc-en-ciel. */
+  background: color-mix(in srgb, hsl(calc(var(--n) * 51deg) 38% 45%) 42%, var(--bg));
+  color: var(--ink);
+  font-size: 22px;
+  font-style: normal;
+}
+.mur-d-artistes b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(14px * var(--fs, 1));
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+.mur-d-artistes small {
+  color: var(--soft);
+}
+.une-piste span > small {
+  display: block;
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.une-piste > em {
+  flex: none;
+  color: var(--soft);
+  font-size: calc(13px * var(--fs, 1));
+  font-style: normal;
+}
+.une-piste > .chip {
+  flex: none;
+}
+.titre-de-reserve.ouvert > .une-piste {
+  border-bottom-color: transparent;
+}
+.ce-que-j-en-fais {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.ce-que-j-en-fais .niveaux {
+  width: 100%;
+}
+.a-piocher {
+  max-height: 50vh;
+  margin-top: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.importer {
+  margin-top: 12px;
+}
+.importer > .panel {
+  margin-bottom: 12px;
+}
+.importer > .suite {
+  margin: 16px 0;
+}
+.ambiances {
+  margin: 12px 0;
+}
+.importer .panel > small,
+.entete-de-liste + .chips {
+  display: flex;
+  margin: 10px 0;
+}
+.ou-va {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.ou-va:last-child {
+  border: 0;
+}
+.ou-va b {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: inherit;
+}
+.ou-va b small {
+  margin-left: 8px;
+  color: var(--soft);
+}
+.ce-qui-a-change {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.sort-non {
+  opacity: 0.6;
+}
+/* Sur une ligne, et non sur une pochette : le rond vide se fond dans la page. */
+.une-piste .coche-de-choix:not(.oui) {
+  border-color: var(--soft);
+  background: none;
+}
+.segment ~ div > .outils + .panel {
+  margin-top: 12px;
+}

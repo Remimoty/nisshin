@@ -426,7 +426,7 @@ export async function chercherDesTitres(voulu: string, par = "", essais = EN_TAP
   });
 }
 /** Les pistes d'un album, dans l'ordre : sa première édition, sans les titres ajoutés aux rééditions. Vide si l'on ne le trouve pas. */
-export async function chercherLesPistes(album: string, par: string): Promise<string[]> {
+export async function chercherLesPistes(album: string, par: string, pochette = ""): Promise<string[]> {
   type Disque = {
     id: string;
     title: string;
@@ -436,6 +436,19 @@ export async function chercherLesPistes(album: string, par: string): Promise<str
     "artist-credit"?: { name: string }[];
   };
   type Contenu = { media?: { tracks?: { title: string }[] }[] };
+  const lesTitres = (d?: Contenu) =>
+    (d?.media ?? []).flatMap(m => (m.tracks ?? []).map(t => t.title.replaceAll("’", "'")));
+  // L'adresse de la pochette porte le numéro de l'album : une seule question suffit alors.
+  const numero = /release-group\/([\w-]{36})\//.exec(pochette)?.[1];
+  if (numero) {
+    const lu = await musicbrainz<{ releases?: (Disque & Contenu)[] }>("release", {
+        ...{ "release-group": numero, status: "official", inc: "recordings", limit: "25" },
+      }),
+      [premiere] = (lu?.releases ?? [])
+        .filter(r => lesTitres(r).length)
+        .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+    if (premiere) return lesTitres(premiere);
+  }
   const mots = enMots(album);
   if (!mots.length) return [];
   const question = mots
@@ -456,7 +469,7 @@ export async function chercherLesPistes(album: string, par: string): Promise<str
       )[0];
   if (!disque) return [];
   const contenu = await musicbrainz<Contenu>("release/" + disque.id, { inc: "recordings" });
-  return (contenu?.media ?? []).flatMap(m => (m.tracks ?? []).map(t => t.title.replaceAll("’", "'")));
+  return lesTitres(contenu ?? undefined);
 }
 async function chercherLeMorceau({ title, par }: Oeuvre): Promise<Trouvaille> {
   const titres = await chercherDesTitres(title, par, SANS_PRESSER);

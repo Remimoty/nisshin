@@ -3,6 +3,7 @@ import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
 import { Secours } from "./composants/Secours";
 import { archiverLaSemaine } from "./outils/archives";
+import { chargerLaReserve } from "./outils/reserve";
 import { chargerLesPhotos } from "./outils/photos";
 import { releverLesPastilles } from "./outils/pastilles";
 import { noterLOuverture } from "./outils/ouvertures";
@@ -45,6 +46,7 @@ import "./style/web.css";
 import "./style/reglages.css";
 import "./style/bibliotheque.css";
 import "./style/morceaux.css";
+import "./style/musique.css";
 import "./style/carnet.css";
 import "./style/planner.css";
 import "./style/lecture.css";
@@ -122,7 +124,13 @@ if (univers) {
 void Promise.race([
   // Le filet d'abord : l'archive et la copie doivent partir du journal le plus récent.
   rattraperLeJournal().then(() =>
-    Promise.all([chargerLesPhotos(), chargerLesSecondes(), chargerLesSouvenirs(), archiverLaSemaine()]),
+    Promise.all([
+      chargerLesPhotos(),
+      chargerLesSecondes(),
+      chargerLesSouvenirs(),
+      chargerLaReserve(),
+      archiverLaSemaine(),
+    ]),
   ),
   new Promise(fin => setTimeout(fin, 5_000)),
 ]).then(reprendreLaCopie);

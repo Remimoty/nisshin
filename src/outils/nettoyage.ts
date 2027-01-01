@@ -288,9 +288,27 @@ const FORME: Record<string, Convertisseur> = {
   moi: x => (estObjet(x) ? { ...famille(x), ...((x.g == "f" || x.g == "h") && { g: x.g }) } : undefined),
   artistes: objet(x =>
     estObjet(x) && estTexte(x.n) && x.n
-      ? { n: x.n, ...(estNombre(x.note) && { note: x.note }), ...(estNombre(x.top) && { top: x.top }) }
+      ? {
+          n: x.n,
+          ...(estNombre(x.note) && { note: x.note }),
+          ...(estNombre(x.top) && { top: x.top }),
+          ...(x.s === true && { s: true }),
+        }
       : undefined,
   ),
+  reserve: x =>
+    estObjet(x)
+      ? {
+          ...(estObjet(x.dest) && {
+            dest: trier(x.dest, d =>
+              ["pref", "apprendre", "joue", "adore", "ambiance", "non"].includes(d as string) ? d : undefined,
+            ),
+          }),
+          ...Object.fromEntries(
+            ["ote", "vus", "faits"].flatMap(c => (Array.isArray(x[c]) ? [[c, textes(x[c], c)]] : [])),
+          ),
+        }
+      : undefined,
   vitrine: textes,
   morceaux: x =>
     Array.isArray(x)

@@ -52,6 +52,7 @@ Pour changer…
 | « Ses autres albums, films, livres » | `src/composants/SesAutres.tsx`, `src/pages/AutresOeuvres.tsx`, et `autresDe` dans `src/outils/ensembles.ts` |
 | le rangement par artiste ou par année | `src/pages/ParPersonne.tsx` ; les tris, `src/pages/Finies.tsx` |
 | mes artistes et le Hall of Fame | `src/outils/artistes.ts`, `src/composants/MonArtiste.tsx`, `src/pages/HallOfFame.tsx` |
+| le rayon « Musique », et l'import des playlists (Tidal) | `src/pages/musique` ; `src/outils/reserve.ts` (ce qu'on garde), `src/outils/tidal.ts` (lire, deviner, comparer) |
 | les morceaux, les instruments, les accordages | `src/outils/morceaux.ts`, `src/pages/morceaux`, `src/donnees/accordages.ts` ; les prises, `src/outils/prises.ts` |
 | l'arbre et les âges du Cercle | `src/outils/famille.ts` (les liens), `src/outils/arbre.ts` (les places), `src/animations/etages.ts` (la carte par générations), `src/pages/cercle` |
 | les envies lues dans un récit | `src/outils/envies.ts`, `src/pages/EnviesDuRecit.tsx` |

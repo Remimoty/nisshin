@@ -95,6 +95,11 @@ personne, ici comme dans les messages d'enregistrement.
   Le Hall of Fame a trois tailles (`tailleVitrine`) et des étagères qu'on cache (`j.vitrine`), réglées là seulement.
 - Choisir plusieurs (`BarreDeChoix.tsx`) : la barre prend la place du menu, Retour la quitte d'abord, « Annuler » reste huit secondes. Ce qui porte une note, une date
   ou un avis se demande avant. Dans le Cercle, « Choisir » est au bout des groupes : l'appui long y décroche déjà une bulle.
+- « Musique » est un seul rayon à quatre vues (`pages/musique`) : Artistes, Albums, Titres, Je joue. Dans le code, `onglet` garde `ARTISTE`, `Album` ou `MORCEAU`,
+  et `cote` dit Titres ou Je joue. L'artiste est au centre, pas la playlist : l'app ne joue pas la musique, elle n'imite pas un service d'écoute.
+- Ma réserve (`reserve.ts`, lue par `tidal.ts`) : titres et playlists d'un fichier de TuneMyMusic, dans la base et dans la copie (`maReserve`) ; ce que la personne en a
+  décidé est dans le journal (`j.reserve`). Un nouvel import suit le service (ajouts et départs), sans ramener ce qu'elle a ôté (`ote`, `faits`) ni redemander ce qui a
+  sa réponse (`dest`, `vus`). Une playlist d'un seul artiste va sur sa page ; dans le doute, on demande. Les favoris s'appellent « Likes » (`LIKES`).
 - Les morceaux (`morceaux.ts`, `pages/morceaux`) ont leur liste, pas la bibliothèque. Une seule fiche, qu'il soit écouté (`e`) ou joué (`j`, une fois par instrument).
   Supprimé d'un côté, il reste de l'autre. Les prises et la photo de la tablature (`prises.ts`) sont dans la base du téléphone, jamais dans la copie.
 - Un accordage s'écrit « D A D G B E », de la grave à l'aiguë ; `pareils` compare dièses et bémols. Les listes sont dans `donnees/accordages.ts`.

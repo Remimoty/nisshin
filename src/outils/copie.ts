@@ -3,6 +3,7 @@ import { donnerUnFichier } from "./fichiers";
 import { archiver, archivesAJoindre, reprendreLesArchives } from "./archives";
 import { photosAJoindre, reprendreLesPhotos } from "./photos";
 import { oublier, retenir, seRappeler } from "./memoire";
+import { reprendreLaReserve, reserveAJoindre } from "./reserve";
 import { FICTIF, journal, quandEnregistre, remplacer, type Journal } from "./journal";
 import { lireSauvegarde } from "./nettoyage";
 import { brancher, relireLeTelephone, telephone } from "./telephone";
@@ -16,7 +17,7 @@ const copie = creerMagasin({
   /** Sauvegarde relue, en attente de confirmation. */
   entrante: null as Journal | null,
   /** Ce qui l'accompagne dans le fichier. */
-  jointes: {} as { photos?: unknown; archives?: unknown },
+  jointes: {} as { photos?: unknown; archives?: unknown; maReserve?: unknown },
   /** Elle vient de cette app, et non de la version 1. */
   deCetteApp: false,
   /** La sauvegarde choisie est chiffrée : on demande son mot de passe. */
@@ -34,7 +35,8 @@ const journalVide = () => !Object.keys(journal().d).length;
 
 /* Chaque copie porte cette marque. Sans elle, le fichier vient de la version 1, peut-être encore installée ailleurs. */
 const MARQUE = { app: "nisshin2" };
-const texteDeLaCopie = () => JSON.stringify({ ...MARQUE, ...journal(), ...photosAJoindre(), ...archivesAJoindre() });
+const texteDeLaCopie = () =>
+  JSON.stringify({ ...MARQUE, ...journal(), ...photosAJoindre(), ...archivesAJoindre(), ...reserveAJoindre() });
 const porteLaMarque = (texte: string) => texte.startsWith(JSON.stringify(MARQUE).slice(0, -1));
 
 /** Faux tant que les photos ne sont pas relues : la copie partirait sans elles. */
@@ -154,6 +156,7 @@ export function accepterLaSauvegarde() {
     .then(() => reprendreLesArchives(jointes.archives))
     .catch(() => {});
   void reprendreLesPhotos(jointes.photos).catch(() => {});
+  void reprendreLaReserve(jointes.maReserve).catch(() => {});
   remplacer(entrante);
 }
 

@@ -17,7 +17,7 @@ const REGLAGES: (keyof Journal)[] = [
     "vueBibliotheque",
     "tailleVitrine",
     "vueMorceaux",
-    "albumsReplies",
+    "sourceDeCeQueJeJoue",
     "verrouChoisi",
     "joursExpliques",
     "phraseRare",

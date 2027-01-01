@@ -3,6 +3,7 @@ import { ANIMES } from "../donnees/animes";
 import { SORTES } from "../donnees/fois";
 import { poser, rattraper, tendreLeFilet } from "./filet";
 import { creerMagasin } from "./magasin";
+import type { ChoixDeReserve } from "./reserve";
 import { lireLAncienJournal, retenir, seRappeler } from "./memoire";
 
 export type Reponse = string | number | boolean | string[];
@@ -410,7 +411,9 @@ export interface Journal extends Style {
   /** Mes parents et mes couples, pour l'arbre, et comment on parle de moi. */
   moi?: { parents?: string[]; couples?: Couple[]; freres?: string[]; pas?: string[]; g?: "f" | "h" };
   /** Mes artistes, par leur nom simplifié : voir outils/artistes.ts. */
-  artistes?: Record<string, { n: string; note?: number; top?: number }>;
+  artistes?: Record<string, { n: string; note?: number; top?: number; s?: boolean }>;
+  /** Ce que j'ai décidé de ma réserve (Tidal) : voir outils/reserve.ts. */
+  reserve?: ChoixDeReserve;
   /** Les étagères du Hall of Fame qu'on ne montre pas. */
   vitrine?: string[];
   /** Les morceaux qu'on écoute et ceux qu'on joue, et ses instruments : voir outils/morceaux.ts. */

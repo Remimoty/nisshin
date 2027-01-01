@@ -2601,7 +2601,6 @@ Il ira dans « J'écoute », et restera ici|It will go to “I listen”, and st
 Il ira dans « Je joue », et restera ici|It will go to “I play”, and stay here
 Instrument|Instrument
 J'adore aussi l'écouter|I also love listening to it
-J'adore écouter|I love listening to
 J'ai joué|I played
 J'apprends|Learning
 J'y arrive à|I can do
@@ -2699,7 +2698,6 @@ enlever|remove
 Sur la carte|On the map
 Drop C, ou C G C F A D|Drop C, or C G C F A D
 Mes morceaux|My songs
-« J'écoute » garde les titres que tu adores, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“I listen” keeps the songs you love, “I play” the ones you practise, with your instruments and their tunings. The app reminds you of the ones you've left aside.
 Supprimer plusieurs titres|Delete several titles
 Appuie longtemps sur un titre, puis « En choisir plusieurs ». Toucher un artiste prend tous ses albums. Après, tu as quelques secondes pour annuler.|Hold a title, then “Select several”. Tapping an artist takes all their albums. Afterwards, you have a few seconds to undo.
 Voir mon arbre généalogique|See my family tree
@@ -2725,16 +2723,13 @@ Mes frères et sœurs|My brothers and sisters
 Ses frères et sœurs|Their brothers and sisters
 Mêmes parents|Same parents
 Mêmes parents ?|Same parents?
-Parmi tes albums|From your albums
 Tes envies|What you'd like
-Touche un album, puis les morceaux que tu joues.|Tap an album, then the songs you play.
 Touche un titre si ce n'est pas le bon.|Tap a title if it's the wrong one.
 Tu as déjà deux parents.|You already have two parents.
 Tu le joues déjà : change-le depuis sa fiche.|You already play it: change it from its page.
 Tu peux en prendre plusieurs.|You can take several.
 Un enfant est au mauvais endroit ? Glisse-le dans l'autre cadre.|A child in the wrong place? Drag them to the other box.
 Un lien est faux ?|Is a link wrong?
-Un titre qui manque|A missing title
 À placer : tire une bulle vers l'arbre|To place: drag a bubble to the tree
 Écarter|Dismiss
 Échanger|Swap
@@ -2745,7 +2740,56 @@ Appuie longtemps sur une bulle, puis lâche-la sur une autre : sa fille, son fr�
 Noter une envie en racontant|Noting a wish while telling
 « Il faut que j'écoute l'album de Gojira », « je veux voir Dune » : dis-le dans « Raconte », et l'app propose de le ranger dans ce qui t'attend.|“I need to listen to the album Magma”, “I want to watch the movie Dune”: say it in “Tell me”, and the app offers to put it with what awaits you.
 Ajouter les morceaux que je joue|Adding the songs I play
-Dans « Morceaux », « Je joue » montre tes albums : touche-en un, puis les titres que tu joues. Rien à taper.|In “Songs”, “I play” shows your albums: tap one, then the songs you play. Nothing to type.
 La coupe, en haut : tes cinq préférés de chaque rayon. En haut, le marque-page ouvre ton portrait de goûts ; l'autre dessin change la taille des étagères, et celles que tu montres.|The cup, at the top: your five favourites on each shelf. There, the bookmark opens your taste portrait; the other icon changes the size of the shelves, and which ones you show.
 La base est occupée, je réessaie…|The database is busy, trying again…
 Famille à relier|Family to link
+« Musique » a quatre vues. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“Music” has four views. “Songs” keeps the ones you love and your moods, “I play” the ones you practise, with your instruments and their tunings. The app reminds you of those you left aside.
+Dans « Musique », « Je joue » te laisse piocher dans une playlist, chez un artiste ou dans un album : touche les titres que tu joues. Rien à taper.|In “Music”, “I play” lets you pick from a playlist, an artist or an album: tap the songs you play. Nothing to type.
+Importer mes playlists Tidal|Importing my Tidal playlists
+Le tiroir, en haut de « Musique » : un fichier tiré de Tidal apporte tes playlists, tes albums et tes artistes. L'app demande où va chaque chose. Recommence quand tu veux : seul ce qui est nouveau s'ajoute.|The drawer, at the top of “Music”: a file made from Tidal brings your playlists, albums and artists. The app asks where each thing goes. Do it again whenever you like: only what is new is added.
+Tidal ne semble pas donner de fichier. Un site comme TuneMyMusic le fait pour toi : connecte ton compte, choisis tout, puis l'export vers un fichier, en CSV.|Tidal doesn't seem to offer a file. A site like TuneMyMusic does it for you: connect your account, pick everything, then export to a file, as CSV.
+Ajouter ce que je joue|Add what I play
+Chacun aura sa page, avec tes préférés et ses albums.|Each gets a page, with your favourites and their albums.
+Changer la place de l'une d'elles|Change where one of them goes
+Chercher, ou écrire un titre|Search, or write a title
+Chez un artiste|From an artist
+Dans mes playlists|In my playlists
+Dans un album|From an album
+Dans une playlist|From a playlist
+De Tidal ou d'ailleurs, par un fichier|From Tidal or elsewhere, with a file
+Importer mes playlists|Import my playlists
+J'adore|I love it
+J'ai mis une première idée. Change ce qui ne va pas.|I made a first guess. Change what's wrong.
+J'aimerais les apprendre|I'd like to learn them
+Je les adore|I love them
+Je ne reconnais pas ce fichier. Il faut le CSV de toute ta bibliothèque.|I don't recognise this file. It should be the CSV of your whole library.
+Les autres|The others
+Les enlever|Remove them
+Les garder|Keep them
+Leurs albums restent dans ta bibliothèque.|Their albums stay in your library.
+Mes préférés de l'artiste|My favourites of the artist
+N'en ranger aucun|Add none
+Ne pas ranger|Don't add
+Ordre de la playlist|Playlist order
+Où vont mes playlists|Where my playlists go
+Où vont tes playlists ?|Where do your playlists go?
+Personne de ce nom.|Nobody by that name.
+Préférés|Favourites
+Que j'adore|Ones I love
+Ranger tout ça|Put it all away
+Reviens ensuite avec le fichier. Il est lu ici, et rien ne part en ligne.|Then come back with the file. It is read here, and nothing goes online.
+Rien de nouveau depuis la dernière fois.|Nothing new since last time.
+Rien ici pour l'instant.|Nothing here for now.
+Seulement ceux d'une playlist|Only those with a playlist
+Tes artistes viendront de tes albums, de tes playlists, ou du champ juste au-dessus.|Your artists will come from your albums, your playlists, or the field just above.
+Tes notes, tes morceaux et ce que tu as déjà rangé ne bougent pas.|Your ratings, your songs and what you already sorted don't move.
+Tes préférés de chacun, sur sa page|Your favourites of each, on their page
+Titres|Songs
+Tous à écouter|All to listen to
+Tous écoutés|All listened to
+Tu l'as déjà noté ou joué : change-le depuis sa fiche.|You already rated or played it: change it from its page.
+Un par un|One by one
+Une ambiance|A mood
+Une fois l'export fini, tu peux retirer l'accès de ce site à ton compte.|Once the export is done, you can revoke that site's access to your account.
+« Écouté » si tu aimes déjà un de ses titres, « À écouter » sinon. Touche pour changer.|“Listened to” if you already like one of its songs, “To listen to” otherwise. Tap to change.
+Écris un titre juste au-dessus, ou apporte tes playlists pour piocher dedans.|Write a title just above, or bring your playlists to pick from.
