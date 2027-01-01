@@ -2081,3 +2081,4 @@ La même dépense ne se compte qu'une fois.|The same expense only counts once.
 C'est la même|It's the same
 Une autre|Another one
 Vu en vrai|In person
+Psy|Therapist
