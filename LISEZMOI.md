@@ -53,7 +53,8 @@ Pour changer…
 | le rangement par artiste ou par année | `src/pages/ParPersonne.tsx` ; les tris, `src/pages/Finies.tsx` |
 | mes artistes et le Hall of Fame | `src/outils/artistes.ts`, `src/composants/MonArtiste.tsx`, `src/pages/HallOfFame.tsx` |
 | les morceaux, les instruments, les accordages | `src/outils/morceaux.ts`, `src/pages/morceaux`, `src/donnees/accordages.ts` ; les prises, `src/outils/prises.ts` |
-| l'arbre et les âges du Cercle | `src/outils/famille.ts` (les liens), `src/outils/arbre.ts` (les places), `src/pages/cercle` |
+| l'arbre et les âges du Cercle | `src/outils/famille.ts` (les liens), `src/outils/arbre.ts` (les places), `src/animations/etages.ts` (la carte par générations), `src/pages/cercle` |
+| les envies lues dans un récit | `src/outils/envies.ts`, `src/pages/EnviesDuRecit.tsx` |
 | choisir plusieurs choses à la fois | `src/composants/BarreDeChoix.tsx` |
 | la visite du début et le guide | les textes, `src/donnees/guide.ts` ; les écrans, `src/composants/Visite.tsx` et `src/pages/Guide.tsx` |
 | les notifications ludiques | les réglages et le choix des questions, `src/outils/ludique.ts` ; les questions, `src/outils/questions.ts` et les listes « à trouver » de `src/donnees` ; Android, `Ludique.java` |

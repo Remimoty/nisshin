@@ -1,5 +1,6 @@
 import { INDICES, REGLES } from "../donnees/regles";
 import { TOUS_LES_CHAMPS, type TypeDeChamp } from "../donnees/themes";
+import type { Envie } from "./envies";
 import { enAnglais } from "./langue";
 
 /* Tri du récit par mots-clés, entièrement dans le téléphone. */
@@ -29,6 +30,8 @@ export interface Recit {
   phrases: Phrase[];
   trouvailles: Trouvaille[];
   personnes: Evoquee[];
+  /** Ce que j'ai envie de voir, de lire ou d'écouter : voir envies.ts. */
+  envies?: Envie[];
   /** Découpé et rangé par l'IA du téléphone : voir ia.ts. */
   ia?: boolean;
 }

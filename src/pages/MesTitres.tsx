@@ -108,7 +108,7 @@ async function ouvrirLEnsemble(t: Titre, groupe: Groupe): Promise<Titre[]> {
       },
       m,
     ),
-    garde: !m.aPart && !estExclu(m, groupe.sauf),
+    garde: !groupe.un && !m.aPart && !estExclu(m, groupe.sauf),
   }));
 }
 

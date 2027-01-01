@@ -387,6 +387,47 @@ export async function chercherDesTitres(voulu: string, par = ""): Promise<TitreT
     ];
   });
 }
+/** Les pistes d'un album, dans l'ordre : sa première édition, sans les titres ajoutés aux rééditions. Vide si l'on ne le trouve pas. */
+export async function chercherLesPistes(album: string, par: string): Promise<string[]> {
+  type Disque = {
+    id: string;
+    title: string;
+    date?: string;
+    score: number;
+    "track-count"?: number;
+    "artist-credit"?: { name: string }[];
+  };
+  type Contenu = { media?: { tracks?: { title: string }[] }[] };
+  const mots = enMots(album);
+  if (!mots.length) return [];
+  const question = mots
+      .map(m => `release:${m}`)
+      .concat(enMots(par).map(m => `artist:${m}`))
+      .join(" AND "),
+    chercher = () =>
+      aSonTour(() =>
+        demander<{ releases?: Disque[] }>("https://musicbrainz.org/ws/2/release", {
+          ...{ fmt: "json", limit: "50", query: question + " AND status:official" },
+        }),
+      ),
+    lu = await chercher().catch(chercher),
+    disque = (lu?.releases ?? [])
+      .filter(r => enMots(r.title).join() == mots.join())
+      // Un single porte parfois le nom de l'album ; une date absente passe après les autres.
+      .sort(
+        (a, b) =>
+          +((a["track-count"] ?? 0) < 4) - +((b["track-count"] ?? 0) < 4) ||
+          (a.date || "9999").localeCompare(b.date || "9999") ||
+          (a["track-count"] ?? 99) - (b["track-count"] ?? 99),
+      )[0];
+  if (!disque) return [];
+  const lire = () =>
+      aSonTour(() =>
+        demander<Contenu>("https://musicbrainz.org/ws/2/release/" + disque.id, { fmt: "json", inc: "recordings" }),
+      ),
+    contenu = await lire().catch(lire);
+  return (contenu?.media ?? []).flatMap(m => (m.tracks ?? []).map(t => t.title.replaceAll("’", "'")));
+}
 async function chercherLeMorceau({ title, par }: Oeuvre): Promise<Trouvaille> {
   const titres = await chercherDesTitres(title, par);
   return titres.find(t => enMots(t.nom).join() == enMots(title).join()) ?? RIEN;

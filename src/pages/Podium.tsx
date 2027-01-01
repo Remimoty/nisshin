@@ -6,7 +6,7 @@ import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
 import { aujourdhui } from "../outils/dates";
 import { galerie } from "../outils/duJour";
 import { A_VOIR, modifier, useJournal, type Journal } from "../outils/journal";
-import { langue, tr } from "../outils/langue";
+import { frEn, langue, tr } from "../outils/langue";
 import { simplifier } from "../outils/recit";
 import { ARTISTE, changerLArtiste, useArtistes, useImageDArtiste } from "../outils/artistes";
 import { MORCEAU, useImageDeMorceau } from "../outils/morceaux";
@@ -70,7 +70,7 @@ export function useCandidats(type: string): Candidat[] {
   });
 }
 
-/** Met un titre à ce rang ; ceux qui s'y trouvaient descendent d'une marche, et le dernier sort du podium. */
+/** Met un titre à ce rang. Nouveau, il fait descendre les autres d'une marche, et le dernier sort ; déjà classé, il échange sa place. */
 function placer({ id, type, titre }: Candidat, rang: number) {
   modifier(j => {
     const lesMorceaux = j.morceaux ?? [];
@@ -107,6 +107,12 @@ function placer({ id, type, titre }: Candidat, rang: number) {
       deja = rangDe(id);
     noter(id);
     if (deja == rang) return;
+    if (deja) {
+      const occupant = tous.find(cle => cle != id && rangDe(cle) == rang);
+      noter(id, rang);
+      if (occupant) noter(occupant, deja);
+      return;
+    }
     let arrivant = id;
     for (const r of RANGS.slice(rang - 1)) {
       const occupant = tous.find(cle => cle != arrivant && rangDe(cle) == r);
@@ -146,13 +152,57 @@ export function Podium({
   rang: number | null;
   choisir: (rang: number | null) => void;
 }) {
-  const candidats = useCandidats(type);
+  const candidats = useCandidats(type),
+    /** Déjà sur une autre marche : on demande avant de l'en changer. */
+    [deplace, setDeplace] = useState<Candidat | null>(null);
+  if (rang && deplace) {
+    const occupant = candidats.find(c => c.top == rang),
+      ordinal = (n: number) => frEn(n == 1 ? "1er" : n + "e", "number " + n),
+      vignette = (c: Candidat, n: number) => (
+        <span>
+          <Affiche image={c.image} titre={c.titre} carree={CARREES.includes(type)} />
+          <i>{ordinal(n)}</i>
+          {c.titre}
+        </span>
+      );
+    return (
+      <>
+        <h3>
+          {deplace.titre} {frEn(`est déjà ${ordinal(deplace.top!)}`, `is already ${ordinal(deplace.top!)}`)}
+        </h3>
+        <p>
+          {frEn(`Le passer ${ordinal(rang)} ?`, `Move it to ${ordinal(rang)}?`) +
+            (occupant ? " " + occupant.titre + frEn(" prend alors sa place.", " then takes its place.") : "")}
+        </p>
+        <div className="echange">
+          {vignette(deplace, rang)}
+          {occupant && vignette(occupant, deplace.top!)}
+        </div>
+        <div className="chips fin">
+          <Bouton
+            onClick={() => {
+              placer(deplace, rang);
+              setDeplace(null);
+              choisir(null);
+            }}
+          >
+            {tr(occupant ? "Échanger" : "Le déplacer")}
+          </Bouton>
+          {/* Retour revient à la liste, pas plus loin. */}
+          <Bouton id="back" onClick={() => setDeplace(null)}>
+            {frEn(`Laisser ${ordinal(deplace.top!)}`, `Leave it ${ordinal(deplace.top!)}`)}
+          </Bouton>
+        </div>
+      </>
+    );
+  }
   if (rang)
     return (
       <Titres
         rang={rang}
         candidats={candidats}
         choisir={c => {
+          if (c.top && c.top != rang) return setDeplace(c);
           placer(c, rang);
           choisir(null);
         }}

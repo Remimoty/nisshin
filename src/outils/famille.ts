@@ -1,18 +1,24 @@
 import { modifier, type Couple, type Journal, type Personne } from "./journal";
-import { frEn } from "./langue";
+import { frEn, tr } from "./langue";
 import { lienDe } from "./liens";
 import { simplifier } from "./recit";
 
-/* L'arbre. On ne dit que les parents, les couples et donc les enfants ; frères, oncles, cousins et beaux-parents se déduisent. Chacun est
-   désigné par son nom dans le Cercle, comme partout dans le journal ; moi, par MOI. */
+/* L'arbre. On ne dit que les parents, les couples et donc les enfants ; oncles, cousins et beaux-parents se déduisent, et les frères aussi dès
+   qu'un parent est connu. Sans parent connu, ils s'écrivent (`freres`), et une souche sans nom les tient ensemble. Chacun est désigné par son nom dans le Cercle, comme partout dans le journal ; moi, par MOI. */
 
 export const MOI = "@moi";
 export interface Famille {
   gens: Map<string, Personne>;
   parents: (id: string) => string[];
+  /** Ses parents, ou à défaut la souche sans nom qu'il partage avec ses frères et sœurs. */
+  souches: (id: string) => string[];
+  fratrie: (id: string) => string[];
   enfants: (id: string) => string[];
   couples: (id: string) => Couple[];
 }
+
+const SOUCHE = "@souche:";
+export const estUneSouche = (id: string) => id.startsWith(SOUCHE);
 
 export function familleDe(j: Journal): Famille {
   const moi: Personne = { name: MOI, rel: "Famille proche", anniv: j.plan?.ne?.j, g: j.moi?.g },
@@ -21,8 +27,27 @@ export function familleDe(j: Journal): Famille {
     parents = (id: string) => (siens(id)?.parents ?? []).filter(p => gens.has(p) && p != id),
     nes = new Map<string, string[]>(),
     unis = new Map<string, Couple[]>();
+  // Des frères et sœurs sans parents connus : une souche par famille.
+  const souche = new Map<string, string>();
+  {
+    const liens = new Map<string, string[]>(),
+      libre = (id: string) => gens.has(id) && !parents(id).length;
+    for (const id of gens.keys())
+      for (const x of siens(id)?.freres ?? [])
+        if (x != id && libre(id) && libre(x)) {
+          liens.set(id, [...(liens.get(id) ?? []), x]);
+          liens.set(x, [...(liens.get(x) ?? []), id]);
+        }
+    for (const id of liens.keys()) {
+      if (souche.has(id)) continue;
+      const ensemble = [id];
+      for (const x of ensemble) for (const y of liens.get(x)!) if (!ensemble.includes(y)) ensemble.push(y);
+      for (const x of ensemble) souche.set(x, SOUCHE + id);
+    }
+  }
+  const souches = (id: string) => (souche.has(id) ? [souche.get(id)!] : parents(id));
   for (const id of gens.keys()) {
-    for (const p of parents(id)) nes.set(p, [...(nes.get(p) ?? []), id]);
+    for (const p of souches(id)) nes.set(p, [...(nes.get(p) ?? []), id]);
     for (const c of siens(id)?.couples ?? []) {
       if (!gens.has(c.avec) || c.avec == id || unis.get(id)?.some(x => x.avec == c.avec)) continue;
       // Noté chez l'un des deux, il vaut pour les deux.
@@ -31,10 +56,13 @@ export function familleDe(j: Journal): Famille {
     }
   }
   const naissance = (id: string) => gens.get(id)?.anniv?.slice(0, 4) ?? String(gens.get(id)?.ne ?? "9999");
+  const enfants = (id: string) => (nes.get(id) ?? []).toSorted((a, b) => naissance(a).localeCompare(naissance(b)));
   return {
     gens,
     parents,
-    enfants: id => (nes.get(id) ?? []).toSorted((a, b) => naissance(a).localeCompare(naissance(b))),
+    souches,
+    enfants,
+    fratrie: id => [...new Set(souches(id).flatMap(enfants))].filter(x => x != id),
     couples: id => (unis.get(id) ?? []).toSorted((a, b) => +!!a.fini - +!!b.fini),
   };
 }
@@ -54,7 +82,7 @@ function ancetres(f: Famille, id: string) {
   const vus = new Map([[id, 0]]),
     file = [id];
   for (const x of file)
-    for (const p of f.parents(x))
+    for (const p of f.souches(x))
       if (!vus.has(p)) {
         vus.set(p, vus.get(x)! + 1);
         file.push(p);
@@ -211,14 +239,17 @@ export function lienEntre(
   // Plus loin : par quelqu'un de plus proche. « Fille de Claire ».
   const chemin = versLui(f, a, b);
   if (!chemin) return;
-  const par = chemin.at(-2)!,
-    [fr, en] = f.parents(b).includes(par)
-      ? [ENFANT, ENFANT]
-      : f.parents(par).includes(b)
-        ? [PARENT, PARENT]
-        : f.couples(b).find(c => c.avec == par)?.fini
-          ? [EX, EX]
-          : [CONJOINT, CONJOINT];
+  const parFratrie = estUneSouche(chemin.at(-2)!),
+    par = chemin.at(parFratrie ? -3 : -2)!,
+    [fr, en] = parFratrie
+      ? [FRATRIE, FRATRIE]
+      : f.parents(b).includes(par)
+        ? [ENFANT, ENFANT]
+        : f.parents(par).includes(b)
+          ? [PARENT, PARENT]
+          : f.couples(b).find(c => c.avec == par)?.fini
+            ? [EX, EX]
+            : [CONJOINT, CONJOINT];
   return {
     mot: frEn(`${choisir(fr, g)} ${de(nomDe(par))}`, `${nomDe(par)}'s ${choisir(en, g)}`),
     entier: true,
@@ -230,7 +261,7 @@ function versLui(f: Famille, a: string, b: string) {
     file = [a];
   for (const x of file) {
     if (x == b) break;
-    for (const y of [...f.parents(x), ...f.couples(x).map(c => c.avec), ...f.enfants(x)])
+    for (const y of [...f.souches(x), ...f.couples(x).map(c => c.avec), ...f.enfants(x)])
       if (!avant.has(y)) {
         avant.set(y, x);
         file.push(y);
@@ -267,7 +298,7 @@ export function generations(f: Famille) {
   for (const x of file) {
     const r = rangs.get(x)!,
       voisins: [string, number][] = [
-        ...f.parents(x).map(p => [p, r - 1] as [string, number]),
+        ...f.souches(x).map(p => [p, r - 1] as [string, number]),
         ...f.couples(x).map(c => [c.avec, r] as [string, number]),
         ...f.enfants(x).map(e => [e, r + 1] as [string, number]),
       ];
@@ -286,9 +317,11 @@ export const aPlacer = (j: Journal, rangs: Map<string, number>) =>
 /* Écrire. */
 
 const siens = (j: Journal, id: string) => (id == MOI ? (j.moi ??= {}) : j.people?.find(p => p.name == id));
-const ranger = (x: { parents?: string[]; couples?: Couple[] }) => {
+const ranger = (x: { parents?: string[]; couples?: Couple[]; freres?: string[]; pas?: string[] }) => {
   if (!x.parents?.length) delete x.parents;
   if (!x.couples?.length) delete x.couples;
+  if (!x.freres?.length) delete x.freres;
+  if (!x.pas?.length) delete x.pas;
 };
 export const basculerLeParent = (enfant: string, parent: string) =>
   modifier(j => {
@@ -297,9 +330,100 @@ export const basculerLeParent = (enfant: string, parent: string) =>
     const avant = x.parents ?? [];
     // Personne n'est son propre ancêtre : l'arbre tournerait en rond.
     if (!avant.includes(parent) && ancetres(familleDe(j), parent).has(enfant)) return;
-    x.parents = avant.includes(parent) ? avant.filter(p => p != parent) : [...avant, parent].slice(-2);
+    const ajoute = !avant.includes(parent);
+    // Ses frères et sœurs sans parents connus ont les mêmes que lui.
+    const memes = ajoute && !avant.length ? familleDe(j).fratrie(enfant) : [];
+    x.parents = ajoute ? [...avant, parent].slice(-2) : avant.filter(p => p != parent);
+    for (const id of memes) {
+      const y = siens(j, id);
+      if (y && id != parent && !y.parents?.length && !ancetres(familleDe(j), parent).has(id)) y.parents = [parent];
+    }
     ranger(x);
   });
+/** Frères ou sœurs : de mêmes parents s'ils sont connus. */
+export const mettreEnFratrie = (a: string, b: string) =>
+  modifier(j => {
+    const x = siens(j, a),
+      y = siens(j, b);
+    if (!x || !y || a == b) return;
+    const tous = [...new Set([...(x.parents ?? []), ...(y.parents ?? [])])];
+    if (tous.length > 2 || tous.includes(a) || tous.includes(b)) return;
+    if (!tous.length) x.freres = [...new Set([...(x.freres ?? []), b])];
+    else {
+      const f = familleDe(j),
+        // Chacun vient avec les frères et sœurs déjà dits.
+        groupe = new Set([a, b, ...[a, b].filter(id => !f.parents(id).length).flatMap(f.fratrie)]);
+      for (const id of groupe) {
+        const z = siens(j, id);
+        if (z && !tous.some(p => ancetres(f, p).has(id))) z.parents = [...tous];
+      }
+    }
+    ranger(x);
+  });
+export const possibleEnFratrie = (f: Famille, a: string, b: string) =>
+  new Set([...f.parents(a), ...f.parents(b)]).size < 3 &&
+  !ancetres(f, a).has(b) &&
+  !ancetres(f, b).has(a) &&
+  !f.couples(a).some(c => c.avec == b);
+/** Les parents que b partage avec a : les deux, un seul pour un demi-frère, aucun s'il n'en est pas un. */
+export const partager = (a: string, b: string, communs: string[]) =>
+  modifier(j => {
+    const x = siens(j, a),
+      y = siens(j, b);
+    if (!x || !y) return;
+    const ceuxDA = x.parents ?? [];
+    y.parents = [...communs, ...(y.parents ?? []).filter(p => !ceuxDA.includes(p))].slice(0, 2);
+    // Un parent qu'on vient d'écarter ne se repropose pas.
+    const ecartes = ceuxDA.filter(p => !communs.includes(p));
+    if (communs.length && ecartes.length) y.pas = [...new Set([...(y.pas ?? []), ...ecartes])];
+    else y.pas = y.pas?.filter(p => !communs.includes(p));
+    for (const [z, autre] of [
+      [x, b],
+      [y, a],
+    ] as const)
+      z.freres = z.freres?.filter(n => n != autre);
+    ranger(x);
+    ranger(y);
+  });
+
+/** Ce qui est probable, mais pas sûr : l'enfant d'un seul des deux, dans un couple. On le demande, une fois. */
+export function suppositions(f: Famille, j: Journal, id: string): { enfant: string; parent: string }[] {
+  return [...new Set([id, ...f.fratrie(id), ...f.enfants(id)])].flatMap(enfant => {
+    const [seul, autre] = f.parents(enfant);
+    if (!seul || autre) return [];
+    const possibles = new Set([
+      ...f
+        .couples(seul)
+        .filter(c => !c.fini)
+        .map(c => c.avec),
+      ...f.enfants(seul).flatMap(f.parents),
+    ]);
+    possibles.delete(seul);
+    const [parent] = possibles;
+    if (possibles.size != 1 || siens(j, enfant)?.pas?.includes(parent) || ancetres(f, parent).has(enfant)) return [];
+    return [{ enfant, parent }];
+  });
+}
+export const repondre = (enfant: string, parent: string, oui: boolean) =>
+  oui
+    ? basculerLeParent(enfant, parent)
+    : modifier(j => {
+        const x = siens(j, enfant);
+        if (x) x.pas = [...new Set([...(x.pas ?? []), parent])];
+      });
+/** L'enfant de ces deux-là, et de personne d'autre. */
+export const enfantDe = (enfant: string, parents: string[]) =>
+  modifier(j => {
+    const x = siens(j, enfant),
+      f = familleDe(j);
+    if (!x || parents.includes(enfant) || parents.some(p => ancetres(f, p).has(enfant))) return;
+    // Celui qu'on vient d'ôter ne se repropose pas.
+    const ecartes = (x.parents ?? []).filter(p => !parents.includes(p));
+    x.pas = [...(x.pas ?? []).filter(p => !parents.includes(p)), ...ecartes];
+    x.parents = parents.slice(0, 2);
+    ranger(x);
+  });
+export const descendDe = (f: Famille, id: string, ancetre: string) => ancetres(f, id).has(ancetre);
 /** Le range chez a, et l'ôte de chez b s'il y était : un couple ne se note qu'une fois. */
 export const mettreEnCouple = (a: string, b: string, partie: Partial<Couple> | null) =>
   modifier(j => {
@@ -325,7 +449,8 @@ export const mettreEnCouple = (a: string, b: string, partie: Partial<Couple> | n
 /** Un nom change : il change aussi là où l'arbre le cite. */
 export function renommerDansLArbre(j: Journal, avant: string, apres: string) {
   for (const x of [j.moi, ...(j.people ?? [])]) {
-    if (x?.parents) x.parents = x.parents.map(p => (p == avant ? apres : p));
+    for (const cle of ["parents", "freres", "pas"] as const)
+      if (x?.[cle]) x[cle] = x[cle].map(p => (p == avant ? apres : p));
     for (const c of x?.couples ?? []) if (c.avec == avant) c.avec = apres;
   }
 }
@@ -334,7 +459,7 @@ export function oterDuCercle(j: Journal, noms: string[]) {
   j.people = (j.people ?? []).filter(p => !noms.includes(p.name));
   for (const x of [j.moi, ...j.people]) {
     if (!x) continue;
-    if (x.parents) x.parents = x.parents.filter(p => !noms.includes(p));
+    for (const cle of ["parents", "freres", "pas"] as const) if (x[cle]) x[cle] = x[cle].filter(p => !noms.includes(p));
     if (x.couples) x.couples = x.couples.filter(c => !noms.includes(c.avec));
     ranger(x);
   }
@@ -355,6 +480,7 @@ export function placerParLesRoles() {
       if ((moi.parents ?? []).length < 2) moi.parents = [...(moi.parents ?? []), p.name];
     for (const p of avecLeRole(/^(?:ma |mon )?(frere|soeur|petite soeur|petit frere|grande soeur|grand frere)$/))
       if (!p.parents && moi.parents) p.parents = [...moi.parents];
+      else if (!p.parents) moi.freres = [...new Set([...(moi.freres ?? []), p.name])];
     for (const p of avecLeRole(/^(?:ma |mon )?(fils|fille)$/)) p.parents ??= [MOI];
     for (const p of avecLeRole(
       /^(?:ma |mon )?(femme|mari|epouse|epoux|compagne|compagnon|conjoint|conjointe|copine|copain)$/,
@@ -363,3 +489,18 @@ export function placerParLesRoles() {
     ranger(moi);
   });
 }
+
+export const nomDeGeneration = (rang: number) =>
+  rang < -3
+    ? frEn("Plus loin encore", "Further back")
+    : rang == -3
+      ? tr("Arrière-grands-parents")
+      : rang == -2
+        ? tr("Grands-parents")
+        : rang == -1
+          ? tr("Parents, oncles et tantes")
+          : rang == 0
+            ? tr("Ma génération")
+            : rang == 1
+              ? tr("Enfants et neveux")
+              : tr("Petits-enfants");

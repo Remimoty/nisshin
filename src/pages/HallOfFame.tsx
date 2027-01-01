@@ -31,12 +31,36 @@ const TAILLES = [
 ] as const;
 type Gestes = { ouvrir: (candidat: Candidat) => void; choisir: (type: string, rang: number | null) => void };
 
+/** En haut, à côté du titre : mon portrait de goûts, et les réglages de la vitrine. */
+export function OutilsDeVitrine({ reglages, regler }: { reglages: boolean; regler: (oui: boolean) => void }) {
+  /** Retour, depuis le portrait, ramène ici. */
+  const partir = () => {
+    garder("vitrine quittée", true);
+    allerVoir(GOUTS);
+  };
+  return (
+    <div className="haut-de-vitrine">
+      <Bouton classe="dessin" style={teinte("#d0607e")} aria-label={tr("Mon portrait de goûts")} onClick={partir}>
+        <Picto nom="envie" />
+      </Bouton>
+      <Bouton
+        classe="dessin"
+        style={teinte("#8a6d4b")}
+        actif={reglages}
+        aria-label={tr("Taille et choix des étagères")}
+        onClick={() => regler(!reglages)}
+      >
+        <Picto nom="filtres" />
+      </Bouton>
+    </div>
+  );
+}
+
 /** La vitrine : mon top 5 de tout. Petites, les étagères tiennent sur un seul écran ; grandes, chacune se fait glisser. */
-export function HallOfFame(gestes: Gestes) {
+export function HallOfFame({ reglages, ...gestes }: Gestes & { reglages: boolean }) {
   const j = useJournal(),
     { actives } = useAffiches(),
     [taille, setTaille] = useState<string>(seRappeler("tailleVitrine") ?? "1"),
-    [reglages, setReglages] = useState(false),
     cachees = j.vitrine ?? [],
     possibles = ETAGERES.filter(([type]) => type != MORCEAU || montre(j, "morceaux")),
     visibles = possibles.filter(([type]) => !cachees.includes(type)),
@@ -46,11 +70,6 @@ export function HallOfFame(gestes: Gestes) {
   useEffect(() => {
     if (actives && noms) void chercherLesAffiches(noms.split("|").map(enOeuvre));
   }, [actives, noms]);
-  /** Retour, depuis le portrait, ramène ici. */
-  const partir = () => {
-    garder("vitrine quittée", true);
-    allerVoir(GOUTS);
-  };
   const basculer = (type: string) =>
     modifier(j => {
       const avant = j.vitrine ?? [];
@@ -59,20 +78,6 @@ export function HallOfFame(gestes: Gestes) {
     });
   return (
     <div className={"vitrine taille-" + taille} style={{ "--n": visibles.length } as CSSProperties}>
-      <div className="haut-de-vitrine">
-        <Bouton classe="btn wide avec-dessin" onClick={partir}>
-          <Picto nom="envie" /> {tr("Mon portrait de goûts")}
-        </Bouton>
-        <Bouton
-          classe="dessin"
-          style={teinte("#8a6d4b")}
-          actif={reglages}
-          aria-label={tr("Taille et choix des étagères")}
-          onClick={() => setReglages(!reglages)}
-        >
-          <Picto nom="filtres" />
-        </Bouton>
-      </div>
       {reglages && (
         <div className="reglages-de-vitrine">
           <span className="lab">{tr("Étagères")}</span>

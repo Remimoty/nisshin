@@ -7,6 +7,7 @@ import { frEn, tr } from "../../outils/langue";
 import { lienDe, nomDuLien } from "../../outils/liens";
 import { direLaNaissance } from "./Ages";
 import { Rond } from "./Rond";
+import { Suppositions } from "./Suppositions";
 
 /** Le dernier jour où je l'ai vue ou appelée ; un message ne compte pas. */
 function derniereFois(j: Journal, nom: string) {
@@ -21,11 +22,14 @@ export function VoirPersonne({
   personne: p,
   ouvrir,
   modifier,
+  corriger,
   fermer,
 }: {
   personne: Personne;
   ouvrir: (id: string) => void;
   modifier: () => void;
+  /** Droit à ses liens, pour en corriger un. */
+  corriger: () => void;
   fermer: () => void;
 }) {
   const j = useJournal(),
@@ -61,9 +65,7 @@ export function VoirPersonne({
         suite: c.de ? (c.fini ? ` · ${c.de} – ${c.a ?? "?"}` : frEn(`, depuis ${c.de}`, `, since ${c.de}`)) : "",
       })),
       ...f.parents(p.name).map(id => ({ id, suite: "" })),
-      ...[...new Set(f.parents(p.name).flatMap(x => f.enfants(x)))]
-        .filter(x => x != p.name)
-        .map(id => ({ id, suite: "" })),
+      ...f.fratrie(p.name).map(id => ({ id, suite: "" })),
       ...f.enfants(p.name).map(id => ({ id, suite: "" })),
     ];
   return (
@@ -108,6 +110,12 @@ export function VoirPersonne({
           </button>
         );
       })}
+      <Suppositions f={f} id={p.name} />
+      {proches.length > 0 && (
+        <Bouton classe="lien-discret" onClick={corriger}>
+          {tr("Un lien est faux ?")}
+        </Bouton>
+      )}
       <div className="chips fin">
         <Bouton onClick={modifier}>{tr("Modifier")}</Bouton>
         <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>

@@ -1,11 +1,11 @@
 import { Bouton, teinte } from "../../composants/Base";
 import { bientot, direLAge, direLAnniversaire, lireNaissance } from "../../outils/anniversaires";
 import { aujourdhui } from "../../outils/dates";
-import { familleDe, generations, pourMoi } from "../../outils/famille";
+import { familleDe, generations, nomDeGeneration, pourMoi } from "../../outils/famille";
 import { modifier, useJournal, type Personne } from "../../outils/journal";
 import { langue, tr } from "../../outils/langue";
 import { COULEURS_DES_LIENS, lienDe, LIENS, nomDuLien } from "../../outils/liens";
-import { nomDeGeneration } from "./Arbre";
+
 import { Rond } from "./Rond";
 
 /** « 18 avril 1962 », « 5 mai », « 1968 ». */

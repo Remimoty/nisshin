@@ -25,6 +25,8 @@ export interface Groupe {
   lien?: "de" | "avec";
   /** « sauf Echo » */
   sauf: string[];
+  /** « L'album d'Alter Bridge » : un seul, à choisir parmi les siens. */
+  un?: boolean;
 }
 
 /** La même longueur que le texte, sans accents ni majuscules : une place trouvée ici vaut dans l'original. */
@@ -64,6 +66,7 @@ const AVANT = RegExp(
       "(?:et |mais )?(?:je suis|on est|je me suis)(?: (?:aussi|encore|toujours))? en train de (?:re)?(?:regarder|voir|lire|jouer(?: aux?| a)?|ecouter|finir|suivre)",
       "(?:et |mais )?(?:je|on) (?:regarde|lis|lit|joue|ecoute|suis|continue|finis|recommence)(?: (?:aussi|encore|toujours|en ce moment))*(?: aux?| a)?(?= |$)",
       "(?:et |mais )?(?:j'aimerais|je voudrais|je veux|j'ai envie de|j'ai prevu de|il (?:me )?faut que je|il faudrait que je|je compte|je pense)(?: bien| aussi)*(?: (?:re)?(?:voir|regarder?|lire|lise|voie|jouer(?: aux?| a)?|ecouter?|commencer|tester))?(?= |$)",
+      "(?:et |mais )?il (?:me )?(?:faut|faudrait|faudra) (?:absolument |vraiment )?que (?:je |j')(?:re)?(?:voie|regarde|lise|ecoute|joue(?: aux?| a)?|commence|teste|finisse)(?= |$)",
       "(?:i've|i have|i) (?:also |just |already )?(?:watched|seen|finished|read|played|loved|started|saw)",
       "(?:i'm|i am) (?:currently )?(?:watching|reading|playing)",
       "(?:i'd like to|i want to) (?:watch|see|read|play)",
@@ -287,11 +290,13 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
             avant = undefined;
           }
           // Sans « j'ai vu », mais avec « une série » : ce qu'on garde d'une description.
-          let entiere = m;
+          let entiere = m,
+            lAlbum = false;
           for (let n = 0; n < 8; n++) {
             const vu = AVANT.exec(plat(m));
             if (!vu || !vu[0].length) break;
             m = m.slice(vu[0].length);
+            lAlbum = /\b(?:l'|un )album(?: de)?[ ,:]*$/.test(vu[0]) && (/ de[ ,:]*$/.test(vu[0]) || /^d['’]/i.test(m));
             if (/'|\bje\b|^et\b/.test(vu[0])) entiere = m;
           }
           const reste = plat(m).trim();
@@ -340,6 +345,16 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
               .replace(/^["«“\s]+|["»”\s:,]+$/g, "");
           if (titre.length < 2 || VAGUE.test(plat(titre))) {
             if (titre.length > 1) cites.push({ dit: titre, etat, vague: true });
+            continue;
+          }
+          if (lAlbum) {
+            const nom = titre.replace(/^d['’]/i, "").replace(/^(?:la |du |des )?(?:groupe )?/i, "");
+            cites.push({
+              dit: nom[0].toUpperCase() + nom.slice(1),
+              etat,
+              type: "Album",
+              groupe: { nom, lien: "de", sauf: [], un: true },
+            });
             continue;
           }
           if (avant) {

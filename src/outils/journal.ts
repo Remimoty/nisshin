@@ -34,6 +34,10 @@ export interface Personne {
   /** Ses parents, par leur nom dans le Cercle ; MOI pour moi. */
   parents?: string[];
   couples?: Couple[];
+  /** Ses frères et sœurs, tant que leurs parents ne sont pas connus ; ensuite, ce sont les parents qui le disent. */
+  freres?: string[];
+  /** « Léo est aussi l'enfant de Thomas ? » Non : on ne le redemande pas. */
+  pas?: string[];
   /** Hors de la carte : sa fiche, son anniversaire et sa place dans l'arbre restent. */
   cache?: boolean;
   rel?: string;
@@ -404,7 +408,7 @@ export interface Journal extends Style {
   mem?: Record<string, string[]>;
   people?: Personne[];
   /** Mes parents et mes couples, pour l'arbre, et comment on parle de moi. */
-  moi?: { parents?: string[]; couples?: Couple[]; g?: "f" | "h" };
+  moi?: { parents?: string[]; couples?: Couple[]; freres?: string[]; pas?: string[]; g?: "f" | "h" };
   /** Mes artistes, par leur nom simplifié : voir outils/artistes.ts. */
   artistes?: Record<string, { n: string; note?: number; top?: number }>;
   /** Les étagères du Hall of Fame qu'on ne montre pas. */

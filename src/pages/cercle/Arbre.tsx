@@ -1,13 +1,25 @@
 import { useMemo, useRef } from "react";
 import { Bouton, BoutonIcone, teinte } from "../../composants/Base";
+import { Fantome, useGlisser } from "../../composants/Glisser";
 import { traceDe } from "../../composants/Picto";
 import { PLUS_PRES, useZoom } from "../../animations/zoom";
 import { dessinerLArbre, ECART, ETAGE, type Union } from "../../outils/arbre";
 import { direLAge } from "../../outils/anniversaires";
-import { aPlacer, direLeLien, familleDe, generations, lienEntre, MOI, placerParLesRoles } from "../../outils/famille";
+import {
+  aPlacer,
+  descendDe,
+  direLeLien,
+  estUneSouche,
+  familleDe,
+  generations,
+  lienEntre,
+  MOI,
+  placerParLesRoles,
+} from "../../outils/famille";
 import { useJournal, type Personne } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe } from "../../outils/liens";
+import { Rond } from "./Rond";
 
 /** Le cadre, dans le repère du dessin. */
 const DEMI_L = 190,
@@ -17,30 +29,38 @@ const DEMI_L = 190,
   /** Un peu trop grand : mieux vaut le voir en entier. */
   ENTIER = 0.6;
 export const ALLIANCE = "#c78bff";
+/** La place d'un enfant, entre ses deux parents. */
+const ENTRE = "entre|";
 
-export const nomDeGeneration = (rang: number) =>
-  rang < -3
-    ? frEn("Plus loin encore", "Further back")
-    : rang == -3
-      ? tr("Arrière-grands-parents")
-      : rang == -2
-        ? tr("Grands-parents")
-        : rang == -1
-          ? tr("Parents, oncles et tantes")
-          : rang == 0
-            ? tr("Ma génération")
-            : rang == 1
-              ? tr("Enfants et neveux")
-              : tr("Petits-enfants");
+const direLaCible = (id: string, cible: string | null) => {
+  if (!cible) return tr("Lâche-la sur quelqu'un, ou entre deux parents");
+  const nom = (x: string) => (x == MOI ? frEn("toi", "you") : x);
+  if (!cible.startsWith(ENTRE)) return frEn(`Relier ${id} à ${nom(cible)}`, `Link ${id} to ${nom(cible)}`);
+  const [a, b] = cible.slice(ENTRE.length).split("|").map(nom);
+  return frEn(`${id} : l'enfant de ${a} et ${b}`, `${id}: child of ${a} and ${b}`);
+};
 
 /** L'arbre de ma famille : une ligne par génération, un trait par lien. Il se pince et se glisse comme la carte. */
-export function Arbre({ ouvrir, ajouter }: { ouvrir: (id: string) => void; ajouter: () => void }) {
+export function Arbre({
+  ouvrir,
+  ajouter,
+  relier,
+  enfanter,
+}: {
+  ouvrir: (id: string) => void;
+  ajouter: () => void;
+  /** Une bulle lâchée sur quelqu'un : reste à dire ce qu'elle est pour lui. */
+  relier: (a: string, b: string) => void;
+  /** Lâchée entre les deux d'un couple : leur enfant. */
+  enfanter: (enfant: string, parents: string[]) => void;
+}) {
   const j = useJournal(),
     f = useMemo(() => familleDe(j), [j.people, j.moi]),
     { places, unions, rangs } = useMemo(() => dessinerLArbre(f), [f]),
     dessin = useRef<SVGSVGElement>(null),
     attendent = aPlacer(j, generations(f)),
-    xs = places.map(p => p.x),
+    visibles = places.filter(p => !estUneSouche(p.id)),
+    xs = visibles.map(p => p.x),
     [gauche, droite] = [Math.min(...xs) - 50, Math.max(...xs) + 50],
     haut = rangs[0] * ETAGE - 44,
     bas = rangs.at(-1)! * ETAGE + 66,
@@ -53,8 +73,17 @@ export function Arbre({ ouvrir, ajouter }: { ouvrir: (id: string) => void; ajout
       entiere: depart > 1 ? { echelle: depart, x: cx * ajuste * depart, y: cy * ajuste * depart } : undefined,
     }),
     de = new Map(places.map(p => [p.id, p])),
-    y = (id: string) => de.get(id)!.rang * ETAGE;
-  if (places.length < 2)
+    y = (id: string) => de.get(id)!.rang * ETAGE,
+    glisser = useGlisser(
+      (id, cible) => (cible.startsWith(ENTRE) ? enfanter(id, cible.slice(ENTRE.length).split("|")) : relier(id, cible)),
+      (id, cible) => {
+        if (!cible.startsWith(ENTRE)) return f.gens.has(cible) && cible != id;
+        const deux = cible.slice(ENTRE.length).split("|");
+        return !deux.includes(id) && !deux.some(p => descendDe(f, p, id));
+      },
+    ),
+    tenue = glisser.tenu && f.gens.get(glisser.tenu.id);
+  if (visibles.length < 2)
     return (
       <div className="arbre-vide">
         <p>
@@ -69,6 +98,7 @@ export function Arbre({ ouvrir, ajouter }: { ouvrir: (id: string) => void; ajout
       </div>
     );
 
+  const milieu = (u: Union) => (u.b ? (de.get(u.a)!.x + de.get(u.b)!.x) / 2 : 0);
   const trait = (u: Union, n: number) => {
     const a = de.get(u.a)!,
       b = u.b ? de.get(u.b) : undefined,
@@ -79,6 +109,9 @@ export function Arbre({ ouvrir, ajouter }: { ouvrir: (id: string) => void; ajout
       barre = ya + 72 + (n % 3) * 6,
       mx = cote ? (a.x + b!.x) / 2 : b ? (a.x + b.x) / 2 : a.x,
       enfants = u.enfants.map(e => de.get(e)!);
+    // Frères et sœurs dont on ne connaît pas les parents : une barre les réunit, et rien au-dessus.
+    if (estUneSouche(u.a))
+      return <path key={u.a} d={enfants.map(e => `M${mx} ${barre}H${e.x}V${e.rang * ETAGE - 27}`).join("")} />;
     return (
       <g key={u.a + "|" + u.b}>
         {b && (
@@ -116,10 +149,11 @@ export function Arbre({ ouvrir, ajouter }: { ouvrir: (id: string) => void; ajout
           role="group"
           aria-label={tr("Mon arbre")}
           {...gestes}
+          onPointerMove={e => glisser.tenu || gestes.onPointerMove(e)}
         >
           <g transform={`translate(${vue.x} ${vue.y}) scale(${vue.echelle * ajuste}) translate(${-cx} ${-cy})`}>
             <g className="liens">{unions.map(trait)}</g>
-            {places.map(({ id, x, rang }) => (
+            {visibles.map(({ id, x, rang }) => (
               <Visage
                 key={id}
                 id={id}
@@ -129,10 +163,29 @@ export function Arbre({ ouvrir, ajouter }: { ouvrir: (id: string) => void; ajout
                 allie={id != MOI && !!lienEntre(f, MOI, id)?.allie}
                 dit={id == MOI ? frEn("Moi", "Me") : id + ", " + direLeLien(f, MOI, id)}
                 toucher={() => aBouge.current || ouvrir(id)}
+                cible={glisser.cible == id}
+                prise={id != MOI ? glisser.saisir(id, "long", () => (aBouge.current = true)) : undefined}
               />
             ))}
+            {/* Entre les deux d'un couple, pendant qu'on tient quelqu'un : la place de leur enfant. */}
+            {glisser.tenu &&
+              unions.map(
+                u =>
+                  u.b &&
+                  de.get(u.a)!.rang == de.get(u.b)!.rang && (
+                    <circle
+                      key={u.a + u.b}
+                      className={"entre-deux" + (glisser.cible == ENTRE + u.a + "|" + u.b ? " visee" : "")}
+                      data-cible={ENTRE + u.a + "|" + u.b}
+                      cx={milieu(u)}
+                      cy={y(u.a) - (Math.abs(de.get(u.a)!.x - de.get(u.b)!.x) > ECART + 2 ? 40 : 0)}
+                      r="17"
+                    />
+                  ),
+              )}
           </g>
         </svg>
+        {glisser.tenu && <p className="vers-qui">{direLaCible(glisser.tenu.id, glisser.cible)}</p>}
         <div className="zoomer">
           {vue.echelle > 1 && (
             <>
@@ -148,21 +201,35 @@ export function Arbre({ ouvrir, ajouter }: { ouvrir: (id: string) => void; ajout
         </div>
       </div>
       <div className="legend">
-        <Bouton classe="chip" onClick={ajouter}>
-          {tr("+ Ajouter quelqu’un")}
-        </Bouton>
-        {attendent.length > 0 && <span className="lab">{tr("À placer")}</span>}
-        {attendent.map(p => (
-          <Bouton
-            key={p.name}
-            classe="chip"
-            style={teinte(COULEURS_DES_LIENS[lienDe(p)])}
-            onClick={() => ouvrir(p.name)}
-          >
-            {p.name}
+        {attendent.length ? (
+          <span className="lab">{tr("À placer : tire une bulle vers l'arbre")}</span>
+        ) : (
+          <Bouton classe="chip" onClick={ajouter}>
+            {tr("+ Ajouter quelqu’un")}
           </Bouton>
-        ))}
+        )}
       </div>
+      {attendent.length > 0 && (
+        <div className="a-placer">
+          <button type="button" aria-label={tr("+ Ajouter quelqu’un")} onClick={ajouter}>
+            <span className="rond-de-personne ajouter">+</span>
+            <span>{tr("Ajouter")}</span>
+          </button>
+          {attendent.map(p => (
+            <button
+              key={p.name}
+              type="button"
+              className={glisser.tenu?.id == p.name ? "parti" : undefined}
+              onClick={() => ouvrir(p.name)}
+              {...glisser.saisir(p.name, "haut")}
+            >
+              <Rond personne={p} />
+              <span>{p.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <Fantome tenu={glisser.tenu}>{tenue && <Rond personne={tenue} />}</Fantome>
     </>
   );
 }
@@ -175,6 +242,8 @@ function Visage({
   allie,
   dit,
   toucher,
+  cible,
+  prise,
 }: {
   id: string;
   personne?: Personne;
@@ -183,6 +252,9 @@ function Visage({
   allie: boolean;
   dit: string;
   toucher: () => void;
+  /** Une bulle qu'on tient est au-dessus d'elle. */
+  cible: boolean;
+  prise?: object;
 }) {
   const moi = id == MOI,
     dessin = traceDe(p?.ico),
@@ -190,7 +262,8 @@ function Visage({
     age = p ? direLAge(p) : "";
   return (
     <g
-      className={"visage" + (moi ? " moi" : "") + (p?.mort ? " parti" : "")}
+      className={"visage" + (moi ? " moi" : "") + (p?.mort ? " parti" : "") + (cible ? " visee" : "")}
+      data-cible={id}
       transform={`translate(${x} ${y})`}
       style={teinte(allie ? ALLIANCE : p && !moi ? COULEURS_DES_LIENS[lienDe(p)] : "#f4a63f")}
       role="button"
@@ -202,6 +275,7 @@ function Visage({
         e.preventDefault();
         toucher();
       }}
+      {...prise}
     >
       <circle r={moi ? 29 : 26} />
       {p?.img ? (

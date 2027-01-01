@@ -73,7 +73,7 @@ export const aRejouer = (liste: Morceau[]) =>
     .filter(m => niveauDe(m) > 1 && (joursDepuis(m) ?? 999) >= LAISSE)
     .sort((a, b) => (derniereFoisJoue(a) ?? "").localeCompare(derniereFoisJoue(b) ?? "") || a.t.localeCompare(b.t));
 
-const memeMorceau = (a: { t: string; par?: string }, b: { t: string; par?: string }) =>
+export const memeMorceau = (a: { t: string; par?: string }, b: { t: string; par?: string }) =>
   simplifier(a.t).trim() == simplifier(b.t).trim() &&
   (!a.par || !b.par || simplifier(a.par).trim() == simplifier(b.par).trim());
 /** L'ajoute d'un côté ; déjà là de l'autre, c'est la même fiche. Rend son numéro. */

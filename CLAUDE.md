@@ -98,9 +98,18 @@ personne, ici comme dans les messages d'enregistrement.
 - Les morceaux (`morceaux.ts`, `pages/morceaux`) ont leur liste, pas la bibliothèque. Une seule fiche, qu'il soit écouté (`e`) ou joué (`j`, une fois par instrument).
   Supprimé d'un côté, il reste de l'autre. Les prises et la photo de la tablature (`prises.ts`) sont dans la base du téléphone, jamais dans la copie.
 - Un accordage s'écrit « D A D G B E », de la grave à l'aiguë ; `pareils` compare dièses et bémols. Les listes sont dans `donnees/accordages.ts`.
-- L'arbre (`famille.ts` pour les liens, `arbre.ts` pour les places) : on n'écrit que `parents` et `couples`, tout le reste se déduit. Un couple est noté chez un seul des deux.
+- L'arbre (`famille.ts` pour les liens, `arbre.ts` pour les places) : on n'écrit que `parents` et `couples`, tout le reste se déduit ; `freres` ne sert que
+  tant qu'aucun parent n'est connu (une « souche » sans nom les tient, jamais montrée). Ce qui est sûr s'affiche, ce qui est probable se demande (`suppositions`), et un « non » se retient (`pas`). Un couple est noté chez un seul des deux.
   Chacun est désigné par son nom du Cercle, moi par `MOI` ; renommer passe par `renommerDansLArbre`, ôter par `oterDuCercle`. Deux parents du même prénom : le
   second s'écrit avec son nom. Un mort n'a plus ni anniversaire ni rappel. `cache` ôte quelqu'un de la carte, pas de l'arbre.
+- La carte du Cercle a deux formes (`etages.ts`) dès que deux proches sont reliés : bulles de loin, générations de près ; `approche` mêle les deux places, et la
+  bulle sous les doigts ne bouge pas (`glissement`, dans `zoom.ts`). Sans lien de famille, ou un seul groupe montré, c'est l'ancien plan.
+- Glisser quelqu'un sur quelqu'un : `prise.ts` sur la carte, `useGlisser` (`Glisser.tsx`) ailleurs ; ce qui reçoit porte `data-cible`. Le clic qui suit un
+  glissement est avalé, mais 60 ms seulement : au-delà, c'était le toucher suivant qui se perdait.
+- Un cadre à l'encre ou en grains est un calque dans le panneau : un panneau qui défile l'emporte avec lui. Faire défiler une liste à l'intérieur.
+- Les envies d'un récit (`envies.ts`) : il faut une envie et une œuvre ; dans le doute, rien. « Dune 3 » se cherche dans la saga. Une phrase qui n'est qu'une envie
+  va dans la bibliothèque, pas dans la journée, et rien de ce qu'elle dit n'est noté comme fait.
+- Dans le top 5, un titre déjà classé échange sa place ; seul un nouveau pousse les autres.
 - « Photo ou film » ouvre la caméra de l'app aussitôt (`Seconde.tsx`, `lesDeux`) ; la galerie est derrière « Mes photos ». Un jour passé n'a que la galerie. Une image tenue en
   mémoire (`blob:`) ne s'affiche pas avec la règle de sécurité : l'écrire en entier (`enGrand`).
 - Un `backdrop-filter` en plein écran sous une animation se recalcule à chaque image : c'est lui qui faisait ramer le pinceau. Les traits,
@@ -231,7 +240,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : ce que Wikipédia donne comme photo d'un artiste, et MusicBrainz comme titres (essayés sans réponse) ; la netteté d'une photo prise par l'app ; la recherche d'un nom de groupe mal entendu chez MusicBrainz (`dismax`, essayée avec une fausse réponse) ; un vrai import chez Letterboxd, Trakt, Goodreads, Lexu, Babelio, StoryGraph ou Record Club (colonnes prises dans leurs guides, ou chez des tiers) ; la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
+**Jamais vérifié** : les morceaux d'un album chez MusicBrainz et le « Dune 3 » de TMDB (essayés avec de fausses réponses) ; glisser une bulle avec un vrai doigt ; ce que Wikipédia donne comme photo d'un artiste, et MusicBrainz comme titres (essayés sans réponse) ; la netteté d'une photo prise par l'app ; la recherche d'un nom de groupe mal entendu chez MusicBrainz (`dismax`, essayée avec une fausse réponse) ; un vrai import chez Letterboxd, Trakt, Goodreads, Lexu, Babelio, StoryGraph ou Record Club (colonnes prises dans leurs guides, ou chez des tiers) ; la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
 téléphone (celle de l'émulateur marche) ; ce que TMDB et MusicBrainz répondent vraiment pour un ensemble (essayé avec de fausses réponses ; Open Library, pour de vrai) ; un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.

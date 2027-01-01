@@ -7,11 +7,30 @@
 .haut-de-vitrine {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  margin-left: auto;
 }
-.haut-de-vitrine .btn.wide {
-  flex: 1;
-  margin: 0;
+/* Ce qui change de place dans le top 5, et ce qui prend la sienne. */
+.echange {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  margin: 16px 0;
+}
+.echange > span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 104px;
+  line-height: 1.25;
+  text-align: center;
+}
+.echange .affiche {
+  width: 92px;
+}
+.echange i {
+  color: var(--dawn);
+  font-style: normal;
 }
 .reglages-de-vitrine {
   margin-bottom: 10px;
@@ -19,7 +38,7 @@
 /* Petites : toutes sur un écran, quel que soit leur nombre. Trop petit, la page défile plutôt que de tout rapetisser. */
 .taille-1 .etagere {
   flex: none;
-  height: max(56px, calc((100dvh - var(--haut) - var(--bas) - 194px) / var(--n) - clamp(4px, 1.2vh, 12px)));
+  height: max(56px, calc((100dvh - var(--haut) - var(--bas) - 138px) / var(--n) - clamp(4px, 1.2vh, 12px)));
 }
 .vitrine.taille-2 {
   gap: 20px;
@@ -637,4 +656,80 @@ body:has(.barre-de-choix) main {
 }
 .cordes-a-la-main b {
   font-weight: 500;
+}
+
+/* « Je joue » : partir d'un album qu'on écoute, et toucher les morceaux qu'on joue. */
+.depuis-mes-albums .rangee {
+  display: flex;
+  gap: 12px;
+  margin: 10px -16px 0;
+  padding: 0 16px 2px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.depuis-mes-albums .rangee button {
+  flex: none;
+  width: 92px;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.25;
+  text-align: left;
+}
+.depuis-mes-albums .rangee .affiche {
+  width: 92px;
+  margin-bottom: 6px;
+}
+.depuis-mes-albums .rangee :is(b, small) {
+  display: block;
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.depuis-mes-albums .rangee b {
+  font-size: calc(14px * var(--fs, 1));
+}
+.tete-d-album {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.tete-d-album .affiche {
+  flex: none;
+  width: 72px;
+}
+.tete-d-album h3 {
+  margin: 0;
+}
+.une-piste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  background: none;
+  text-align: left;
+}
+.une-piste > small {
+  flex: none;
+  width: 22px;
+  color: var(--soft);
+  text-align: right;
+}
+.une-piste .coche-de-choix {
+  position: static;
+  flex: none;
+}
+.une-piste > span {
+  flex: 1;
+  min-width: 0;
+}
+/* « Laisser 2e » suffit : le « Retour » de la fenêtre ferait double emploi. */
+.defile:has(.echange) > .chips.fin ~ .chips.fin {
+  display: none;
 }

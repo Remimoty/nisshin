@@ -15,12 +15,24 @@ export interface Place {
   y: number;
   /** 1 : taille normale. */
   taille: number;
+  /** Dans ma famille : reliée à ses proches, et non à moi. */
+  parente?: boolean;
+  /** Où elle se range quand on s'approche : voir etages.ts. */
+  pres?: { x: number; y: number };
+  /** D'où part son lien : ses parents, ou le proche par qui je la connais. Vide, il n'y a pas de lien à tracer. */
+  sources?: string[];
+  /** Ce point-là, à cet instant. */
+  origine?: readonly [number, number];
+  /** Le lien qui va de mes parents à moi : il n'a pas de bulle. */
+  tronc?: boolean;
+  /** De 0 à 1 : elle flotte de moins en moins. */
+  calme?: number;
   /** Épaisseur de son lien, de 1 à moins : beaucoup de monde demande des liens fins. */
   finesse: number;
 }
 
 /** Taille de bulle pour chaque priorité, de 1 (petite) à 3 (grande). */
-const TAILLES = [0.72, 1, 1.32];
+export const TAILLES = [0.72, 1, 1.32];
 export const prioriteDe = ({ prio }: Partial<Personne>) => Math.max(1, Math.min(3, prio ?? 2));
 
 /** Le premier rang de bulles autour de « moi », et l'écart entre deux rangs. */
@@ -49,7 +61,7 @@ function boite({ personne, taille }: Place) {
 }
 
 /** Écarte les bulles qui se touchent, sans les sortir de leur quartier : la plus lointaine s'éloigne le plus. */
-function desserrer(places: Place[]) {
+export function desserrer(places: Place[]) {
   const boites = places.map(boite),
     /** « Moi », au centre, repousse tout le monde. */
     centre = { cote: 62, haut: 62, bas: 62 };
@@ -91,10 +103,18 @@ function desserrer(places: Place[]) {
   return places;
 }
 
+/** Une part du tour, quand ma famille occupe déjà le reste ; sans « + », qui prendraient la place. */
+export interface Secteur {
+  debut: number;
+  ouverture: number;
+  rayon: number;
+}
 /** seul : ne montrer que ce lien. */
-export function tracerLePlan(personnes: Personne[], seul: string | null): Place[] {
+export function tracerLePlan(personnes: Personne[], seul: string | null, secteur?: Secteur): Place[] {
   const quartiers = LIENS.filter(lien =>
-      seul ? lien == seul : lien != "Autre" || personnes.some(p => lienDe(p) == lien),
+      seul || secteur
+        ? lien == seul || (!!secteur && personnes.some(p => lienDe(p) == lien))
+        : lien != "Autre" || personnes.some(p => lienDe(p) == lien),
     ).map(lien => ({
       lien,
       // Les plus importants d'abord : ils seront au plus près.
@@ -115,15 +135,17 @@ export function tracerLePlan(personnes: Personne[], seul: string | null): Place[
   const poser = (place: Omit<Place, "x" | "y" | "finesse">, rayon: number) =>
     places.push({ ...place, finesse, x: Math.cos(place.angle) * rayon, y: Math.sin(place.angle) * rayon * etirement });
 
-  let debut = -Math.PI / 2;
+  const tour = secteur?.ouverture ?? 2 * Math.PI,
+    premier = secteur?.rayon ?? PREMIER_RANG;
+  let debut = secteur?.debut ?? -Math.PI / 2;
   quartiers.forEach(({ lien, membres }, q) => {
-    const ouverture = (poids[q] / total) * 2 * Math.PI;
+    const ouverture = (poids[q] / total) * tour;
     if (!membres.length) poser({ cle: lien + "|+", lien, angle: debut + ouverture / 2, taille: 1 }, PREMIER_RANG);
     let place = 0;
     for (let rang = 0; place < membres.length; rang++) {
-      const rayon = PREMIER_RANG + rang * entreRangs,
+      const rayon = premier + rang * entreRangs,
         // Au premier rang, une demi-place est gardée pour le « + ».
-        reserve = rang ? 0 : 0.6,
+        reserve = rang || secteur ? 0 : 0.6,
         capacite = Math.max(1, Math.floor((ouverture * rayon) / largeur - reserve)),
         ceRang = membres.slice(place, place + capacite),
         pas = ouverture / (ceRang.length + reserve);
@@ -139,7 +161,7 @@ export function tracerLePlan(personnes: Personne[], seul: string | null): Place[
           rayon,
         ),
       );
-      if (!rang)
+      if (!rang && !secteur)
         poser(
           { cle: lien + "|+", lien, angle: debut + (ceRang.length + reserve / 2) * pas, taille: 0.5 },
           PREMIER_RANG - 22,
@@ -148,5 +170,5 @@ export function tracerLePlan(personnes: Personne[], seul: string | null): Place[
     }
     debut += ouverture;
   });
-  return desserrer(places);
+  return secteur ? places : desserrer(places);
 }
