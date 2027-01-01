@@ -14,6 +14,15 @@ export interface Cite {
   type?: string;
   /** Décrit, pas nommé. */
   vague?: boolean;
+  /** « Toutes les séries Marvel » : un ensemble à ouvrir, pas un titre. */
+  groupe?: Groupe;
+}
+export interface Groupe {
+  nom: string;
+  /** « de Nolan », « avec Tom Cruise » : quelqu'un, sans doute, et pas une saga. */
+  lien?: "de" | "avec";
+  /** « sauf Echo » */
+  sauf: string[];
 }
 
 /** La même longueur que le texte, sans accents ni majuscules : une place trouvée ici vaut dans l'original. */
@@ -58,7 +67,7 @@ const AVANT = RegExp(
       "(?:i'd like to|i want to) (?:watch|see|read|play)",
       "(?:et )?la(?= (?:je|j'ai|on)\\b)|et|puis|ensuite|apres|aussi|alors|donc|euh|ben|bon|ah|oui|y a|il y a|il y avait|il y a eu|voila|sinon|egalement|pareil pour|comme|dont|surtout|notamment|and|then|also",
       "(?:mon|ma|mes|un|une|on) (?:\\S+ )?(?:m'a|m'ont) (?:conseille|recommande|parle de)",
-      "(?:toute|tout|toutes|tous)(?: (?:la|le|les))?",
+      "(?:toute|tout|toutes|tous)(?: (?:la|le|les))?(?= (?:\\d+ )?(?:saisons?|series?|films?|episodes?|livres?|tomes?)(?: |$))",
       "(?:la |une |les |le |un |l')(?:serie|film|livre|roman|anime|manga|jeu|album|series|films|livres)(?: (?:qui s'appelle|intitulee?|de|:))?",
       "(?:la |les )?(?:premiere|deuxieme|troisieme|derniere|\\d+) saisons?(?: de)?",
       "sur (?:netflix|disney ?\\+?|disney plus|prime(?: video)?|canal ?\\+?|apple tv ?\\+?|max|crunchyroll|arte)",
@@ -71,7 +80,7 @@ const APRES =
     /\s+(?:(?:que |et )?(?:j'ai|je l'ai|je n'ai|on a|je suis|c'est|c'etait|ca)\b|mais\b|parce que\b|qui (?:est|etait|m'a)\b|trop bien|en entier|en ce moment|en cours|la semaine|l'annee|hier|cette annee|il y a (?:un|une|deux|trois|\d)|but\b|which\b|because\b).*$/,
   /** Un morceau qui commence ainsi donne un avis, pas un titre. */
   AVIS =
-    /^(?:(?:la|que|et|sur \S+)$|mais|c'est|c'etait|c'|trop|super|genial|excellent|nul|pas (?:mal|terrible|fini|termine)|la fin|le debut|parce|car|je (?:sais|crois|trouve|l'ai|n'ai|ne|m'en)|j'ai (?:tout|bien|pas|vraiment|trop|beaucoup)?\s*$|ca|tres|vraiment|et tout|etc|voila|plein|beaucoup|quelques|des trucs|je$|it was|i think)\b/,
+    /^(?:(?:la|que|et|sur \S+)$|mais|c'est|c'etait|c'|trop|super|genial|excellent|nul|pas (?:mal|terrible|fini|termine)|la fin|le debut|parce|car|je (?:sais|crois|trouve|l'ai|n'ai|ne|m'en)|j'ai (?:tout|bien|pas|vraiment|trop|beaucoup)?\s*$|ca|tres|vraiment|et tout|etc|voila|plein|beaucoup|quelques|des trucs|tous les (?:jours|soirs|matins|week-ends?|dimanches)$|je$|it was|i think)\b/,
   /** « Un prof de chimie, je sais plus » : une description, que personne ne trouvera. */
   VAGUE = /^(?:une?|des|plein de|quelques) .*\b(?:avec|sur|ou|qui|dont|about|with)\b/;
 
@@ -82,6 +91,7 @@ interface Place {
   titre: string;
   an?: string;
   type?: string;
+  groupe?: Groupe;
 }
 export interface TitreConnu {
   titre: string;
@@ -123,6 +133,99 @@ function reperer(texte: string, connus: TitreConnu[]): Place[] {
   return gardees.sort((x, y) => x.de - y.de);
 }
 
+/** Le rayon que désigne un mot. */
+const GENRES: [RegExp, string][] = [
+  [/^(?:serie|show)/, "Série"],
+  [/^(?:film|movie|filmographie)/, "Film"],
+  [/^(?:livre|roman|bouquin|tome|bd|manga|book|novel|bibliographie)/, "Livre"],
+  [/^(?:album|disque|discographie|record)/, "Album"],
+  [/^anime/, "Animé"],
+  [/^(?:jeu|game)/, "Jeu"],
+];
+const SORTE =
+    "series|films|livres|romans|bouquins|tomes|bd|mangas|albums|disques|animes|jeux|shows|movies|books|novels|records|games",
+  SAGA = "saga|trilogie|discographie|integrale|integralite|filmographie|bibliographie|franchise|trilogy|discography",
+  /** « Toutes les saisons de Friends », « tous les soirs » : pas un ensemble d'œuvres. */
+  PAS_UN_ENSEMBLE =
+    "saisons?|seasons?|episodes?|jours?|soirs?|matins?|week|deux|trois|quatre|fois|gens|dimanches|samedis|semaines|mois|ans|annees|vieux|vieilles|meilleure?s|plus|derniere?s?|nouve|premiere?s?|autres|autre|ca|cela|genres|trucs|trois",
+  FIN_DU_NOM =
+    "(?=\\s*(?:[,.;:!?\\n]|$)|\\s+(?:sauf|a part|excepte|hormis|a l'exception|mais|et|puis|ensuite|que|qui|j'ai|j'aimerais|je|on a|c'est|en|deux fois|plusieurs fois|au cinema|la semaine|cette annee|l'annee|except|but|and|i)(?:\\s|$))",
+  ENSEMBLE = RegExp(
+    "(?<![a-z'])(?:" +
+      [
+        `(?:toute?s?|tous) (?:les|mes|ses) (?:(?<a>${SORTE}) )?(?!(?:${PAS_UN_ENSEMBLE})\\b)`,
+        `les (?<b>${SORTE}) (?=\\u0002)`,
+        `(?:toute? )?(?:la |l')(?<c>${SAGA}) `,
+        "(?:lu|vu|ecoute|regarde) tout (?=(?:de |d'|\\u0002))",
+        "tout (?:lu|vu|ecoute|regarde) (?=(?:de |d'))",
+        `(?:all (?:of )?(?:the )?|every )(?:(?<d>${SORTE}) )?(?!(?:${PAS_UN_ENSEMBLE})\\b)`,
+      ].join("|") +
+      ")" +
+      `(?<lien>(?:de la |de l'|des |du |de |d'|avec |by |with |from )?)(?<coeur>(?:la |l'|les )?(?:saga|serie|trilogie|franchise|collection|univers)(?: des?| du| d')? )?` +
+      `(?<nom>\\S.*?)${FIN_DU_NOM}` +
+      `(?:,? (?:sauf|a part|excepte|hormis|a l'exception de|mais pas|except|but not)(?: pour)? (?<sauf>[^.;!?\\n]+?)(?=\\s*(?:[.;!?\\n]|$)|,? (?:et |mais )?(?:j'ai|j'aimerais|je|on a|toutes?|tous)\\s))?`,
+    "g",
+  );
+/** « Toutes les séries Marvel sauf Echo ». Les majuscules comptent : « les films Marvel », mais pas « les films du soir ». */
+function lesEnsembles(texte: string): Place[] {
+  const bas = plat(texte),
+    // Une marque devant chaque majuscule, pour que le motif la voie ; on retient de combien elle décale.
+    places: number[] = [];
+  let marque = "";
+  [...bas].forEach((c, i) => {
+    if (/\p{Lu}/u.test(texte[i]) && (i == 0 || /[\s'’]/.test(texte[i - 1]))) {
+      marque += "\u0002";
+      places.push(i);
+    }
+    marque += c;
+    places.push(i);
+  });
+  const sansMarque = (x: string) => x.replaceAll("\u0002", ""),
+    // Sans les marques, sauf là où le motif en demande une : « les films Marvel ».
+    utile = marque.replace(/\u0002(?!.)/g, "");
+  return [...utile.matchAll(ENSEMBLE)].flatMap(vu => {
+    const { a, b, c, d, lien = "", coeur, nom, sauf } = vu.groups!,
+      de = places[vu.index],
+      fin = vu.index + vu[0].length,
+      bout = fin < places.length ? places[fin] : texte.length,
+      ou = (morceau: string) => {
+        // Le nom tel qu'il a été écrit, avec ses accents et ses majuscules.
+        const la = utile.indexOf(morceau, vu.index);
+        return texte.slice(places[la], places[la + morceau.length - 1] + 1);
+      },
+      // « All the Marvel series » : en anglais, la sorte vient après.
+      apres = / (series|shows?|movies?|films?|books?|novels?|albums?|records?|games?)$/.exec(nom)?.[1],
+      entier = ou(apres ? nom.slice(0, -apres.length - 1) : nom).trim(),
+      sorte = a ?? b ?? d ?? apres ?? (c && !/^(?:saga|trilog|franchise|integral)/.test(c) ? c : undefined),
+      // « J'ai lu tout Stephen King » : le verbe dit le rayon.
+      verbe = [
+        ...bas
+          .slice(Math.max(0, de - 20), bout)
+          .matchAll(/\b(lue?s?|lire|lis|ecoutee?s?|ecouter?|jouee?|jouer|vue?s?|voir|regardee?s?)\b/g),
+      ].at(-1)?.[1],
+      parLeVerbe =
+        verbe && (/^li|^lu/.test(verbe) ? "Livre" : /^eco/.test(verbe) ? "Album" : /^jou/.test(verbe) && "Jeu"),
+      type = (sorte ? GENRES.find(([motif]) => motif.test(sorte))?.[1] : parLeVerbe) || undefined;
+    if (entier.length < 2 || /^(?:mon|ma|mes|son|sa|ses|ce|cette|ces|ca)\b/.test(sansMarque(nom))) return [];
+    return [
+      {
+        ...{ de, a: bout, titre: entier, type },
+        groupe: {
+          nom: entier,
+          ...(!coeur && /^(?:de |d'|by |from )$/.test(lien) && { lien: "de" as const }),
+          ...(/^(?:avec|with) $/.test(lien) && { lien: "avec" as const }),
+          sauf: sauf
+            ? ou(sauf)
+                .split(/\s*,\s*(?:et |and )?|\s+(?:et|ou|and|or)\s+/)
+                .map(x => x.trim())
+                .filter(Boolean)
+            : [],
+        },
+      },
+    ];
+  });
+}
+
 /** Là où un titre finit et où l'autre commence. Dicté d'un souffle, rien ne les sépare que « j'ai vu » ou « je regarde ». */
 const COUPES =
   /\s*,\s*|\s+(?:et puis|puis|et aussi|et ensuite|ensuite)\s+|\s+mais pas\s+(?=\p{Lu})|(?<!(?:^|\s)(?:que|là|et|mais|moment|maintenant|actuellement|alors|sur \S+))\s+(?=(?:et |mais |et là |là )?(?:j['’](?:ai|aimerais)|je (?:regarde|lis|joue|suis|[ée]coute|veux|voudrais|l['’]ai)|on a|(?:mon|ma|mes) \S+ m['’](?:a|ont))(?:\s|$))/u;
@@ -132,7 +235,10 @@ const MARQUE = "\u0001";
 
 /** Les titres cités, dans l'ordre. connus : ceux des listes de l'app, pour ce rayon. */
 export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
-  const places = reperer(texte, connus);
+  const ensembles = lesEnsembles(texte),
+    places = [...ensembles, ...reperer(texte, connus).filter(p => !ensembles.some(e => p.de < e.a && e.de < p.a))].sort(
+      (x, y) => x.de - y.de,
+    );
   let masque = "",
     fin = 0;
   places.forEach((p, i) => {
@@ -161,10 +267,13 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
           const bas = plat(m),
             dit = ETATS.find(([motif]) => motif.test(bas))?.[1];
           if (dit) etat = dit;
+          // Sans « j'ai vu », mais avec « une série » : ce qu'on garde d'une description.
+          let entiere = m;
           for (let n = 0; n < 8; n++) {
             const vu = AVANT.exec(plat(m));
             if (!vu || !vu[0].length) break;
             m = m.slice(vu[0].length);
+            if (/'|\bje\b|^et\b/.test(vu[0])) entiere = m;
           }
           const reste = plat(m).trim();
           const marque = RegExp(MARQUE + "(\\d+)" + MARQUE).exec(m);
@@ -177,6 +286,11 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
           if (marque) {
             for (const [, i] of m.matchAll(RegExp(MARQUE + "(\\d+)" + MARQUE, "g"))) {
               const p = places[+i];
+              if (p.groupe) {
+                const dit = texte.slice(p.de, p.a).trim();
+                cites.push({ dit: dit[0].toUpperCase() + dit.slice(1), etat, type: p.type, groupe: p.groupe });
+                continue;
+              }
               cites.push({ dit: p.titre, etat, connu: p.titre, an: p.an, type: p.type });
             }
             // « Lost j'ai arrêté », sans virgule.
@@ -190,7 +304,6 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
           }
           // « Une série avec un prof de chimie » : une description, gardée entière, que la personne précisera.
           if (/^(?:avec|sur|ou|qui|dont|about|with) /.test(reste)) {
-            const entiere = bout.trim().replace(/^(?:et|puis|and) /i, "");
             cites.push({ dit: entiere[0].toUpperCase() + entiere.slice(1), etat, vague: true });
             continue;
           }

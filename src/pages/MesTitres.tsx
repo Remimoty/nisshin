@@ -7,6 +7,7 @@ import { Saisie } from "../composants/Saisie";
 import { activerLesAffiches, apprendre, useAffiches } from "../outils/affiches";
 import { A_VOIR, journal, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
+import { contenu, estExclu } from "../outils/ensembles";
 import type { Lu } from "../outils/listes";
 import { useGarde } from "../outils/magasin";
 import { MES_TITRES, reculer } from "../outils/navigation";
@@ -14,7 +15,7 @@ import { proposer, type Proposition } from "../outils/propositions";
 import { simplifier } from "../outils/recit";
 import { Patience, SOURCES } from "../outils/sources";
 import { telephone } from "../outils/telephone";
-import { lireLesTitres, ressemblance } from "../outils/titres";
+import { lireLesTitres, ressemblance, type Groupe } from "../outils/titres";
 import { arreterEcoute, assembler, dicterDans, direMessage, parler, useVoix } from "../outils/voix";
 import { direLaDate, seFinitEnUneFois } from "../outils/bibliotheque";
 import { aFaire } from "./Fiches";
@@ -34,6 +35,10 @@ interface Titre extends Lu {
   avant?: string;
   /** Ce que la recherche en ligne en sait. */
   vu?: Proposition;
+  /** « Toutes les séries Marvel », avant d'être ouvert. */
+  groupe?: Groupe;
+  /** L'ensemble d'où il vient : il a son propre panneau. */
+  lot?: string;
 }
 interface Recolte {
   titres: Titre[];
@@ -93,6 +98,27 @@ const SUR = 0.72,
   PEUT_ETRE = 0.4;
 const attendre = (ms: number) => new Promise(fin => setTimeout(fin, ms));
 
+/** Ce que contient un ensemble, tout coché sauf ce qui a été exclu. Introuvable, il reste une ligne à corriger à la main. */
+async function ouvrirLEnsemble(t: Titre, groupe: Groupe): Promise<Titre[]> {
+  const membres = await contenu(t.type, groupe);
+  if (!membres.length)
+    return [{ ...t, groupe: undefined, titre: groupe.nom, dit: t.titre, garde: false, certitude: "rien" }];
+  return membres.map(m => ({
+    ...choisir(
+      {
+        titre: "",
+        type: t.type,
+        etat: t.etat,
+        garde: true,
+        certitude: "sur",
+        lot: groupe.nom[0].toUpperCase() + groupe.nom.slice(1),
+      },
+      m,
+    ),
+    garde: !m.aPart && !estExclu(m, groupe.sauf),
+  }));
+}
+
 /** La meilleure réponse à ce qui a été dit, et ce qu'elle vaut. */
 async function verifier(t: Titre): Promise<Titre> {
   const rayons = t.type == "Série" ? ["Série", "Animé"] : t.type == "Animé" ? ["Animé", "Série"] : [t.type];
@@ -138,17 +164,18 @@ export function MesTitres() {
   const chercher = async (titres: Titre[], deja: Lu[]) => {
     const tour = ++enRoute.current,
       total = titres.filter(t => t.certitude == "brut").length,
-      lues = [...titres];
+      lues: Titre[][] = titres.map(t => [t]);
     let n = 0;
     for (const [i, t] of titres.entries()) {
       if (t.certitude != "brut") continue;
       setAvance([n++, total]);
       try {
-        lues[i] = await verifier(t).catch(async erreur => {
+        const demander = async () => (t.groupe ? ouvrirLEnsemble(t, t.groupe) : [await verifier(t)]);
+        lues[i] = await demander().catch(async erreur => {
           // Une bibliothèque demande d'attendre un peu : une fois, pas plus.
           if (!(erreur instanceof Patience) || erreur.secondes > 20) throw erreur;
           await attendre(erreur.secondes * 1000);
-          return verifier(t);
+          return demander();
         });
         await attendre(Math.min(SOURCES[t.type].pas, 1200));
       } catch {
@@ -158,7 +185,7 @@ export function MesTitres() {
       if (tour != enRoute.current) return;
     }
     setAvance(null);
-    const r = trier(lues, journal().lib ?? [], false);
+    const r = trier(lues.flat(), journal().lib ?? [], false);
     setRecolte({ ...r, deja: [...deja, ...r.deja] });
     scrollTo(0, 0);
   };
@@ -204,12 +231,12 @@ export function MesTitres() {
 }
 
 const EXEMPLES: Record<string, string> = {
-  Livre: "J'ai lu L'Étranger et 1984. Je lis Dune. J'aimerais lire Sapiens…",
-  Film: "J'ai vu Interstellar et Parasite. J'aimerais voir Dune…",
-  Série: "J'ai vu Dark et The Crown. Je regarde Severance. J'aimerais voir Shōgun…",
+  Livre: "J'ai lu L'Étranger et tous les Harry Potter. Je lis Dune…",
+  Film: "J'ai vu Interstellar et tous les Star Wars. J'aimerais voir Dune…",
+  Série: "J'ai vu Dark et toutes les séries Marvel. Je regarde Severance…",
   Animé: "J'ai vu Naruto et Death Note. Je regarde One Piece…",
-  Jeu: "J'ai fini Journey. Je joue à Zelda. J'aimerais essayer Hades…",
-  Album: "J'ai écouté Paranoid et Nevermind. J'aimerais écouter Kid A…",
+  Jeu: "J'ai fini Journey et tous les Zelda. J'aimerais essayer Hades…",
+  Album: "J'ai écouté Nevermind et tous les albums de Metallica…",
 };
 
 function Ecoute({
@@ -255,9 +282,10 @@ function Ecoute({
           connu = c.connu && A_COCHER[rayon].find(x => x.titre == c.connu);
         return {
           ...{ titre: c.connu ?? c.dit, type: rayon, certitude: c.connu ? "sur" : c.vague ? "rien" : "brut" },
+          ...(c.groupe && { groupe: c.groupe }),
           etat: c.etat == "En cours" && seFinitEnUneFois(rayon) ? "Terminé" : c.etat,
           // Une longue phrase n'est sans doute pas un titre.
-          garde: !!c.connu || (!c.vague && c.dit.split(" ").length < 9),
+          garde: !!c.connu || (!c.vague && !c.groupe && c.dit.split(" ").length < 9),
           ...(c.an && { an: c.an }),
           ...(connu && connu.par && { par: connu.par }),
         };
@@ -313,6 +341,8 @@ function Ecoute({
   );
 }
 
+/** Un panneau à part : tout ce que contient un ensemble, à décocher. Son nom suit, après le rayon. */
+const LOT = "lot|";
 /** Combien de lignes avant de demander : au-delà, la page deviendrait interminable. */
 const COURTE = 25;
 
@@ -330,11 +360,13 @@ function Liste({
     [ouverte, setOuverte] = useState(-1),
     [toutVoir, setToutVoir] = useState<string[]>([]),
     // Le classement de départ : une ligne corrigée ne change pas de place sous le doigt.
-    [depart] = useState(() => titres.map(t => ({ groupe: t.certitude == "sur" ? t.type : t.certitude }))),
+    [depart] = useState(() =>
+      titres.map(t => ({ groupe: t.certitude != "sur" ? t.certitude : t.lot ? LOT + t.type + "|" + t.lot : t.type })),
+    ),
     changer = (i: number, partie: Partial<Titre>) =>
       setRecolte({ titres: titres.with(i, { ...titres[i], ...partie }), deja, fichier }),
-    bons = titres.filter(t => t.garde && t.titre.trim()),
-    rayons = [...new Set(depart.map(d => d.groupe))].filter(g => A_COCHER[g]),
+    bons = titres.filter(t => t.garde && !t.groupe && t.titre.trim()),
+    rayons = [...new Set(depart.map(d => d.groupe))].filter(g => A_COCHER[g] || g.startsWith(LOT)),
     types = new Set(bons.map(t => t.type)),
     episodes = [...titres, ...deja].reduce((n, t) => n + (t.eps ?? 0), 0);
 
@@ -375,7 +407,8 @@ function Liste({
         nouvelles.push(oeuvre);
       }
       lib.unshift(...nouvelles);
-      if (!fichier) j.titres = "";
+      // Un ensemble pas encore cherché : le texte attend, pour ne pas avoir à le redire.
+      if (!fichier && !titres.some(t => t.groupe)) j.titres = "";
     });
     setRecolte(null);
     reculer();
@@ -383,7 +416,10 @@ function Liste({
 
   const lignes = (groupe: string) => {
     const places = depart.flatMap((d, i) => (d.groupe == groupe && titres[i] ? [i] : [])),
-      montrees = toutVoir.includes(groupe) || places.length <= COURTE + 5 ? places : places.slice(0, COURTE),
+      montrees =
+        toutVoir.includes(groupe) || groupe.startsWith(LOT) || places.length <= COURTE + 5
+          ? places
+          : places.slice(0, COURTE),
       cochees = places.every(i => titres[i].garde);
     return (
       <>
@@ -430,7 +466,11 @@ function Liste({
       )}
       {rayons.map((g, n) => (
         <Panneau key={g} couleur={COULEUR} marge long={combien(g) > 8}>
-          <h3>{combienDe(g, combien(g)) + frEn(" à ranger", " to add")}</h3>
+          <h3>
+            {g.startsWith(LOT)
+              ? g.split("|")[2] + " · " + combienDe(g.split("|")[1], combien(g))
+              : combienDe(g, combien(g)) + frEn(" à ranger", " to add")}
+          </h3>
           {!n && <small>{tr("Décoche ce que tu ne veux pas. Touche une ligne pour la corriger ou la noter.")}</small>}
           {lignes(g)}
         </Panneau>
@@ -508,6 +548,13 @@ function Ligne({
       t.quand && direLaDate(t.quand, true),
       t.note && "★ " + t.note.toLocaleString(langue()),
     ].filter(Boolean);
+  if (t.groupe)
+    return (
+      <div className="proche-trouve ensemble">
+        {t.titre}
+        <small>{tr("Un ensemble : sa liste se cherche en ligne.")}</small>
+      </div>
+    );
   return (
     <div className={"proche-trouve titre-trouve" + (t.garde ? " on" : "")}>
       <div>

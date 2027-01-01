@@ -152,7 +152,9 @@ personne, ici comme dans les messages d'enregistrement.
   phrases dictées, souvent sans ponctuation. « Mes proches » n'écrit rien dans la journée ; `dicterDans` dit à la dictée où écrire. Dans un récit, quelqu'un
   est « Juste évoqué » dans le doute : mieux vaut une rencontre à ajouter qu'une rencontre inventée. Ignoré, un prénom va dans `pasProches`.
 - Remplir la bibliothèque (`MesTitres.tsx`) : raconter (`titres.ts`), cocher, ou lire un fichier (`listes.ts`, colonnes trouvées seules) passent tous par une
-  liste à vérifier. Aucune note n'est devinée : « j'ai adoré » n'en donne pas. Un titre raconté et inconnu se cherche en ligne, seulement avec l'accord. Ce qui
+  liste à vérifier. Aucune note n'est devinée : « j'ai adoré » n'en donne pas. Un titre raconté et inconnu se cherche en ligne, seulement avec l'accord.
+  Un ensemble (« toutes les séries Marvel », « tout Metallica ») s'ouvre par `ensembles.ts` : TMDB, Open Library (auteur, titre et saga cherchés à part, le plus
+  lu l'emporte ; jamais de question libre triée par éditions) et MusicBrainz. Ce qui
   entre d'un coup n'a pas de `le`, sinon le mois compterait cent nouveautés. Une plateforme de plus : un faux fichier dans l'essai `titres` d'abord.
 - Apprendre l'app : la visite (`Visite.tsx`, cinq bulles au plus, pour qui n'a rien écrit), un mot à la première ouverture d'une grande page, et le guide
   (`Guide.tsx`). Tous les textes sont dans `donnees/guide.ts` : **une fonction nouvelle y ajoute son sujet**, une fonction retirée l'enlève. L'essai `guide` touche
@@ -183,7 +185,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
+**Jamais vérifié** : ce que TMDB et MusicBrainz répondent vraiment pour un ensemble (essayé avec de fausses réponses ; Open Library, pour de vrai) ; un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
 
