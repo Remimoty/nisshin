@@ -208,6 +208,8 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 **Maquette montrée, accord attendu** : « Ses autres albums », à déplier dans la fiche d'un album et dans la liste à vérifier de `MesTitres.tsx`, pour cocher
 ceux du même artiste (`chercherLaDiscographie`). Avec elle, corriger `lesEnsembles` (`titres.ts`) : « tous les albums de Metallica, Slipknot et Gojira »
 n'ouvre que Metallica, les autres deviennent un seul titre ; « du groupe Metallica » et « l'intégralité des albums de Gojira » gardent un mot de trop.
+Deux boutons, « Écoutés » et « À écouter », disent ce que fait un toucher sur une pochette. « Les albums de… » sans « tous », et « tout … » sans verbe, ne
+sont pas lus comme un ensemble ; et `chercherLaDiscographie` veut le nom exact : « Bullet from My Valentine » (pour « for ») ne trouve rien.
 
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
