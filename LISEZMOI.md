@@ -51,6 +51,13 @@ Pour changer…
 | remplir la bibliothèque d'un coup | `src/pages/MesTitres.tsx` et `Remplir.tsx` ; lire un récit, `src/outils/titres.ts` ; lire un fichier, `src/outils/listes.ts` ; une saga ou un artiste, `src/outils/ensembles.ts` |
 | la visite du début et le guide | les textes, `src/donnees/guide.ts` ; les écrans, `src/composants/Visite.tsx` et `src/pages/Guide.tsx` |
 | les notifications ludiques | les réglages et le choix des questions, `src/outils/ludique.ts` ; les questions, `src/outils/questions.ts` et les listes « à trouver » de `src/donnees` ; Android, `Ludique.java` |
+| les trois cases sous les habitudes | `src/composants/CasesDuJour.tsx`, et `places.ts` pour ce qui est en grand ou en petit |
+| les quêtes | `src/donnees/quetes.txt` (numéro, « f » si elle se filme, puis les textes) et `src/outils/quetes.ts` |
+| ce que l'app propose d'enlever | `src/outils/alleger.ts` |
+| la seconde filmée | `src/composants/Seconde.tsx` et `src/outils/secondes.ts` |
+| le bingo | `src/pages/planner/Bingo.tsx`, `src/outils/bingo.ts` et les idées de `src/donnees/bingo.txt` |
+| le tirage à l'aveugle, secouer | `src/outils/aveugle.ts`, `src/outils/secouer.ts` |
+| les pastilles NFC | `src/outils/pastilles.ts`, `src/pages/reglages/Pastilles.tsx` ; Android, `Pastille.java` |
 | le carnet de santé | `src/outils/carnet.ts` (domaines, agenda, à refaire) et `src/pages/planner/Carnet.tsx` |
 | un univers, ou en ajouter un | `src/outils/univers.ts` (nom, couleurs) et son dossier dans `src/univers` ; ce qu'il reçoit, `contrat.ts` ; ses polices, `public/univers` |
 | l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel), `budget.ts` et `releve.ts` (banque) |

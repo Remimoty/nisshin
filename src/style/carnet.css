@@ -949,6 +949,23 @@ main:has(> .gouts) > .panel {
   height: 62px;
   font-size: calc(14px * var(--fs, 1));
 }
+/* Un petit écran garde la place de ses tuiles. */
+@media (max-height: 720px) {
+  .cases-du-jour:not(.n1, .n2) .case-du-jour {
+    gap: 3px;
+    height: 66px;
+  }
+  .cases-du-jour:not(.n1, .n2) .case-du-jour svg {
+    width: 20px;
+    height: 20px;
+  }
+  .cases-du-jour:is(.n1, .n2) .case-du-jour {
+    height: 52px;
+  }
+  .case-du-jour span {
+    -webkit-line-clamp: 2;
+  }
+}
 .laissee {
   filter: saturate(0);
   opacity: 0.6;
@@ -1023,9 +1040,15 @@ main:has(> .gouts) > .panel {
   color: var(--soft);
   line-height: 1.4;
 }
-.vise,
-.vise .rond-habitude {
-  filter: brightness(1.18);
+/* En clair, éclaircir ferait pâlir : c'est la couleur qui monte. */
+.vise {
+  --repos: brightness(1.28);
+  --eclat: brightness(1.9);
+  filter: var(--repos);
+}
+body[data-m="light"] .vise {
+  --repos: saturate(1.5) brightness(0.96);
+  --eclat: saturate(3) brightness(0.84);
 }
 .tile.vise {
   border-color: var(--c);
@@ -1037,7 +1060,7 @@ main:has(> .gouts) > .panel {
 }
 @keyframes eclairer {
   50% {
-    filter: brightness(1.75);
+    filter: var(--eclat);
   }
 }
 /* Une photo, ou une seconde. */

@@ -116,6 +116,7 @@ const Coin = ({ replier }: { replier?: () => void }) => (
   </span>
 );
 
+const amener = (e: HTMLElement | null) => e?.scrollIntoView({ block: "nearest", inline: "center" });
 /** L'habitude dont parle la question « on garde ? » : elle s'éclaire. */
 const useVisee = () => usePlaces().question?.vise?.habitude;
 
@@ -134,7 +135,13 @@ export function BandeDHabitudes({ court }: { court?: boolean }) {
       <Coin replier={finies || court ? basculer : undefined} />
       <div>
         {habitudesDe(j, jour).map(h => (
-          <div key={h.id} className={vise == h.id ? "vise" : undefined} style={teinte(couleurDHabitude(j, h))}>
+          <div
+            key={h.id}
+            className={vise == h.id ? "vise" : undefined}
+            // Au bout du rang, elle s'éclairerait hors de l'écran.
+            ref={vise == h.id ? amener : undefined}
+            style={teinte(couleurDHabitude(j, h))}
+          >
             <Rond habitude={h} jour={jour} />
             <small>{h.nom}</small>
           </div>

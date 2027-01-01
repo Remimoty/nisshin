@@ -166,6 +166,17 @@ personne, ici comme dans les messages d'enregistrement.
 - Le carnet de santé (`carnet.ts`, `plan.soins`) : sa dépense (`soin:` + identifiant) se pose par `garderLeSoin`, le jour venu, pour ce qui reste à charge ;
   le relevé la reconnaît (`dejaAuCarnet`) et demande. L'agenda se lit un an d'un coup (`agendaEntre`) ; un rendez-vous suivi garde son numéro (`a`), et l'app
   n'y écrit jamais : `agendaAjouter` ouvre l'appli d'agenda. Son rappel (`sante` dans `rappels.ts`) marche sans les autres (`seul`, lu par `Rappel.java`).
+- La page des tuiles : la photo, la quête et l'idée du jour sont de grandes cases tant que c'est à faire (`CasesDuJour.tsx`), puis se rangent en petit dans
+  le coin d'Habitudes. Leur place se décide en arrivant sur la page (`places.ts`), jamais sous le doigt. Un jour de travail, tout reste petit et rien ne se demande.
+- « On garde ? » (`alleger.ts`) : ce qui ne sert plus se propose à la pause ou au placard, une question par semaine, muette trois mois après « Garder ». Seuls
+  comptent les jours où l'app a été ouverte (`ouvertures.ts`). Ce dont elle parle s'éclaire (`.vise`), sans cadre autour : il dépassait.
+- Les quêtes (`donnees/quetes.txt`) gardent leur numéro : le journal ne retient que lui. Idem pour `quetes`, `nfc` et `plan.bingo`, triés dans `nettoyage.ts`.
+- Une seconde filmée (`secondes.ts`) vit dans la base de ce téléphone, jamais dans la copie ; son image devient la photo du jour. Le film de saison n'ouvre
+  que deux ou trois vidéos à la fois (`projeter`, `film/lecteur.ts`).
+- L'instant au hasard et la quête passent par les notifications ludiques : trois par jour en tout (`AU_PLUS`), et leur clé n'a pas de deux-points. Huit questions
+  sans réponse : Android demande lui-même s'il continue (`lasse`), et la page l'apprend par `ludiqueLasse`.
+- Les pastilles NFC (`Pastille.java`, `pastilles.ts`) ne portent qu'un numéro. Android répond et retient, la page range. Un coucher du soir va à la nuit du lendemain.
+- Secouer (`secouer.ts`) n'existe pas sur iPhone : Safari redemanderait la permission à chaque ouverture.
 - Les univers (`src/univers`, réglages dans `outils/univers.ts`) : cinq façons de redessiner l'app, coupées d'un seul interrupteur (`univOn`). Éteint,
   rien ne se charge et la page est identique au caractère près : l'essai `univers` le prouve. Allumé, `habiller` remplace les réglages de style sans
   toucher au journal, et `accorder` ramène chaque couleur à la palette. Un univers dessine ce que `contrat.ts` lui donne, jamais plus ; `<Piece>`
@@ -189,7 +200,8 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : ce que TMDB et MusicBrainz répondent vraiment pour un ensemble (essayé avec de fausses réponses ; Open Library, pour de vrai) ; un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
+**Jamais vérifié** : une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
+téléphone (celle de l'émulateur marche) ; ce que TMDB et MusicBrainz répondent vraiment pour un ensemble (essayé avec de fausses réponses ; Open Library, pour de vrai) ; un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
 

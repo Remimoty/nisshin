@@ -900,23 +900,23 @@ def sounds():
     print("Sons et musique joués, app toujours là", flush=True)
 
 
+def notification():
+    """Ce qu'Android montre de l'app, ou rien."""
+    said = adb("shell", "dumpsys", "notification", "--noredact").decode(errors="replace").split("Notification List:")[-1]
+    return next((r for r in re.split(r"(?=NotificationRecord\()", said) if f"pkg={APP}" in r[:300]), "")
+
+
+def wait_for(text):
+    for _ in range(40):
+        if text in notification():
+            return
+        time.sleep(3)
+    print(notification()[:3000], adb("shell", "dumpsys alarm | grep -A4 " + APP).decode(errors="replace")[:3000], flush=True)
+    sys.exit(f"Aucune notification avec « {text} »")
+
+
 def playful():
     """Une question arrive en notification, se répond d'un bouton sans ouvrir l'app, et le soir donne le résultat."""
-    def notification():
-        """Ce qu'Android montre de l'app, ou rien."""
-        said = adb("shell", "dumpsys", "notification", "--noredact").decode(errors="replace").split("Notification List:")[-1]
-        return next((r for r in re.split(r"(?=NotificationRecord\()", said) if f"pkg={APP}" in r[:300]), "")
-
-
-    def wait_for(text):
-        for _ in range(40):
-            if text in notification():
-                return
-            time.sleep(3)
-        print(notification()[:3000], adb("shell", "dumpsys alarm | grep -A4 " + APP).decode(errors="replace")[:3000], flush=True)
-        sys.exit(f"Aucune notification avec « {text} »")
-
-
     tap(find("Réglages"))
     tap(find("Notifications ludiques"))
     tap(find("Apprendre en passant"))
@@ -981,6 +981,119 @@ def playful():
     find("Ce que j'ai appris")
     find("Aujourd'hui · 1 sur 1")
     print("Résultat du soir reçu, et la réponse est dans l'app", flush=True)
+
+
+def moments():
+    """L'instant au hasard ouvre la caméra, une pastille NFC répond sans ouvrir l'app, et trop de questions laissées demandent si l'on arrête."""
+    when = json.loads(ask_page("""(async () => {
+        localStorage["nisshin2.ludique"] = JSON.stringify({ actifs: true, combien: 1, instant: "2", de: "10:00", a: "20:00" });
+        localStorage["nisshin2.bienvenue"] = "vue";
+        setTimeout(() => location.reload(), 200);
+        return "true";
+    })()"""))
+    for _ in range(40):
+        time.sleep(3)
+        try:
+            when = json.loads(ask_page("""(() => {
+                const plan = JSON.parse(localStorage["nisshin2.ludiquePlan"] ?? "[]").filter(p => p.c == "instant" && p.t > Date.now());
+                return document.querySelector(".start") && plan.length ? String(plan[0].t) : "0";
+            })()"""))
+            if when:
+                break
+        except (AssertionError, OSError, StopIteration, ValueError) as e:
+            print("La page se recharge :", type(e).__name__, flush=True)
+    assert when, "Aucun instant prévu"
+    adb("shell", f"pm grant {APP} android.permission.POST_NOTIFICATIONS", check=False)
+    time.sleep(5)
+    adb("shell", "input", "keyevent", "HOME")
+    adb("root", check=False)
+    time.sleep(5)
+    adb("shell", "settings", "put", "global", "auto_time", "0")
+    adb("shell", "date", f"@{when // 1000 - 25}")
+    wait_for("Maintenant.")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    time.sleep(6)
+    shot("i-instant")
+    tap(find("Maintenant.", foreign=True))
+    allow = find("While using the app", seconds=60, required=False, foreign=True)
+    shot("i-permission")
+    assert allow is not None, "Android ne demande pas la caméra"
+    tap(allow)
+    for _ in range(40):
+        time.sleep(3)
+        if ask_page("""(document.querySelector(".viseur video")?.videoWidth ?? 0) > 0"""):
+            break
+    else:
+        shot("i-echec")
+        sys.exit("La caméra ne s'ouvre pas")
+    assert "Maintenant." not in notification(), "La notification reste une fois ouverte"
+    shot("i-camera")
+    ask_page("""document.querySelector(".declencheur").click()""")
+    for _ in range(20):
+        time.sleep(3)
+        if ask_page("""[...document.querySelectorAll('[role="dialog"] .btn')].some(b => b.textContent == "Garder")"""):
+            break
+    press("Garder", "Habitudes")
+    for _ in range(20):
+        time.sleep(3)
+        if ask_page("""!!document.querySelector(".case-du-jour img, .photo-du-jour img")"""):
+            break
+    else:
+        sys.exit("La seconde n'est pas devenue la photo du jour")
+    size = ask_page("""new Promise(r => { const o = indexedDB.open("nisshin2", 1); o.onsuccess = () => {
+        const s = o.result.transaction("rayon").objectStore("rayon"), c = s.getAllKeys();
+        c.onsuccess = () => { const v = s.get(c.result.find(x => String(x).startsWith("seconde:"))); v.onsuccess = () => r(v.result?.size ?? 0); }; }; })""")
+    assert size > 1000, size
+    print("Une seconde filmée par la notification :", size, "octets", flush=True)
+    shot("i-gardee")
+
+    # Une pastille : Android répond sans la page. Un émulateur n'a pas de lecteur NFC, on lui envoie ce qu'il aurait lu.
+    ask_page("""window.Telephone.nfcPreparer(JSON.stringify({ inconnue: "Inconnue", pastilles: [
+        { id: "etui", s: "chrono", debut: "Guitare, c'est parti", dit: "Guitare · # min, c'est noté" },
+        { id: "lit", s: "coucher", dit: "Bonne nuit, c'est noté" }] }))""")
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(3)
+    touch = lambda tag: (adb("shell", "am", "start", "-a", "android.nfc.action.NDEF_DISCOVERED", "-d", f"nisshin://pastille/{tag}", APP), time.sleep(4))
+    touch("etui")
+    shot("i-pastille")
+    assert ask_page("window.Telephone.nfcTouches()") == "[]", "Le chrono a compté avant la fin"
+    touch("etui")
+    touch("lit")
+    touched = json.loads(ask_page("window.Telephone.nfcTouches()"))
+    assert [t["id"] for t in touched] == ["etui", "lit"] and touched[0]["m"] >= 1, touched
+    print("Pastilles :", touched, flush=True)
+
+    # Trop de questions sans réponse : Android demande s'il faut continuer, et l'app suit.
+    ask_page("""(() => {
+        const base = { actif: true, son: false, canal: "Notifications ludiques", soir: "", resultat: "# / #" };
+        window.Telephone.ludique(JSON.stringify({ ...base,
+            lasse: { apres: 0, titre: "On continue les questions ?", texte: "Essai", choix: ["Continuer", "Une par jour", "Arrêter"] },
+            questions: [{ t: Date.now() + 25000, titre: "Vrai ou faux ?", texte: "Essai", choix: ["Vrai", "Faux"], bonne: 0, nom: "", img: "" }] }));
+        return true;
+    })()""")
+    wait_for("On continue les questions")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    time.sleep(6)
+    shot("i-lasse")
+    stop = find("Arrêter", seconds=30, required=False, foreign=True)
+    if stop is None:
+        title = find("On continue les questions ?", foreign=True)
+        x, y = [int(v) for v in re.findall(r"\d+", title.get("bounds"))][:2]
+        adb("shell", "input", "swipe", str(x + 60), str(y + 10), str(x + 60), str(y + 420), "700")
+        time.sleep(3)
+        stop = find("Arrêter", foreign=True)
+    a, b, c, d = map(int, re.findall(r"\d+", stop.get("bounds")))
+    adb("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2))
+    time.sleep(4)
+    adb("shell", "cmd", "statusbar", "collapse")
+    launch()
+    for _ in range(20):
+        time.sleep(3)
+        if ask_page("""JSON.parse(localStorage["nisshin2.ludique"]).actifs === false"""):
+            break
+    else:
+        sys.exit("« Arrêter » n'a pas coupé les questions")
+    print("Arrêtées depuis la notification", flush=True)
 
 
 def sante():
@@ -1183,6 +1296,8 @@ elif part == "sons":
     sounds()
 elif part == "ludique":
     playful()
+elif part == "instant":
+    moments()
 elif part == "widget":
     widget()
 elif part == "telephone":
@@ -1195,7 +1310,7 @@ elif part == "protection":
     protection()
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
-PICTURES = {"ludique": ("q-question", "q-resultat"), "widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
+PICTURES = {"ludique": ("q-question", "q-resultat"), "instant": ("i-instant", "i-permission", "i-camera", "i-gardee", "i-pastille", "i-lasse"), "widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
             "univers": ("u-sumi", "u-veille", "u-generique", "u-courbes", "u-pedalier", "u-ouverture", "u-ouverte")}
 for name in PICTURES.get(part, ()):
     picture(name)

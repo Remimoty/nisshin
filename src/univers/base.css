@@ -36,6 +36,16 @@ body[data-u] :is(.panel, .tile, .card) {
   background: var(--feuille);
   box-shadow: none;
 }
+body[data-u] .case-du-jour {
+  border-radius: var(--rayon);
+  background: var(--feuille);
+}
+body[data-u] .case-du-jour img {
+  border-radius: calc(var(--rayon) - 1px);
+}
+body[data-u] .case-du-jour.on {
+  background: color-mix(in srgb, var(--c) 30%, var(--feuille));
+}
 body[data-u] .panel {
   padding: 12px 16px 16px;
 }

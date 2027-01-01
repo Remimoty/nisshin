@@ -118,7 +118,7 @@ export function QueteDuJour({ grande }: { grande?: boolean }) {
                 </Bouton>
                 <div className="deux">
                   {etat != "non" && n < AUTRES && (
-                    <Bouton onClick={() => uneAutreQuete(j, le, quete.numero, n)}>{tr("Une autre")}</Bouton>
+                    <Bouton onClick={() => uneAutreQuete(j, le, n)}>{tr("Une autre")}</Bouton>
                   )}
                   <Bouton
                     onClick={() => {

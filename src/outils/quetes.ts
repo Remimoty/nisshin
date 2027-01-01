@@ -40,19 +40,16 @@ export const rythmeDesQuetes = (j: Journal) =>
 
 /** Ce qui a été laissé revient après une semaine, ce qui est fait après six mois. */
 const REPOS: Record<EtatDeQuete, number> = { vue: 3, oui: 30, non: 7, fait: 180 };
-function choisir(j: Journal, jour: string, sauf: string[] = []) {
-  const derniere = new Map<string, number>();
-  for (const [d, { q, e }] of Object.entries(j.quetes ?? {})) {
-    const fin = Date.parse(d) + REPOS[e] * 86_400_000;
-    derniere.set(q, Math.max(fin, derniere.get(q) ?? 0));
-  }
+/** rang : 0 pour celle du jour, puis celles de « Une autre ». L'ordre ne tient pas compte du jour même : elles ne se répètent pas. */
+function choisir(j: Journal, jour: string, rang = 0) {
+  const libre = new Map<string, number>();
+  for (const [d, { q, e }] of Object.entries(j.quetes ?? {}))
+    if (d != jour) libre.set(q, Math.max(Date.parse(d) + REPOS[e] * 86_400_000, libre.get(q) ?? 0));
   const maintenant = Date.parse(jour),
-    ordre = [...TOUTES.keys()].filter(n => !sauf.includes(n)).sort((a, b) => hasard(jour + a) - hasard(jour + b));
-  return (
-    ordre.find(n => (derniere.get(n) ?? 0) <= maintenant) ??
-    // Toutes en repos : celle qui attend depuis le plus longtemps.
-    ordre.sort((a, b) => derniere.get(a)! - derniere.get(b)!)[0]
-  );
+    quand = (n: string) => Math.max(libre.get(n) ?? 0, maintenant),
+    // Celles qui se reposent encore passent après, la plus ancienne d'abord.
+    ordre = [...TOUTES.keys()].sort((a, b) => quand(a) - quand(b) || hasard(jour + a) - hasard(jour + b));
+  return ordre[rang];
 }
 
 /** Celle qu'on a acceptée hier, et qu'on a encore le droit de finir. */
@@ -85,10 +82,8 @@ export const repondreALaQuete = (le: string, q: string, e: EtatDeQuete, n = 0) =
   modifier(j => {
     (j.quetes ??= {})[le] = { q, e, ...(n && { n }) };
   });
-export function uneAutreQuete(j: Journal, jour: string, actuelle: string, n: number) {
-  const suivante = choisir(j, jour, [actuelle]);
-  repondreALaQuete(jour, suivante, "vue", n + 1);
-}
+export const uneAutreQuete = (j: Journal, jour: string, n: number) =>
+  repondreALaQuete(jour, choisir(j, jour, n + 1), "vue", n + 1);
 
 /** Combien de jours d'ouverture de suite la quête n'a pas été prise, du plus récent au plus ancien. */
 export function laisseesDeSuite(j: Journal, jours: string[]) {
