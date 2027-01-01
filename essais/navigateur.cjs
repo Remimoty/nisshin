@@ -569,16 +569,15 @@ const PHRASE_DITE = () => {
     await reculer();
     await page.locator(".rayons").waitFor();
     // Repartir vers Letterboxd : un titre avec une virgule reste entier.
-    await remplir(page, "Lire un fichier");
-    await page.click('.card >> text="Letterboxd"');
-    const [export_] = await Promise.all([page.waitForEvent("download"), page.click('.card >> text="Vus · 2"')]);
+    await remplir(page, "Envoyer vers une autre appli");
+    const [export_] = await Promise.all([page.waitForEvent("download"), page.click('.card >> text="Déjà faits · 2"')]);
     assert.equal(
       fs
         .readFileSync(await export_.path(), "utf8")
         .split("\n")
         .sort()
         .join("\n"),
-      ',"Le Bon, la Brute",1966,\n,Dune,2021,4.5\ntmdbID,Title,Year,Rating',
+      `,"Le Bon, la Brute",1966,,${new Date().toLocaleDateString("sv")},\n,Dune,2021,4.5,,\ntmdbID,Title,Year,Rating,WatchedDate,Review`,
     );
     await page.click('.card >> text="Retour"');
     await page.click('.card >> text="Fermer"');
@@ -3614,6 +3613,103 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Envoyer sa bibliothèque ailleurs : les colonnes de chaque appli, et seulement ce qui a changé la fois d'après. */
+  async function envois() {
+    const hier = new Date(Date.now() - 86_400_000).toLocaleDateString("sv"),
+      lib = [
+        {
+          type: "Film",
+          title: "Dune",
+          an: "2021",
+          ref: "438631",
+          status: "Terminé",
+          note: 4.5,
+          avis: 'Le "désert", immense',
+          log: {},
+          quand: "2024-03-05",
+        },
+        { type: "Film", title: "Orange mécanique", an: "1971", status: "Terminé", log: {}, quand: "2019" },
+        { type: "Film", title: "Ran", an: "1985", status: "À voir", log: {}, le: hier },
+        { type: "Film", title: "Cats", status: "Arrêté", log: {} },
+        {
+          type: "Livre",
+          title: "Shōgun",
+          par: "James Clavell",
+          status: "Terminé",
+          note: 3.5,
+          avis: "Long,\nmais beau",
+          log: { [hier]: "Terminé" },
+          le: hier,
+        },
+        { type: "Livre", title: "Fondation", status: "À voir", log: {} },
+        { type: "Album", title: "Lateralus", par: "Tool", an: "2001", status: "Terminé", note: 5, log: {} },
+      ],
+      page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        { ...journal, lib },
+        new Function(`${FAUX_TELEPHONE}
+          window.Telephone.exporter = (nom, contenu) => (window.donne = [nom, contenu]);`),
+      ),
+      donne = async bouton => {
+        await page.evaluate(() => (window.donne = null));
+        await page.click(`.a-envoyer .btn:has-text("${bouton}")`);
+        await page.waitForFunction(() => window.donne);
+        return page.evaluate(() => window.donne);
+      },
+      rayon = async nom => {
+        await page.click(`.rayons .chip:text-is("${nom}")`);
+        await remplir(page, "Envoyer vers une autre appli");
+      };
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await rayon("Films");
+    // Letterboxd : le nom d'origine, une date seulement si le jour est sûr, et les commentaires seulement sur demande.
+    assert.deepEqual(await donne("Déjà faits"), [
+      "letterboxd.csv",
+      "tmdbID,Title,Year,Rating,WatchedDate,Review\n438631,Dune,2021,4.5,2024-03-05,\n,A Clockwork Orange,1971,,,",
+    ]);
+    assert.match((await donne("Ceux qui attendent"))[1], /\n,Ran,1985,,,$/);
+    await page.locator('.a-envoyer .btn:has-text("Déjà faits · 0")').waitFor();
+    // Les commentaires changent ce qu'on dit de Dune : lui seul repart.
+    await page.click('[data-nom="Avec mes commentaires"]');
+    assert.equal(
+      (await donne("Déjà faits"))[1].split("\n").slice(1).join("\n"),
+      '438631,Dune,2021,4.5,2024-03-05,"Le ""désert"", immense"',
+    );
+    await page.click('.segment >> text="Tout"');
+    await page.locator('.a-envoyer .btn:has-text("Déjà faits · 2")').waitFor();
+    // Trakt ne reconnaît que les numéros.
+    await page.click('.card .chip:text-is("Trakt")');
+    assert.equal(
+      (await donne("Le fichier"))[1],
+      "tmdb_id,type,watched_at,watchlisted_at,rating,rated_at\n438631,movie,2024-03-05T12:00:00Z,,9,2024-03-05T12:00:00Z",
+    );
+    await page.locator("text=3 sans numéro restent ici.").waitFor();
+    await page.click('[role="dialog"] >> text="Retour"');
+    await page.click('[role="dialog"] >> text="Fermer"');
+    // Les livres : la forme de Goodreads, avec des étoiles entières ; StoryGraph garde les demies.
+    await rayon("Livres");
+    await page.click('.card .chip:text-is("Lexu")');
+    const [nom, lexu] = await donne("Le fichier"),
+      le = hier.replaceAll("-", "/");
+    assert.equal(nom, "lexu.csv");
+    assert.ok(lexu.includes(`\nShōgun,James Clavell,,4,,${le},${le},read,read,,1`), lexu);
+    assert.ok(lexu.includes("\nFondation,,,0,,,,to-read,to-read,,0"), lexu);
+    await page.click('.card .chip:text-is("StoryGraph")');
+    await page.click('[data-nom="Avec mes commentaires"]');
+    assert.match((await donne("Le fichier"))[1], /Shōgun,James Clavell,,3\.5,.*"Long,\nmais beau",1/);
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop().click());
+    await page.click('[role="dialog"] >> text="Fermer"');
+    // Un rayon sans appli connue a au moins le tableur.
+    await rayon("Jeux vidéo");
+    await page.locator('.card .chip.on:text-is("Tableur")').waitFor();
+    await page.click('[role="dialog"] >> text="Retour"');
+    await page.click('[role="dialog"] >> text="Fermer"');
+    await rayon("Albums");
+    assert.equal((await donne("Déjà faits"))[1], "Title,Artist,Year\nLateralus,Tool,2001");
+    await page.context().close();
+  }
+
   /** La visite du début, les mots de première fois, et le guide, dont chaque « Montre-moi » doit mener quelque part. */
   async function guide() {
     const bulle = page => page.locator(".bulle-de-visite"),
@@ -5084,6 +5180,7 @@ const PHRASE_DITE = () => {
       cases,
       envies,
       lecture,
+      envois,
       soins,
       monNisshin,
       sons,
@@ -5102,7 +5199,7 @@ const PHRASE_DITE = () => {
   const GROUPES = {
     // « usage » en dernier : il coupe le serveur, pour essayer hors ligne.
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "envies", "usage"],
-    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases", "lecture"],
+    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases", "lecture", "envois"],
     safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
     safari4: [
       "suites",
@@ -5161,6 +5258,7 @@ const PHRASE_DITE = () => {
     await cases();
     await envies();
     await lecture();
+    await envois();
     await soins();
     await monNisshin();
     await reprendreLaVersion1();

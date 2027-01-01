@@ -182,6 +182,9 @@ personne, ici comme dans les messages d'enregistrement.
   Aucune IA n'écrit ces phrases. Un jour dur se dit court ; ce qui manque ne se dit jamais. Ce dont elle parle se règle (`lire…` dans `pan`).
 - Un tableau nouveau demande ses détails dans `donnees/tableaux-dits.txt` : la place en pour cent, le grossissement, et seulement ce qu'on voit. `*` : l'anecdote.
 - L'accueil a trois boutons en haut : un univers qui pose le salut au même endroit lui laisse 152 pixels (`univers/base.css`).
+- Envoyer sa bibliothèque ailleurs (`envoyer.ts`) : une destination par appli, avec ses colonnes. Goodreads sert aussi de format à Lexu, Babelio et StoryGraph.
+  Ce qui est donné laisse une empreinte (`envois`, hors du journal) : la fois d'après, seul ce qui a changé repart. Les commentaires sont coupés d'origine.
+- Cloudflare refuse un fichier de plus de 25 Mo : l'APK part coupé (`essais/outils/morceler.sh`), recollé à la même adresse par `.github/cloudflare-apk.js`.
 - Les univers (`src/univers`, réglages dans `outils/univers.ts`) : cinq façons de redessiner l'app, coupées d'un seul interrupteur (`univOn`). Éteint,
   rien ne se charge et la page est identique au caractère près : l'essai `univers` le prouve. Allumé, `habiller` remplace les réglages de style sans
   toucher au journal, et `accorder` ramène chaque couleur à la palette. Un univers dessine ce que `contrat.ts` lui donne, jamais plus ; `<Piece>`
@@ -205,7 +208,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
+**Jamais vérifié** : un vrai import chez Letterboxd, Trakt, Goodreads, Lexu, Babelio, StoryGraph ou Record Club (colonnes prises dans leurs guides, ou chez des tiers) ; la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
 téléphone (celle de l'émulateur marche) ; ce que TMDB et MusicBrainz répondent vraiment pour un ensemble (essayé avec de fausses réponses ; Open Library, pour de vrai) ; un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.

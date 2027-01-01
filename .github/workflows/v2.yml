@@ -149,6 +149,12 @@ jobs:
         run: |
           gh release download nisshin --pattern nisshin.apk --dir dist
           cp .github/cloudflare-headers dist/_headers
+          # L'adresse de l'APK seul, sans la page : là, rien ne peut s'ouvrir à la place du téléchargement.
+          mkdir seul && cp dist/nisshin.apk dist/_headers seul/ && echo '/ /nisshin.apk 302' > seul/_redirects
+          cp dist/nisshin.apk entier.apk
+          # Cloudflare refuse plus de 25 Mo par fichier : coupé ici, recollé là-bas.
+          essais/outils/morceler.sh dist
+          essais/outils/morceler.sh seul
       - name: Envoyer
         run: |
           for nom in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ADRESSE; do
@@ -157,8 +163,6 @@ jobs:
           npx -y "$WRANGLER" pages project list > projets.txt
           grep -qw -- "$ADRESSE" projets.txt || npx -y "$WRANGLER" pages project create "$ADRESSE" --production-branch main || true
           npx -y "$WRANGLER" pages deploy dist --project-name "$ADRESSE" --branch main --commit-dirty=true --commit-message "Nisshin"
-          # L'APK a aussi son adresse à lui, sans la page : là, rien ne peut s'ouvrir à la place du téléchargement.
-          mkdir seul && cp dist/nisshin.apk dist/_headers seul/ && echo '/ /nisshin.apk 302' > seul/_redirects
           npx -y "$WRANGLER" pages deploy seul --project-name "$ADRESSE" --branch apk --commit-dirty=true --commit-message "Nisshin"
       - name: Vérifier en ligne
         env: { CLOUDFLARE_API_TOKEN: '', CLOUDFLARE_ACCOUNT_ID: '' }
@@ -176,11 +180,11 @@ jobs:
             cmp recu "$2"
           }
           attendre "$site/" dist/index.html
-          attendre "$site/nisshin.apk" dist/nisshin.apk
+          attendre "$site/nisshin.apk" entier.apk
           attendre "$site/sw.js" dist/sw.js
           lire -I "$site/" | grep -i "x-robots-tag: noindex"
           lire -I "$site/nisshin.apk" | grep -i "content-type: application/vnd.android.package-archive"
-          attendre "https://apk.$ADRESSE.pages.dev/nisshin.apk" dist/nisshin.apk
+          attendre "https://apk.$ADRESSE.pages.dev/nisshin.apk" entier.apk
           lire -I "https://apk.$ADRESSE.pages.dev/nisshin.apk" > entetes.txt
           grep -i "content-disposition: attachment" entetes.txt
           grep -i "content-type: application/vnd.android.package-archive" entetes.txt

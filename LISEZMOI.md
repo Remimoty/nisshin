@@ -59,6 +59,7 @@ Pour changer…
 | le tirage à l'aveugle, secouer | `src/outils/aveugle.ts`, `src/outils/secouer.ts` |
 | les pastilles NFC | `src/outils/pastilles.ts`, `src/pages/reglages/Pastilles.tsx` ; Android, `Pastille.java` |
 | la voix qui raconte | ce qu'elle dit, `src/outils/raconter.ts` et `src/donnees/tableaux-dits.txt` ; la lecture, `src/outils/lecture.ts` et `src/composants/Lecture.tsx` ; le soir, `src/pages/MaJournee.tsx` ; Android, `Parole.java` |
+| envoyer ses titres ailleurs | `src/outils/envoyer.ts` (une destination par appli) et `src/pages/Envoyer.tsx` |
 | le carnet de santé | `src/outils/carnet.ts` (domaines, agenda, à refaire) et `src/pages/planner/Carnet.tsx` |
 | un univers, ou en ajouter un | `src/outils/univers.ts` (nom, couleurs) et son dossier dans `src/univers` ; ce qu'il reçoit, `contrat.ts` ; ses polices, `public/univers` |
 | l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel), `budget.ts` et `releve.ts` (banque) |

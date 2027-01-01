@@ -19,7 +19,8 @@ import { lireLesTitres, ressemblance, type Groupe } from "../outils/titres";
 import { arreterEcoute, assembler, dicterDans, direMessage, parler, useVoix } from "../outils/voix";
 import { direLaDate, seFinitEnUneFois } from "../outils/bibliotheque";
 import { aFaire } from "./Fiches";
-import { A_COCHER, combienDe, connusDe, LESQUELS, mes, nomDOrigine } from "./Remplir";
+import { nomDOrigine } from "../outils/envoyer";
+import { A_COCHER, combienDe, connusDe, LESQUELS, mes } from "./Remplir";
 
 const COULEUR = "#8a6d4b";
 

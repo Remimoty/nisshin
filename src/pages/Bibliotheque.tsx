@@ -18,6 +18,7 @@ import { retenir, seRappeler } from "../outils/memoire";
 import { allerVoir, APPRIS, BIBLIOTHEQUE, MES_TITRES, useNavigation } from "../outils/navigation";
 import { simplifier } from "../outils/recit";
 import { ALAveugle } from "./ALAveugle";
+import { Envoyer } from "./Envoyer";
 import { EnLigne } from "./EnLigne";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
 import { aFaire, FAITE, Fiche, Note, noter } from "./Fiches";
@@ -76,7 +77,7 @@ export function Bibliotheque() {
     // Coupées, et rien d'appris : l'ampoule s'en va, une fois vue.
     avecAmpoule = ampouleNeuve || ludiques.actifs || !!Object.keys(appris).length,
     /** Le petit volet ouvert depuis les dessins du haut. */
-    [volet, setVolet] = useState<"facons" | "fichier" | "liste" | "podium" | "aveugle" | null>(null),
+    [volet, setVolet] = useState<"facons" | "fichier" | "liste" | "podium" | "aveugle" | "envoyer" | null>(null),
     /** Le rayon dont on voit le podium, et s'il s'est ouvert droit sur une place vide de la vitrine. */
     [podium, setPodium] = useState("Film"),
     [direct, setDirect] = useState(false),
@@ -145,7 +146,7 @@ export function Bibliotheque() {
         ? fermer
         : marche
           ? () => choisirLaMarche(null)
-          : volet == "fichier" || volet == "liste"
+          : volet == "fichier" || volet == "liste" || volet == "envoyer"
             ? () => setVolet("facons")
             : volet
               ? fermerLeVolet
@@ -295,6 +296,7 @@ export function Bibliotheque() {
               }}
               cocher={() => setVolet("liste")}
               lire={() => setVolet("fichier")}
+              envoyer={() => setVolet("envoyer")}
             />
           )}
           {volet == "fichier" && (
@@ -306,6 +308,7 @@ export function Bibliotheque() {
               }}
             />
           )}
+          {volet == "envoyer" && <Envoyer key={type} type={type} />}
           {volet == "liste" && <ACocher key={type} type={type} />}
           {volet == "podium" && <Podium type={podium} ouvrir={montrer} rang={marche} choisir={choisirLaMarche} />}
           {volet == "aveugle" ? (
@@ -314,7 +317,7 @@ export function Bibliotheque() {
             <div className="chips fin">
               {marche ? (
                 <Bouton onClick={() => choisirLaMarche(null)}>{tr("Retour")}</Bouton>
-              ) : volet == "fichier" ? (
+              ) : volet == "fichier" || volet == "envoyer" ? (
                 <Bouton onClick={() => setVolet("facons")}>{tr("Retour")}</Bouton>
               ) : (
                 <Bouton onClick={fermerLeVolet}>{volet == "liste" ? frEn("Valider", "Done") : tr("Fermer")}</Bouton>

@@ -346,6 +346,14 @@ export const GUIDE: Rubrique[] = [
         cache: cachee("biblio"),
       },
       {
+        nom: "Envoyer mes titres ailleurs",
+        texte:
+          "Le tiroir, en haut, fait aussi le chemin inverse : un fichier prêt pour Letterboxd, Goodreads, Lexu, Babelio et d'autres, avec tes notes et tes dates.",
+        aller: rayon("Film"),
+        cible: "header .outil",
+        cache: cachee("biblio"),
+      },
+      {
         nom: "Raconter ce que j'ai vu",
         texte:
           "« J'ai vu Dark, j'ai arrêté Lost » : l'app reconnaît les titres et où tu en es. « Toutes les séries Marvel » ou « tous les albums de Metallica » marchent aussi.",

@@ -341,3 +341,8 @@ main:has(.vitrine) > header {
 .aveugle .chips {
   justify-content: center;
 }
+
+/* Envoyer vers une autre appli. */
+.a-envoyer {
+  margin-top: 14px;
+}
