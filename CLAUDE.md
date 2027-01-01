@@ -228,8 +228,11 @@ Et choisir plusieurs à la fois : dans le Cercle, « Choisir » au bout des grou
 
 Deux parents du même prénom : plutôt que des numéros partout, le second s'écrit avec son nom (« Marie Roux »), et rien de ce qui est déjà noté ne bouge.
 
-**Maquette montrée, accord attendu** : le répertoire. Un rayon de la bibliothèque pour les morceaux joués : envie, j'apprends, je le joue, par cœur ; un morceau à
-rejouer, tiré de ceux laissés de côté ; tempo, accordage, ce qui coince, lien de la tablature, prises. « Pratique », dans Loisirs, choisit dans ce répertoire.
+**Accepté aussi** : les morceaux joués. Un rayon de la bibliothèque : envie, j'apprends, je le joue, par cœur ; un morceau à rejouer, tiré de ceux laissés de côté ;
+tempo, ce qui coince, lien de la tablature, prises. « Pratique », dans Loisirs, choisit parmi eux. Seul le titre est obligatoire.
+
+**Maquette montrée, accord attendu** : plusieurs instruments, choisis une fois ; un morceau a son instrument, son accordage corde par corde et son capodastre. Le nom du
+rayon reste à choisir : « Morceaux » est proposé, avec « Setlist », « Je joue » et « Mes reprises ».
 
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
