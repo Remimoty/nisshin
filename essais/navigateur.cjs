@@ -718,7 +718,7 @@ const PHRASE_DITE = () => {
     await page.click('[aria-label="Écouté : Rust in Peace"]');
     await page.locator('.proposition small:text-is("Écouté")').waitFor();
     await page.fill('[aria-label="Chercher ou ajouter"]', "");
-    await page.locator('.grille.carree button:has-text("Megadeth · 1990")').waitFor();
+    await page.locator('.grille button:has(.affiche.carre):has-text("Megadeth · 1990")').waitFor();
     // La galerie : l'œuvre du jour y est accrochée, et Retour referme le tableau avant la page.
     await page.click('text="Art"');
     await page.locator(".mur button").first().click();
@@ -886,6 +886,14 @@ const PHRASE_DITE = () => {
     }, j);
     await page.reload();
     await page.locator(mallette).waitFor();
+    // Deviné par l'agenda et laissé vide, hier est retenu ; le calendrier le montre d'un trait.
+    assert.equal((await garde(page)).jours[hier], "t");
+    await page.click(".start");
+    await page.click('[aria-label="Calendrier"]');
+    await page.locator(".mois .ce-jour .travail").waitFor();
+    await page.locator('.tete-du-jour small:text-is("Jour de travail")').waitFor();
+    assert.match(await page.locator(".entre small").innerText(), /· [12]\stravaillés?\s*$/);
+    await page.reload();
     // Une copie restaurée garde tout ça, et rien de trafiqué.
     await page.evaluate(jour => {
       window.copie(
@@ -4028,6 +4036,141 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** « Ses autres albums » : dans la fiche, et dans ce qu'on raconte. Un nom mal entendu, plusieurs groupes d'un coup. */
+  async function autres() {
+    const album = (title, an, par, plus = {}) => ({
+        type: "Album",
+        title,
+        status: "Terminé",
+        log: {},
+        an,
+        par,
+        ...plus,
+      }),
+      lib = [
+        album("The Poison", "2005", "Bullet for My Valentine"),
+        album("Fever", "2010", "Bullet for My Valentine", { note: 4 }),
+        album("Gravity", "2018", "Bullet for My Valentine"),
+      ],
+      page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, lib }, () => {
+        localStorage["nisshin2.avecAffiches"] = "1";
+      }),
+      rayon = async () => (await garde(page)).lib.map(o => o.title + " · " + o.status),
+      DISQUES = {
+        "Bullet for My Valentine": [
+          ...[
+            ["The Poison", "2005"],
+            ["Scream Aim Fire", "2008"],
+            ["Fever", "2010"],
+            ["Venom", "2015"],
+          ],
+          ...[
+            ["Gravity", "2018"],
+            ["Bullet for My Valentine", "2021"],
+          ],
+        ],
+        Slipknot: [
+          ["Slipknot", "1999"],
+          ["Iowa", "2001"],
+        ],
+      },
+      demandes = [];
+    await page.route("https://musicbrainz.org/**", route => {
+      const lue = new URL(route.request().url()),
+        q = lue.searchParams.get("query").toLowerCase(),
+        cors = { "access-control-allow-origin": "*" };
+      demandes.push(q);
+      if (lue.pathname.endsWith("/artist"))
+        return route.fulfill({
+          headers: cors,
+          json: { artists: [{ name: "Bullet" }, { name: "Bullet for My Valentine" }] },
+        });
+      const nom = Object.keys(DISQUES).find(n =>
+        n
+          .toLowerCase()
+          .split(" ")
+          .every(m => q.includes("artist:" + m)),
+      );
+      route.fulfill({
+        headers: cors,
+        json: {
+          "release-groups": (DISQUES[nom] ?? []).map(([title, an]) => ({
+            ...{ id: title, title, score: 100, "first-release-date": an, "artist-credit": [{ name: nom }] },
+            tags: [{ name: "metal", count: 2 }],
+          })),
+        },
+      });
+    });
+    await page.route("https://coverartarchive.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
+    await page.route("https://en.wikipedia.org/**", route =>
+      route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { query: { pages: [] } } }),
+    );
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Albums"');
+    await page.locator('.vu:has-text("Gravity"), .grille button:has-text("Gravity")').first().click();
+    const pochette = nom => page.locator(`.ses-autres .grille button[aria-label^="${nom}"]`),
+      ligne = page.locator(".ses-autres .deplier"),
+      // La pochette d'un album est carrée, et pas celle d'un livre.
+      cote = await page.locator(".card .cover").boundingBox();
+    assert.equal(Math.round(cote.width), Math.round(cote.height));
+    // Rien ne se cherche avant d'avoir ouvert la ligne.
+    assert.ok(!demandes.some(q => q.includes("primarytype:album") && !q.includes("releasegroup")));
+    await ligne.click();
+    await pochette("Venom").waitFor();
+    assert.equal(await pochette("Gravity").count(), 0);
+    // Trois par rang, et carrées elles aussi.
+    const petite = await pochette("Venom").locator(".affiche").boundingBox();
+    assert.equal(Math.round(petite.width), Math.round(petite.height));
+    assert.ok(petite.width < 130, "une pochette par rang");
+    assert.match(await ligne.innerText(), /2 écoutés sur 5/);
+    await pochette("Venom").click();
+    await page.click('.ses-autres .chip:text-is("À écouter")');
+    await pochette("Scream Aim Fire").click();
+    assert.match(await ligne.innerText(), /3 écoutés sur 5 · 1 à écouter/);
+    // Déjà noté : « à écouter » ne l'efface pas.
+    await pochette("Fever").click();
+    await page.locator("text=Tu l'as déjà noté ou daté").waitFor();
+    assert.deepEqual(await rayon(), [
+      ...["The Poison · Terminé", "Fever · Terminé", "Gravity · Terminé", "Venom · Terminé"],
+      "Scream Aim Fire · À voir",
+    ]);
+    // Ôter un album rangé avant celui de la fiche ne change pas de fiche.
+    await page.click('.ses-autres .chip:text-is("Écoutés")');
+    await pochette("The Poison").click();
+    await page.locator('.card .book:has-text("Gravity")').waitFor();
+    assert.deepEqual((await rayon()).slice(0, 2), ["Fever · Terminé", "Gravity · Terminé"]);
+    await pochette("Venom").waitFor();
+    // D'un coup, puis repris.
+    await page.click('.ses-autres >> text="Tout cocher"');
+    assert.equal((await rayon()).length, 6);
+    await page.click('.ses-autres >> text="Annuler"');
+    assert.equal((await rayon()).length, 4);
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.locator(".card").waitFor({ state: "detached" });
+
+    // « for » entendu « from », et un autre groupe à la suite : deux discographies, pas un album chacun.
+    await remplir(page, "Raconter");
+    await page.fill("textarea", "J'ai écouté tous les albums de Bullet from My Valentine et Slipknot");
+    await page.click('text="Trouver les titres"');
+    await page.locator('h3:text-is("Slipknot · 2 albums")').waitFor();
+    await page.locator("text=Tu as dit « Bullet from My Valentine ».").waitFor();
+    await page.click("#back");
+    // Un seul album : les autres se proposent dessous, et attendent « Ranger ».
+    await page.fill("textarea", "J'ai écouté Slipknot");
+    await page.click('text="Trouver les titres"');
+    await page.locator(".proche-trouve .ses-autres .deplier").click();
+    await page.click('.ses-autres .chip:text-is("À écouter")');
+    await pochette("Iowa").click();
+    assert.equal((await rayon()).length, 4);
+    await page.click('text="Ranger les 2 dans mes albums"');
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    const fin = await rayon();
+    assert.ok(fin.includes("Slipknot · Terminé") && fin.includes("Iowa · À voir"), fin.join(", "));
+    await page.context().close();
+  }
+
   /** Présenter ses proches d'une traite, et dire dans un récit qui l'on a vraiment vu. */
   async function proches() {
     const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, people: [] }),
@@ -5175,6 +5318,7 @@ const PHRASE_DITE = () => {
       univers,
       proches,
       titres,
+      autres,
       guide,
       ludique,
       cases,
@@ -5200,7 +5344,7 @@ const PHRASE_DITE = () => {
     // « usage » en dernier : il coupe le serveur, pour essayer hors ligne.
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "envies", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases", "lecture", "envois"],
-    safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
+    safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres", "autres"],
     safari4: [
       "suites",
       "voix",
@@ -5253,6 +5397,7 @@ const PHRASE_DITE = () => {
     await univers();
     await proches();
     await titres();
+    await autres();
     await guide();
     await ludique();
     await cases();

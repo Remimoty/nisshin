@@ -2,7 +2,8 @@ import { themeDe, type Champ } from "../donnees/themes";
 import { evenementsConnus, type Evenement } from "./agenda";
 import { terminee } from "./avancement";
 import { aujourdhui, decaler, enJour } from "./dates";
-import { modifier, reponses, type Journal } from "./journal";
+import { FICTIF, journal, modifier, reponses, themesEcrits, type Journal } from "./journal";
+import { retenir, seRappeler } from "./memoire";
 import { etapesDe, montre, niveau } from "./panneaux";
 
 /* Jours de travail et jours libres. Un jour de travail ne demande que trois réponses ; un jour libre montre tout.
@@ -52,6 +53,30 @@ export function basculerLeJour(j: Journal, jour: string) {
     if (nom && !boulot.includes(nom)) boulot.push(nom);
     if (boulot.length || j.boulot) j.boulot = boulot;
   });
+}
+
+/** Ce que le calendrier en dit : seulement ce qui a été choisi, ou deviné pour aujourd'hui. Un jour jamais dit reste sans rien. */
+export const jourConnu = (j: Journal, jour: string): "travail" | "libre" | undefined => {
+  // Un jour à venir que l'agenda devine n'est pas encore travaillé.
+  if (!montre(j, "jours") || (jour > aujourdhui() && !j.jours?.[jour])) return;
+  if (sorteDeJour(j, jour) != "l") return "travail";
+  return j.jours?.[jour] ? "libre" : undefined;
+};
+
+/** Combien de jours l'agenda se relit en arrière : des vacances sans ouvrir l'app, pas plus. */
+const EN_ARRIERE = 7;
+/** Un jour deviné par l'agenda et laissé vide compte quand même comme travaillé. Une fois par jour, et jamais sur un jour déjà écrit. */
+export function retenirLeTravail() {
+  const j = journal();
+  if (FICTIF || !j.boulot?.length || !montre(j, "jours") || seRappeler("travailRetenu") == aujourdhui()) return;
+  retenir("travailRetenu", aujourdhui());
+  const travailles = Array.from({ length: EN_ARRIERE }, (_, i) => decaler(aujourdhui(), -1 - i)).filter(
+    jour =>
+      !j.jours?.[jour] &&
+      !themesEcrits(j, jour).length &&
+      duJourMeme(jour).some(e => j.boulot!.includes(enNom(e.titre))),
+  );
+  if (travailles.length) modifier(j => void travailles.forEach(jour => ((j.jours ??= {})[jour] = "t")));
 }
 
 export interface QuestionBreve {

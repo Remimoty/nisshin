@@ -16,6 +16,8 @@ export interface Cite {
   vague?: boolean;
   /** « Toutes les séries Marvel » : un ensemble à ouvrir, pas un titre. */
   groupe?: Groupe;
+  /** « … de Metallica, Slipknot » : sans doute un autre artiste, peut-être un titre. */
+  peutEtre?: boolean;
 }
 export interface Groupe {
   nom: string;
@@ -92,6 +94,7 @@ interface Place {
   an?: string;
   type?: string;
   groupe?: Groupe;
+  par?: string;
 }
 export interface TitreConnu {
   titre: string;
@@ -99,6 +102,8 @@ export interface TitreConnu {
   an?: string;
   /** Son rayon, s'il n'est pas celui où l'on est. */
   type?: string;
+  /** Qui l'a fait : un album porte parfois le nom du groupe. */
+  par?: string;
 }
 /** Trop courants pour être pris sans majuscule : « Lost », « You », « Elle ». */
 const COURT = 5;
@@ -122,7 +127,7 @@ function reperer(texte: string, connus: TitreConnu[]): Place[] {
             court = cherche.length <= COURT || !cherche.includes(" ");
           // Un seul mot, sans majuscule : sans doute le mot, pas le titre.
           if (court && !/\p{Lu}|\d/u.test(texte[de]) && bas.slice(Math.max(0, de - 1), de) != "\n" && de > 0) continue;
-          places.push({ de, a, titre: c.titre, an: c.an, type: c.type });
+          places.push({ de, a, titre: c.titre, an: c.an, type: c.type, par: c.par });
         }
       }
     }
@@ -145,6 +150,10 @@ const GENRES: [RegExp, string][] = [
 const SORTE =
     "series|films|livres|romans|bouquins|tomes|bd|mangas|albums|disques|animes|jeux|shows|movies|books|novels|records|games",
   SAGA = "saga|trilogie|discographie|integrale|integralite|filmographie|bibliographie|franchise|trilogy|discography",
+  QUI =
+    "groupe|chanteu(?:r|se)|artiste|rappeu(?:r|se)|realisat(?:eur|rice)|aut(?:eur|rice)|ecrivaine?|romanci(?:er|ere)",
+  PAS_UN_ARTISTE =
+    "mon|ma|mes|son|sa|ses|ce|cette|ces|ca|la|le|l|les|rock|rap|metal|jazz|pop|folk|blues|soul|funk|techno|electro|reggae|classique|musique|cette|20\\d\\d|19\\d\\d|annees?|noel|hard|punk|variete|moment",
   /** « Toutes les saisons de Friends », « tous les soirs » : pas un ensemble d'œuvres. */
   PAS_UN_ENSEMBLE =
     "saisons?|seasons?|episodes?|jours?|soirs?|matins?|week|deux|trois|quatre|fois|gens|dimanches|samedis|semaines|mois|ans|annees|vieux|vieilles|meilleure?s|plus|derniere?s?|nouve|premiere?s?|autres|autre|ca|cela|genres|trucs|trois",
@@ -154,14 +163,18 @@ const SORTE =
     "(?<![a-z'])(?:" +
       [
         `(?:toute?s?|tous) (?:les|mes|ses) (?:(?<a>${SORTE}) )?(?!(?:${PAS_UN_ENSEMBLE})\\b)`,
-        `les (?<b>${SORTE}) (?=\\u0002)`,
-        `(?:toute? )?(?:la |l')(?<c>${SAGA}) `,
+        `les (?<b>${SORTE}) (?=(?:(?:de |d'|du )(?:${QUI} )?)?\\u0002)`,
+        // Dicté, un nom de groupe n'a pas toujours sa majuscule.
+        `les (?<f>albums|disques) (?=(?:de |d'|du )(?!(?:${PAS_UN_ARTISTE})\\b))`,
+        `(?:toute? )?(?:la |l')(?<c>${SAGA}) (?:(?:des|de tous les|de toutes les) (?<e>${SORTE}) )?`,
         "(?:lu|vu|ecoute|regarde) tout (?=(?:de |d'|\\u0002))",
         "tout (?:lu|vu|ecoute|regarde) (?=(?:de |d'))",
+        // « Tout Slipknot », mais pas le titre « Tout Autour ».
+        "(?<!\\u0002)tout (?=\\u0002)",
         `(?:all (?:of )?(?:the )?|every )(?:(?<d>${SORTE}) )?(?!(?:${PAS_UN_ENSEMBLE})\\b)`,
       ].join("|") +
       ")" +
-      `(?<lien>(?:de la |de l'|des |du |de |d'|avec |by |with |from )?)(?<coeur>(?:la |l'|les )?(?:saga|serie|trilogie|franchise|collection|univers)(?: des?| du| d')? )?` +
+      `(?<lien>(?:de la |de l'|des |du |de |d'|avec |by |with |from )?)(?<qui>(?:la |l'|le )?(?:${QUI}) )?(?<coeur>(?:la |l'|les )?(?:saga|serie|trilogie|franchise|collection|univers)(?: des?| du| d')? )?` +
       `(?<nom>\\S.*?)${FIN_DU_NOM}` +
       `(?:,? (?:sauf|a part|excepte|hormis|a l'exception de|mais pas|except|but not)(?: pour)? (?<sauf>[^.;!?\\n]+?)(?=\\s*(?:[.;!?\\n]|$)|,? (?:et |mais )?(?:j'ai|j'aimerais|je|on a|toutes?|tous)\\s))?`,
     "g",
@@ -184,7 +197,7 @@ function lesEnsembles(texte: string): Place[] {
     // Sans les marques, sauf là où le motif en demande une : « les films Marvel ».
     utile = marque.replace(/\u0002(?!.)/g, "");
   return [...utile.matchAll(ENSEMBLE)].flatMap(vu => {
-    const { a, b, c, d, lien = "", coeur, nom, sauf } = vu.groups!,
+    const { a, b, c, d, e, f, lien = "", qui, coeur, nom, sauf } = vu.groups!,
       de = places[vu.index],
       fin = vu.index + vu[0].length,
       bout = fin < places.length ? places[fin] : texte.length,
@@ -196,7 +209,7 @@ function lesEnsembles(texte: string): Place[] {
       // « All the Marvel series » : en anglais, la sorte vient après.
       apres = / (series|shows?|movies?|films?|books?|novels?|albums?|records?|games?)$/.exec(nom)?.[1],
       entier = ou(apres ? nom.slice(0, -apres.length - 1) : nom).trim(),
-      sorte = a ?? b ?? d ?? apres ?? (c && !/^(?:saga|trilog|franchise|integral)/.test(c) ? c : undefined),
+      sorte = a ?? b ?? d ?? e ?? f ?? apres ?? (c && !/^(?:saga|trilog|franchise|integral)/.test(c) ? c : undefined),
       // « J'ai lu tout Stephen King » : le verbe dit le rayon.
       verbe = [
         ...bas
@@ -212,7 +225,7 @@ function lesEnsembles(texte: string): Place[] {
         ...{ de, a: bout, titre: entier, type },
         groupe: {
           nom: entier,
-          ...(!coeur && /^(?:de |d'|by |from )$/.test(lien) && { lien: "de" as const }),
+          ...(!coeur && (qui || /^(?:de |d'|by |from )$/.test(lien)) && { lien: "de" as const }),
           ...(/^(?:avec|with) $/.test(lien) && { lien: "avec" as const }),
           sauf: sauf
             ? ou(sauf)
@@ -257,8 +270,11 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
     ),
   );
   let etat = "Terminé";
+  /** Le groupe qu'on vient de citer : « … de Metallica, Slipknot et Gojira » continue avec lui. */
+  let avant: Place | undefined;
   for (const ligne of lignes)
     for (const phrase of ligne.split(enListe ? /$^/ : /(?<!\b(?:dr|mr|mrs|st|vs))[.!?;…]+(?=\s|$)/i)) {
+      avant = undefined;
       const morceaux = phrase.split(enListe ? /$^/ : COUPES);
       for (const brut of morceaux) {
         // « Breaking Bad et Dark » : deux titres. « Astérix et Obélix » reste entier s'il est connu ; sinon il se corrige à la main.
@@ -266,7 +282,10 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
           let m = bout.trim().replace(/^[\s\-–—•*·\d]+[.)\]]\s+|^[-–—•*·]\s*/, "");
           const bas = plat(m),
             dit = ETATS.find(([motif]) => motif.test(bas))?.[1];
-          if (dit) etat = dit;
+          if (dit) {
+            etat = dit;
+            avant = undefined;
+          }
           // Sans « j'ai vu », mais avec « une série » : ce qu'on garde d'une description.
           let entiere = m;
           for (let n = 0; n < 8; n++) {
@@ -286,7 +305,14 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
           if (marque) {
             for (const [, i] of m.matchAll(RegExp(MARQUE + "(\\d+)" + MARQUE, "g"))) {
               const p = places[+i];
+              // « … et Slipknot » : le groupe, pas l'album du même nom.
+              if (avant && p.par && simplifier(p.par) == simplifier(p.titre)) {
+                const groupe: Groupe = { nom: p.par, lien: "de", sauf: [] };
+                cites.push({ dit: p.par, etat, type: avant.type, groupe });
+                continue;
+              }
               if (p.groupe) {
+                avant = p.groupe.lien == "de" ? p : undefined;
                 const dit = texte.slice(p.de, p.a).trim();
                 cites.push({ dit: dit[0].toUpperCase() + dit.slice(1), etat, type: p.type, groupe: p.groupe });
                 continue;
@@ -314,6 +340,18 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
               .replace(/^["«“\s]+|["»”\s:,]+$/g, "");
           if (titre.length < 2 || VAGUE.test(plat(titre))) {
             if (titre.length > 1) cites.push({ dit: titre, etat, vague: true });
+            continue;
+          }
+          if (avant) {
+            const sur = /^(?:(?:de la|du|des|de) |de l'|d')/i.exec(titre.replaceAll("’", "'"))?.[0] ?? "",
+              nom = titre.slice(sur.length).replace(RegExp(`^(?:${QUI}) `, "i"), "");
+            cites.push({
+              dit: nom[0].toUpperCase() + nom.slice(1),
+              etat,
+              type: avant.type,
+              groupe: { nom, lien: "de", sauf: [] },
+              ...(!sur && { peutEtre: true }),
+            });
             continue;
           }
           const connu = parNom.get(simplifier(titre).trim());

@@ -224,7 +224,7 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Alléger les jours de travail",
         texte:
-          "Ces jours-là, trois questions suffisent. La mallette ou la montagne, en haut de la page des tuiles, passe de l'un à l'autre.",
+          "Ces jours-là, trois questions suffisent. La mallette ou la montagne, en haut de la page des tuiles, passe de l'un à l'autre. Un trait les marque dans le calendrier.",
         ...reglage("Jours de travail", "Contenu"),
       },
       {
@@ -370,6 +370,14 @@ export const GUIDE: Rubrique[] = [
         texte: "Écris-le dans la recherche, puis choisis-le. Le marque-page, à côté, montre ce qui t'attend encore.",
         aller: rayon("Livre"),
         cible: "@Chercher ou ajouter",
+        cache: cachee("biblio"),
+      },
+      {
+        nom: "Voir ce qu'il me reste de quelqu'un",
+        texte:
+          "Ouvre un album, un film ou un livre : « Ses autres albums », à déplier, montre ce que la même personne a fait. Un toucher, et c'est vu ou à voir.",
+        aller: rayon("Film"),
+        cible: ".vu, .grille, .outils",
         cache: cachee("biblio"),
       },
       {

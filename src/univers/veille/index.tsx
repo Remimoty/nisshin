@@ -399,6 +399,12 @@ function Mois({ cases, choisir }: Pieces["Mois"]) {
                 {c.n}
               </text>
             )}
+            {c.travail && (
+              <path
+                className="travail"
+                d={`M${polaire(0, 0, 43, a - un * 0.28)}L${polaire(0, 0, 43, a + un * 0.28)}`}
+              />
+            )}
             {c.fete && <circle cx={polaire(0, 0, 145, a)[0]} cy={polaire(0, 0, 145, a)[1]} r="3" />}
           </g>
         );

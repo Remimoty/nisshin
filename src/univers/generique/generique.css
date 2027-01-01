@@ -558,6 +558,15 @@ body[data-u="generique"] {
   .semaine [aria-pressed="true"] {
     outline: 2.5px solid var(--rouge);
   }
+  .semaine button u {
+    position: absolute;
+    right: 5px;
+    bottom: 6px;
+    width: 14px;
+    height: 2px;
+    background: #ffe14a;
+    box-shadow: 0 0 3px #000;
+  }
   .semaine button i {
     position: absolute;
     top: 4px;

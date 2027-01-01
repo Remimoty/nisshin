@@ -99,6 +99,8 @@ export interface CaseDuMois {
   choisi: boolean;
   aujourdhui: boolean;
   fete: boolean;
+  /** Un jour travaillé : un trait sous le chiffre. */
+  travail: boolean;
   dit: string;
 }
 export interface PropsDuMois {

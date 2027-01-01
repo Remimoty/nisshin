@@ -452,6 +452,11 @@ body[data-u="veille"] {
     stroke: var(--ambre);
     opacity: 1;
   }
+  .cadran .travail {
+    stroke: var(--ambre) !important;
+    stroke-width: 2.5 !important;
+    opacity: 1 !important;
+  }
   .cadran .cible {
     stroke: none !important;
     fill: transparent;

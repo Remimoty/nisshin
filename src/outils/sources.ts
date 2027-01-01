@@ -5,6 +5,7 @@ import { JEUX } from "../donnees/jeux";
 import { SERIES } from "../donnees/series";
 import type { Oeuvre } from "./journal";
 import { simplifier } from "./recit";
+import { ressemblance } from "./titres";
 
 /* Où trouver une affiche, un genre et un nom : TMDB pour les films et les séries, TVmaze pour les séries que TMDB n'a pas,
    Open Library pour les livres, et Wikipédia en dernier recours pour l'image. Toute nouvelle adresse doit aussi entrer dans la CSP d'index.html et dans MainActivity.java. */
@@ -318,8 +319,28 @@ export async function chercherDesAlbums(voulu: string): Promise<AlbumTrouve[]> {
     ...seconds.filter(b => !premiers.some(a => pareil(a, b))),
   ];
 }
+/** « Bullet from My Valentine » : l'artiste le plus proche de ce qui a été entendu, s'il l'est assez. */
+async function nomDeLArtiste(entendu: string) {
+  const interroger = () =>
+      aSonTour(() =>
+        demander<{ artists?: { name: string }[] }>("https://musicbrainz.org/ws/2/artist", {
+          ...{ fmt: "json", limit: "10", dismax: "true", query: enMots(entendu).join(" ") },
+        }),
+      ),
+    lu = await interroger().catch(interroger),
+    [meilleur] = (lu?.artists ?? [])
+      .map(({ name }) => [ressemblance(entendu, name), name] as const)
+      .sort((a, b) => b[0] - a[0]);
+  return meilleur && meilleur[0] > 0.72 ? meilleur[1] : undefined;
+}
 /** Les albums d'un artiste, sans les concerts ni les compilations. MusicBrainz d'abord ; Wikipédia si elle ne répond pas. */
 export async function chercherLaDiscographie(artiste: string): Promise<AlbumTrouve[]> {
+  const exacts = await discographieExacte(artiste);
+  if (exacts.length) return exacts;
+  const nom = await nomDeLArtiste(artiste);
+  return nom && enMots(nom).join() != enMots(artiste).join() ? discographieExacte(nom) : [];
+}
+async function discographieExacte(artiste: string): Promise<AlbumTrouve[]> {
   type Groupe = {
     id: string;
     title: string;
@@ -342,7 +363,7 @@ export async function chercherLaDiscographie(artiste: string): Promise<AlbumTrou
       ),
     lu = await interroger()
       .catch(interroger)
-      .catch(() => null),
+      .catch(() => undefined),
     siens = (lu?.["release-groups"] ?? []).filter(
       g => memeNom(g["artist-credit"]?.[0]?.name) && !g["secondary-types"]?.length && g["first-release-date"],
     ),
@@ -356,7 +377,15 @@ export async function chercherLaDiscographie(artiste: string): Promise<AlbumTrou
       par: [g["artist-credit"]![0].name],
       an: g["first-release-date"]!.slice(0, 4),
     }));
-  return (await albumsDeWikipedia(artiste + " studio")).filter(a => memeNom(a.par[0]));
+  const petite = (
+    await albumsDeWikipedia(artiste + " studio").catch(erreur => {
+      if (lu === undefined) throw erreur;
+      return [];
+    })
+  ).filter(a => memeNom(a.par[0]));
+  // MusicBrainz n'a pas répondu, et Wikipédia ne donne qu'un album : ce serait pris pour toute la discographie.
+  if (lu === undefined && petite.length < 2) throw new Patience(12);
+  return petite;
 }
 async function chercherLAlbum({ title, par }: Oeuvre): Promise<Trouvaille> {
   const albums = await chercherDesAlbums([title, par].filter(Boolean).join(" ")),

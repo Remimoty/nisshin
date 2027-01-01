@@ -299,6 +299,7 @@ const Mois = ({ cases, choisir }: Pieces["Mois"]) => (
             {c.choisi && <path className="cerne" d={arcDe(20, 20, 19, 20, 338)} />}
           </svg>
           <span>{c.n}</span>
+          {c.travail && <u />}
           {c.fete && <i />}
         </button>
       ) : (

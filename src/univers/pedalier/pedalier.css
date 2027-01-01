@@ -561,6 +561,10 @@ body[data-u="pedalier"] {
     fill: #7a6a55;
     font-size: 17px;
   }
+  .tablature .travail {
+    stroke: #c8261b;
+    stroke-width: 2.5;
+  }
   .tablature .ce-jour text {
     font-weight: 800;
     text-decoration: underline;

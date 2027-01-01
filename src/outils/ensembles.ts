@@ -302,6 +302,18 @@ export async function contenu(type: string, e: Ensemble): Promise<Membre[]> {
     return m.titre && !vus.has(cle) && vus.add(cle);
   });
 }
+/** Ce que quelqu'un a fait, et personne d'autre : ses albums, ses films ou ses livres. Vide pour les autres rayons. */
+export async function autresDe(type: string, nom: string): Promise<Membre[]> {
+  if (!["Album", "Film", "Livre"].includes(type)) return [];
+  const lus = await contenu(type, { nom, lien: "de", sauf: [] });
+  // Un nom mal entendu a été corrigé : il ne ressemble plus tout à fait à ce qui a été dit.
+  if (type == "Album") return lus;
+  const voulus = enMots(nom);
+  return lus.filter(m => {
+    const noms = enMots(m.par[0] ?? "");
+    return voulus.every(mot => noms.includes(mot));
+  });
+}
 /** « Sauf Echo » : ce titre-là, ou un titre qui commence ainsi. */
 export const estExclu = (m: Membre, sauf: string[]) =>
   sauf.some(s =>

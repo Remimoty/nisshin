@@ -492,6 +492,14 @@ body[data-u="courbes"] {
     font-weight: 800;
     text-decoration: underline;
   }
+  .cretes .travail {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .cretes [aria-pressed="true"] .travail {
+    stroke: #fff;
+  }
   .cretes .rond {
     fill: var(--sentier);
   }
