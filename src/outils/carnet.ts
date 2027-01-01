@@ -26,7 +26,7 @@ const DOMAINES: [string, RegExp][] = [
   ["Vaccin", /vaccin/],
   [
     "Analyses",
-    /\banalyses?\b(?! d(?:e|u|es)? (?!sang|urine|medic))(?=.*(?:sang|urine|medic|labo)|s |\s*$)|prise de sang|laboratoire|radiolog|radiograph|scanner|\birm\b|echograph|blood test|\bmri\b/,
+    /\banalyses\b(?! d)|\banalyses? (?:de |d |du )?(?:sang|urine|medic)|prise de sang|laboratoire|radiolog|radiograph|scanner|\birm\b|echograph|blood test|\bmri\b/,
   ],
   [
     "Médecin",

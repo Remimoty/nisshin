@@ -3838,6 +3838,8 @@ const PHRASE_DITE = () => {
     await page.click('[aria-label="Calendrier"]');
     await page.click('text="Année"');
     await page.click('text="Ouvrir mon livre"');
+    // Au Nouvel An, le jour cherché plus haut est de l'année d'avant : on ouvre celle d'aujourd'hui.
+    await page.click(`.editions .chip:text-is("Année ${ilYA(0).slice(0, 4)}")`);
     await page.locator('.livre >> text="Un café"').waitFor();
     assert.equal(await page.locator(".livre .planche img").count(), 1);
     await page.click("#back");
