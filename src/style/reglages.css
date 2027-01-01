@@ -885,3 +885,6 @@ h3 + .appris {
   display: block;
   margin-top: 14px;
 }
+.segment + .btn {
+  margin-top: 12px;
+}

@@ -308,7 +308,7 @@ time.sleep(10)
 # En silencieux, l'app se tait : l'émulateur n'a pas de vraie sortie audio. La partie « sons » le remet en marche.
 adb("shell", "cmd", "audio", "set-ringer-mode", "SILENT", check=False)
 # La mise à jour a sa propre partie : la refaire avant chacune des autres coûtait trois minutes à chaque publication.
-light = part in ("widget", "sons", "traduction", "univers", "ludique")
+light = part in ("widget", "sons", "traduction", "univers", "ludique", "instant")
 adb("install", v2 if light else v1)
 launch()
 # La page de bienvenue, vue une seule fois.

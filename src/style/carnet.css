@@ -952,18 +952,16 @@ main:has(> .gouts) > .panel {
 /* Un petit écran garde la place de ses tuiles. */
 @media (max-height: 720px) {
   .cases-du-jour:not(.n1, .n2) .case-du-jour {
-    gap: 3px;
-    height: 66px;
+    gap: 2px;
+    height: 74px;
+    font-size: calc(11.5px * var(--fs, 1));
   }
   .cases-du-jour:not(.n1, .n2) .case-du-jour svg {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
   }
   .cases-du-jour:is(.n1, .n2) .case-du-jour {
     height: 52px;
-  }
-  .case-du-jour span {
-    -webkit-line-clamp: 2;
   }
 }
 .laissee {
