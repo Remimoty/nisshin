@@ -10,7 +10,17 @@ import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { couleurDHabitude } from "../outils/couleurs";
 import { aujourdhui, decaler, jourEtMois, moisDe, nomDuMois } from "../outils/dates";
-import { decouverte, faite, habitudesDe, MODELES, moisPeints, tableauDuMois, type Modele } from "../outils/habitudes";
+import {
+  decouverte,
+  faite,
+  habitudesDe,
+  habitudesEnPause,
+  MODELES,
+  moisPeints,
+  reprendre,
+  tableauDuMois,
+  type Modele,
+} from "../outils/habitudes";
 import { modifier, useJournal, type Habitude } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { HABITUDES, useNavigation } from "../outils/navigation";
@@ -70,6 +80,7 @@ export function Habitudes() {
         )}
       </div>
       <MesDecouvertes />
+      <EnPause />
       {ouverte && (
         <Volet fermer={fermer} style={teinte("id" in ouverte ? couleurDHabitude(j, ouverte) : "#2a9d8f")}>
           <Fiche depart={ouverte} fermer={fermer} />
@@ -89,6 +100,26 @@ function Decouverte({ jour }: { jour: string }) {
     );
   if (!hab?.length || jour != aujourdhui()) return null;
   return <p className="indice">{tr("La moitié de tes habitudes faites, une découverte s'ouvre ici.")}</p>;
+}
+
+/** Celles qui attendent : un toucher les reprend, avec tout ce qui avait été fait. */
+function EnPause() {
+  const attendent = habitudesEnPause(useJournal());
+  if (!attendent.length) return null;
+  return (
+    <div className="g panel en-pause" style={teinte("#2a9d8f", { marginTop: 12 })}>
+      <h3>{tr("En pause")}</h3>
+      {attendent.map(h => (
+        <div key={h.id}>
+          <Picto nom={h.ico} />
+          <span>{h.nom}</span>
+          <Bouton classe="chip" aria-label={frEn("Reprendre : ", "Resume: ") + h.nom} onClick={() => reprendre(h.id)}>
+            {tr("Reprendre")}
+          </Bouton>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function MesDecouvertes() {
@@ -137,6 +168,10 @@ function Fiche({ depart, fermer }: { depart: Modele | Habitude; fermer: () => vo
       if (place < 0) toutes.push({ id: Date.now().toString(36), ...propre });
       else toutes[place] = { id: id!, ...propre };
     });
+    fermer();
+  };
+  const suspendre = () => {
+    modifier(j => void (j.hab!.find(x => x.id == id)!.pause = aujourdhui()));
     fermer();
   };
   const arreter = () => {
@@ -191,6 +226,7 @@ function Fiche({ depart, fermer }: { depart: Modele | Habitude; fermer: () => vo
       <div className="chips fin">
         <Bouton onClick={garder}>{tr(id ? "Enregistrer" : "Ajouter")}</Bouton>
         <Bouton onClick={fermer}>{tr("Annuler")}</Bouton>
+        {id && !aConfirmer && <Bouton onClick={suspendre}>{tr("En pause")}</Bouton>}
         {id && <Bouton onClick={arreter}>{tr(aConfirmer ? "Confirmer l'arrêt" : "Arrêter")}</Bouton>}
       </div>
       {aConfirmer && <small>{tr("Ce que tu as déjà fait reste dans tes tableaux et ton calendrier.")}</small>}

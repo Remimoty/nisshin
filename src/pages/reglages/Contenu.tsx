@@ -1,8 +1,9 @@
 import { Bouton, Choix, teinte } from "../../composants/Base";
+import { useBanque, useFaireTomber } from "../../composants/SouvenirTombe";
 import { themeDe, TUILES } from "../../donnees/themes";
 import { couleurDeTuile } from "../../outils/couleurs";
 import { modifier, useJournal } from "../../outils/journal";
-import { tr } from "../../outils/langue";
+import { frEn, tr } from "../../outils/langue";
 import { useGarde } from "../../outils/magasin";
 import { MURS, mursChoisis } from "../../outils/mur";
 import {
@@ -14,6 +15,8 @@ import {
   type Morceau,
   type Niveau,
 } from "../../outils/panneaux";
+import { rythmeDesQuetes } from "../../outils/quetes";
+import { ASSEZ, peutSecouer } from "../../outils/secouer";
 import { PARTIES } from "../../outils/planner";
 import { AuReveil } from "../planner/Affirmations";
 import { Ia } from "./Ia";
@@ -64,6 +67,35 @@ export function Contenu() {
           aide="Après trente jours où un thème a été rempli. Elles reviennent dès que tu coupes ce réglage."
           actif={j.pan?.vides == "0"}
           basculer={oui => regler("vides", oui ? "0" : "2")}
+        />
+      </Famille>
+      <Famille nom="Chaque jour, me proposer">
+        <Rangee nom="Une quête">
+          <Segment
+            options={[
+              ["2", "Chaque jour"],
+              ["1", "Par semaine"],
+              ["0", "Jamais"],
+            ]}
+            valeur={rythmeDesQuetes(j)}
+            choisir={rythme => regler("quetes", rythme)}
+          />
+          <small>
+            {tr("Une petite chose à faire, cachée tant que tu ne l'as pas touchée. Aucune les jours de travail.")}
+          </small>
+        </Rangee>
+        <Morceaux
+          liste={[
+            ["photo", "Une photo ou une seconde filmée"],
+            ["idee", "L'idée du jour"],
+          ]}
+        />
+        {peutSecouer && <Secouer />}
+        <Bascule
+          nom="Alléger ce qui ne sert plus"
+          aide="Une question de temps en temps : garder, mettre en pause ou cacher. Une par semaine au plus, et rien ne s'efface."
+          actif={montre(j, "alleger")}
+          basculer={oui => regler("alleger", oui ? "2" : "0")}
         />
       </Famille>
       <Famille nom="Mes thèmes">
@@ -137,6 +169,38 @@ export function Contenu() {
           />
         </Rangee>
       </Famille>
+    </>
+  );
+}
+
+/** Secouer le téléphone, et de quoi essayer sans le faire. */
+function Secouer() {
+  const j = useJournal(),
+    n = useBanque().length,
+    faire = useFaireTomber();
+  return (
+    <>
+      <Bascule
+        nom="Secouer pour un souvenir"
+        aide="L'app ouverte, secoue le téléphone : un bon souvenir tombe, photo, phrase ou voix."
+        actif={montre(j, "secouer")}
+        basculer={oui => regler("secouer", oui ? "2" : "0")}
+      />
+      {montre(j, "secouer") &&
+        (n >= ASSEZ ? (
+          <Bouton classe="chip" onClick={faire}>
+            {tr("Essayer sans secouer")}
+          </Bouton>
+        ) : (
+          <p>
+            <small>
+              {frEn(
+                `Il en faut ${ASSEZ} pour que ce soit une surprise. Tu en as ${n}, et ils ne comptent qu'après trois semaines.`,
+                `It takes ${ASSEZ} for it to be a surprise. You have ${n}, and they only count after three weeks.`,
+              )}
+            </small>
+          </p>
+        ))}
     </>
   );
 }

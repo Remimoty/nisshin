@@ -779,7 +779,6 @@ Tous les thèmes, avec tous leurs détails.|Every theme, with all its details.
 Tu choisis chaque panneau, et sa longueur.|You choose each panel, and how long it is.
 À la carte|À la carte
 Données fictives|Sample data
-Pour voir l'app bien remplie : un an de journal inventé, à ton style. Le tien n'est pas touché.|To see the app full of entries: a made-up year of journal, in your style. Yours is not touched.
 Revenir à mon journal|Back to my journal
 Tu te promènes dans un faux journal. Le tien est intact, et t'attend.|You are browsing a made-up journal. Yours is untouched and waiting.
 Voir avec des données fictives|View with sample data
@@ -2152,8 +2151,6 @@ Remplir une tuile|Fill in a tile
 Chaque tuile est un sujet. Réponds à ce que tu veux : tout s'enregistre seul. « Détails » montre les autres questions, et glisser le doigt de côté passe à la tuile voisine.|Each tile is a topic. Answer what you like: everything saves itself. “Details” shows the other questions, and swiping sideways moves to the next tile.
 Raconter à la voix|Tell it out loud
 Parle normalement, puis touche « Ranger ». Tes activités, tes émotions et les gens que tu cites vont au bon endroit, et tu vérifies avant d'enregistrer.|Speak normally, then tap “Sort”. Your activities, your emotions and the people you mention go to the right place, and you check before saving.
-Ajouter la photo du jour|Add the photo of the day
-Une par jour, avec l'appareil photo à côté de tes habitudes. Elle revient dans le calendrier et dans ton livre.|One a day, with the camera next to your habits. It comes back in the calendar and in your book.
 Suivre mes habitudes|Follow my habits
 Touche un rond quand c'est fait. Chaque habitude faite ajoute un coup de pinceau au tableau du mois, et un jour manqué n'efface rien.|Tap a circle when it's done. Each habit done adds a brush stroke to the month's painting, and a missed day erases nothing.
 Revenir sur un jour passé|Go back to a past day
@@ -2237,7 +2234,6 @@ Empreinte, visage ou code du téléphone, à l'ouverture et à l'entrée du Cerc
 Emporter mes textes|Take my texts with me
 Tout ton journal en clair, à lire sans l'app.|Your whole journal in plain text, readable without the app.
 Voir l'app déjà remplie|See the app already filled in
-Un an de journées inventées, pour voir ce que ça donne. Ton vrai journal ne bouge pas.|A year of made-up days, to see what it looks like. Your real journal doesn't move.
 Chercher : budget, photo, rappel…|Search: budget, photo, reminder…
 Chercher dans le guide|Search the guide
 Rien à ce nom. Essaie un mot plus simple.|Nothing by that name. Try a simpler word.
@@ -2301,3 +2297,150 @@ Un mot, un tableau, un morceau : une petite question par notification, et trois 
 Revoir ce que j'ai appris|Look back at what I've learned
 L'ampoule, en haut de la bibliothèque. Ce que tu rates revient une semaine plus tard, et chaque jour du calendrier garde ce que tu y as appris.|The light bulb, at the top of the library. What you miss comes back a week later, and each day in the calendar keeps what you learned.
 Les jours d'avant|Earlier days
+Idée du jour|Idea of the day
+Photo ou film|Photo or film
+Qu'est-ce qu'on garde d'aujourd'hui ?|What do we keep from today?
+Une photo|A photo
+Une seconde|One second
+filmée, sans le son|filmed, no sound
+Garder une photo, ou une seconde|Keep a photo, or one second
+Une image par jour, ou une seconde filmée sans le son. Elle revient dans le calendrier et le livre, et une saison de secondes devient un film.|One picture a day, or one second filmed without sound. It comes back in the calendar and the book, and a season of seconds becomes a film.
+Chaque jour, me proposer|Every day, offer me
+Relever la quête du jour|Take on the daily quest
+Une petite chose à faire, cachée jusqu'à ce que tu la touches. Acceptée, tu as jusqu'au lendemain soir. Laissée, elle reviendra un autre jour.|A small thing to do, hidden until you tap it. Once accepted, you have until the next evening. If you leave it, it will come back another day.
+Mettre une habitude en pause|Pause a habit
+Touche son nom, puis « En pause ». Elle attend en bas de la page, avec tout ce que tu as déjà fait.|Tap its name, then “Paused”. It waits at the bottom of the page, with everything you have already done.
+Secouer pour un souvenir|Shake for a memory
+L'app ouverte, secoue le téléphone : un bon souvenir tombe au hasard, photo, phrase ou voix. Il en faut dix, vieux de trois semaines au moins.|With the app open, shake the phone: a good memory drops at random, photo, sentence or voice. It takes ten, at least three weeks old.
+Choisir à l'aveugle|Pick one blind
+Trop de titres qui attendent ? Dans « À voir », le dé en tire un : trois indices, et tu dis oui avant de savoir lequel. Il en faut trois au moins.|Too many titles waiting? In “To watch”, the die draws one: three clues, and you say yes before knowing which. It takes at least three.
+Faire mon bingo de l'année|Fill my bingo of the year
+Vingt-cinq envies à cocher quand elles arrivent. Les lignes pleines s'allument, et des cases peuvent rester vides.|Twenty-five wishes to tick off as they happen. Full lines light up, and squares can stay empty.
+Laisser l'app s'alléger|Let the app get lighter
+Ce que tu ne touches plus depuis des semaines, elle propose de le mettre en pause ou de le cacher. Une question par semaine au plus.|What you haven't touched for weeks, it offers to pause or hide. One question a week at most.
+Alléger ce qui ne sert plus|Lighten what's no longer used
+Filmer l'instant|Film the moment
+Une notification à une heure que tu ne connais pas : « Maintenant ». Tu touches, tu filmes une seconde, c'est tout. Éteinte tant que tu ne la demandes pas.|A notification at a time you don't know: “Now”. You tap, film one second, and that's it. Off until you ask for it.
+Coller des pastilles NFC|Stick NFC tags
+De petites étiquettes à poser près de la guitare ou du lit : un contact coche l'habitude, lance un chrono ou note ton coucher.|Small stickers to place by the guitar or the bed: one touch ticks the habit, starts a timer or notes your bedtime.
+Mes pastilles NFC|My NFC tags
+Des journées inventées : au début, à six mois ou à un an. Ton vrai journal ne bouge pas.|Made-up days: at the start, at six months or at one year. Your real journal doesn't change.
+On continue les questions ?|Keep the questions coming?
+Les huit dernières sont restées sans réponse.|The last eight went unanswered.
+Continuer|Continue
+Une par jour|One a day
+Maintenant.|Now.
+Montre ce que tu as sous les yeux. Pas besoin que ce soit beau.|Show what's in front of you. It doesn't have to be pretty.
+Filmer|Film
+Pas maintenant|Not now
+Une quête t'attend|A quest is waiting
+Petite, et faisable aujourd'hui. Touche pour savoir laquelle.|Small, and doable today. Tap to find out which.
+Voir la quête|See the quest
+Pas aujourd'hui|Not today
+Bingo|Bingo
+Une seconde par jour|One second a day
+Une quête|A quest
+Par semaine|Weekly
+Jamais|Never
+Une petite chose à faire, cachée tant que tu ne l'as pas touchée. Aucune les jours de travail.|A small thing to do, hidden until you tap it. None on work days.
+Une photo ou une seconde filmée|A photo or one filmed second
+L'idée du jour|The idea of the day
+Une question de temps en temps : garder, mettre en pause ou cacher. Une par semaine au plus, et rien ne s'efface.|A question now and then: keep, pause or hide. One a week at most, and nothing is deleted.
+L'app ouverte, secoue le téléphone : un bon souvenir tombe, photo, phrase ou voix.|With the app open, shake the phone: a good memory drops, photo, sentence or voice.
+Essayer sans secouer|Try without shaking
+Pour voir l'app remplie : un journal inventé, à ton style. Le tien n'est pas touché.|To see the app filled in: a made-up journal, in your style. Yours is untouched.
+Au début|At the start
+À 6 mois|At 6 months
+À 1 an|At 1 year
+L'instant au hasard|The random moment
+Parfois|Sometimes
+À une heure que tu ne connais pas : « Maintenant ». Une seconde à filmer, telle quelle. Jamais un jour de travail.|At a time you don't know: “Now”. One second to film, as it is. Never on a work day.
+Me rappeler la quête du jour|Remind me of the daily quest
+Une notification les jours où elle n'a pas encore été ouverte.|A notification on days when it hasn't been opened yet.
+Combien de questions par jour|How many questions a day
+Trois notifications par jour au plus, l'instant et la quête compris.|Three notifications a day at most, the moment and the quest included.
+L'instant|The moment
+La quête|The quest
+Quête du jour|Quest of the day
+en cours|in progress
+faite|done
+laissée|left aside
+Laissée tout à l'heure|Left aside earlier
+Quête faite|Quest done
+Finalement, l'envie est venue ?|Feel like it after all?
+C'est fait|It's done
+Finalement, non|Actually, no
+Pas encore, en fait|Not yet, actually
+J'y vais|I'm in
+Toujours pas|Still no
+Pas ce soir|Not tonight
+La caméra ne s'ouvre pas. Vérifie que Nisshin a le droit de s'en servir.|The camera won't open. Check that Nisshin is allowed to use it.
+Rien ne s'est enregistré. Recommence ?|Nothing was recorded. Try again?
+Elle n'a pas pu être gardée.|It couldn't be kept.
+Cette vidéo ne s'ouvre pas.|This video won't open.
+Choisir une vidéo|Choose a video
+Une autre vidéo|Another video
+Prendre dans une vidéo|Take from a video
+Prendre cette seconde|Take this second
+Filmer une seconde|Film one second
+Où commence la seconde|Where the second starts
+Sans le son, et seulement sur ce téléphone.|No sound, and only on this phone.
+Glisse jusqu'à la seconde qui compte, puis touche le rond.|Slide to the second that matters, then tap the circle.
+Vise, touche le rond. Ça s'arrête tout seul.|Aim, tap the circle. It stops by itself.
+Choisis une vidéo de ce jour-là : tu en garderas une seconde.|Choose a video from that day: you'll keep one second of it.
+Refaire|Redo
+Retourner|Flip
+Un autre|Another one
+Voir ce jour|See that day
+On garde les quêtes ?|Keep the quests?
+Les dernières sont restées de côté. Elles reviennent quand tu veux, dans les réglages.|The last ones were left aside. They come back whenever you like, in the settings.
+Une par semaine|One a week
+Pas cochée depuis un moment. La pause garde tout ce que tu as déjà fait.|Not ticked for a while. Pausing keeps everything you've already done.
+Tu ne l'as pas ouverte depuis un mois. La cacher n'efface rien.|You haven't opened it for a month. Hiding it deletes nothing.
+Cacher|Hide
+On garde la photo du jour ?|Keep the photo of the day?
+Sa case est vide depuis un moment. Celles que tu as prises restent dans le calendrier.|Its square has been empty for a while. The ones you took stay in the calendar.
+Coche une habitude|Ticks a habit
+Lance un chrono, puis l'arrête|Starts a timer, then stops it
+Je me couche|I'm going to bed
+Je me lève|I'm getting up
+Ouvre Raconte|Opens Tell me
+c'est noté|noted
+Bonne nuit, c'est noté|Good night, noted
+Bonjour, c'est noté|Good morning, noted
+Cette pastille n'est plus dans Nisshin.|This tag is no longer in Nisshin.
+Je le regarde|I'll watch it
+Je la commence|I'll start it
+Je le commence|I'll start it
+Je le lis|I'll read it
+J'y joue|I'll play it
+Je l'écoute|I'll listen to it
+C'était|It was
+À l'aveugle|Blind pick
+C'est le dernier pour aujourd'hui.|This is the last one for today.
+Vingt-cinq envies pour l'année, à cocher quand elles arrivent. Touche une case pour écrire la première.|Twenty-five wishes for the year, to tick off as they happen. Tap a square to write the first.
+Case vide|Empty square
+encore une case et une ligne se remplit|one more square and a line fills up
+J'ai fini|I'm done
+Changer mes cases|Change my squares
+Changer cette case|Change this square
+Une envie pour l'année|A wish for the year
+Voir la mer en hiver|See the sea in winter
+Ou l'une de celles-ci|Or one of these
+D'autres idées|More ideas
+Vider la case|Empty the square
+Achète des pastilles NFC « NTAG213 », autocollantes, vendues par dix ou vingt. Sur du métal, il en faut des spéciales.|Buy “NTAG213” NFC stickers, sold in packs of ten or twenty. On metal, you need special ones.
+Choisis ci-dessous ce que fait la pastille, puis pose le dos du téléphone dessus pour l'écrire.|Choose below what the tag does, then place the back of the phone on it to write it.
+Colle-la où tu en as besoin : sur l'étui de la guitare, près du lit. Ensuite, un contact suffit, téléphone déverrouillé.|Stick it where you need it: on the guitar case, by the bed. Then one touch is enough, with the phone unlocked.
+Le NFC de ton téléphone est coupé.|Your phone's NFC is off.
+L'allumer|Turn it on
+Réécrire|Rewrite
+Oublier|Forget
+Une nouvelle pastille|A new tag
+Quelle habitude|Which habit
+Écrire la pastille|Write the tag
+Pose le dos du téléphone sur la pastille, et ne bouge plus.|Place the back of the phone on the tag, and hold still.
+C'est écrit. Colle-la, et touche-la quand tu veux.|It's written. Stick it, and touch it whenever you like.
+Cette pastille est trop petite, ou ce n'est pas une NTAG213.|This tag is too small, or isn't an NTAG213.
+Cette pastille est verrouillée : elle ne peut plus changer.|This tag is locked: it can no longer be changed.
+Le contact a été trop court. Repose le téléphone dessus.|The contact was too short. Place the phone on it again.

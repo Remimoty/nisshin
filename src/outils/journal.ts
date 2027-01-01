@@ -105,6 +105,8 @@ export interface Habitude {
   pas?: number;
   /** Jour où elle a été arrêtée ; ce qui était fait reste compté. */
   fin?: string;
+  /** Jour où elle a été mise en pause : elle ne se montre plus, et reprend où elle en était. */
+  pause?: string;
 }
 /** Un nom et deux dates, « AAAA-MM-JJ » : voir outils/voyages.ts. */
 export interface Voyage {
@@ -211,6 +213,8 @@ export interface Planner {
   /** La catégorie que j'ai donnée à chaque commerçant. */
   regles?: Record<string, string>;
   /** Le carnet de santé, et les rendez-vous de l'agenda à ne pas proposer : voir outils/carnet.ts. */
+  /** Le bingo de chaque année : vingt-cinq cases, voir outils/bingo.ts. */
+  bingo?: Record<string, { t: string; ok?: boolean }[]>;
   soins?: Soin[];
   pasSoins?: string[];
 }
@@ -321,6 +325,11 @@ export interface Journal extends Style {
   /** Tuiles marquées terminées. */
   end?: ParJour<Record<string, boolean>>;
   quiz?: ParJour<{ ok: boolean }>;
+  /** La quête de chaque jour : voir outils/quetes.ts. */
+  quetes?: ParJour<{ q: string; e: "vue" | "oui" | "fait" | "non"; n?: number }>;
+  /** Les pastilles NFC, et l'heure de la dernière lecture rangée : voir outils/pastilles.ts. */
+  nfc?: { id: string; nom: string; s: string; h?: string }[];
+  nfcLu?: number;
   /** Les notifications ludiques : la clé de chaque question (outils/questions.ts), la réponse donnée, et si c'était la bonne. */
   appris?: ParJour<{ c: string; r: string; ok: boolean }[]>;
   like?: Record<string, number>;

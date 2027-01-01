@@ -2,8 +2,11 @@ import { aujourdhui, decaler, enJour } from "./dates";
 import { hasard } from "./duJour";
 import { FICTIF, journal, modifier, useJournal, type Journal } from "./journal";
 import { frEn, tr } from "./langue";
+import { sorteDeJour } from "./journee";
 import { creerMagasin } from "./magasin";
 import { retenir, seRappeler } from "./memoire";
+import { photosDuMoment } from "./photos";
+import { queteDuJour, rythmeDesQuetes } from "./quetes";
 import { clesDe, dejaDit, questionDe, SORTES, TOUTES, type Question, type Sorte } from "./questions";
 import { rappelsActifs, useRappels } from "./rappels";
 import { telephone } from "./telephone";
@@ -23,8 +26,20 @@ export interface Reglage {
   soir: boolean;
   /** Avec le son du téléphone. */
   son: boolean;
+  /** « Maintenant. » : une seconde à filmer, à une heure qu'on ne connaît pas. Jamais, quelques fois par semaine, ou chaque jour. */
+  instant: "0" | "1" | "2";
+  /** La quête du jour prévient aussi. */
+  quete: boolean;
 }
-const DEPART: Reglage = { actifs: false, combien: 2, de: "10:00", a: "20:00", sortes: TOUTES, soir: true, son: false };
+/** Questions, instant et quête réunis : au-delà, on ne les lit plus. */
+export const AU_PLUS = 3;
+const DEPART: Reglage = {
+  ...{ actifs: false, combien: 2, de: "10:00", a: "20:00", sortes: TOUTES, soir: true, son: false },
+  ...{ instant: "0", quete: false },
+};
+/** Combien de questions par jour, une fois l'instant et la quête comptés. */
+export const questionsParJour = ({ actifs, combien, instant, quete }: Reglage) =>
+  actifs ? Math.min(combien, AU_PLUS - +(instant != "0") - +quete) : 0;
 const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
 function charger(): Reglage {
   try {
@@ -38,6 +53,8 @@ function charger(): Reglage {
       sortes: TOUTES.filter(s => !Array.isArray(lu.sortes) || lu.sortes.includes(s)),
       soir: lu.soir !== false,
       son: !!lu.son,
+      instant: ["1", "2"].includes(lu.instant) ? lu.instant : "0",
+      quete: !!lu.quete,
     };
   } catch {
     return DEPART;
@@ -72,7 +89,12 @@ export function reglerLesLudiques(partie: Partial<Reglage>, j: Journal) {
   const reglage = { ...magasin.lire().reglage, ...partie };
   magasin.changer({ reglage });
   retenir("ludique", JSON.stringify(reglage));
-  if (partie.actifs && ludiquesPossibles && !telephone?.rappelsPermis?.()) telephone?.rappelsAutoriser?.();
+  if (
+    (partie.actifs || partie.quete || (partie.instant ?? "0") != "0") &&
+    ludiquesPossibles &&
+    !telephone?.rappelsPermis?.()
+  )
+    telephone?.rappelsAutoriser?.();
   // Ce qui était prévu ne vaut plus : on garde seulement ce qui a déjà été posé.
   garderLePlan(magasin.lire().plan.filter(p => p.t <= Date.now()));
   envoyerLesLudiques(j);
@@ -86,7 +108,7 @@ const MINUTE = 60_000,
   MEMOIRE = 31;
 
 /** L'heure de chaque question d'un jour : une par tranche, jamais au bord, et jamais la même deux jours de suite. */
-function heuresDu(jour: string, { combien, de, a }: Reglage) {
+function heuresDu(jour: string, combien: number, { de, a }: Reglage) {
   const debut = +new Date(`${jour}T${de}`),
     // « 20:00 à 10:00 » : on ne réveille personne, tout se pose dans l'heure qui suit le début.
     fin = Math.max(+new Date(`${jour}T${a}`), debut + 60 * MINUTE),
@@ -105,6 +127,29 @@ function dejaPosees(j: Journal) {
   return vues;
 }
 
+/** Ce qui n'est pas une question : sa clé n'a pas de deux-points. */
+const INSTANT = "instant",
+  QUETE = "quete",
+  estQuestion = (c: string) => c.includes(":");
+/** Ce que chaque heure du jour porte. L'instant et la quête changent de place d'un jour à l'autre. */
+function placesDu(jour: string, reglage: Reglage) {
+  const places = [
+      ...(reglage.instant != "0" ? [INSTANT] : []),
+      ...(reglage.quete ? [QUETE] : []),
+      ...Array.from({ length: questionsParJour(reglage) }, () => ""),
+    ],
+    tour = hasard(jour + "places") % Math.max(1, places.length);
+  return [...places.slice(tour), ...places.slice(0, tour)];
+}
+/** Le moment est-il bienvenu ? Jamais un jour de travail, ni quand c'est déjà fait. */
+function bienvenue(c: string, t: number, j: Journal, { instant }: Reglage) {
+  const jour = enJour(new Date(t));
+  if (estQuestion(c)) return true;
+  if (sorteDeJour(j, jour) == "t") return false;
+  if (c == INSTANT) return !photosDuMoment()[jour] && (instant == "2" || hasard(jour + INSTANT) % 7 < 3);
+  return rythmeDesQuetes(j) != "0" && (jour != aujourdhui() || queteDuJour(j)?.e == null);
+}
+
 /** Ce qui vient : d'abord ce qui a été raté il y a une semaine, puis du neuf, puis le plus ancien. */
 function prevoir(j: Journal, reglage: Reglage, plan: Prevue[]) {
   const posees = dejaPosees(j),
@@ -115,8 +160,13 @@ function prevoir(j: Journal, reglage: Reglage, plan: Prevue[]) {
   let rang = plan.length + posees.size;
   for (let n = 0; n < JOURS_D_AVANCE; n++) {
     const jour = decaler(aujourdhui(), n);
-    for (const t of heuresDu(jour, reglage)) {
+    const places = placesDu(jour, reglage);
+    for (const [i, t] of heuresDu(jour, places.length, reglage).entries()) {
       if (t <= Date.now() || suite.some(p => p.t == t)) continue;
+      if (places[i]) {
+        suite.push({ t, c: places[i] });
+        continue;
+      }
       const libre = (c: string) => !prises.has(c) && !dejaDit(c, jour) && !!questionDe(c, j),
         rates = [...posees].filter(
           ([c, v]) => !v.ok && v.jour <= decaler(jour, -REVIENT) && sortes.includes(c.split(":")[0] as Sorte),
@@ -145,23 +195,47 @@ export function envoyerLesLudiques(j: Journal) {
   if (FICTIF) return;
   const { reglage } = magasin.lire(),
     ancien = magasin.lire().plan.filter(p => p.t > Date.now() - MEMOIRE * 1440 * MINUTE),
-    plan = reglage.actifs ? prevoir(j, reglage, ancien) : ancien;
+    actif = reglage.actifs || reglage.quete || reglage.instant != "0",
+    plan = actif ? prevoir(j, reglage, ancien) : ancien;
   if (JSON.stringify(plan) != JSON.stringify(magasin.lire().plan)) garderLePlan(plan);
   if (!telephone?.ludique) return;
   const debut = +new Date(aujourdhui() + "T00:00"),
     contenu = JSON.stringify({
-      actif: reglage.actifs,
+      actif,
       son: reglage.son,
       canal: tr("Notifications ludiques"),
       // Avec le dernier rappel du jour, pour n'en faire qu'une ; sinon à 21 h.
-      soir: reglage.soir ? heureDuSoir() : "",
+      soir: reglage.soir && reglage.actifs ? heureDuSoir() : "",
       resultat: tr("# sur # aujourd'hui"),
       retenir: tr("À retenir : "),
       voir: tr("Voir les réponses"),
       raconter: tr("Raconter ma journée"),
+      // Huit questions de suite sans réponse : Android pose celle-ci à la place de la suivante.
+      lasse: {
+        apres: SANS_REPONSE,
+        titre: tr("On continue les questions ?"),
+        texte: tr("Les huit dernières sont restées sans réponse."),
+        choix: [tr("Continuer"), tr("Une par jour"), tr("Arrêter")],
+      },
       questions: plan
-        .filter(p => p.t >= debut)
-        .flatMap(({ t, c }) => {
+        .filter(p => p.t >= debut && (p.t < Date.now() || bienvenue(p.c, p.t, j, reglage)))
+        .flatMap(({ t, c }): object[] => {
+          if (c == INSTANT)
+            return [
+              {
+                ...{ t, titre: tr("Maintenant."), ouvre: "Instant" },
+                texte: tr("Montre ce que tu as sous les yeux. Pas besoin que ce soit beau."),
+                choix: [tr("Filmer"), tr("Pas maintenant")],
+              },
+            ];
+          if (c == QUETE)
+            return [
+              {
+                ...{ t, titre: tr("Une quête t'attend"), ouvre: "Quete" },
+                texte: tr("Petite, et faisable aujourd'hui. Touche pour savoir laquelle."),
+                choix: [tr("Voir la quête"), tr("Pas aujourd'hui")],
+              },
+            ];
           const q = questionDe(c, j);
           return q
             ? [
@@ -192,10 +266,13 @@ export function heureDuSoir() {
   return derniere >= "18:00" ? (derniere as string) : "21:00";
 }
 
+/** Après autant de questions laissées, l'app demande s'il faut continuer. */
+const SANS_REPONSE = 8;
+
 /** Une réponse donnée entre dans le journal, une seule fois. */
 function ranger(t: number, r: number) {
   const prevue = magasin.lire().plan.find(p => p.t == t),
-    q = prevue && questionDe(prevue.c, journal()),
+    q = prevue && estQuestion(prevue.c) && questionDe(prevue.c, journal()),
     jour = enJour(new Date(t));
   if (!q || !(r in q.choix) || journal().appris?.[jour]?.some(a => a.c == q.cle)) return;
   modifier(j => {
@@ -208,6 +285,10 @@ export function releverLesReponses() {
   try {
     const lues: { t: number; r: number }[] = JSON.parse(telephone?.ludiqueReponses?.() ?? "[]");
     for (const { t, r } of lues) ranger(t, r);
+    // « On continue ? » : 1, une par jour ; 2, on arrête. Android l'a déjà appliqué de son côté.
+    const suite = telephone?.ludiqueLasse?.() ?? "";
+    if (suite == "1") reglerLesLudiques({ combien: 1 }, journal());
+    if (suite == "2") reglerLesLudiques({ actifs: false }, journal());
   } catch {
     // Illisible : Android les garde, et la prochaine ouverture les relira.
   }
@@ -224,7 +305,7 @@ export function useQuestionEnAttente(): { t: number; q: Question } | undefined {
     { plan, reglage } = magasin.utiliser(),
     jour = aujourdhui(),
     faites = new Set((j.appris?.[jour] ?? []).map(a => a.c)),
-    derniere = plan.filter(p => p.t <= Date.now() && enJour(new Date(p.t)) == jour).at(-1),
+    derniere = plan.filter(p => estQuestion(p.c) && p.t <= Date.now() && enJour(new Date(p.t)) == jour).at(-1),
     q = reglage.actifs && derniere && !faites.has(derniere.c) ? questionDe(derniere.c, j) : null;
   return q ? { t: derniere!.t, q } : undefined;
 }

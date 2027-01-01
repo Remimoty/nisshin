@@ -3,17 +3,27 @@ import { Heure } from "../../composants/Heure";
 import { direHeure } from "../../outils/heures";
 import { useJournal } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
-import { heureDuSoir, ludiquesPossibles, reglerLesLudiques, useLudique } from "../../outils/ludique";
+import {
+  AU_PLUS,
+  questionsParJour,
+  heureDuSoir,
+  ludiquesPossibles,
+  reglerLesLudiques,
+  useLudique,
+} from "../../outils/ludique";
 import { allerVoir, APPRIS } from "../../outils/navigation";
 import { SORTES, TOUTES } from "../../outils/questions";
+import { rythmeDesQuetes } from "../../outils/quetes";
 import { rappelsActifs } from "../../outils/rappels";
 import { telephone } from "../../outils/telephone";
-import { Bascule, Segment } from "./Menu";
+import { Bascule, Rangee, Segment } from "./Menu";
 
 /** Une petite question à laquelle on répond d'un toucher. Coupées, il n'en reste que ce qui a été appris. */
 export function Ludiques() {
   const j = useJournal(),
-    { actifs, combien, de, a, sortes, soir, son } = useLudique();
+    { actifs, combien, de, a, sortes, soir, son, instant, quete } = useLudique(),
+    unePrevue = actifs || quete || instant != "0",
+    parJour = questionsParJour({ ...useLudique(), combien: AU_PLUS, actifs: true });
   return (
     <>
       <Bascule
@@ -26,7 +36,35 @@ export function Ludiques() {
         actif={actifs}
         basculer={oui => reglerLesLudiques({ actifs: oui }, j)}
       />
-      {actifs && ludiquesPossibles && !telephone?.rappelsPermis?.() && (
+      {ludiquesPossibles && (
+        <>
+          <Rangee nom="L'instant au hasard">
+            <Segment
+              options={[
+                ["0", "Jamais"],
+                ["1", "Parfois"],
+                ["2", "Chaque jour"],
+              ]}
+              valeur={instant}
+              choisir={instant => reglerLesLudiques({ instant }, j)}
+            />
+            <small>
+              {tr(
+                "À une heure que tu ne connais pas : « Maintenant ». Une seconde à filmer, telle quelle. Jamais un jour de travail.",
+              )}
+            </small>
+          </Rangee>
+          {rythmeDesQuetes(j) != "0" && (
+            <Bascule
+              nom="Me rappeler la quête du jour"
+              aide="Une notification les jours où elle n'a pas encore été ouverte."
+              actif={quete}
+              basculer={oui => reglerLesLudiques({ quete: oui }, j)}
+            />
+          )}
+        </>
+      )}
+      {unePrevue && ludiquesPossibles && !telephone?.rappelsPermis?.() && (
         <>
           <p>{tr("Android bloque encore les notifications de Nisshin.")}</p>
           <Bouton onClick={() => telephone!.rappelsAutoriser!()}>{tr("Autoriser")}</Bouton>
@@ -34,21 +72,21 @@ export function Ludiques() {
       )}
       {actifs && (
         <>
-          <span className="lab">{tr("Combien par jour")}</span>
-          <Segment
-            options={[
-              ["1", "1"],
-              ["2", "2"],
-              ["3", "3"],
-            ]}
-            valeur={String(combien) as "1" | "2" | "3"}
-            choisir={n => reglerLesLudiques({ combien: +n }, j)}
-          />
-          <span className="lab">{tr("Entre ces deux heures")}</span>
-          <div className="entre-deux-heures">
-            <Heure obligatoire nom={tr("Pas avant")} valeur={de} saisir={t => t && reglerLesLudiques({ de: t }, j)} />
-            <Heure obligatoire nom={tr("Pas après")} valeur={a} saisir={t => t && reglerLesLudiques({ a: t }, j)} />
-          </div>
+          {parJour > 1 && (
+            <>
+              <span className="lab">{tr("Combien de questions par jour")}</span>
+              <Segment
+                options={Array.from({ length: parJour }, (_, i) => [String(i + 1), String(i + 1)] as const)}
+                valeur={String(Math.min(combien, parJour))}
+                choisir={n => reglerLesLudiques({ combien: +n }, j)}
+              />
+            </>
+          )}
+          {parJour < AU_PLUS && (
+            <p>
+              <small>{tr("Trois notifications par jour au plus, l'instant et la quête compris.")}</small>
+            </p>
+          )}
           <span className="lab">{tr("Ce que je veux apprendre")}</span>
           <div className="chips">
             {TOUTES.map(s => (
@@ -92,6 +130,15 @@ export function Ludiques() {
               </p>
             </>
           )}
+        </>
+      )}
+      {unePrevue && (
+        <>
+          <span className="lab">{tr("Entre ces deux heures")}</span>
+          <div className="entre-deux-heures">
+            <Heure obligatoire nom={tr("Pas avant")} valeur={de} saisir={t => t && reglerLesLudiques({ de: t }, j)} />
+            <Heure obligatoire nom={tr("Pas après")} valeur={a} saisir={t => t && reglerLesLudiques({ a: t }, j)} />
+          </div>
         </>
       )}
       <Bouton classe="lien-discret" onClick={() => allerVoir(APPRIS)}>

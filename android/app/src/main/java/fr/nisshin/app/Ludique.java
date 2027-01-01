@@ -34,10 +34,14 @@ public class Ludique extends BroadcastReceiver {
     private static final String ASK = "fr.nisshin.QUESTION";
     private static final String ANSWER = "fr.nisshin.REPONSE";
     private static final String RESULT = "fr.nisshin.RESULTAT";
+    private static final String TIRED = "fr.nisshin.LASSE";
+    private static final String CLOSE = "fr.nisshin.FERMER";
     private static final String CHANNEL = "ludique";
     /** Le même, avec le son du téléphone : Android ne laisse plus changer l'importance d'un canal une fois créé. */
     private static final String CHANNEL_SOUND = "ludique-son";
     private static final int QUESTION = 2, EVENING = 3;
+    /** « Continuer » : on ne repose pas la question avant longtemps. */
+    private static final int PATIENCE = -40;
     /** Une réponse se garde un mois : la page peut ne pas être ouverte tout de suite. */
     private static final long MONTH = 31L * 24 * 60 * 60 * 1000;
     /** Une alarme en retard de plus que cela n'intéresse plus personne : téléphone éteint, par exemple. */
@@ -63,6 +67,18 @@ public class Ludique extends BroadcastReceiver {
         }
     }
 
+    /** La notification affichée n'a plus rien à demander : son bouton vient d'ouvrir l'app. */
+    static void close(Context context) {
+        context.getSystemService(NotificationManager.class).cancel(QUESTION);
+    }
+
+    /** Ce qui a été répondu à « On continue ? », une seule fois : « 1 » pour une par jour, « 2 » pour arrêter. */
+    static String tiredAnswer(Context context) {
+        String answer = memory(context).getString("lasse", "");
+        if (!answer.isEmpty()) memory(context).edit().remove("lasse").apply();
+        return answer;
+    }
+
     private static SharedPreferences memory(Context context) {
         return context.getSharedPreferences("ludique", Context.MODE_PRIVATE);
     }
@@ -81,6 +97,8 @@ public class Ludique extends BroadcastReceiver {
         if (ASK.equals(action)) ask(context, intent.getLongExtra("t", 0));
         else if (ANSWER.equals(action)) keep(context, intent.getLongExtra("t", 0), intent.getIntExtra("r", -1));
         else if (RESULT.equals(action)) result(context);
+        else if (TIRED.equals(action)) tired(context, intent.getIntExtra("r", 0));
+        else if (CLOSE.equals(action)) close(context);
         schedule(context);
     }
 
@@ -165,6 +183,22 @@ public class Ludique extends BroadcastReceiver {
         if (question == null || !content.optBoolean("actif") || System.currentTimeMillis() - t > LATE) return;
         JSONArray choices = question.optJSONArray("choix");
         if (choices == null) return;
+        String page = question.optString("ouvre");
+        if (!page.isEmpty()) {
+            invite(context, content, question, page);
+            return;
+        }
+        // Coupées ou ralenties depuis la notification, avant que l'app ait été rouverte.
+        String slowed = memory(context).getString("lasse", "");
+        if (slowed.equals("2") || (slowed.equals("1") && LocalDate.now().toString().equals(memory(context).getString("posee", "")))) return;
+        int alone = memory(context).getInt("seules", 0);
+        JSONObject enough = content.optJSONObject("lasse");
+        if (enough != null && alone >= enough.optInt("apres", Integer.MAX_VALUE)) {
+            memory(context).edit().putInt("seules", 0).apply();
+            tiredQuestion(context, content, enough);
+            return;
+        }
+        memory(context).edit().putInt("seules", alone + 1).putString("posee", LocalDate.now().toString()).apply();
         String title = question.optString("titre"), text = question.optString("texte");
         Notification.Builder face = face(context, content).setContentTitle(title).setContentText(text)
                 .setContentIntent(open(context, 20, "Appris"));
@@ -177,6 +211,41 @@ public class Ludique extends BroadcastReceiver {
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)));
         }
         context.getSystemService(NotificationManager.class).notify(QUESTION, face.build());
+    }
+
+    /** L'instant au hasard, ou la quête : toucher ouvre l'app au bon endroit, l'autre bouton referme. */
+    private static void invite(Context context, JSONObject content, JSONObject invitation, String page) {
+        JSONArray choices = invitation.optJSONArray("choix");
+        String text = invitation.optString("texte");
+        PendingIntent open = open(context, page.equals("Instant") ? 23 : 24, page);
+        Notification.Builder face = face(context, content).setContentTitle(invitation.optString("titre")).setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open)
+                .addAction(button(choices.optString(0), open))
+                .addAction(button(choices.optString(1), PendingIntent.getBroadcast(context, 40,
+                        new Intent(context, Ludique.class).setAction(CLOSE), PendingIntent.FLAG_IMMUTABLE)));
+        // Un instant passé n'est plus « maintenant ».
+        if (page.equals("Instant")) face.setTimeoutAfter(30L * 60 * 1000);
+        context.getSystemService(NotificationManager.class).notify(QUESTION, face.build());
+    }
+
+    private static void tiredQuestion(Context context, JSONObject content, JSONObject asked) {
+        JSONArray choices = asked.optJSONArray("choix");
+        String text = asked.optString("texte");
+        Notification.Builder face = face(context, content).setContentTitle(asked.optString("titre")).setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text));
+        for (int i = 0; choices != null && i < choices.length() && i < 3; i++) {
+            face.addAction(button(choices.optString(i), PendingIntent.getBroadcast(context, 41 + i,
+                    new Intent(context, Ludique.class).setAction(TIRED).putExtra("r", i),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)));
+        }
+        context.getSystemService(NotificationManager.class).notify(QUESTION, face.build());
+    }
+
+    private static void tired(Context context, int answer) {
+        close(context);
+        SharedPreferences.Editor memory = memory(context).edit().putInt("seules", answer == 0 ? PATIENCE : 0);
+        if (answer > 0) memory.putString("lasse", String.valueOf(answer));
+        memory.commit();
     }
 
     private static Bitmap picture(Context context, String name) {
@@ -204,7 +273,7 @@ public class Ludique extends BroadcastReceiver {
             }
             after.put(new JSONObject().put("t", t).put("r", answer));
             // Tout de suite sur le disque : Android peut arrêter l'app juste après.
-            memory(context).edit().putString("reponses", after.toString()).commit();
+            memory(context).edit().putInt("seules", 0).putString("reponses", after.toString()).commit();
         } catch (JSONException e) {
             memory(context).edit().remove("reponses").apply();
         }

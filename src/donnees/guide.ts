@@ -19,6 +19,9 @@ import { etatDeLIa } from "../outils/ia";
 import { journal, type Journal } from "../outils/journal";
 import { garder } from "../outils/magasin";
 import { montre, niveau, tuilesDe, type PartieDuPlanner } from "../outils/panneaux";
+import { pastillesPossibles } from "../outils/pastilles";
+import { rythmeDesQuetes } from "../outils/quetes";
+import { peutSecouer } from "../outils/secouer";
 import { allerVoirLaPartie } from "../outils/planner";
 import { etatDeLaSante, etatDeLEcran } from "../outils/sante";
 import { telephone } from "../outils/telephone";
@@ -158,17 +161,34 @@ export const GUIDE: Rubrique[] = [
         cache: cachee("raconte"),
       },
       {
-        nom: "Ajouter la photo du jour",
+        nom: "Garder une photo, ou une seconde",
         texte:
-          "Une par jour, avec l'appareil photo à côté de tes habitudes. Elle revient dans le calendrier et dans ton livre.",
+          "Une image par jour, ou une seconde filmée sans le son. Elle revient dans le calendrier et le livre, et une saison de secondes devient un film.",
         aller: () => allerVoir(null),
-        cible: ".photo-du-jour",
-        cache: cachee("habitudes"),
+        cible: ".photo-du-jour, .cases-du-jour",
+        cache: cachee("photo"),
+        ou: "Chaque jour, me proposer",
+      },
+      {
+        nom: "Relever la quête du jour",
+        texte:
+          "Une petite chose à faire, cachée jusqu'à ce que tu la touches. Acceptée, tu as jusqu'au lendemain soir. Laissée, elle reviendra un autre jour.",
+        aller: () => allerVoir(null),
+        cible: ".cases-du-jour, .quete-rangee",
+        cache: j => rythmeDesQuetes(j) == "0",
+        ou: "Chaque jour, me proposer",
       },
       {
         nom: "Suivre mes habitudes",
         texte:
           "Touche un rond quand c'est fait. Chaque habitude faite ajoute un coup de pinceau au tableau du mois, et un jour manqué n'efface rien.",
+        aller: () => allerVoir(HABITUDES),
+        cible: ".panel",
+        cache: cachee("habitudes"),
+      },
+      {
+        nom: "Mettre une habitude en pause",
+        texte: "Touche son nom, puis « En pause ». Elle attend en bas de la page, avec tout ce que tu as déjà fait.",
         aller: () => allerVoir(HABITUDES),
         cible: ".panel",
         cache: cachee("habitudes"),
@@ -243,6 +263,13 @@ export const GUIDE: Rubrique[] = [
         cache: j => niveau(j, "som") == "0",
         ou: "Mes thèmes",
         cible: "h1",
+      },
+      {
+        nom: "Secouer pour un souvenir",
+        texte:
+          "L'app ouverte, secoue le téléphone : un bon souvenir tombe au hasard, photo, phrase ou voix. Il en faut dix, vieux de trois semaines au moins.",
+        ...reglage("Secouer pour un souvenir", "Contenu"),
+        absent: () => !peutSecouer,
       },
       {
         nom: "Garder ma voix",
@@ -323,6 +350,17 @@ export const GUIDE: Rubrique[] = [
         cache: cachee("biblio"),
       },
       {
+        nom: "Choisir à l'aveugle",
+        texte:
+          "Trop de titres qui attendent ? Dans « À voir », le dé en tire un : trois indices, et tu dis oui avant de savoir lequel. Il en faut trois au moins.",
+        aller() {
+          garder("rayon", "envie");
+          rayon("Film")();
+        },
+        cible: ".au-hasard, .outils",
+        cache: cachee("biblio"),
+      },
+      {
         nom: "Mon Hall of Fame",
         texte: "La coupe, en haut : tes cinq préférés de chaque rayon, sur un seul écran.",
         aller: rayon("Film"),
@@ -383,6 +421,13 @@ export const GUIDE: Rubrique[] = [
         cible: "h1",
       },
       {
+        nom: "Faire mon bingo de l'année",
+        texte:
+          "Vingt-cinq envies à cocher quand elles arrivent. Les lignes pleines s'allument, et des cases peuvent rester vides.",
+        ...partie("plBingo"),
+        cible: ".bingo",
+      },
+      {
         nom: "Faire ma roue de la vie",
         texte: "Huit domaines à noter au début du mois. Elle se rouvre le 28, pour montrer ce qui a bougé.",
         ...partie("plRoue"),
@@ -419,6 +464,12 @@ export const GUIDE: Rubrique[] = [
         ...reglage("Mon Nisshin", "Contenu"),
       },
       {
+        nom: "Laisser l'app s'alléger",
+        texte:
+          "Ce que tu ne touches plus depuis des semaines, elle propose de le mettre en pause ou de le cacher. Une question par semaine au plus.",
+        ...reglage("Alléger ce qui ne sert plus", "Contenu"),
+      },
+      {
         nom: "Changer les couleurs et le style",
         texte: "Sombre ou clair, palette, écriture, formes, et la façon dont l'app bouge.",
         ...reglage("Couleurs", "Style"),
@@ -446,6 +497,20 @@ export const GUIDE: Rubrique[] = [
           "Un mot, un tableau, un morceau : une petite question par notification, et trois boutons. Le résultat t'attend le soir, et dans la bibliothèque sous l'ampoule.",
         ...reglage("Notifications ludiques", "Moi"),
         absent: surAndroid,
+      },
+      {
+        nom: "Filmer l'instant",
+        texte:
+          "Une notification à une heure que tu ne connais pas : « Maintenant ». Tu touches, tu filmes une seconde, c'est tout. Éteinte tant que tu ne la demandes pas.",
+        ...reglage("Notifications ludiques", "Moi"),
+        absent: surAndroid,
+      },
+      {
+        nom: "Coller des pastilles NFC",
+        texte:
+          "De petites étiquettes à poser près de la guitare ou du lit : un contact coche l'habitude, lance un chrono ou note ton coucher.",
+        ...reglage("Mes pastilles NFC", "Moi"),
+        absent: () => !pastillesPossibles(),
       },
       {
         nom: "Poser un widget",
@@ -510,7 +575,7 @@ export const GUIDE: Rubrique[] = [
       },
       {
         nom: "Voir l'app déjà remplie",
-        texte: "Un an de journées inventées, pour voir ce que ça donne. Ton vrai journal ne bouge pas.",
+        texte: "Des journées inventées : au début, à six mois ou à un an. Ton vrai journal ne bouge pas.",
         ...reglage("Données fictives", "Données"),
       },
     ],

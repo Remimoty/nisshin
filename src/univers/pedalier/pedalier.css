@@ -87,7 +87,7 @@ body[data-u="pedalier"] {
   }
 
   /* Tout panneau est une façade d'ampli : crème, bordée de laiton. */
-  :is(.panel, .tile, .card, .facade, .actions-du-releve):not(.nuit) {
+  :is(.panel, .tile, .card, .facade, .actions-du-releve, .case-du-jour):not(.nuit) {
     --bg: #efe3c0;
     --ink: #1f1712;
     --soft: #57462f;

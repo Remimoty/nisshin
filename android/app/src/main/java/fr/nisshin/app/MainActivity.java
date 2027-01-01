@@ -14,6 +14,7 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.nfc.NfcAdapter;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -51,7 +52,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.JulianFields;
-import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -81,14 +81,15 @@ public class MainActivity extends Activity {
     private static final int EXPORT = 7;
     private static final int ASK_HEALTH = 8;
     private static final int ASK_VOICE = 9;
+    private static final int ASK_CAMERA = 10;
 
     private WebView web;
     private AudioManager audio;
     private ValueCallback<Uri[]> fileCallback;
     private LocalDate loadedOn;
     private long askedAt;
-    /** La page veut le micro ; elle attend la réponse de la personne. */
-    private PermissionRequest micro;
+    /** La page veut le micro, ou la caméra ; elle attend la réponse de la personne. */
+    private PermissionRequest micro, camera;
     private Dictee dictee;
     private Copie copie;
     private Sante sante;
@@ -100,6 +101,8 @@ public class MainActivity extends Activity {
     private Verrou verrou;
     private volatile String margins = "";
     private String dicteeLang;
+    /** La pastille NFC à écrire dès que le téléphone en touche une. */
+    private volatile String tagToWrite;
     /** Page demandée par le widget, à ouvrir dès que l'app est prête. */
     private String askedPage;
 
@@ -174,6 +177,8 @@ public class MainActivity extends Activity {
 
     /** La page n'accepte que les noms qu'elle connaît. */
     private void openAskedPage() {
+        // Touchée par son bouton, une notification ne s'en va pas toute seule.
+        if ("Instant".equals(askedPage) || "Quete".equals(askedPage)) Ludique.close(this);
         if (askedPage != null) tell("ouvrirPage", askedPage, null);
         askedPage = null;
     }
@@ -562,9 +567,49 @@ public class MainActivity extends Activity {
             return Ludique.answers(MainActivity.this);
         }
 
+        /** « On continue les questions ? » : ce qui a été répondu sur la notification, une seule fois. */
+        @JavascriptInterface
+        public String ludiqueLasse() {
+            return Ludique.tiredAnswer(MainActivity.this);
+        }
+
         @JavascriptInterface
         public void ludiqueRepondre(String question, int answer) {
             Ludique.answered(MainActivity.this, question, answer);
+        }
+
+        /** Les pastilles NFC : voir Pastille.java. */
+        @JavascriptInterface
+        public String nfcEtat() {
+            return Pastille.state(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void nfcReglages() {
+            runOnUiThread(() -> start(new Intent(Settings.ACTION_NFC_SETTINGS)));
+        }
+
+        @JavascriptInterface
+        public void nfcPreparer(String content) {
+            Pastille.prepare(MainActivity.this, content);
+        }
+
+        @JavascriptInterface
+        public String nfcTouches() {
+            return Pastille.touches(MainActivity.this);
+        }
+
+        /** Attend une pastille. La réponse arrive plus tard, par pastille() dans la page. */
+        @JavascriptInterface
+        public void nfcEcrire(String id) {
+            tagToWrite = id.matches("[a-z0-9]{1,24}") ? id : null;
+            runOnUiThread(MainActivity.this::waitForTag);
+        }
+
+        @JavascriptInterface
+        public void nfcAnnuler() {
+            tagToWrite = null;
+            runOnUiThread(MainActivity.this::waitForTag);
         }
 
         @JavascriptInterface
@@ -622,6 +667,24 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Tant qu'une pastille est à écrire, l'app prend pour elle celles que le téléphone touche ; ensuite, elle les rend à Android. */
+    private void waitForTag() {
+        NfcAdapter nfc = NfcAdapter.getDefaultAdapter(this);
+        if (nfc == null || isDestroyed()) return;
+        if (tagToWrite == null) {
+            nfc.disableReaderMode(this);
+            return;
+        }
+        nfc.enableReaderMode(this, tag -> {
+            String id = tagToWrite;
+            if (id == null) return;
+            String done = Pastille.write(this, tag, id);
+            // Écrite, elle reste prise un instant : sans quoi Android la lirait aussitôt, comme si on venait de la toucher.
+            if (done.equals("ecrite")) tagToWrite = null;
+            tell("pastille", done, null);
+        }, NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B | NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V, null);
+    }
+
     private void listen() {
         if (dictee != null) dictee.cancel();
         dictee = new Dictee(this, dicteeLang, (type, value) -> tell("voix", type, value));
@@ -638,6 +701,8 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         verrou.askIfClosed();
+        // Android l'oublie quand l'app passe derrière.
+        if (tagToWrite != null) waitForTag();
         if (loadedOn == null) return;
         // La page fixe la date du jour à son ouverture : on la recharge si la date a changé.
         if (!LocalDate.now().equals(loadedOn)) load();
@@ -793,15 +858,21 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
-        if (request != ASK_CALENDAR && request != ASK_MIC && request != ASK_REMIND && request != ASK_HEALTH && request != ASK_VOICE) return;
+        if (request != ASK_CALENDAR && request != ASK_MIC && request != ASK_REMIND && request != ASK_HEALTH && request != ASK_VOICE
+                && request != ASK_CAMERA) return;
         boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         // Après deux refus, Android ne pose plus la question : on ouvre la page de réglages de l'app.
         if (!granted && SystemClock.elapsedRealtime() - askedAt < 500) {
             if (request != ASK_HEALTH || !start(Sante.settings(getPackageName()))) openAppSettings();
         }
         if (request == ASK_VOICE) {
-            if (micro != null) answerMicro(micro, granted);
+            if (micro != null) answer(micro, PermissionRequest.RESOURCE_AUDIO_CAPTURE, granted);
             micro = null;
+            return;
+        }
+        if (request == ASK_CAMERA) {
+            if (camera != null) answer(camera, PermissionRequest.RESOURCE_VIDEO_CAPTURE, granted);
+            camera = null;
             return;
         }
         if (request != ASK_MIC) web.evaluateJavascript("window.revenir&&revenir()", null);
@@ -809,39 +880,47 @@ public class MainActivity extends Activity {
         else tell("voix", "erreur", "permission");
     }
 
-    private static void answerMicro(PermissionRequest request, boolean yes) {
-        if (yes) request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+    private static void answer(PermissionRequest request, String what, boolean yes) {
+        if (yes) request.grant(new String[]{what});
         else request.deny();
     }
 
     private class Chrome extends WebChromeClient {
-        /** Le micro seul, et seulement pour notre page : un souvenir s'enregistre sans passer par le service vocal. */
+        /** Le micro pour une voix, la caméra pour une seconde filmée : l'un ou l'autre, et seulement pour notre page. */
         @Override
         public void onPermissionRequest(PermissionRequest request) {
-            boolean ours = HOST.equals(request.getOrigin().getHost())
-                    && Arrays.equals(request.getResources(), new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-            if (!ours || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                answerMicro(request, ours);
+            String[] wanted = request.getResources();
+            String what = wanted.length == 1 ? wanted[0] : "";
+            boolean voice = PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(what);
+            if (!HOST.equals(request.getOrigin().getHost()) || (!voice && !PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(what))) {
+                request.deny();
                 return;
             }
-            micro = request;
+            String permission = voice ? Manifest.permission.RECORD_AUDIO : Manifest.permission.CAMERA;
+            if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
+                answer(request, what, true);
+                return;
+            }
+            if (voice) micro = request;
+            else camera = request;
             askedAt = SystemClock.elapsedRealtime();
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, ASK_VOICE);
+            requestPermissions(new String[]{permission}, voice ? ASK_VOICE : ASK_CAMERA);
         }
 
         @Override
         public void onPermissionRequestCanceled(PermissionRequest request) {
-            micro = null;
+            if (request == micro) micro = null;
+            if (request == camera) camera = null;
         }
 
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (fileCallback != null) fileCallback.onReceiveValue(null);
             fileCallback = callback;
-            boolean image = String.join(",", params.getAcceptTypes()).contains("image");
+            String accepted = String.join(",", params.getAcceptTypes());
             Intent pick = new Intent(Intent.ACTION_GET_CONTENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType(image ? "image/*" : "*/*");
+                    .setType(accepted.contains("image") ? "image/*" : accepted.contains("video") ? "video/*" : "*/*");
             try {
                 startActivityForResult(pick, PICK_FILE);
                 return true;

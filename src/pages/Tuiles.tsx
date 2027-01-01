@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
 import { InviteALaCopie } from "../composants/Invitations";
+import { CasesDuJour } from "../composants/CasesDuJour";
+import { PlacesDuJour, usePlacesDuJour } from "../composants/places";
 import { Logo } from "../composants/Logo";
 import { Musique } from "../composants/Musique";
 import { BandeDHabitudes, HabitudesDuJour, SansHabitudes } from "../composants/HabitudesDuJour";
@@ -16,10 +18,11 @@ import { tr } from "../outils/langue";
 import { allerVoir, CALENDRIER, reculer, retourAccueil, useNavigation } from "../outils/navigation";
 import { montre, tuilesDe } from "../outils/panneaux";
 import { Piece, useUnivers } from "../univers";
+import { usePhotos } from "../outils/photos";
 import { useTuiles } from "../univers/vues";
 import { JourDeTravail } from "./JourDeTravail";
 
-/** La grille des tuiles, sous les habitudes et la photo du jour. */
+/** La grille des tuiles, sous les habitudes et ce qu'il y a à faire aujourd'hui. */
 export function Tuiles() {
   const j = useJournal(),
     { jour } = useNavigation(),
@@ -48,6 +51,18 @@ export function Tuiles() {
         <button type="button" id="back" hidden onClick={reculer} />
       </header>
       <InviteALaCopie />
+      {/* Un autre jour, ou un jour qui change de sorte : tout se replace. */}
+      <LaJournee key={jour + bref} jour={jour} peu={peu} bref={bref} />
+    </>
+  );
+}
+
+function LaJournee({ jour, peu, bref }: { jour: string; peu: boolean; bref: boolean }) {
+  const j = useJournal(),
+    places = usePlacesDuJour(j, usePhotos(), jour, bref),
+    [question, setQuestion] = useState(places.question);
+  return (
+    <PlacesDuJour value={{ ...places, question }}>
       {!montre(j, "habitudes") ? (
         <SansHabitudes />
       ) : peu && !bref ? (
@@ -55,12 +70,13 @@ export function Tuiles() {
       ) : (
         <BandeDHabitudes court={bref} />
       )}
-      {bref ? <JourDeTravail key={jour} jour={jour} /> : <LesTuiles jour={jour} peu={peu} />}
-    </>
+      <CasesDuJour question={question} repondue={() => setQuestion(undefined)} />
+      {bref ? <JourDeTravail jour={jour} /> : <LesTuiles jour={jour} peu={peu} vise={question?.vise?.tuile} />}
+    </PlacesDuJour>
   );
 }
 
-function LesTuiles({ jour, peu }: { jour: string; peu: boolean }) {
+function LesTuiles({ jour, peu, vise }: { jour: string; peu: boolean; vise?: string }) {
   const j = useJournal(),
     aDecouvrir = useADecouvrir(j),
     grille = (
@@ -68,7 +84,7 @@ function LesTuiles({ jour, peu }: { jour: string; peu: boolean }) {
         {tuilesDe(j).map(tuile => (
           <Bouton
             key={tuile.nom}
-            classe={"g tile" + (terminee(j, jour, tuile) ? " end" : "")}
+            classe={"g tile" + (terminee(j, jour, tuile) ? " end" : "") + (vise == tuile.nom ? " vise" : "")}
             style={teinte(couleurDeTuile(j, tuile.nom))}
             onClick={() => allerVoir(tuile.nom)}
           >

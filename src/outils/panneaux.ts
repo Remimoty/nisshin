@@ -25,9 +25,13 @@ export type Morceau =
   | "voyages"
   | "voix"
   | "annee"
+  | "photo"
+  | "idee"
+  | "secouer"
+  | "alleger"
   | "planner"
   | PartieDuPlanner;
-export type PartieDuPlanner = "plObj" | "plRoue" | "plMonde" | "plMots" | "plCiel" | "plBudget" | "plSante";
+export type PartieDuPlanner = "plObj" | "plRoue" | "plMonde" | "plMots" | "plCiel" | "plBudget" | "plSante" | "plBingo";
 
 /** Les questions gardées en version rapide. */
 const RAPIDES: Record<string, string[]> = {
@@ -120,7 +124,20 @@ export type Formule = "essentiel" | "complet" | "carte";
 
 /** Les jours de travail, la montre, les repas, Google Agenda, l'IA et le Planner se règlent à part : aucune formule n'y touche. */
 const estAPart = (cle: string) =>
-  ["jours", "sante", "repas", "google", "ia", "vides", "ecran"].includes(cle) || cle.startsWith("pl");
+  [
+    "jours",
+    "sante",
+    "repas",
+    "google",
+    "ia",
+    "vides",
+    "ecran",
+    "quetes",
+    "photo",
+    "idee",
+    "secouer",
+    "alleger",
+  ].includes(cle) || cle.startsWith("pl");
 
 export function appliquerFormule(j: Journal, formule: Formule) {
   const gardes = Object.entries(j.pan ?? {}).filter(([cle]) => estAPart(cle));

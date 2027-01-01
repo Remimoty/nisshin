@@ -49,6 +49,17 @@ interface Telephone {
   ludique?(contenu: string): void;
   ludiqueReponses?(): string;
   ludiqueRepondre?(question: string, reponse: number): void;
+  /** Répondu à « On continue ? » : « 1 », une par jour ; « 2 », on arrête ; vide, rien de neuf. */
+  ludiqueLasse?(): string;
+  /** Les pastilles NFC : « absent », « coupe » ou « ok ». Écrire répond plus tard, par pastille(). */
+  nfcEtat?(): string;
+  nfcEcrire?(identifiant: string): void;
+  nfcAnnuler?(): void;
+  nfcReglages?(): void;
+  /** Ce que les pastilles savent faire : ce que dit Android quand on y pose le téléphone. */
+  nfcPreparer?(contenu: string): void;
+  /** Ce qui a été touché, dans l'ordre : [{t, id}]. */
+  nfcTouches?(): string;
   rappelsPermis?(): boolean;
   rappelsAutoriser?(): void;
   /** Enregistre un fichier CSV là où la personne le choisit. */
@@ -86,6 +97,8 @@ interface AppelsDuTelephone {
   ia: (type: string, valeur: string) => void;
   traducteur: (type: string, valeur: string) => void;
   ouvrirPage: (page: string) => void;
+  /** Une pastille NFC écrite, ou pourquoi elle ne l'est pas. */
+  pastille: (type: string) => void;
 }
 
 declare global {

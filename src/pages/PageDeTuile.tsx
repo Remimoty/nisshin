@@ -8,6 +8,7 @@ import { Musique } from "../composants/Musique";
 import { DessinNeuf, Picto } from "../composants/Picto";
 import { EN_PLUS } from "../donnees/statistiques";
 import { themeDe, type Theme, type Tuile } from "../donnees/themes";
+import { noterLaTuile } from "../outils/alleger";
 import { terminee } from "../outils/avancement";
 import { oublierLArgent } from "../outils/budget";
 import { couleurDePanneau, couleurDeQuestion } from "../outils/couleurs";
@@ -27,6 +28,8 @@ import { Statistiques } from "./Statistiques";
 export function PageDeTuile({ tuile }: { tuile: TuileVisible }) {
   const j = useJournal(),
     { jour, courbe } = useNavigation();
+  // Ouverte, elle sert : l'app ne proposera pas de la cacher.
+  useEffect(() => noterLaTuile(tuile.nom), [tuile.nom]);
   return (
     <>
       <EnTete page={tuile.nom} titre={tuile.titre}>

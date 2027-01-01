@@ -12,9 +12,12 @@ import { SERIES } from "./series";
 
 /* Un an de journal inventé, pour voir l'app remplie. Personne ici n'existe. Le hasard est toujours le même. */
 
-const JOURS = 400;
+/** « Au début », « À six mois », « À un an » : ce qu'on voit change avec le temps. */
+export const AGES = { debut: 14, sixMois: 183, unAn: 400 };
+export type Age = keyof typeof AGES;
 
-export function inventer(): Journal {
+export function inventer(age: Age = "unAn"): Journal {
+  const JOURS = AGES[age];
   let graine = 7;
   const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647,
     entre = (a: number, b: number) => Math.round(a + alea() * (b - a)),
@@ -36,8 +39,12 @@ export function inventer(): Journal {
       { id: "f3", ico: "guitare", nom: "Jouer de la guitare", fois: 3 },
       { id: "f4", ico: "film", nom: "Créer quelque chose", fois: 3 },
       { id: "f5", ico: "lune", nom: "Pas d'écran au lit", fois: 5 },
+      // Commencée, puis oubliée : l'app finit par demander si on la garde.
+      ...(age == "unAn" ? [{ id: "f6", ico: "marche", nom: "Marcher", fois: 3 }] : []),
     ],
-    plan: planner(fin),
+    plan: age == "debut" ? { ...planner(fin), bingo: undefined } : planner(fin),
+    quetes: {},
+    appris: {},
   };
   for (let n = JOURS; n >= 0; n--) {
     // Une petite journée oubliée de temps en temps, et une semaine de vacances sans rien noter.
@@ -136,7 +143,13 @@ export function inventer(): Journal {
     if (alea() < 0.48) fait.f3 = 1;
     if (alea() < 0.42) fait.f4 = 1;
     if (alea() < assidu) fait.f5 = 1;
+    if (age == "unAn" && n > 60 && alea() < 0.4) fait.f6 = 1;
     j.hd![jour] = fait;
+    if (n && !travail) {
+      const e = alea() < 0.55 ? "fait" : alea() < 0.5 ? "non" : "oui";
+      j.quetes![jour] = { q: String(1 + ((Object.keys(j.quetes!).length * 7) % 110)), e };
+    }
+    if (n % 3 == 0) j.appris![jour] = QUESTIONS.slice(n % 9, (n % 9) + 2).map(([c, r, ok]) => ({ c, r, ok }));
     if (fait.f1 && fait.f2 == 2) j.dec![jour] = String((Object.keys(j.dec!).length % 46) + 1);
   }
   // Aujourd'hui est commencé, pas fini : il reste de quoi essayer.
@@ -146,8 +159,56 @@ export function inventer(): Journal {
   j.told![fin] = [{ t: "loi", x: "J'ai eu une idée de plan-séquence au lever du soleil" }];
   j.hd![fin] = { f2: 1.25, f3: 1 };
   delete j.dec![fin];
+  // Deux semaines : ni podium, ni longue liste de titres.
+  if (age == "debut") j.lib = j.lib!.filter((_, i) => i % 5 == 0);
   return j;
 }
+
+/** Déjà posées par les notifications : la clé, la réponse donnée, et si c'était la bonne. Voir outils/questions.ts. */
+const QUESTIONS: [string, string, boolean][] = [
+  ["mot:Quintessence", "Quintessence", true],
+  ["peintre:nuit-etoilee", "Van Gogh", true],
+  ["film:Orange mécanique", "Kubrick", true],
+  ["mot:Kaléidoscope", "Diatribe", false],
+  ["album:Master of Puppets|Metallica", "Master of Puppets", true],
+  ["peintre:canotiers", "Cassatt", false],
+  ["morceau:War Pigs|Black Sabbath", "Black Sabbath", true],
+  ["artiste:From Mars to Sirius|Gojira", "Mastodon", false],
+  ["film:Akira", "Tornatore", false],
+  ["artiste:Master of Puppets|Metallica", "Metallica", true],
+];
+/** Cinq cases restent vides : c'est permis. */
+const BINGO = [
+  ...[
+    "Voir un lever de soleil",
+    "Aller voir la mer en hiver",
+    "Un jour entier sans écran",
+    "Apprendre un morceau en entier",
+  ],
+  ...[
+    "Revoir un vieil ami",
+    "Finir un court-métrage",
+    "Dormir à la belle étoile",
+    "Lire dix livres",
+    "",
+    "Prendre un train au hasard",
+  ],
+  ...[
+    "Faire une photo argentique",
+    "Aller au cinéma seul",
+    "",
+    "Nager dans un lac",
+    "Visiter un château, ou une ruine",
+  ],
+  ...["", "Exposer ou montrer mon travail", "Goûter un plat d'un pays inconnu", "Faire mon pain", ""],
+  ...[
+    "Monter en haut d'une montagne",
+    "Lire un livre de plus de 500 pages",
+    "",
+    "Passer un week-end en famille",
+    "Camper une nuit",
+  ],
+];
 
 const LIEUX = [
   "Le lac au petit matin",
@@ -244,6 +305,12 @@ function planner(fin: string): Planner {
     // France, Espagne, Italie ; Japon, Norvège, Islande.
     pays: { 250: "v", 724: "v", 380: "v", 392: "r", 578: "r", 352: "r" },
     mot: "Je finis ce que je commence.",
+    bingo: {
+      [fin.slice(0, 4)]: Array.from({ length: 25 }, (_, i) => ({
+        t: BINGO[i] ?? "",
+        ...([0, 1, 2, 3, 4, 7, 11, 18].includes(i) && { ok: true }),
+      })),
+    },
     ne: { j: "1988-11-04", h: "14:20", v: "Lyon", la: 45.76, lo: 4.84, f: "Europe/Paris" },
     env: [
       { nom: "Courses", max: 320 },

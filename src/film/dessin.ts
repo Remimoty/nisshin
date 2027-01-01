@@ -8,13 +8,15 @@ const borner = (x: number) => Math.max(0, Math.min(1, x)),
     x = borner(x);
     return x * x * (3 - 2 * x);
   },
-  /** Le recouvrement entre deux plans, en secondes. */
-  FONDU = 0.8,
+  /** Le recouvrement entre deux plans, en secondes. Une seconde filmée se coupe presque net. */
+  fonduDe = (s: Scene) => (s.sorte == "photos" && s.fin - s.debut < 1.5 ? 0.15 : 0.8),
   CREME = "#f3ead8",
   NUIT = "#0b0d12";
 let anneau: Path2D[] | null = null;
 
-export function peindre(c: CanvasRenderingContext2D, film: Film, images: Map<string, HTMLImageElement>, t: number) {
+/** Une photo, ou la vidéo du jour pendant qu'elle se joue. */
+export type Images = Map<string, HTMLImageElement | HTMLVideoElement>;
+export function peindre(c: CanvasRenderingContext2D, film: Film, images: Images, t: number) {
   const { width: L, height: H } = c.canvas,
     /** L'unité : un centième du petit côté. */
     u = Math.min(L, H) / 100,
@@ -42,8 +44,12 @@ export function peindre(c: CanvasRenderingContext2D, film: Film, images: Map<str
   const photo = (jour: string, x: number, y: number, l: number, h: number, p: number, sens: number) => {
     const i = images.get(jour);
     if (!i) return;
-    const k = Math.max(l / i.width, h / i.height) * (1.06 + p * 0.07),
-      [w, v] = [i.width * k, i.height * k];
+    const filme = i instanceof HTMLVideoElement,
+      [large, haut] = filme ? [i.videoWidth, i.videoHeight] : [i.width, i.height],
+      // Une vidéo bouge déjà d'elle-même.
+      k = Math.max(l / large, h / haut) * (filme ? 1 : 1.06 + p * 0.07),
+      [w, v] = [large * k, haut * k];
+    if (filme) sens = 0;
     c.save();
     c.beginPath();
     c.rect(x, y, l, h);
@@ -52,7 +58,8 @@ export function peindre(c: CanvasRenderingContext2D, film: Film, images: Map<str
     c.restore();
   };
   const scene = (s: Scene, rang: number) => {
-    const derniere = s == film.scenes.at(-1),
+    const FONDU = fonduDe(s),
+      derniere = s == film.scenes.at(-1),
       entree = doux((t - s.debut) / FONDU),
       sortie = derniere ? doux((s.fin - t) / 1.4) : doux((s.fin + FONDU - t) / FONDU),
       ici = t - s.debut,
@@ -73,7 +80,8 @@ export function peindre(c: CanvasRenderingContext2D, film: Film, images: Map<str
       voile.addColorStop(1, "#000c");
       c.fillStyle = voile;
       c.fillRect(0, 0, L, H);
-      const o = Math.min(doux((ici - 0.4) / 0.7), doux((s.fin - t) / 0.5)),
+      const bref = FONDU < 0.5,
+        o = bref ? entree : Math.min(doux((ici - 0.4) / 0.7), doux((s.fin - t) / 0.5)),
         mots = s.texte ? lignes(s.texte, 5, L * 0.84).slice(0, 4) : [];
       c.textAlign = "left";
       mots.forEach((ligne, i) => ecrire(ligne, L * 0.07, H - u * (9 + (mots.length - 1 - i) * 6.4), 5, o));
@@ -146,7 +154,7 @@ export function peindre(c: CanvasRenderingContext2D, film: Film, images: Map<str
     }
   };
   film.scenes.forEach((s, i) => {
-    if (t >= s.debut && t < s.fin + (s == film.scenes.at(-1) ? 0.01 : FONDU)) scene(s, i);
+    if (t >= s.debut && t < s.fin + (s == film.scenes.at(-1) ? 0.01 : fonduDe(s))) scene(s, i);
   });
   c.globalAlpha = 1;
 }

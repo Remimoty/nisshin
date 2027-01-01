@@ -16,6 +16,7 @@ export const PARTIES: [PartieDuPlanner, string, string, string][] = [
   ["plMots", "Mes affirmations", "ecrire", "#c25b9c"],
   ["plCiel", "Ciel et nombres", "lune", "#5b7fd6"],
   ["plBudget", "Budget", "argent", "#c9973f"],
+  ["plBingo", "Bingo", "grille", "#f2a541"],
   ["plSante", "Carnet de santé", "sante", "#2a9d8f"],
 ];
 

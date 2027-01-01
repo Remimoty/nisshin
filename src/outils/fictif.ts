@@ -1,3 +1,4 @@
+import type { Age } from "../donnees/fictif";
 import { CLES_DE_STYLE, journal, type Journal } from "./journal";
 import { oublier, retenir } from "./memoire";
 
@@ -5,7 +6,7 @@ import { oublier, retenir } from "./memoire";
 /** Vrai sur l'adresse d'aperçu : la page d'un changement en cours, à regarder avant de fabriquer l'app. */
 export const APERCU = !!import.meta.env.VITE_APERCU;
 
-export async function essayerLeFictif() {
+export async function essayerLeFictif(age: Age = "unAn") {
   const { inventer } = await import("../donnees/fictif"),
     vrai = journal(),
     garde = Object.fromEntries(
@@ -27,7 +28,7 @@ export async function essayerLeFictif() {
         .filter(cle => vrai[cle] != null)
         .map(cle => [cle, vrai[cle]]),
     );
-  retenir("journalFictif", JSON.stringify({ ...inventer(), ...garde }));
+  retenir("journalFictif", JSON.stringify({ ...inventer(age), ...garde }));
   retenir("fictif", 1);
   location.reload();
 }

@@ -295,3 +295,49 @@ main:has(.vitrine) > header {
 .panel > details:first-child {
   border-top: 0;
 }
+
+/* Tirer un titre sans savoir lequel. */
+.au-hasard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+.au-hasard .picto {
+  width: 20px;
+  height: 20px;
+  color: var(--c);
+}
+.aveugle {
+  padding-top: 12px;
+  text-align: center;
+}
+.aveugle > .picto {
+  width: 34px;
+  height: 34px;
+  color: var(--c);
+}
+.aveugle ul {
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.aveugle li {
+  padding: 11px 0;
+  border-top: 1px solid var(--edge);
+  line-height: 1.35;
+}
+.aveugle li:first-child {
+  border: 0;
+}
+.aveugle img {
+  display: block;
+  width: min(62%, 220px);
+  margin: 14px auto;
+  border-radius: 12px;
+}
+.aveugle .chips {
+  justify-content: center;
+}

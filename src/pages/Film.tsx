@@ -4,13 +4,22 @@ import { EnTete } from "../composants/EnTete";
 import { peindre } from "../film/dessin";
 import { rangerLeFichier } from "../outils/fichiers";
 import { jouer, nomDeLaVideo, saitEnregistrer } from "../film/lecteur";
-import { ecrireLeFilm, filmPossible, marquerLeFilmVu, TAILLES, type Choix as Voulu } from "../film/scenario";
+import {
+  ASSEZ,
+  ecrireLeFilm,
+  filmPossible,
+  joursFilmes,
+  marquerLeFilmVu,
+  TAILLES,
+  type Choix as Voulu,
+} from "../film/scenario";
 import { useJournal } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { editions } from "../outils/livre";
 import { useGarde } from "../outils/magasin";
 import { FILM } from "../outils/navigation";
 import { lireLaGrande, usePhotos } from "../outils/photos";
+import { useSecondes } from "../outils/secondes";
 import { ambianceEnCours, jouerAmbiance } from "../sons/musique";
 
 const COULEUR = "#ee5a3f";
@@ -29,7 +38,15 @@ export function Film() {
     [message, setMessage] = useState(""),
     toile = useRef<HTMLCanvasElement>(null),
     arreter = useRef<() => void>(undefined),
-    film = useMemo(() => edition && ecrireLeFilm(j, photos, edition, choix), [j, photos, edition, choix]),
+    secondes = useSecondes(),
+    filmes = useMemo(() => (edition ? joursFilmes(secondes, edition) : []), [secondes, edition]),
+    parSeconde = filmes.length >= ASSEZ,
+    // Cette saison-ci n'a pas assez de secondes : des photos, comme d'habitude.
+    rythme = choix.rythme == "seconde" && !parSeconde ? "vif" : choix.rythme,
+    film = useMemo(
+      () => edition && ecrireLeFilm(j, photos, edition, { ...choix, rythme }),
+      [j, photos, edition, choix, rythme],
+    ),
     images = useImages(film?.scenes.flatMap(s => (s.sorte == "photos" ? s.jours : [])) ?? [], photos),
     [large, haut] = TAILLES[choix.format];
   useEffect(() => {
@@ -56,7 +73,7 @@ export function Film() {
     // L'écran ne s'éteint pas pendant le film.
     const veille = navigator.wakeLock?.request("screen").catch(() => undefined);
     arreter.current = jouer(toile.current!, film, images!, {
-      ...{ air: j.air, garder, avancer: setPart },
+      ...{ air: j.air, garder, avancer: setPart, filmes: rythme == "seconde" ? filmes : [] },
       finir: async video => {
         void veille?.then(v => v?.release());
         arreter.current = undefined;
@@ -117,8 +134,9 @@ export function Film() {
             options={[
               ["lent", tr("Lent")],
               ["vif", tr("Vif")],
+              ...(parSeconde ? ([["seconde", tr("Une seconde par jour")]] as const) : []),
             ]}
-            valeur={choix.rythme}
+            valeur={rythme}
             choisir={rythme => regler({ rythme })}
           />
           <span className="lab">{tr("Durée")}</span>

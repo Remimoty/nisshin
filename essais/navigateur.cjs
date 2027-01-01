@@ -139,6 +139,16 @@ const PHRASE_DITE = () => {
       return JSON.parse(localStorage["nisshin2.journal"]);
     });
 
+  /** L'ampoule : en grand sous les habitudes tant que l'idée n'est pas lue, en petit ensuite. */
+  const AMPOULE = ':is(.pastille-de-decouverte, .case-du-jour[aria-label="Idée du jour"])';
+  /** La photo du jour : la case, le choix, puis le fichier. */
+  const prendreLaPhoto = async (page, fichier = SITE + "/icone-180.png") => {
+    await page.click('[aria-label="Photo ou film"]');
+    await page.setInputFiles('[role="dialog"] input', fichier);
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    await page.locator(".case-du-jour img, .photo-du-jour img").waitFor();
+  };
+
   /** Première utilisation, copie, restauration et marche hors ligne. */
   async function usage() {
     const page = await ouvrir({});
@@ -1170,7 +1180,7 @@ const PHRASE_DITE = () => {
       delete j.dec;
     });
     await page.click(".start");
-    const pastille = page.locator(".pastille-de-decouverte");
+    const pastille = page.locator(AMPOULE);
     await page.click('.rond-habitude[aria-label="Lire"]');
     // L'ampoule est déjà là pour la phrase du matin, mais sans son point.
     assert.equal(await pastille.locator(".pastille").count(), 0);
@@ -1243,8 +1253,7 @@ const PHRASE_DITE = () => {
 
     // Une copie restaurée garde tout, et écarte ce qui est de travers.
     await page.click(".start");
-    await page.setInputFiles(".photo-du-jour input", SITE + "/icone-180.png");
-    await page.locator(".photo-du-jour img").waitFor();
+    await prendreLaPhoto(page);
     const bonne = {
       ...{ d: { [jourDans(0)]: { men: { Joie: true } } }, name: "Alix", mode: "light", mur: "t" },
       ...{ sem: { "2026-12-28": "Oui", x: "Non" }, capsule: { x: "Chut", le: "2026-12-30", ouvre: "2099-01-01" } },
@@ -1350,7 +1359,7 @@ const PHRASE_DITE = () => {
     await page.waitForTimeout(300);
     assert.equal(await page.locator(".phrase").count(), 0);
     // Relu sous l'ampoule, réécrit sur demande, et Retour le passe sans quitter la page.
-    await page.click(".pastille-de-decouverte");
+    await page.click(AMPOULE);
     assert.equal(await page.locator(".phrase-relue p").innerText(), dit);
     await page.click("text=La revoir s'écrire");
     await page.locator(".phrase").waitFor();
@@ -1359,13 +1368,13 @@ const PHRASE_DITE = () => {
     await page.locator(".tile").first().waitFor();
 
     // Une carte ordinaire se retourne ; le point rouge ne part qu'alors, et la fois d'après le texte est là.
-    await page.locator(".pastille-de-decouverte .pastille").waitFor();
-    await page.click(".pastille-de-decouverte");
+    await page.locator(AMPOULE + " .pastille").waitFor();
+    await page.click(AMPOULE);
     await page.click("button.carte-du-jour");
     await page.locator("button.carte-du-jour.retournee").waitFor();
     await geste();
-    assert.equal(await page.locator(".pastille-de-decouverte .pastille").count(), 0);
-    await page.click(".pastille-de-decouverte");
+    assert.equal(await page.locator(AMPOULE + " .pastille").count(), 0);
+    await page.click(AMPOULE);
     await page.locator(".decouverte-connue").waitFor();
     await geste();
 
@@ -1552,7 +1561,7 @@ const PHRASE_DITE = () => {
     // Revenir à l'adage, puis choisir une affirmation de l'app : l'ampoule suit aussitôt, sans rouvrir.
     const ampoule = async () => {
       await page.locator("nav button").first().click();
-      await page.click('[aria-label="Ta phrase de ce matin"]');
+      await page.click(AMPOULE);
       const dit = await page.locator(".phrase-relue p").innerText();
       await geste();
       return dit;
@@ -1888,7 +1897,7 @@ const PHRASE_DITE = () => {
     await horloge("2027-02-12");
     await page.click(".start");
     await page.click(".phrase");
-    await page.click(".pastille-de-decouverte");
+    await page.click(AMPOULE);
     const feuille = await page.locator(".carte-du-jour canvas").boundingBox();
     await page.mouse.move(feuille.x + 5, feuille.y + 5);
     await page.mouse.down();
@@ -3118,6 +3127,353 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Les trois cases du jour, ce qui se range dans le coin, la quête, la seconde filmée, et ce que l'app propose d'enlever. */
+  async function cases() {
+    const jourDans = n => new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv"),
+      jour = jourDans(0),
+      hab = [..."abcd"].map(id => ({ id, nom: "Geste " + id, ico: "lotus", fois: 5 })),
+      vide = { d: {}, w: {}, name: "Alix", mode: "dark", hab, hd: {} },
+      options = {
+        ...{ reducedMotion: "reduce", serviceWorkers: "block" },
+        userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36",
+      },
+      rien = () => {},
+      noms = page => page.locator(".case-du-jour").evaluateAll(l => l.map(c => c.getAttribute("aria-label"))),
+      /** Aller voir ailleurs et revenir : c'est là que tout se range. */
+      partirEtRevenir = async page => {
+        await page.click('nav [aria-label="Réglages"]');
+        await page.locator('h1:text-is("Réglages")').waitFor();
+        await page.click("#back >> visible=true");
+        await page.locator(".tile").first().waitFor();
+      };
+    let page = await ouvrir(options, vide, rien);
+    await page.click(".start");
+    assert.deepEqual(await noms(page), ["Photo ou film", "Quête du jour", "Idée du jour"]);
+    assert.equal(await page.locator(".coin button").count(), 0);
+    // Cachée, puis découverte ; deux autres au plus, et jamais la même.
+    await page.click('.case-du-jour[aria-label="Quête du jour"]');
+    const volet = page.locator('[role="dialog"]'),
+      quetes = [await volet.locator("h3").innerText()];
+    for (let n = 0; n < 2; n++) {
+      await volet.locator('text="Une autre"').click();
+      await page.waitForFunction(x => document.querySelector('[role="dialog"] h3').innerText != x, quetes.at(-1));
+      quetes.push(await volet.locator("h3").innerText());
+    }
+    assert.equal(new Set(quetes).size, 3);
+    assert.equal(await volet.locator('text="Une autre"').count(), 0);
+    const hauteur = await page.locator(".tile").first().boundingBox();
+    await volet.locator(`text="J'y vais"`).click();
+    await volet.waitFor({ state: "detached" });
+    assert.equal((await garde(page)).quetes[jour].e, "oui");
+    assert.deepEqual(await page.locator(".tile").first().boundingBox(), hauteur, "les tuiles ont bougé");
+    // Faite : la case le dit, et ne bouge pas sous le doigt ; elle se range au retour, et les autres s'élargissent.
+    await page.click(`.case-du-jour[aria-label="${quetes[2]}"]`);
+    await volet.locator(`text="C'est fait"`).click();
+    await page.locator(".case-du-jour.on").waitFor();
+    assert.equal((await noms(page)).length, 3);
+    await partirEtRevenir(page);
+    assert.deepEqual(await noms(page), ["Photo ou film", "Idée du jour"]);
+    await page.locator(".coin .quete-rangee.on").waitFor();
+    // La moitié des habitudes ouvre une idée : elle a son point rouge, et lue, elle se range aussi.
+    for (const n of [0, 1]) await page.locator(".rond-habitude").nth(n).click();
+    await page.locator('.case-du-jour[aria-label="Idée du jour"] .pastille').waitFor();
+    await prendreLaPhoto(page);
+    assert.equal((await noms(page)).length, 2);
+    await partirEtRevenir(page);
+    assert.deepEqual(await noms(page), ["Idée du jour"]);
+    await page.locator(".coin .photo-du-jour img").waitFor();
+    await page.context().close();
+
+    // Laissée, elle est grise, et se reprend. Un jour de travail, rien ne se demande.
+    page = await ouvrir(options, { ...vide, quetes: { [jour]: { q: "1", e: "non" } } }, rien);
+    await page.click(".start");
+    await page.click(".coin .quete-rangee.laissee");
+    await page.locator("text=Finalement, l'envie est venue ?").waitFor();
+    await page.click(`[role="dialog"] >> text="J'y vais"`);
+    await partirEtRevenir(page);
+    await page.locator('.case-du-jour[aria-label="Filme un reflet"]').waitFor();
+    await page.click('[aria-label="Jour libre"]');
+    await page.locator(".energie").waitFor();
+    assert.deepEqual(await noms(page), []);
+    await page.context().close();
+
+    // Acceptée hier, elle vaut encore aujourd'hui ; avant-hier, non. Coupées dans les réglages, plus de case.
+    for (const [n, attendue] of [
+      [-1, "Filme un reflet"],
+      [-2, "Quête du jour"],
+    ]) {
+      page = await ouvrir(options, { ...vide, quetes: { [jourDans(n)]: { q: "1", e: "oui" } } }, rien);
+      await page.click(".start");
+      assert.equal((await noms(page))[1], attendue);
+      await page.context().close();
+    }
+    page = await ouvrir(options, { ...vide, pan: { quetes: "0", photo: "0", idee: "0" } }, rien);
+    await page.click(".start");
+    await page.locator(".tile").first().waitFor();
+    assert.deepEqual(await noms(page), []);
+    await page.context().close();
+
+    // Une seconde filmée : elle s'arrête seule, devient la photo du jour, et se relit après fermeture.
+    if (MOTEUR == "chromium") {
+      page = await ouvrir({ ...options, permissions: ["camera"] }, vide, rien);
+      await page.click(".start");
+      await page.click('[aria-label="Photo ou film"]');
+      await page.click('.photo-ou-film button:has-text("Une seconde")');
+      await page.waitForFunction(() => document.querySelector(".viseur video")?.videoWidth > 0);
+      await page.click('[aria-label="Filmer une seconde"]');
+      await page.click('[role="dialog"] >> text="Refaire"');
+      await page.waitForFunction(() => document.querySelector(".viseur video")?.videoWidth > 0);
+      await page.click('[aria-label="Filmer une seconde"]');
+      await page.click('[role="dialog"] >> text="Garder"');
+      await page.locator(".case-du-jour img").waitFor();
+      await page.reload();
+      await page.click(".start");
+      await page.click(".coin .photo-du-jour");
+      const duree = await page.locator("video.photo-ouverte").evaluate(async v => {
+        while (v.readyState < 2) await new Promise(r => setTimeout(r, 50));
+        v.currentTime = 99;
+        await new Promise(r => setTimeout(r, 400));
+        return v.duration == Infinity ? v.currentTime : v.duration;
+      });
+      assert.ok(duree > 0.5 && duree < 2, "une seconde de " + duree);
+      // Une photo la remplace, et elle s'en va.
+      await page.click('[role="dialog"] >> text="Changer"');
+      await page.setInputFiles('[role="dialog"] input', SITE + "/icone-180.png");
+      await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+      await page.click(".coin .photo-du-jour");
+      await page.locator("img.photo-ouverte").waitFor();
+      await page.context().close();
+    }
+
+    // Ce qui ne sert plus : une question à la fois, qui prend la place des cases ; « Garder » la fait taire.
+    const ouverts = Array.from({ length: 60 }, (_, i) => jourDans(i - 60)),
+      souvenirs = new Function(
+        `localStorage["nisshin2.joursOuverts"] = '${JSON.stringify(ouverts)}';
+         localStorage["nisshin2.alleger"] ??= '${JSON.stringify({ vus: { "habitude:d": jourDans(-50) } })}';`,
+      ),
+      laissees = Object.fromEntries(ouverts.slice(-12).map(d => [d, { q: "3", e: "non" }])),
+      tenues = Object.fromEntries(ouverts.map(d => [d, { a: 1, b: 1, c: 1 }]));
+    page = await ouvrir(options, { ...vide, quetes: laissees, hd: tenues }, souvenirs);
+    await page.click(".start");
+    await page.locator('.on-garde h3:text-is("On garde les quêtes ?")').waitFor();
+    assert.deepEqual(await noms(page), []);
+    await page.click('.on-garde >> text="Une par semaine"');
+    await page.locator(".on-garde").waitFor({ state: "detached" });
+    assert.equal((await garde(page)).pan.quetes, "1");
+    await page.reload();
+    await page.click(".start");
+    await page.locator(".tile").first().waitFor();
+    assert.equal(await page.locator(".on-garde").count(), 0, "deux questions la même semaine");
+    await page.context().close();
+    page = await ouvrir(options, { ...vide, hd: tenues }, souvenirs);
+    await page.click(".start");
+    await page.locator(".on-garde h3:has-text('Geste d')").waitFor();
+    assert.match(await page.locator(".vise").innerText(), /Geste d/);
+    await page.click('.on-garde >> text="En pause"');
+    await page.locator('.mes-habitudes small:text-is("Geste d")').waitFor({ state: "detached" });
+    // En pause, elle attend dans la page des habitudes, et reprend d'un toucher.
+    await page.click(".mes-habitudes .titre-lien");
+    await page.click('.en-pause >> text="Reprendre"');
+    await page.locator('.habitude:has-text("Geste d")').waitFor();
+    assert.equal((await garde(page)).hab.find(h => h.id == "d").pause, undefined);
+    await page.context().close();
+    // Coupé dans les réglages, l'app ne demande rien.
+    page = await ouvrir(options, { ...vide, hd: tenues, pan: { alleger: "0" } }, souvenirs);
+    await page.click(".start");
+    await page.locator(".case-du-jour").first().waitFor();
+    assert.equal(await page.locator(".on-garde").count(), 0);
+    await page.context().close();
+  }
+
+  /** Le bingo, le tirage à l'aveugle, secouer, les pastilles NFC, l'instant au hasard, et les âges du faux journal. */
+  async function envies() {
+    const jourDans = n => new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv"),
+      jour = jourDans(0),
+      annee = jour.slice(0, 4),
+      vide = {
+        d: {},
+        w: {},
+        name: "Alix",
+        mode: "dark",
+        hab: [{ id: "g", nom: "Guitare", ico: "guitare", fois: 5, but: 60, unite: "min", pas: 10 }],
+      },
+      options = {
+        ...{ reducedMotion: "reduce", serviceWorkers: "block", hasTouch: true, isMobile: MOTEUR == "chromium" },
+        userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36",
+      };
+    let page = await ouvrir(options, vide, () => {});
+    await page.click(".start");
+    await page.click('nav [aria-label="Planner"]');
+    await page.click('.tile:has-text("Bingo")');
+    await page.locator(`h1:text-is("Bingo ${annee}")`).waitFor();
+    // Cinq cases de la première rangée : une écrite, quatre prises dans les idées.
+    for (let n = 0; n < 5; n++) {
+      await page.locator(".bingo button").nth(n).click();
+      if (n) await page.locator('[role="dialog"] .chip').first().click();
+      else await page.fill('[role="dialog"] input', "Traverser la France à vélo");
+      await page.click('[role="dialog"] >> text="Garder"');
+      await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    }
+    const textes = (await garde(page)).plan.bingo[annee].slice(0, 5).map(c => c.t);
+    assert.equal(textes[0], "Traverser la France à vélo");
+    assert.equal(new Set(textes).size, 5);
+    for (let n = 0; n < 4; n++) await page.locator(".bingo button").nth(n).click();
+    await page.locator("text=encore une case et une ligne se remplit").waitFor();
+    await page.locator(".bingo button").nth(4).click();
+    assert.equal(await page.locator(".bingo .ligne").count(), 5);
+    await page.click('text="Changer mes cases"');
+    await page.locator(".bingo button").nth(1).click();
+    await page.click('[role="dialog"] >> text="Vider la case"');
+    assert.equal(await page.locator(".bingo .ligne").count(), 0);
+    await page.context().close();
+
+    // À l'aveugle : trois indices sans le titre, deux refus par jour, et le titre quand on dit oui.
+    const titres = ["Mishima", "Kagemusha", "Stalker", "Solaris"],
+      lib = titres.map(title => ({ type: "Livre", title, status: "À voir", log: {}, an: "1985" }));
+    page = await ouvrir(options, { ...vide, lib }, () => {});
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click(".outils button >> nth=1");
+    await page.click(".au-hasard");
+    const volet = page.locator('[role="dialog"]');
+    for (let n = 0; n < 2; n++) {
+      assert.equal(await volet.locator("li").count(), 3);
+      const dit = await volet.innerText();
+      assert.ok(!titres.some(t => dit.includes(t)), "le titre est donné");
+      await volet.locator('text="Un autre"').click();
+    }
+    await page.locator("text=C'est le dernier pour aujourd'hui.").waitFor();
+    assert.equal(await volet.locator('text="Un autre"').count(), 0);
+    await volet.locator('text="Je le lis"').click();
+    const tire = await volet.locator("h3").innerText();
+    assert.ok(titres.includes(tire));
+    assert.equal((await garde(page)).lib.find(o => o.title == tire).status, "En cours");
+    await page.context().close();
+
+    // Secouer : rien en dessous de dix bons souvenirs, et jamais un mauvais jour.
+    const jours = (n, note) =>
+        Object.fromEntries(
+          Array.from({ length: n }, (_, i) => [
+            jourDans(-30 - i),
+            { bil: { "Note de la journée": i % 2 ? note : 8, "Meilleur moment": (i % 2 ? "Triste " : "Beau ") + i } },
+          ]),
+        ),
+      secouer = () =>
+        page.evaluate(async () => {
+          for (let i = 0; i < 8; i++) {
+            const e = new Event("devicemotion");
+            Object.defineProperty(e, "acceleration", { value: { x: i % 2 ? 25 : -25, y: 0, z: 0 } });
+            dispatchEvent(e);
+            await new Promise(r => setTimeout(r, 50));
+          }
+        });
+    for (const [d, tombe] of [
+      [jours(12, 2), false],
+      [jours(40, 2), true],
+    ]) {
+      page = await ouvrir(options, { ...vide, d }, () => {});
+      await page.click(".start");
+      await page.locator(".tile").first().waitFor();
+      if (await page.evaluate(() => typeof DeviceMotionEvent == "undefined")) {
+        await page.context().close();
+        break;
+      }
+      await secouer();
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator(".phrase-du-souvenir").count(), tombe ? 1 : 0);
+      if (tombe) {
+        for (let n = 0; n < 6; n++) {
+          assert.match(await page.locator(".phrase-du-souvenir").innerText(), /^Beau/);
+          await page.click('[role="dialog"] >> text="Un autre"');
+        }
+        await page.click('[role="dialog"] >> text="Voir ce jour"');
+        await page.locator('.mois .choisi[aria-pressed="true"]').waitFor();
+      }
+      await page.context().close();
+    }
+
+    // Les pastilles : ce qu'Android a retenu entre une seule fois dans le journal, et le coucher du soir va à la nuit.
+    const midi = +new Date(jour + "T00:00:30"),
+      soir = +new Date(jourDans(-1) + "T23:40:00"),
+      touches = [
+        { t: soir, id: "lit", m: 0 },
+        { t: midi, id: "etui", m: 42 },
+        { t: midi + 1, id: "inconnue", m: 0 },
+      ],
+      nfc = [
+        { id: "etui", nom: "Guitare", s: "chrono", h: "g" },
+        { id: "lit", nom: "Je me couche", s: "coucher" },
+      ];
+    page = await ouvrir(
+      options,
+      { ...vide, nfc },
+      new Function(`${FAUX_TELEPHONE}
+        Object.assign(window.Telephone, {
+          nfcEtat: () => "ok", nfcPreparer: x => (window.prepare = JSON.parse(x)), nfcAnnuler() {},
+          nfcTouches: () => '${JSON.stringify(touches)}', nfcEcrire: id => (window.aEcrire = id),
+          ludique: x => (window.donne = JSON.parse(x)), ludiqueReponses: () => "[]", ludiqueLasse: () => "",
+          rappels() {}, rappelsPermis: () => true, rappelsAutoriser() {},
+        });`),
+    );
+    for (let n = 0; n < 2; n++) {
+      await page.reload();
+      await page.locator(".start").waitFor();
+    }
+    const j = await garde(page);
+    assert.equal(j.hd[jour].g, 42);
+    assert.equal(j.d[jour].som["Heure du coucher"], "23:40");
+    const prepare = await page.evaluate(() => window.prepare.pastilles);
+    assert.equal(prepare[0].dit, "Guitare · # min, c'est noté");
+    await page.click(".start");
+    await page.click('nav [aria-label="Réglages"]');
+    await page.click('summary:has-text("Mes pastilles NFC")');
+    await page.click('.chip:text-is("Je me lève")');
+    await page.click('text="Écrire la pastille"');
+    await page.evaluate(() => window.pastille("erreur"));
+    await page.locator("text=Le contact a été trop court").waitFor();
+    await page.evaluate(() => window.pastille("ecrite"));
+    await page.click(`[role="dialog"] >> text="C'est bon"`);
+    assert.equal((await garde(page)).nfc.length, 3);
+    // L'instant au hasard et la quête : trois notifications par jour au plus, et chacune ouvre le bon endroit.
+    await page.click('summary:has-text("Notifications ludiques")');
+    await page.click('text="Apprendre en passant"');
+    await page.click('[data-nom="L\'instant au hasard"] >> text="Chaque jour"');
+    await page.click('[data-nom="Me rappeler la quête du jour"]');
+    const posees = await page.evaluate(() => window.donne.questions),
+      parJour = Map.groupBy(
+        posees.filter(q => q.t > +new Date(jourDans(1) + "T00:00")),
+        q => new Date(q.t).toDateString(),
+      );
+    assert.ok(parJour.size > 10);
+    for (const liste of parJour.values()) {
+      assert.equal(liste.length, 3);
+      assert.deepEqual(liste.map(q => q.ouvre ?? "").sort(), ["", "Instant", "Quete"]);
+    }
+    await page.evaluate(() => window.ouvrirPage("Quete"));
+    await page.locator('[role="dialog"] .quete').waitFor();
+    await page.click('[role="dialog"] >> text="Pas ce soir"');
+    await page.evaluate(() => window.ouvrirPage("Instant"));
+    await page.locator('[role="dialog"] h3:text-is("Une seconde")').waitFor();
+    await page.click('[role="dialog"] >> text="Fermer"');
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    await page.context().close();
+
+    // Le faux journal a l'âge qu'on veut.
+    const remplis = [];
+    for (const age of ["Au début", "À 6 mois", "À 1 an"]) {
+      page = await ouvrir(options, vide, () => {});
+      await page.click(".start");
+      await page.click('nav [aria-label="Réglages"]');
+      await page.click('.onglet:has-text("Données")');
+      await page.click(`text="${age}"`);
+      await page.click('text="Voir avec des données fictives"');
+      await page.locator(".fictif").waitFor();
+      remplis.push(await page.evaluate(() => Object.keys(JSON.parse(localStorage["nisshin2.journalFictif"]).d).length));
+      await page.context().close();
+    }
+    assert.ok(remplis[0] < 16 && remplis[1] > 120 && remplis[1] < 185 && remplis[2] > 300, remplis.join());
+  }
+
   /** La visite du début, les mots de première fois, et le guide, dont chaque « Montre-moi » doit mener quelque part. */
   async function guide() {
     const bulle = page => page.locator(".bulle-de-visite"),
@@ -3167,7 +3523,8 @@ const PHRASE_DITE = () => {
     // Passée, elle ne laisse rien derrière elle.
     page = await debuter();
     await page.click('[aria-label="Passer la visite"]');
-    // Rien d'écrit encore : la bienvenue ne revient pas pour autant.
+    // Rien d'écrit encore : la bienvenue ne revient pas pour autant. Recharger pendant un téléchargement est une erreur pour Safari.
+    await page.waitForLoadState("networkidle");
     await page.reload();
     await page.click("text=Juste essayer");
     await page.click(".start");
@@ -4104,8 +4461,7 @@ const PHRASE_DITE = () => {
     assert.equal(await page.locator('text="Garder une copie"').count(), 0);
     assert.equal(await page.locator("nav .pastille").count(), 1);
     // La photo du jour vit à côté du journal, et se retrouve à la réouverture.
-    await page.setInputFiles(".photo-du-jour input", SITE + "/icone-180.png");
-    await page.locator(".photo-du-jour img").waitFor();
+    await prendreLaPhoto(page);
     await page.reload();
     await page.click(".start");
     await page.locator(".photo-du-jour img").waitFor();
@@ -4136,6 +4492,7 @@ const PHRASE_DITE = () => {
       );
       const avant = await page.locator(".photo-du-jour img").getAttribute("src");
       await page.click("button.photo-du-jour");
+      await page.click('[role="dialog"] >> text="Changer"');
       await page.setInputFiles('[role="dialog"] input', {
         name: "photo.png",
         mimeType: "image/png",
@@ -4182,11 +4539,10 @@ const PHRASE_DITE = () => {
     assert((await lireLaBase()).includes("grande"));
     await page.click("button.photo-du-jour");
     await page.click('[role="dialog"] >> text="Enlever"');
-    await page.locator("label.photo-du-jour").waitFor();
+    await page.locator('.photo-du-jour[aria-label="Photo ou film"]').waitFor();
     await page.waitForTimeout(300);
     assert(!(await lireLaBase()).some(c => c == "grande" || c == "photo"));
-    await page.setInputFiles(".photo-du-jour input", SITE + "/icone-180.png");
-    await page.locator(".photo-du-jour img").waitFor();
+    await prendreLaPhoto(page);
     // Chercher : tous les mots, sans se soucier des accents ; Retour ramène à la recherche.
     await page.click('[aria-label="Raconte"]');
     const champ = '[aria-label="Chercher dans ton carnet"]';
@@ -4585,6 +4941,8 @@ const PHRASE_DITE = () => {
       titres,
       guide,
       ludique,
+      cases,
+      envies,
       soins,
       monNisshin,
       sons,
@@ -4601,10 +4959,23 @@ const PHRASE_DITE = () => {
   };
   /** Les mêmes essais, répartis : le moteur de Safari les passe tous sur GitHub, en quatre machines à la fois. */
   const GROUPES = {
-    safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
-    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
+    safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage", "envies"],
+    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases"],
     safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
-    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin", "guide", "ludique"],
+    safari4: [
+      "suites",
+      "voix",
+      "fois",
+      "ia",
+      "japonais",
+      "abime",
+      "univers",
+      "monNisshin",
+      "guide",
+      "ludique",
+      "cases",
+      "envies",
+    ],
   };
   if (GROUPES[MOITIE])
     for (const nom of GROUPES[MOITIE]) {
@@ -4645,6 +5016,8 @@ const PHRASE_DITE = () => {
     await titres();
     await guide();
     await ludique();
+    await cases();
+    await envies();
     await soins();
     await monNisshin();
     await reprendreLaVersion1();
@@ -4653,8 +5026,9 @@ const PHRASE_DITE = () => {
     await usage();
   }
   assert.deepEqual(
-    // Safari se plaint quand la page se ferme pendant que l'archive de la semaine se comprime : rien ne se perd, elle se refait.
-    erreurs.filter(e => !/open-meteo|Failed to load resource|Cannot load blob:\S+ due to access control/.test(e)),
+    // Safari se plaint quand la page se ferme pendant que l'archive de la semaine se comprime, ou qu'un de nos propres fichiers
+    // arrive : rien ne se perd, tout se refait. Un fichier de la même adresse ne peut pas être refusé pour une autre raison.
+    erreurs.filter(e => !/open-meteo|Failed to load resource|(blob:|localhost:)\S+ due to access control/.test(e)),
     [],
   );
   console.log("Version web : tout passe");

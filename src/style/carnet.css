@@ -879,3 +879,289 @@ main:has(> .gouts) > .panel {
 .rangees.serrees {
   margin-top: 6px;
 }
+
+/* Ce qu'il y a à faire aujourd'hui : une, deux ou trois cases sous les habitudes. Une fois faites, elles se rangent dans le coin du panneau. */
+.cases-du-jour {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.cases-du-jour.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cases-du-jour.n1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.case-du-jour {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  /* Fixe : un nom de quête plus long ne pousse pas les tuiles. */
+  height: 86px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--c) 13%, var(--bg));
+  color: var(--ink);
+  font-size: calc(12.5px * var(--fs, 1));
+  line-height: 1.2;
+  text-align: center;
+}
+.case-du-jour span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.case-du-jour svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--c);
+}
+.case-du-jour img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 17px;
+  object-fit: cover;
+}
+.case-du-jour .pastille {
+  top: 9px;
+  right: 9px;
+  margin: 0;
+}
+.case-du-jour.on {
+  background: color-mix(in srgb, var(--c) 42%, var(--bg));
+}
+.case-du-jour.on svg {
+  color: inherit;
+}
+.cases-du-jour:is(.n1, .n2) .case-du-jour {
+  flex-direction: row;
+  gap: 10px;
+  height: 62px;
+  font-size: calc(14px * var(--fs, 1));
+}
+/* Un petit écran garde la place de ses tuiles. */
+@media (max-height: 720px) {
+  .cases-du-jour:not(.n1, .n2) .case-du-jour {
+    gap: 2px;
+    height: 74px;
+    font-size: calc(11.5px * var(--fs, 1));
+  }
+  .cases-du-jour:not(.n1, .n2) .case-du-jour svg {
+    width: 19px;
+    height: 19px;
+  }
+  .cases-du-jour:is(.n1, .n2) .case-du-jour {
+    height: 52px;
+  }
+}
+.laissee {
+  filter: saturate(0);
+  opacity: 0.6;
+}
+/* Une quête rangée : un petit rond, plein si elle est faite. */
+.quete-rangee {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid var(--c);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+}
+.quete-rangee::after {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+.quete-rangee.on {
+  background: var(--c);
+  color: var(--sur);
+}
+.quete-rangee svg {
+  width: 16px;
+  height: 16px;
+}
+.quete h3 {
+  margin: 4px 0 8px;
+  font-size: calc(22px * var(--fs, 1));
+}
+.quete > small {
+  display: block;
+  margin-top: 10px;
+  color: var(--soft);
+}
+.quete p {
+  line-height: 1.45;
+}
+.quete .btn.start {
+  margin-top: 8px;
+}
+.deux {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.deux .btn {
+  flex: 1;
+}
+/* « On garde ? » : la question prend la place des cases, et ce dont elle parle s'éclaire deux fois, puis reste un peu plus clair. */
+.on-garde {
+  flex: none;
+  margin-bottom: 10px;
+}
+.on-garde > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.on-garde .btn {
+  padding-inline: 13px;
+  font-size: calc(14px * var(--fs, 1));
+  white-space: nowrap;
+}
+.on-garde p {
+  margin: 2px 0 12px;
+  color: var(--soft);
+  line-height: 1.4;
+}
+/* En clair, éclaircir ferait pâlir : c'est la couleur qui monte. */
+.vise {
+  --repos: brightness(1.28);
+  --eclat: brightness(1.9);
+  filter: var(--repos);
+}
+body[data-m="light"] .vise {
+  --repos: saturate(1.5) brightness(0.96);
+  --eclat: saturate(3) brightness(0.84);
+}
+.tile.vise {
+  border-color: var(--c);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vise {
+    animation: eclairer 1.5s ease-in-out 0.5s 2;
+  }
+}
+@keyframes eclairer {
+  50% {
+    filter: var(--eclat);
+  }
+}
+/* Une photo, ou une seconde. */
+.photo-ou-film {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.photo-ou-film .btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 108px;
+  text-align: center;
+}
+.photo-ou-film svg {
+  width: 28px;
+  height: 28px;
+  color: var(--c);
+}
+.photo-ou-film small {
+  color: var(--soft);
+}
+.viseur {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(56vh, 460px);
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #000;
+}
+.viseur video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.viseur .miroir {
+  transform: scaleX(-1);
+}
+.declencheur {
+  position: absolute;
+  bottom: 14px;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #0006;
+}
+.declencheur svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ffffffb0;
+  stroke-width: 4;
+  transform: rotate(-90deg);
+}
+.declencheur .plein {
+  stroke: #ee5a3f;
+  stroke-dasharray: 1;
+}
+.declencheur i {
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: #ee5a3f;
+}
+.declencheur:disabled {
+  opacity: 1;
+}
+.viseur ~ .indice {
+  margin: 12px 0 0;
+}
+.ou-commencer {
+  width: 100%;
+  margin-top: 12px;
+}
+.phrase-du-souvenir {
+  margin: 12px 0 4px;
+  font-size: calc(17px * var(--fs, 1));
+  line-height: 1.45;
+}
+/* Les habitudes qui attendent. */
+.en-pause > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.en-pause span {
+  flex: 1;
+}
+.en-pause .picto {
+  width: 20px;
+  height: 20px;
+  color: var(--c);
+}

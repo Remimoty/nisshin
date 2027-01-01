@@ -9,6 +9,8 @@ import { Bouton, Icone, teinte } from "./Base";
 import { PastilleDeDecouverte } from "./PastilleDeDecouverte";
 import { PhotoDuJour } from "./PhotoDuJour";
 import { Picto } from "./Picto";
+import { usePlaces } from "./places";
+import { QueteDuJour } from "./QueteDuJour";
 
 /** Part de l'objectif du jour, de 0 à 1. */
 const part = (h: Habitude, q: number) => Math.min(1, q / (h.but ?? 1));
@@ -69,23 +71,29 @@ function useReplie(jour: string, court = false) {
     basculer: () => setRouvert(rouvert == jour ? "" : jour),
   };
 }
-/** Ce qui accompagne toujours la journée : l'ampoule et la photo. */
-function AmpouleEtPhoto() {
-  const { jour } = useNavigation();
+/** Ce qui est fait se range ici, en petit : l'ampoule, la quête et la photo. Le reste attend en grand, dans CasesDuJour. */
+function Ranges() {
+  const { jour } = useNavigation(),
+    { photo, quete, idee } = usePlaces();
   return (
     <>
-      <PastilleDeDecouverte />
-      <PhotoDuJour key={jour} jour={jour} />
+      {idee == "coin" && <PastilleDeDecouverte />}
+      {quete == "coin" && <QueteDuJour />}
+      {photo == "coin" && <PhotoDuJour key={jour} jour={jour} />}
     </>
   );
 }
 /** Sans habitudes à montrer, il ne reste qu'eux. */
-export const SansHabitudes = () => (
-  <div className="tete-du-jour">
-    <span />
-    <AmpouleEtPhoto />
-  </div>
-);
+export function SansHabitudes() {
+  const { photo, quete, idee } = usePlaces();
+  if (![photo, quete, idee].includes("coin")) return null;
+  return (
+    <div className="tete-du-jour">
+      <span />
+      <Ranges />
+    </div>
+  );
+}
 const ToutFait = ({ rouvrir, reste }: { rouvrir: () => void; reste?: string }) => (
   <div className="tete-du-jour">
     <Bouton classe="g panel tout-fait" style={teinte("#2a9d8f")} aria-expanded={false} onClick={rouvrir}>
@@ -93,10 +101,10 @@ const ToutFait = ({ rouvrir, reste }: { rouvrir: () => void; reste?: string }) =
       <small>{reste ?? tr("tout est fait")}</small>
       <Icone nom={reste ? "Avancer" : "Terminer"} />
     </Bouton>
-    <AmpouleEtPhoto />
+    <Ranges />
   </div>
 );
-/** En haut à droite du panneau ouvert : l'ampoule, la photo, et de quoi replier. */
+/** En haut à droite du panneau ouvert : ce qui est rangé, et de quoi replier. */
 const Coin = ({ replier }: { replier?: () => void }) => (
   <span className="coin">
     {replier && (
@@ -104,15 +112,20 @@ const Coin = ({ replier }: { replier?: () => void }) => (
         {tr("Replier")}
       </Bouton>
     )}
-    <AmpouleEtPhoto />
+    <Ranges />
   </span>
 );
+
+const amener = (e: HTMLElement | null) => e?.scrollIntoView({ block: "nearest", inline: "center" });
+/** L'habitude dont parle la question « on garde ? » : elle s'éclaire. */
+const useVisee = () => usePlaces().question?.vise?.habitude;
 
 /** Une ligne de ronds, au-dessus des tuiles : un appui suffit. « court » : repliée d'avance, les jours de travail. */
 export function BandeDHabitudes({ court }: { court?: boolean }) {
   const j = useJournal(),
     { jour } = useNavigation(),
-    { replie, finies, compte, basculer } = useReplie(jour, court);
+    { replie, finies, compte, basculer } = useReplie(jour, court),
+    vise = useVisee();
   if (court && !compte[1]) return <SansHabitudes />;
   if (replie)
     return <ToutFait rouvrir={basculer} reste={finies ? undefined : frEn(compte.join(" sur "), compte.join(" of "))} />;
@@ -122,7 +135,13 @@ export function BandeDHabitudes({ court }: { court?: boolean }) {
       <Coin replier={finies || court ? basculer : undefined} />
       <div>
         {habitudesDe(j, jour).map(h => (
-          <div key={h.id} style={teinte(couleurDHabitude(j, h))}>
+          <div
+            key={h.id}
+            className={vise == h.id ? "vise" : undefined}
+            // Au bout du rang, elle s'éclairerait hors de l'écran.
+            ref={vise == h.id ? amener : undefined}
+            style={teinte(couleurDHabitude(j, h))}
+          >
             <Rond habitude={h} jour={jour} />
             <small>{h.nom}</small>
           </div>
@@ -140,9 +159,14 @@ export function BandeDHabitudes({ court }: { court?: boolean }) {
 
 /** Les mêmes en lignes, avec la semaine. */
 export function ListeDHabitudes({ jour, regler }: { jour: string; regler?: (h: Habitude) => void }) {
-  const j = useJournal();
+  const j = useJournal(),
+    vise = useVisee();
   return habitudesDe(j, jour).map(h => (
-    <div key={h.id} className={"habitude" + (faite(j, h, jour) ? " on" : "")} style={teinte(couleurDHabitude(j, h))}>
+    <div
+      key={h.id}
+      className={"habitude" + (faite(j, h, jour) ? " on" : "") + (vise == h.id ? " vise" : "")}
+      style={teinte(couleurDHabitude(j, h))}
+    >
       <Rond habitude={h} jour={jour} />
       <button type="button" disabled={!regler} onClick={() => regler?.(h)}>
         {h.nom}

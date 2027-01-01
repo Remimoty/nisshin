@@ -3,7 +3,8 @@ import { useAgenda } from "../../outils/agenda";
 import { direHeure, surDouze } from "../../outils/heures";
 import { modifier, useJournal } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
-import { useLudique } from "../../outils/ludique";
+import { questionsParJour, useLudique } from "../../outils/ludique";
+import { pastillesPossibles } from "../../outils/pastilles";
 import { montre } from "../../outils/panneaux";
 import { etatDeLaSante, etatDeLEcran } from "../../outils/sante";
 import { telephone, useTelephone } from "../../outils/telephone";
@@ -13,6 +14,7 @@ import { Ludiques } from "./Ludiques";
 import { AgendaGoogle, VilleDeLaMeteo } from "./Meteo";
 import { MesWidgets } from "./MesWidgets";
 import { Montre, TempsDEcran } from "./Montre";
+import { Pastilles } from "./Pastilles";
 import { Rappels } from "./Rappels";
 
 /** Qui je suis : prénom, ville, agenda, rappels et widget. */
@@ -67,7 +69,11 @@ export function Moi() {
       </Menu>
       <Menu
         nom="Notifications ludiques"
-        valeur={ludiques.actifs ? frEn(`${ludiques.combien} par jour`, `${ludiques.combien} a day`) : tr("Aucune")}
+        valeur={
+          questionsParJour(ludiques)
+            ? frEn(`${questionsParJour(ludiques)} par jour`, `${questionsParJour(ludiques)} a day`)
+            : tr(ludiques.instant != "0" ? "L'instant" : ludiques.quete ? "La quête" : "Aucune")
+        }
       >
         <Ludiques />
       </Menu>
@@ -77,6 +83,11 @@ export function Moi() {
           valeur={tr(etatDeLEcran() == "ok" && j.pan?.ecran == "2" ? "Connecté" : "Non connecté")}
         >
           <TempsDEcran />
+        </Menu>
+      )}
+      {pastillesPossibles() && (
+        <Menu nom="Mes pastilles NFC" valeur={j.nfc?.length ? String(j.nfc.length) : undefined}>
+          <Pastilles />
         </Menu>
       )}
       {telephone?.widgetPoserMien && (

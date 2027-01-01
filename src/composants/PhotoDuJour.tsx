@@ -1,25 +1,46 @@
 import { useState, type ChangeEvent } from "react";
-import { jourEcrit } from "../outils/dates";
+import { aujourdhui, jourEcrit } from "../outils/dates";
 import { tr } from "../outils/langue";
 import { lireLaGrande, oterLaPhoto, poserLaPhoto, usePhotos } from "../outils/photos";
+import { lireLaSeconde, oterLaSeconde, saitFilmer, useSecondes } from "../outils/secondes";
 import { Bouton, Message, teinte } from "./Base";
+import { CaseDuJour } from "./CaseDuJour";
 import { Picto } from "./Picto";
+import { Seconde } from "./Seconde";
 import { Volet } from "./Volet";
 
-/** Une photo par jour : un petit cadre à remplir, ou la photo, qu'un toucher ouvre pour la changer ou l'enlever. */
-export function PhotoDuJour({ jour }: { jour: string }) {
+const COULEUR = "#ee5a3f";
+
+/** Une photo ou une seconde par jour : une case à remplir, ou l'image, qu'un toucher ouvre pour la changer ou l'enlever. */
+export function PhotoDuJour({ jour, grande }: { jour: string; grande?: boolean }) {
   const photo = usePhotos()[jour],
-    /** L'image montrée en grand, ou rien si le volet est fermé. */
-    [ouverte, setOuverte] = useState(""),
-    [rate, setRate] = useState(false),
-    fermer = () => setOuverte("");
+    filmee = useSecondes().includes(jour),
+    /** Ce que montre le volet : rien, le choix entre photo et seconde, l'image, ou la caméra. */
+    [volet, setVolet] = useState<"" | "choix" | "image" | "seconde">(""),
+    [image, setImage] = useState(""),
+    [video, setVideo] = useState(""),
+    [rate, setRate] = useState(false);
+  const fermer = () => {
+    if (video) URL.revokeObjectURL(video);
+    setVideo("");
+    setVolet("");
+  };
+  const ouvrir = async () => {
+    setRate(false);
+    if (!photo) return setVolet("choix");
+    // Lues avant d'ouvrir : le volet a tout de suite sa bonne taille.
+    const [belle, seconde] = await Promise.all([lireLaGrande(jour), filmee ? lireLaSeconde(jour) : undefined]);
+    setImage(belle ?? photo);
+    setVideo(seconde ? URL.createObjectURL(seconde) : "");
+    setVolet("image");
+  };
   const choisir = async (e: ChangeEvent<HTMLInputElement>) => {
     const champ = e.target,
       fichier = champ.files?.[0];
     if (!fichier) return;
     try {
       await poserLaPhoto(jour, fichier);
-      setRate(false);
+      await oterLaSeconde(jour);
       fermer();
     } catch {
       setRate(true);
@@ -27,48 +48,80 @@ export function PhotoDuJour({ jour }: { jour: string }) {
     // La même photo doit pouvoir être choisie deux fois de suite.
     champ.value = "";
   };
-  const champ = (
-    <input type="file" accept="image/*" hidden aria-label={tr("Choisir ma photo du jour")} onChange={choisir} />
-  );
-  if (!photo)
-    return (
-      <>
-        <label className="photo-du-jour">
-          {champ}
-          <Picto nom="photo" />
-        </label>
-        {rate && <Message>{tr("Cette image ne s'ouvre pas.")}</Message>}
-      </>
-    );
   return (
     <>
-      <button
-        type="button"
-        className="photo-du-jour"
-        aria-label={tr("Ma photo du jour")}
-        // Lue avant d'ouvrir : le volet a tout de suite sa bonne taille.
-        onClick={async () => setOuverte((await lireLaGrande(jour)) ?? photo)}
-      >
-        <img src={photo} alt="" />
-      </button>
-      {ouverte && (
-        <Volet fermer={fermer} style={teinte("#ee5a3f")}>
-          <h3>{jourEcrit(jour)}</h3>
-          <img className="photo-ouverte" src={ouverte} alt={tr("Ma photo du jour")} />
+      {grande ? (
+        <CaseDuJour
+          {...{ couleur: COULEUR, nom: tr("Photo ou film"), image: photo, onClick: ouvrir }}
+          dessin={<Picto nom="photo" />}
+        />
+      ) : (
+        <button
+          type="button"
+          className="photo-du-jour"
+          aria-label={tr(photo ? "Ma photo du jour" : "Photo ou film")}
+          onClick={ouvrir}
+        >
+          {photo ? <img src={photo} alt="" /> : <Picto nom="photo" />}
+        </button>
+      )}
+      {volet == "choix" && (
+        <Volet fermer={fermer} style={teinte(COULEUR)}>
+          <h3>{jour == aujourdhui() ? tr("Qu'est-ce qu'on garde d'aujourd'hui ?") : jourEcrit(jour)}</h3>
+          <div className="photo-ou-film">
+            <label className="btn">
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                aria-label={tr("Choisir ma photo du jour")}
+                onChange={choisir}
+              />
+              <Picto nom="photo" />
+              <span>{tr("Une photo")}</span>
+            </label>
+            {saitFilmer() && (
+              <Bouton onClick={() => setVolet("seconde")}>
+                <Picto nom="film" />
+                <span>{tr("Une seconde")}</span>
+                <small>{tr("filmée, sans le son")}</small>
+              </Bouton>
+            )}
+          </div>
           <Message>{rate && tr("Cette image ne s'ouvre pas.")}</Message>
           <div className="chips fin">
             {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
             <Bouton id="back" onClick={fermer}>
               {tr("Fermer")}
             </Bouton>
-            <label className="btn">
-              {champ}
+          </div>
+        </Volet>
+      )}
+      {volet == "image" && photo && (
+        <Volet fermer={fermer} style={teinte(COULEUR)}>
+          <h3>{jourEcrit(jour)}</h3>
+          {video ? (
+            <video className="photo-ouverte" src={video} poster={image} muted playsInline autoPlay loop />
+          ) : (
+            <img className="photo-ouverte" src={image} alt={tr("Ma photo du jour")} />
+          )}
+          <div className="chips fin">
+            <Bouton id="back" onClick={fermer}>
+              {tr("Fermer")}
+            </Bouton>
+            <Bouton
+              onClick={() => {
+                fermer();
+                setVolet("choix");
+              }}
+            >
               {tr("Changer")}
-            </label>
+            </Bouton>
             <Bouton
               onClick={() => {
                 fermer();
                 void oterLaPhoto(jour);
+                void oterLaSeconde(jour);
               }}
             >
               {tr("Enlever")}
@@ -76,6 +129,7 @@ export function PhotoDuJour({ jour }: { jour: string }) {
           </div>
         </Volet>
       )}
+      {volet == "seconde" && <Seconde jour={jour} fermer={fermer} />}
     </>
   );
 }

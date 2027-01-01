@@ -55,7 +55,7 @@ export async function oterLaVoix(jour: string) {
 /** Un retour se propose une semaine : on n'ouvre pas l'app pile le bon jour. */
 const FENETRE = 6;
 /** La note et les émotions disent si le jour se réécoute volontiers. Rien d'écrit : on fait confiance à la voix. */
-function bonJour(j: Journal, jour: string) {
+export function bonJour(j: Journal, jour: string) {
   const note = reponses(j, jour, "bil")["Note de la journée"] as number | undefined,
     humeur = climat(reponses(j, jour, "men").Émotions);
   return (note == null || note >= 6) && (humeur == null || humeur >= 5);
