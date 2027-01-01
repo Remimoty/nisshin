@@ -231,8 +231,8 @@ Deux parents du même prénom : plutôt que des numéros partout, le second s'é
 **Accepté aussi** : les morceaux joués. Un rayon de la bibliothèque : envie, j'apprends, je le joue, par cœur ; un morceau à rejouer, tiré de ceux laissés de côté ;
 tempo, ce qui coince, lien de la tablature, prises. « Pratique », dans Loisirs, choisit parmi eux. Seul le titre est obligatoire.
 
-**Maquette montrée, accord attendu** : plusieurs instruments, choisis une fois ; un morceau a son instrument, son accordage corde par corde et son capodastre. Le nom du
-rayon reste à choisir : « Morceaux » est proposé, avec « Setlist », « Je joue » et « Mes reprises ».
+Le rayon s'appelle « Morceaux ». Un instrument est un objet à soi : sa sorte, un nom facultatif (« Ma 7 cordes »), ses cordes, qui ouvrent la bonne liste d'accordages,
+et sa photo, réduite, avec le pictogramme dans le coin ; sans photo, le pictogramme seul. Un « + » en ajoute autant qu'on veut, même hors de la liste.
 
 L'accordage se montre en entier (« D A D G B E »), de la corde grave à l'aiguë, puis son nom. Il se choisit dans une liste de 6, 7 ou 8 cordes, qui se cherche par nom
 ou par notes, ou se règle corde par corde, au demi-ton. Pas de « ma guitare est en ce moment en… » : un filtre par accordage suffit.
