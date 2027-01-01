@@ -4935,6 +4935,7 @@ const PHRASE_DITE = () => {
     await page.click('nav [aria-label="Bibliothèque"]');
     await musique(page, "Titres");
     await importer(second);
+    await page.locator(".ce-qui-a-change li").nth(3).waitFor();
     const bilan = await page.locator(".ce-qui-a-change li").allInnerTexts();
     assert.deepEqual(
       bilan.map(x => x.trim()),
