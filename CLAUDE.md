@@ -221,6 +221,8 @@ rang. Une étagère « Artistes » en rond, après les albums ; en toucher un ou
 et Âges. On dit seulement les parents, les couples et les enfants ; frères, oncles, cousins et « ton lien » se déduisent. Une fiche gagne nom, nom de naissance, lieu,
 métier, décès. Le prénom sert de clé partout : deux parents du même prénom demandent un numéro à chacun d'abord. Un mort ne passe ni dans les rappels ni dans les
 anniversaires à souhaiter. Quelqu'un peut n'être que dans l'arbre, sans encombrer la carte.
+Familles recomposées prévues dès le départ : plusieurs couples avec leurs années, chaque enfant rattaché à ses deux parents connus, trait pointillé pour les séparés,
+violet par alliance. Le mot déduit (« beau-père ») se remplace par le sien. Un arrière-grand-parent n'est que dans l'arbre, sauf demande.
 Et choisir plusieurs à la fois : dans le Cercle, « Choisir » au bout des groupes (l'appui long y glisse déjà vers la corbeille), un groupe se prend d'un toucher, puis
 « Cacher » (hors de la carte, tout est gardé) ou « Supprimer » ; dans la bibliothèque, depuis l'appui long. « Annuler » après coup ; ce qui est noté se demande d'abord.
 
