@@ -1980,3 +1980,104 @@ Pédalier|Pedalboard
 Tes journées se branchent comme une guitare|Your days plug in like a guitar
 Touche encore quand tu as fini.|Tap again when you're done.
 Touche pour parler, ou écris.|Tap to speak, or write.
+Présenter mes proches|Introduce my people
+Présente-moi tes proches|Introduce your people
+Un prénom, et qui c'est pour toi. Dans l'ordre que tu veux.|A first name, and who they are to you. In any order.
+Ma mère s'appelle Hélène, mon meilleur ami c'est Théo…|My mother is called Helen, my best friend is Theo…
+Trouver les prénoms|Find the names
+Aucun prénom nouveau. Essaie « ma sœur s'appelle Julie ».|No new name. Try “my sister is called Julie”.
+Dis d'abord quelques prénoms.|Say a few names first.
+Qui est-ce pour toi ?|Who are they to you?
+Choisir|Choose
+Mère|Mother
+Père|Father
+Sœur|Sister
+Frère|Brother
+Demi-sœur|Half-sister
+Demi-frère|Half-brother
+Grand-mère|Grandmother
+Grand-père|Grandfather
+Grand-parent|Grandparent
+Parent|Parent
+Beau-père|Father-in-law
+Belle-mère|Mother-in-law
+Beau-frère|Brother-in-law
+Belle-sœur|Sister-in-law
+Compagne|Partner
+Compagnon|Partner
+Femme|Wife
+Mari|Husband
+Fille|Daughter
+Fils|Son
+Enfant|Child
+Oncle|Uncle
+Tante|Aunt
+Cousin|Cousin
+Cousine|Cousin
+Neveu|Nephew
+Nièce|Niece
+Parrain|Godfather
+Marraine|Godmother
+Filleul|Godchild
+Collègue|Colleague
+Voisin|Neighbour
+Responsable|Manager
+Prof|Teacher
+Coach|Coach
+Touche une ligne pour la corriger.|Tap a line to correct it.
+Pas sûr|Not sure
+Choisis un lien, ou laisse de côté.|Choose a link, or leave it out.
+Ajouter à mon cercle|Add to my circle
+Les gens de ton récit|The people in your story
+« Juste évoqué » ne compte pas comme une rencontre.|“Just mentioned” does not count as seeing them.
+Juste évoqué|Just mentioned
+pas dans ton Cercle|not in your Circle
+Ce prénom ne sera plus proposé.|This name won't be suggested again.
+Ce jour-là|That day
+Carnet de santé|Health record
+à refaire bientôt|due again soon
+mes rendez-vous|my appointments
+Dentiste|Dentist
+Yeux|Eyes
+Kiné|Physio
+Ostéopathe|Osteopath
+Médecine douce|Alternative medicine
+Vaccin|Vaccine
+Analyses|Tests and scans
+Médecin|Doctor
+Tes rendez-vous de santé, au même endroit. Commence par le dernier de chaque domaine, sans remonter plus loin.|Your health appointments, in one place. Start with the latest one in each field, no need to go further back.
+Repérés dans ton agenda|Spotted in your calendar
+À venir|Coming up
+À refaire bientôt|Due again soon
+Par domaine|By field
+Noter un rendez-vous|Add an appointment
+Me rappeler ce qui est à refaire|Remind me of what is due again
+Une notification le jour venu, puis une par semaine pendant un mois. Sur l'écran verrouillé, Android peut la montrer.|One notification on the day, then one a week for a month. Android may show it on the lock screen.
+Ta copie contient aussi ce carnet, et elle n'a pas de mot de passe.|Your backup also holds this record, and it has no password.
+En mettre un|Set one
+rendez-vous|appointments
+payés|paid
+remboursés|refunded
+Sans nom|No name
+Mon rendez-vous|My appointment
+Nouveau rendez-vous|New appointment
+Domaine|Field
++ Le mien|+ My own
+Podologue|Podiatrist
+Mon domaine|My field
+Professionnel (facultatif)|Practitioner (optional)
++ Nouveau|+ New
+Son nom|Their name
+Nom du professionnel|Practitioner's name
+Prix|Price
+Remboursé|Refunded
+Compter dans mon budget|Count in my budget
+À retenir (facultatif)|To remember (optional)
+Étirements à faire le soir|Stretches every evening
+À refaire dans|Due again in
+Mettre dans mon agenda|Put in my calendar
+Déjà dans ton carnet de santé ?|Already in your health record?
+La même dépense ne se compte qu'une fois.|The same expense only counts once.
+C'est la même|It's the same
+Une autre|Another one
+Vu en vrai|In person

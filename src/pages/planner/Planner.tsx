@@ -1,8 +1,11 @@
+import { useEffect } from "react";
 import { Bouton, teinte } from "../../composants/Base";
 import { EnTete } from "../../composants/EnTete";
 import { Picto } from "../../composants/Picto";
+import { poserLesSoins } from "../../outils/budget";
 import { couleurUnique } from "../../outils/couleurs";
-import { aujourdhui, nomDuMois } from "../../outils/dates";
+import { aRefaireBientot, aVenir, nomDuDomaine, soinsDe } from "../../outils/carnet";
+import { aujourdhui, jourEtMois, nomDuMois } from "../../outils/dates";
 import { useJournal, type Journal } from "../../outils/journal";
 import { enPhrase, frEn, tr } from "../../outils/langue";
 import { lieu, PLANNER, reculer } from "../../outils/navigation";
@@ -11,6 +14,7 @@ import { montre, type PartieDuPlanner } from "../../outils/panneaux";
 import { moment, ouvrirLaPartie, PARTIES, usePartie } from "../../outils/planner";
 import { Affirmations } from "./Affirmations";
 import { Budget, enEuros, resteDuMois } from "./Budget";
+import { Carnet } from "./Carnet";
 import { Ciel } from "./Ciel";
 import { Monde } from "./Monde";
 import { Objectifs } from "./Objectifs";
@@ -23,6 +27,7 @@ const PAGES: Record<PartieDuPlanner, () => React.ReactNode> = {
   plMots: Affirmations,
   plCiel: Ciel,
   plBudget: Budget,
+  plSante: Carnet,
 };
 
 /** L'onglet Planner : ses parties, puis celle qu'on ouvre. */
@@ -32,6 +37,8 @@ export function Planner() {
     aDecouvrir = useADecouvrir(j),
     visibles = PARTIES.filter(([cle]) => montre(j, cle)),
     ouverte = visibles.find(([cle]) => cle == partie);
+  // Un soin noté d'avance entre dans le budget quand son jour arrive.
+  useEffect(() => poserLesSoins(), []);
   if (ouverte) {
     const Page = PAGES[ouverte[0]];
     return (
@@ -102,5 +109,10 @@ function resume(j: Journal, cle: PartieDuPlanner): string {
   }
   if (cle == "plMots") return p.mot ? tr("une choisie") : tr("à choisir");
   if (cle == "plCiel") return tr("ce soir");
+  if (cle == "plSante") {
+    const [prochain] = aVenir(soinsDe(p));
+    if (prochain) return nomDuDomaine(prochain.d) + frEn(" le ", ", ") + jourEtMois(prochain.j);
+    return aRefaireBientot(soinsDe(p)).length ? tr("à refaire bientôt") : tr("mes rendez-vous");
+  }
   return p.env?.length ? frEn("reste ", "left: ") + enEuros(resteDuMois(p, jour.slice(0, 7))) : tr("à régler");
 }

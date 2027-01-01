@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Orbe } from "../animations/Orbe";
-import { Bouton, Icone, Message, Panneau, teinte } from "../composants/Base";
+import { Bouton, Choix, Icone, Message, Panneau, teinte } from "../composants/Base";
 import { Sceller } from "../composants/Capsule";
 import { EnTete } from "../composants/EnTete";
 import { useUnivers } from "../univers";
@@ -19,7 +19,9 @@ import { useGarde } from "../outils/magasin";
 import { RACONTE, useNavigation } from "../outils/navigation";
 import { montre } from "../outils/panneaux";
 import { rangerLeRecit } from "../outils/ia";
-import { type Recit, type Trouvaille } from "../outils/recit";
+import { COULEURS_DES_LIENS, LIENS, nomDuLien } from "../outils/liens";
+import { prenomsInconnus } from "../outils/proches";
+import { EVOQUE, type Evoquee, type Recit, type Trouvaille } from "../outils/recit";
 import { telephone } from "../outils/telephone";
 import { saitEnregistrer } from "../outils/enregistreur";
 import { useSouvenirs } from "../outils/souvenirs";
@@ -88,7 +90,7 @@ export const useRecit = () => useGarde<Recit | null>("recit", null);
 
 function Ecoute({ trier, children }: { trier: (recit: Recit) => void; children: ReactNode }) {
   const j = useJournal(),
-    { draft = "", people = [], capsule } = j,
+    { draft = "", people = [], pasProches = [], capsule } = j,
     /** Le texte promis à la capsule, tant qu'on choisit sa date. */
     [aSceller, setASceller] = useState(""),
     /** L'IA du téléphone met une seconde ou deux. */
@@ -133,10 +135,13 @@ function Ecoute({ trier, children }: { trier: (recit: Recit) => void; children: 
     const texte = ecouter();
     if (!texte || enTri) return;
     setEnTri(true);
-    const recit = await rangerLeRecit(
-      texte,
-      people.map(p => p.name),
-    );
+    const connus = people.map(p => p.name),
+      neufs = montre(j, "cercle") ? prenomsInconnus(texte, connus, pasProches) : [],
+      recit = await rangerLeRecit(texte, [...connus, ...neufs.map(p => p.nom)]);
+    for (const p of recit.personnes) {
+      const neuf = neufs.find(x => x.nom == p.nom);
+      if (neuf) p.neuf = { ...neuf, choix: "" };
+    }
     // Partie ailleurs pendant ce temps : son texte est toujours dans la zone, rien ne doit s'ouvrir.
     if (!ici.current) return;
     setEnTri(false);
@@ -226,8 +231,8 @@ function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: R
     setRecit({ ...recit, phrases: phrases.with(i, { ...phrases[i], theme }) });
   const basculerTrouvaille = (i: number) =>
     setRecit({ ...recit, trouvailles: trouvailles.with(i, { ...trouvailles[i], garde: !trouvailles[i].garde }) });
-  const basculerPersonne = (i: number) =>
-    setRecit({ ...recit, personnes: personnes.with(i, { ...personnes[i], garde: !personnes[i].garde }) });
+  const changerPersonne = (i: number, partie: Partial<Evoquee>) =>
+    setRecit({ ...recit, personnes: personnes.with(i, { ...personnes[i], ...partie }) });
   const valider = () => {
     enregistrer(recit, jour);
     setRecit(null);
@@ -253,7 +258,7 @@ function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: R
           </select>
         </div>
       ))}
-      {trouvailles.length + personnes.length > 0 && (
+      {trouvailles.length > 0 && (
         <>
           <h3>{tr("Repéré dans ton récit")}</h3>
           <small>{tr("Touche une information pour l'écarter.")}</small>
@@ -263,12 +268,16 @@ function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: R
                 {tr(themeDe(t.theme).nom)} › {tr(t.champ)} : {dire(t)}
               </Bouton>
             ))}
-            {personnes.map((p, i) => (
-              <Bouton key={p.nom} classe="chip" actif={p.garde} onClick={() => basculerPersonne(i)}>
-                {p.nom} · {tr(p.comment)}
-              </Bouton>
-            ))}
           </div>
+        </>
+      )}
+      {personnes.length > 0 && (
+        <>
+          <h3>{tr("Les gens de ton récit")}</h3>
+          <small>{tr("« Juste évoqué » ne compte pas comme une rencontre.")}</small>
+          {personnes.map((p, i) => (
+            <UnePersonne key={p.nom} p={p} changer={partie => changerPersonne(i, partie)} />
+          ))}
         </>
       )}
       <div className="chips">
@@ -279,11 +288,78 @@ function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: R
   );
 }
 
+const CONTACTS = [
+  ["En vrai", "Vu en vrai"],
+  ["Appel", "Appel"],
+  ["Message", "Message"],
+  [EVOQUE, "Juste évoqué"],
+] as const;
+/** Quelqu'un dont parle le récit : vu, appelé, ou seulement évoqué. Inconnu du Cercle, on propose d'abord de l'y ajouter. */
+function UnePersonne({ p, changer }: { p: Evoquee; changer: (partie: Partial<Evoquee>) => void }) {
+  const { neuf } = p;
+  return (
+    <div className="personne-du-recit" role="group" aria-label={p.nom}>
+      <p>
+        {p.nom}
+        {neuf && <small>{tr("pas dans ton Cercle")}</small>}
+      </p>
+      {neuf && (
+        <Choix
+          options={[
+            ["ajouter", tr("Ajouter")],
+            ["ignorer", tr("Ignorer")],
+          ]}
+          valeur={neuf.choix}
+          choisir={choix => changer({ neuf: { ...neuf, choix: neuf.choix == choix ? "" : choix } })}
+        />
+      )}
+      {neuf?.choix == "ignorer" && <small>{tr("Ce prénom ne sera plus proposé.")}</small>}
+      {neuf?.choix == "ajouter" && (
+        <>
+          <label className="lab">{tr("Lien avec moi")}</label>
+          <div className="chips">
+            {LIENS.map(l => (
+              <Bouton
+                key={l}
+                classe="chip"
+                actif={neuf.rel == l}
+                style={teinte(COULEURS_DES_LIENS[l])}
+                onClick={() => changer({ neuf: { ...neuf, rel: l } })}
+              >
+                {nomDuLien(l)}
+              </Bouton>
+            ))}
+          </div>
+        </>
+      )}
+      {(!neuf || neuf.choix == "ajouter") && (
+        <>
+          {neuf && <label className="lab">{tr("Ce jour-là")}</label>}
+          <Choix
+            options={CONTACTS.map(([cle, nom]) => [cle, tr(nom)] as const)}
+            valeur={p.comment as (typeof CONTACTS)[number][0]}
+            choisir={comment => changer({ comment })}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Range le récit validé dans le journal. */
 function enregistrer({ phrases, trouvailles, personnes }: Recit, jour: string) {
   const gardees = trouvailles.filter(t => t.garde),
-    presentes = personnes.filter(p => p.garde);
+    entrent = personnes.filter(p => p.neuf?.choix == "ajouter"),
+    ignores = personnes.filter(p => p.neuf?.choix == "ignorer"),
+    presentes = personnes.filter(p => p.comment != EVOQUE && (!p.neuf || p.neuf.choix == "ajouter"));
   modifier(j => {
+    for (const { nom, neuf } of entrent)
+      (j.people ??= []).push({
+        ...{ name: nom, rel: neuf!.rel || "Autre" },
+        ...(neuf!.role && { role: tr(neuf!.role) }),
+        ...(neuf!.since && { since: neuf!.since }),
+      });
+    if (ignores.length) j.pasProches = [...new Set([...(j.pasProches ?? []), ...ignores.map(p => p.nom)])];
     ((j.told ??= {})[jour] ??= []).push(...phrases.map(({ texte, theme }) => ({ t: theme, x: texte })));
     // Deux séances racontées le même jour font deux fiches, sans effacer la première.
     const enFois = new Map<string, Reponses>();

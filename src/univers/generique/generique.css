@@ -99,7 +99,7 @@ body[data-u="generique"] {
     border-color: #ffe14a;
     color: #111;
   }
-  :is(.btn.plein, .deux-vues .on) {
+  :is(.btn.plein, .btn.wide.start, .clavier-fini, .deux-vues .on) {
     background: #ffe14a;
     border-color: #ffe14a;
     color: #111;

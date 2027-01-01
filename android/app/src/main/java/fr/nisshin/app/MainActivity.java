@@ -240,20 +240,47 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String agenda() {
-            return events(LocalDate.now());
+            return events(LocalDate.now(), LocalDate.now());
         }
 
         @JavascriptInterface
         public String agendaDu(String day) {
             try {
-                return events(LocalDate.parse(day));
+                return events(LocalDate.parse(day), LocalDate.parse(day));
             } catch (DateTimeParseException e) {
                 return "{\"etat\":\"erreur\"}";
             }
         }
 
-        /** Événements d'un jour des agendas Google visibles sur ce téléphone, sans ceux que l'on a refusés. */
-        private String events(LocalDate date) {
+        /** Une période, un an au plus : pour reconnaître les rendez-vous de santé. */
+        @JavascriptInterface
+        public String agendaEntre(String from, String to) {
+            try {
+                LocalDate first = LocalDate.parse(from), last = LocalDate.parse(to), limit = first.plusDays(366);
+                return events(first, last.isAfter(limit) ? limit : last);
+            } catch (DateTimeParseException e) {
+                return "{\"etat\":\"erreur\"}";
+            }
+        }
+
+        /** Ouvre l'appli d'agenda sur un événement déjà rempli. C'est la personne qui l'enregistre : l'app n'écrit jamais dedans. */
+        @JavascriptInterface
+        public void agendaAjouter(String title, long begin, long end, boolean allDay) {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
+                            .putExtra(CalendarContract.Events.TITLE, title)
+                            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
+                            .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, allDay));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "Aucune appli d'agenda sur ce téléphone.", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        /** Événements de ces jours, des agendas Google visibles sur ce téléphone, sans ceux que l'on a refusés. */
+        private String events(LocalDate first, LocalDate last) {
             JSONObject answer = new JSONObject();
             try {
                 if (checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
@@ -262,11 +289,12 @@ public class MainActivity extends Activity {
                 String google = googleCalendars();
                 if (google.isEmpty()) return answer.put("etat", "aucun").toString();
                 JSONArray events = new JSONArray();
-                long day = date.getLong(JulianFields.JULIAN_DAY);
                 Uri uri = CalendarContract.Instances.CONTENT_BY_DAY_URI.buildUpon()
-                        .appendPath(String.valueOf(day)).appendPath(String.valueOf(day)).build();
+                        .appendPath(String.valueOf(first.getLong(JulianFields.JULIAN_DAY)))
+                        .appendPath(String.valueOf(last.getLong(JulianFields.JULIAN_DAY))).build();
                 String[] columns = {CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
-                        CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY};
+                        CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY,
+                        CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.RRULE};
                 String shown = CalendarContract.Instances.CALENDAR_ID + " IN (" + google + ") AND ("
                         + CalendarContract.Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
                         + CalendarContract.Instances.SELF_ATTENDEE_STATUS + "!="
@@ -275,7 +303,8 @@ public class MainActivity extends Activity {
                         CalendarContract.Instances.ALL_DAY + " DESC, " + CalendarContract.Instances.BEGIN)) {
                     while (c != null && c.moveToNext()) {
                         events.put(new JSONObject().put("titre", c.getString(0)).put("debut", c.getLong(1))
-                                .put("fin", c.getLong(2)).put("jour", c.getInt(3) == 1));
+                                .put("fin", c.getLong(2)).put("jour", c.getInt(3) == 1)
+                                .put("id", c.getString(4)).put("rep", c.getString(5) != null));
                     }
                 }
                 return answer.put("etat", "ok").put("evenements", events).toString();

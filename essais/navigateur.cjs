@@ -3025,6 +3025,262 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Présenter ses proches d'une traite, et dire dans un récit qui l'on a vraiment vu. */
+  async function proches() {
+    const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, people: [] }),
+      jour = new Date().toLocaleDateString("sv"),
+      gens = async () => (await garde(page)).people.map(p => [p.name, p.rel, p.role ?? ""]);
+    await page.click(".start");
+    await page.click('nav [aria-label="Cercle"]');
+    await page.click('text="Présenter mes proches"');
+    await page.fill(
+      "textarea",
+      "Ma mère s'appelle Hélène et mon père Bernard, j'ai une sœur Julie son fils c'est Léo. Tonton Marc habite à Lyon. Mes amis Théo et Zorbek. Et Sacha.",
+    );
+    await page.click('text="Trouver les prénoms"');
+    const ligne = nom => page.locator(`.proche-trouve:has-text("${nom}")`);
+    // Retour garde le texte : on peut le reprendre.
+    await ligne("Hélène").waitFor();
+    await page.click("#back");
+    assert.match(await page.locator("textarea").inputValue(), /Tonton Marc/);
+    await page.click('text="Trouver les prénoms"');
+    // « Son fils » n'est pas le mien, et personne n'a dit qui est Sacha : ils attendent une réponse.
+    assert.deepEqual(
+      (
+        await page
+          .locator('.proche-trouve [role="checkbox"]')
+          .evaluateAll(l => l.map(b => [b.ariaLabel, b.ariaChecked]))
+      ).flat(),
+      "Hélène true Bernard true Julie true Tonton_Marc true Théo true Zorbek true Léo false Sacha false"
+        .split(" ")
+        .map(x => x.replace("_", " ")),
+    );
+    await ligne("Zorbek").locator("[role=checkbox]").click();
+    await ligne("Théo").locator("[aria-expanded]").click();
+    await ligne("Théo").locator('.chip:text-is("Meilleurs amis")').click();
+    await ligne("Sacha").locator("[aria-expanded]").click();
+    await ligne("Sacha").locator('.chip:text-is("Connaissances")').click();
+    await page.click('text="Ajouter les 6 à mon cercle"');
+    await page.locator('h1:text-is("Cercle")').waitFor();
+    assert.deepEqual(await gens(), [
+      ["Hélène", "Famille proche", "Mère"],
+      ["Bernard", "Famille proche", "Père"],
+      ["Julie", "Famille proche", "Sœur"],
+      ["Tonton Marc", "Famille éloignée", "Oncle"],
+      ["Théo", "Meilleurs amis", ""],
+      ["Sacha", "Connaissances", ""],
+    ]);
+    // Ce n'est pas ma journée : rien n'est noté, personne n'est vu, et le texte de « Raconte » n'a pas bougé.
+    const apres = await garde(page);
+    assert.deepEqual(
+      [apres.d, apres.meet ?? {}, apres.told ?? {}, apres.presente, apres.draft ?? ""],
+      [{}, {}, {}, "", ""],
+    );
+
+    // Un récit : ce qui vaut pour Théo vaut pour Karine ; penser à quelqu'un n'est pas le voir.
+    const raconter = async texte => {
+        await page.click('nav [aria-label="Raconte"]');
+        await page.fill("textarea", texte);
+        await page.click('.ranger >> text="Ranger"');
+        await page.locator('text="Enregistrer dans ma journée"').waitFor();
+      },
+      personne = nom => page.locator(`.personne-du-recit[aria-label="${nom}"]`),
+      choix = nom => personne(nom).locator('.chip[aria-pressed="true"], .chip.on').allInnerTexts();
+    await raconter(
+      "J'ai mangé avec Théo et Karine à Lyon. J'ai pensé à Hélène. J'ai appelé Bernard. Nadia m'a fait rire.",
+    );
+    assert.deepEqual(
+      [await choix("Théo"), await choix("Hélène"), await choix("Bernard"), await choix("Karine")],
+      [["Vu en vrai"], ["Juste évoqué"], ["Appel"], []],
+    );
+    await personne("Karine").locator('.chip:text-is("Ajouter")').click();
+    await personne("Karine").locator('.chip:text-is("Amis")').click();
+    assert.deepEqual(await choix("Karine"), ["Ajouter", "Amis", "Vu en vrai"]);
+    await personne("Nadia").locator('.chip:text-is("Ignorer")').click();
+    await page.click('text="Enregistrer dans ma journée"');
+    await page.locator('h3:text-is("Raconté ce jour-là")').waitFor();
+    const fin = await garde(page);
+    assert.deepEqual(fin.meet[jour].map(v => [v.name, v.how]).sort(), [
+      ["Bernard", "Appel"],
+      ["Karine", "En vrai"],
+      ["Théo", "En vrai"],
+    ]);
+    assert.deepEqual((await gens()).at(-1), ["Karine", "Amis", ""]);
+    assert.deepEqual(fin.pasProches, ["Nadia"]);
+    // Ignorée une fois, elle ne se propose plus.
+    await raconter("Nadia est passée.");
+    assert.equal(await personne("Nadia").count(), 0);
+    await page.context().close();
+  }
+
+  /** Le carnet de santé : l'agenda le remplit, le budget le compte une seule fois, et le rappel reste à demander. */
+  async function soins() {
+    const leJour = n => new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv"),
+      plan = {
+        env: [{ nom: "Courses", max: 300 }],
+        soins: [{ id: "vieux", j: leJour(-365), d: "Yeux", dans: 12 }],
+      },
+      page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, plan }, () => {
+        const jour = n => {
+          const d = new Date(Date.now() + n * 86_400_000);
+          return d.setHours(18, 30, 0, 0);
+        };
+        window.agenda = [
+          { titre: "Karting", debut: jour(3), fin: 0, jour: false, id: "1", rep: false },
+          { titre: "RDV dentiste", debut: jour(200), fin: 0, jour: false, id: "2", rep: false },
+          ...[7, 14, 21].map(n => ({ titre: "Kiné", debut: jour(n), fin: 0, jour: false, id: "3", rep: true })),
+          { titre: "Dr Lopez", debut: jour(40), fin: 0, jour: false, id: "4", rep: false },
+        ];
+        window.Telephone = {
+          barres() {},
+          agenda: () => '{"etat":"ok","evenements":[]}',
+          agendaDu: () => '{"etat":"ok","evenements":[]}',
+          agendaEntre: () => JSON.stringify({ etat: "ok", evenements: window.agenda }),
+          agendaAjouter: (...x) => (window.demande = x),
+          copieLieu: () => "Drive",
+          copieChiffree: () => "non",
+          copieEcrire() {},
+          protection: () => "{}",
+          rappels: x => (window.rappels = JSON.parse(x)),
+          rappelsPermis: () => true,
+        };
+      });
+    const carnet = async () => (await garde(page)).plan,
+      reperes = page.locator('.panel:has(h3:text-is("Repérés dans ton agenda"))'),
+      fiche = page.locator('[role="dialog"]'),
+      champ = nom => fiche.locator(`label:has(.lab:text-is("${nom}")) input`),
+      enregistrer = () => fiche.locator('text="Enregistrer"').click();
+    await page.click(".start");
+    await page.click('nav [aria-label="Planner"]');
+    await page.click('.tile:has-text("Carnet de santé")');
+    // Les soins seulement, et la séance de chaque semaine une seule fois.
+    await reperes.waitFor();
+    assert.deepEqual(
+      (await reperes.locator(".soin > span:nth-child(2)").allInnerTexts()).map(t => t.split("\n")[0].trim()),
+      ["RDV dentiste", "Kiné", "Dr Lopez"],
+    );
+    await reperes.locator('.soin:has-text("Dr Lopez") >> text="Ignorer"').click();
+    await reperes.locator('.soin:has-text("dentiste") >> text="Ajouter"').click();
+    await fiche.locator('[aria-label="Nom du professionnel"]').fill("Dr Blanc");
+    await enregistrer();
+    let p = await carnet();
+    assert.deepEqual(p.pasSoins, ["4"]);
+    assert.deepEqual((({ j, h, d, p, a }) => [j, h, d, p, a])(p.soins.at(-1)), [
+      leJour(200),
+      "18:30",
+      "Dentiste",
+      "Dr Blanc",
+      "2",
+    ]);
+    // Déplacé dans l'agenda, il suit ; et rien n'est proposé deux fois.
+    await page.evaluate(() => {
+      window.agenda[1].debut += 2 * 86_400_000;
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.waitForFunction(() => !/dentiste/i.test(document.querySelector(".panel")?.textContent));
+    assert.equal((await carnet()).soins.find(s => s.a == "2").j, leJour(202));
+    // À refaire tous les ans : l'échéance est aujourd'hui.
+    await page.locator('.panel:has(h3:text-is("À refaire bientôt")) >> text="Yeux"').waitFor();
+    // Le rappel est coupé. Demandé, il n'allume pas les autres, et se tait les jours sans rien à dire.
+    assert.deepEqual(await page.evaluate(() => [window.rappels.heures, window.rappels.messages]), [[], {}]);
+    await page.click('.bascule:has-text("Me rappeler ce qui est à refaire")');
+    const envoye = await page.evaluate(() => window.rappels);
+    assert.deepEqual([envoye.heures, envoye.seul], [["10:00"], true]);
+    assert.deepEqual(
+      Object.entries(envoye.messages).map(([j, [m]]) => [j, m.texte, m.page]),
+      [0, 7, 14, 21, 28].map(n => [leJour(n), "Carnet de santé, à refaire : Yeux.", "Carnet"]),
+    );
+
+    // Une visite payée, en partie remboursée, dans un domaine à moi.
+    await page.click('text="Noter un rendez-vous"');
+    await fiche.locator('.chip:text-is("+ Le mien")').click();
+    await fiche.locator('[aria-label="Mon domaine"]').fill("Podologue");
+    await champ("Date").fill(leJour(-3));
+    await champ("Prix").fill("55");
+    await champ("Remboursé").fill("15,50");
+    await fiche.locator('.bascule:has-text("39,50 €")').waitFor();
+    await enregistrer();
+    p = await carnet();
+    const op = p.ops.find(o => o.id.startsWith("soin:"));
+    assert.deepEqual([op.j, op.n, op.c], [leJour(-3), 39.5, "Santé"]);
+    assert.equal((await garde(page)).d[leJour(-3)].fin["Dépense (€)"], 39.5);
+    // Noté d'avance avec son prix : rien dans le budget avant le jour. Et il s'ouvre dans l'agenda, déjà rempli.
+    await page.click('text="Noter un rendez-vous"');
+    await fiche.locator('.chip:text-is("Ostéopathe")').click();
+    await champ("Date").fill(leJour(30));
+    await champ("Prix").fill("60");
+    await fiche.locator('text="Mettre dans mon agenda"').click();
+    const demande = await page.evaluate(() => window.demande);
+    assert.deepEqual(
+      [demande[0], new Date(demande[1]).toISOString().slice(0, 10), demande[3]],
+      ["Ostéopathe", leJour(30), true],
+    );
+    assert.equal((await carnet()).ops.filter(o => o.id.startsWith("soin:")).length, 1);
+    // Enregistré là-bas, les deux se relient sans rien proposer.
+    await page.evaluate(jour => {
+      window.agenda.push({
+        titre: "Ostéopathe",
+        debut: +new Date(jour + "T09:15"),
+        fin: 0,
+        jour: false,
+        id: "9",
+        rep: false,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, leJour(30));
+    await page.waitForTimeout(200);
+    const relie = (await carnet()).soins.find(s => s.d == "Ostéopathe");
+    assert.deepEqual([relie.a, relie.h], ["9", "09:15"]);
+
+    // Le relevé montre les 55 € payés et le remboursement : reconnus, ils ne s'ajoutent pas. Une autre dépense de 55 €, si.
+    await page.click("#back");
+    await page.click('.tile:has-text("Budget")');
+    await page.click('[aria-label="Mon relevé de banque"]');
+    const date = n => leJour(n).split("-").reverse().join("/");
+    await page.setInputFiles('[aria-label="Choisir mon relevé"]', {
+      name: "releve.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        `Date;Libellé;Débit;Crédit\n${date(-2)};CB CABINET PIEDS;55;\n${date(-1)};CPAM;;15,50\n${date(-1)};CB CARREFOUR;20;`,
+      ),
+    });
+    const deja = page.locator(".deja-au-carnet");
+    await deja.waitFor();
+    assert.equal(
+      await deja
+        .locator('.chip.on:text-is("C\'est la même"), .chip[aria-pressed="true"]:text-is("C\'est la même")')
+        .count(),
+      2,
+    );
+    await page.click('.wide:text-is("Vérifier")');
+    await page.click('text="Valider"');
+    p = await carnet();
+    assert.deepEqual(
+      p.ops.map(o => o.n).sort((a, b) => a - b),
+      [20, 39.5],
+    );
+    // Retirée du budget, la visite n'y revient pas ; retirée du carnet, elle part des deux.
+    assert.ok(p.soins.find(s => s.d == "Podologue").b);
+    await page.click('nav [aria-label="Planner"]');
+    await page.click('.tile:has-text("Carnet de santé")');
+    await page.click('.lignes button:has-text("Podologue")');
+    await page.locator(".soin").first().click();
+    await fiche.locator('text="Supprimer"').click();
+    await fiche.locator('text="Confirmer la suppression"').click();
+    p = await carnet();
+    assert.deepEqual([p.ops.map(o => o.n), p.soins.some(s => s.d == "Podologue")], [[20], false]);
+    // Coupé, il ne laisse rien derrière lui, et ses rendez-vous restent dans le journal.
+    await page.click('nav [aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Contenu")');
+    await page.click('.chip:text-is("Carnet de santé")');
+    await page.click('nav [aria-label="Planner"]');
+    await page.locator('.tile:has-text("Budget")').waitFor();
+    assert.equal(await page.locator('.tile:has-text("Carnet de santé")').count(), 0);
+    assert.equal((await carnet()).soins.length, 3);
+    assert.deepEqual(await page.evaluate(() => window.rappels.messages), {});
+    await page.context().close();
+  }
+
   /** Les cinq univers : chacun ouvre chaque page, écrit dans le même journal, et s'éteint sans rien laisser derrière lui. */
   async function univers() {
     const leJour = n => new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv"),
@@ -3582,6 +3838,8 @@ const PHRASE_DITE = () => {
     await page.click('[aria-label="Calendrier"]');
     await page.click('text="Année"');
     await page.click('text="Ouvrir mon livre"');
+    // Au Nouvel An, le jour cherché plus haut est de l'année d'avant : on ouvre celle d'aujourd'hui.
+    await page.click(`.editions .chip:text-is("Année ${ilYA(0).slice(0, 4)}")`);
     await page.locator('.livre >> text="Un café"').waitFor();
     assert.equal(await page.locator(".livre .planche img").count(), 1);
     await page.click("#back");
@@ -3911,6 +4169,8 @@ const PHRASE_DITE = () => {
       japonais,
       abime,
       univers,
+      proches,
+      soins,
       monNisshin,
       sons,
       usage,
@@ -3928,7 +4188,7 @@ const PHRASE_DITE = () => {
   const GROUPES = {
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
-    safari3: ["planner", "curseurs", "nouveautes", "liaisons"],
+    safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins"],
     safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin"],
   };
   if (GROUPES[MOITIE])
@@ -3966,6 +4226,8 @@ const PHRASE_DITE = () => {
     await japonais();
     await abime();
     await univers();
+    await proches();
+    await soins();
     await monNisshin();
     await reprendreLaVersion1();
     await copieDeLaVersion1();

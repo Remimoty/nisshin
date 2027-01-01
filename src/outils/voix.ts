@@ -11,6 +11,10 @@ export const direMessage = (message: string) => voix.changer({ message });
 /** Force de la voix, de 0 à 1. À part, car elle change plusieurs fois par seconde sans rien redessiner. */
 export const niveau = motionValue(0);
 
+/** Où va ce qui est dicté : le récit du jour, ou la présentation de ses proches. */
+let champ: "draft" | "presente" = "draft";
+export const dicterDans = (ou: typeof champ) => void (champ = ou);
+
 const ERREURS: Record<string, string> = {
   permission: "Le micro est refusé. Touche l'orbe pour l'autoriser.",
   absent: "Aucun service vocal sur ce téléphone. Utilise le micro du clavier.",
@@ -32,7 +36,7 @@ function garderLaPhrase() {
   const { enCours } = voix.lire();
   if (!enCours) return;
   modifier(j => {
-    j.draft = assembler(j.draft, enCours);
+    j[champ] = assembler(j[champ], enCours);
   });
   voix.changer({ enCours: "" });
 }

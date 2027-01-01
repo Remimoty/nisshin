@@ -8,6 +8,10 @@ interface Telephone {
   agenda(): string;
   /** Les événements d'un jour « AAAA-MM-JJ ». */
   agendaDu?(jour: string): string;
+  /** Ceux d'une période, avec leur numéro. */
+  agendaEntre?(du: string, au: string): string;
+  /** Ouvre l'appli d'agenda sur un événement à enregistrer. */
+  agendaAjouter?(titre: string, debut: number, fin: number, jour: boolean): void;
   autoriserAgenda(): void;
   /** Health Connect : « absent », « permission » ou « ok ». La lecture répond plus tard, par sante(). */
   santeEtat?(): string;

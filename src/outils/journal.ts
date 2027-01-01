@@ -210,6 +210,30 @@ export interface Planner {
   releves?: ReleveGarde[];
   /** La catégorie que j'ai donnée à chaque commerçant. */
   regles?: Record<string, string>;
+  /** Le carnet de santé, et les rendez-vous de l'agenda à ne pas proposer : voir outils/carnet.ts. */
+  soins?: Soin[];
+  pasSoins?: string[];
+}
+/** Un rendez-vous de santé, passé ou à venir. */
+export interface Soin {
+  id: string;
+  /** Le jour et l'heure. */
+  j: string;
+  h?: string;
+  /** Le domaine, et la personne vue. */
+  d: string;
+  p?: string;
+  /** Payé, et remboursé. */
+  n?: number;
+  r?: number;
+  /** À retenir. */
+  x?: string;
+  /** À refaire dans tant de mois. */
+  dans?: number;
+  /** Compté dans le budget. */
+  b?: boolean;
+  /** L'événement de l'agenda qu'il suit. */
+  a?: string;
 }
 export interface Ville {
   name: string;
@@ -300,6 +324,10 @@ export interface Journal extends Style {
   like?: Record<string, number>;
   mem?: Record<string, string[]>;
   people?: Personne[];
+  /** Les prénoms repérés dans un récit qu'on ne veut pas dans le Cercle. */
+  pasProches?: string[];
+  /** Ce qu'on est en train de dire de ses proches : voir pages/MesProches.tsx. */
+  presente?: string;
   lib?: Oeuvre[];
   /** Mes habitudes, ce qui en a été fait jour par jour, et la découverte gagnée chaque jour. */
   hab?: Habitude[];

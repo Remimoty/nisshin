@@ -130,7 +130,7 @@ body[data-u="veille"] {
     border-color: var(--c, var(--cyan));
     color: #04121b;
   }
-  :is(.btn.plein, .deux-vues .on) {
+  :is(.btn.plein, .btn.wide.start, .clavier-fini, .deux-vues .on) {
     background: var(--ambre);
     border-color: var(--ambre);
     color: #1a0f00;

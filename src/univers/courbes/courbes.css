@@ -113,7 +113,7 @@ body[data-u="courbes"] {
     background: #fff;
     border: 1.5px solid #1d2b2652;
   }
-  :is(.btn.plein, .deux-vues .on) {
+  :is(.btn.plein, .btn.wide.start, .clavier-fini, .deux-vues .on) {
     background: var(--sentier);
     border-color: var(--sentier);
     color: #fff;

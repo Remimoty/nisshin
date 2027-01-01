@@ -11,7 +11,7 @@ import { modifier, useJournal, type Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { useGarde } from "../outils/magasin";
-import { CERCLE } from "../outils/navigation";
+import { allerVoir, CERCLE, MES_PROCHES } from "../outils/navigation";
 import { direLAnniversaire, ecrireNaissance, lireNaissance, prochainAnniversaire } from "../outils/anniversaires";
 import { rappelsPossibles } from "../outils/rappels";
 import { memeNom } from "../outils/recit";
@@ -86,6 +86,14 @@ export function Cercle() {
   );
 }
 
+/** En dessous, le Cercle se remplit encore : on propose de présenter tout le monde d'un coup. */
+export const PEU_DE_MONDE = 5;
+export const Presenter = () => (
+  <Bouton classe="chip" onClick={() => allerVoir(MES_PROCHES)}>
+    {tr("Présenter mes proches")}
+  </Bouton>
+);
+
 /** Dans un univers, sa façon à lui de montrer mes proches ; et toujours de quoi en ajouter un. */
 function CarteDuCercle({ changer, sinon }: { changer: Changer; sinon: ReactNode }) {
   const vus = useProches(p => changer({ personne: p.name, ajout: null }));
@@ -101,6 +109,7 @@ function CarteDuCercle({ changer, sinon }: { changer: Changer; sinon: ReactNode 
         <Bouton classe="chip" onClick={() => changer({ ajout: {}, personne: null })}>
           {tr("+ Ajouter quelqu’un")}
         </Bouton>
+        {vus.proches.length < PEU_DE_MONDE && <Presenter />}
       </div>
     </>
   );
@@ -148,6 +157,11 @@ function Ajout({ ajout, changer }: { ajout: Partial<Personne>; changer: Changer 
   return (
     <>
       <h3>{tr("Ajouter quelqu’un")}</h3>
+      {people.length >= PEU_DE_MONDE && (
+        <div className="chips">
+          <Presenter />
+        </div>
+      )}
       <Saisie
         autoFocus
         valeur={ajout.name}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Bouton, BoutonIcone, Choix, Icone, teinte } from "../composants/Base";
 import { PhotoDuJour } from "../composants/PhotoDuJour";
 import { Picto } from "../composants/Picto";
@@ -18,7 +18,7 @@ import { faite } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { garder, useGarde } from "../outils/magasin";
-import { allerVoir, CALENDRIER, choisirJour, LIVRE, useNavigation } from "../outils/navigation";
+import { allerVoir, CALENDRIER, choisirJour, LIVRE, lieu, useNavigation } from "../outils/navigation";
 import { montre } from "../outils/panneaux";
 import { enVoyage } from "../outils/voyages";
 import { Piece, useUnivers } from "../univers";
@@ -33,10 +33,17 @@ export function Calendrier() {
   const [partie, setPartie] = useGarde<Partie>("partie du calendrier", "mois"),
     j = useJournal(),
     { jour } = useNavigation(),
-    [mois, setMois] = useState(moisDe(jour)),
+    [quitte] = useGarde("mois quitté pour un livre", ""),
+    [mois, setMois] = useState(quitte || moisDe(jour)),
     [cle, setCle] = useGarde("vue du calendrier", ""),
     vues = vuesDuCalendrier(j),
     vue = vues.find(v => v.cle == cle) ?? vues[0];
+  // D'un livre ou d'un carnet de voyage, Retour ramène à l'année d'où l'on venait, pas à celle d'aujourd'hui.
+  const partir = useEffectEvent(() => lieu().page == LIVRE && garder("mois quitté pour un livre", mois));
+  useEffect(() => {
+    garder("mois quitté pour un livre", "");
+    return () => void partir();
+  }, []);
   return (
     <>
       <EnTete page={CALENDRIER} />

@@ -325,3 +325,86 @@ body:has(.fond-de-fiche):after {
 .zoomer .btn {
   background: color-mix(in srgb, var(--bg) 78%, transparent);
 }
+
+/* Présenter ses proches : une ligne par personne, qui s'ouvre pour se corriger. */
+.proche-trouve {
+  border-top: 1px solid var(--edge);
+}
+small + .proche-trouve {
+  margin-top: 10px;
+}
+.proche-trouve > div:first-child {
+  display: flex;
+}
+.proche-trouve > div + div {
+  padding: 2px 0 14px;
+}
+.proche-trouve > div:first-child > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.proche-trouve [role="checkbox"] {
+  flex: none;
+  width: 36px;
+}
+.proche-trouve [aria-expanded] {
+  /* Faute de place, le lien passe sous le prénom. */
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+.proche-trouve i {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid var(--soft);
+  border-radius: 7px;
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1;
+}
+.proche-trouve.on i {
+  border-color: var(--dawn);
+  background: var(--dawn);
+  color: var(--bg);
+}
+.proche-trouve [aria-expanded] > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.proche-trouve small {
+  display: block;
+  color: var(--soft);
+}
+.proche-trouve:not(.on) [aria-expanded] > span:first-child {
+  color: var(--soft);
+}
+/* Les gens d'un récit : vus, appelés, ou seulement évoqués. */
+.personne-du-recit {
+  padding: 12px 0;
+}
+.personne-du-recit + .personne-du-recit {
+  border-top: 1px solid var(--edge);
+}
+.personne-du-recit p {
+  margin: 0 0 8px;
+}
+.personne-du-recit p small {
+  display: block;
+  color: var(--soft);
+}
+.personne-du-recit .chips + .lab {
+  display: block;
+  margin-top: 12px;
+}
+.proche-trouve .deux-dates {
+  margin: 0 0 12px;
+}

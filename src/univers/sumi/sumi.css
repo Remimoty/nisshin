@@ -97,7 +97,7 @@ body[data-u="sumi"] {
   :is(.btn.plein, .btn.wide:not(:disabled)) {
     border-color: var(--ink);
   }
-  .btn.plein {
+  :is(.btn.plein, .btn.wide.start, .clavier-fini) {
     background: var(--sun);
     border-color: var(--sun);
     color: var(--ivoire);
