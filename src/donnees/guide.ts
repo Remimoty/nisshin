@@ -305,7 +305,7 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Raconter ce que j'ai vu",
         texte:
-          "« J'ai vu Dark, j'ai arrêté Lost, j'aimerais voir Dune » : l'app reconnaît les titres et où tu en es. Les notes, c'est toi qui les mets.",
+          "« J'ai vu Dark, j'ai arrêté Lost » : l'app reconnaît les titres et où tu en es. « Toutes les séries Marvel » ou « tous les albums de Metallica » marchent aussi.",
         aller() {
           garder("onglet", "Série");
           garder("titres trouvés", null);

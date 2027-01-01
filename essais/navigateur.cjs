@@ -3278,6 +3278,71 @@ const PHRASE_DITE = () => {
     );
     await page.click("#back");
     await page.click("#back");
+    // Un ensemble : « tous les Harry Potter », moins celui qu'on n'a pas lu. Un coffret n'est pas un livre.
+    await page.route("https://openlibrary.org/search.json**", route => {
+      const q = new URL(route.request().url()).searchParams.get("q") ?? "",
+        tome = (n, titre, origine, plus = {}) => ({
+          ...{ title: origine, author_name: ["J. K. Rowling"], first_publish_year: 1996 + n, edition_count: 300 - n },
+          ...{ series_key: ["OL1L"], series_name: ["Harry Potter"], series_position: [String(n)] },
+          ...{ editions: { docs: [{ title: titre }] } },
+          ...plus,
+        }),
+        saga = [
+          tome(2, "Harry Potter et la Chambre des secrets", "Harry Potter and the Chamber of Secrets"),
+          tome(1, "Harry Potter à l'école des sorciers", "Harry Potter and the Philosopher's Stone"),
+          tome(5, "Harry Potter et l'Ordre du Phénix", "Harry Potter and the Order of the Phoenix"),
+          tome(7, "Coffret Harry Potter", "Harry Potter (series) 1-7", { series_position: ["1-7"] }),
+        ];
+      const docs = q.startsWith("title:") ? [saga[0], saga[3]] : q.startsWith("series") ? saga : [];
+      route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { docs } });
+    });
+    await page.route("https://musicbrainz.org/**", route => {
+      const album = (title, an, plus = {}) => ({
+        ...{ id: title, title, "first-release-date": an, "artist-credit": [{ name: "Metallica" }] },
+        ...{ tags: [{ name: "thrash metal", count: 3 }], ...plus },
+      });
+      route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json: {
+          "release-groups": [
+            album("Master of Puppets", "1986-03-03"),
+            album("Ride the Lightning", "1984-07-27"),
+            album("S&M", "1999-11-23", { "secondary-types": ["Live"] }),
+            album("Tribute", "2001", { "artist-credit": [{ name: "Un autre" }] }),
+          ],
+        },
+      });
+    });
+    await page.route("https://coverartarchive.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
+    await page.route("https://en.wikipedia.org/**", route =>
+      route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { query: { pages: [] } } }),
+    );
+    const avant = (await lib()).length;
+    await page.click('.rayons >> text="Livres"');
+    await remplir(page, "Raconter");
+    await page.fill("textarea", "J'ai lu tous les Harry Potter sauf l'Ordre du Phénix et 1984. J'ai lu Dune.");
+    await page.click('text="Trouver les titres"');
+    await page.locator('h3:text-is("Harry Potter · 3 livres")').waitFor();
+    assert.deepEqual(
+      (await coches()).filter(x => x.includes("Harry")),
+      [
+        "Harry Potter et l'Ordre du Phénix",
+        "✓ Harry Potter et la Chambre des secrets",
+        "✓ Harry Potter à l'école des sorciers",
+      ],
+    );
+    await page.click('text="Ranger les 3 dans mes livres"');
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    assert.equal((await lib()).length, avant + 3);
+    await page.click('.rayons >> text="Albums"');
+    await remplir(page, "Raconter");
+    await page.fill("textarea", "j'ai écouté tous les albums de metallica");
+    await page.click('text="Trouver les titres"');
+    await page.locator('h3:text-is("Metallica · 2 albums")').waitFor();
+    await page.click('text="Ranger les 2 dans mes albums"');
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    assert.ok((await lib()).includes("Album · Master of Puppets · Terminé · 1986"));
+    await page.click('.rayons >> text="Séries"');
     // Un PDF : on dit quoi faire, et rien n'entre.
     await donner("liste.pdf", Buffer.from("%PDF-1.4"));
     await page.locator("text=Un PDF ne se lit pas.").waitFor();

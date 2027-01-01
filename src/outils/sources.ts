@@ -226,7 +226,7 @@ export async function chercherDesJeux(voulu: string): Promise<(Trouvaille & { no
 }
 type AlbumTrouve = Trouvaille & { nom: string };
 /** Sans accent, sans ponctuation : ce que MusicBrainz sait lire dans une question. */
-const enMots = (texte: string) =>
+export const enMots = (texte: string) =>
   texte
     .toLowerCase()
     .normalize("NFD")
@@ -317,6 +317,46 @@ export async function chercherDesAlbums(voulu: string): Promise<AlbumTrouve[]> {
     ...premiers.map(a => ({ ...a, img: seconds.find(b => pareil(a, b))?.img || a.img })),
     ...seconds.filter(b => !premiers.some(a => pareil(a, b))),
   ];
+}
+/** Les albums d'un artiste, sans les concerts ni les compilations. MusicBrainz d'abord ; Wikipédia si elle ne répond pas. */
+export async function chercherLaDiscographie(artiste: string): Promise<AlbumTrouve[]> {
+  type Groupe = {
+    id: string;
+    title: string;
+    "first-release-date"?: string;
+    "secondary-types"?: string[];
+    "artist-credit"?: { name: string }[];
+    tags?: { name: string; count: number }[];
+  };
+  const mots = enMots(artiste),
+    memeNom = (nom = "") =>
+      enMots(nom)
+        .filter(m => m != "the")
+        .join() == mots.filter(m => m != "the").join(),
+    interroger = () =>
+      aSonTour(() =>
+        demander<{ "release-groups"?: Groupe[] }>("https://musicbrainz.org/ws/2/release-group", {
+          ...{ fmt: "json", limit: "100" },
+          query: mots.map(m => `artist:${m}`).join(" AND ") + " AND primarytype:album",
+        }),
+      ),
+    lu = await interroger()
+      .catch(interroger)
+      .catch(() => null),
+    siens = (lu?.["release-groups"] ?? []).filter(
+      g => memeNom(g["artist-credit"]?.[0]?.name) && !g["secondary-types"]?.length && g["first-release-date"],
+    ),
+    // Un album que personne n'a jamais décrit est presque toujours un enregistrement pirate.
+    decrits = siens.filter(g => g.tags?.length);
+  if (siens.length)
+    return (decrits.length > 2 ? decrits : siens).map(g => ({
+      nom: g.title.replaceAll("’", "'"),
+      img: `https://coverartarchive.org/release-group/${g.id}/front-250`,
+      genres: genresDe(g.tags ?? []),
+      par: [g["artist-credit"]![0].name],
+      an: g["first-release-date"]!.slice(0, 4),
+    }));
+  return (await albumsDeWikipedia(artiste + " studio")).filter(a => memeNom(a.par[0]));
 }
 async function chercherLAlbum({ title, par }: Oeuvre): Promise<Trouvaille> {
   const albums = await chercherDesAlbums([title, par].filter(Boolean).join(" ")),

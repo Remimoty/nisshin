@@ -15,30 +15,32 @@ export interface Proposition extends Trouvaille {
 
 const COMBIEN = 8;
 
+/** Un film ou une série, tel que TMDB les donne. */
+export type DeTmdb = {
+  id: number;
+  poster_path?: string | null;
+  genre_ids?: number[];
+  origin_country?: string[];
+  popularity?: number;
+  vote_count?: number;
+} & Partial<Record<"title" | "name" | "original_title" | "original_name" | "release_date" | "first_air_date", string>>;
+export const estUnAnime = (r: DeTmdb) => !!r.genre_ids?.includes(16) && !!r.origin_country?.includes("JP");
+export const depuisTmdb = (r: DeTmdb): Proposition => ({
+  ...{ ref: String(r.id), titre: r.title ?? r.name ?? "", origine: r.original_title ?? r.original_name },
+  img: r.poster_path ? "https://image.tmdb.org/t/p/w342" + r.poster_path : "",
+  genres: GENRES.filter(([, numeros]) => numeros.some(n => r.genre_ids?.includes(n))).map(([nom]) => nom),
+  par: [],
+  an: (r.release_date ?? r.first_air_date ?? "").slice(0, 4),
+});
+
 async function filmsOuSeries(type: string, voulu: string): Promise<Proposition[]> {
-  type Trouve = {
-    id: number;
-    poster_path?: string | null;
-    genre_ids?: number[];
-    origin_country?: string[];
-    popularity?: number;
-  } & Partial<
-    Record<"title" | "name" | "original_title" | "original_name" | "release_date" | "first_air_date", string>
-  >;
   if (!CLE_TMDB) return type == "Film" ? [] : seriesDeTvmaze(voulu);
-  const lu = await demander<{ results?: Trouve[] }>(TMDB + (type == "Film" ? "search/movie" : "search/tv"), {
+  const lu = await demander<{ results?: DeTmdb[] }>(TMDB + (type == "Film" ? "search/movie" : "search/tv"), {
     ...{ api_key: CLE_TMDB, language: anglais() ? "en-US" : "fr-FR", query: voulu, include_adult: "false" },
   });
-  const estUnAnime = (r: Trouve) => !!r.genre_ids?.includes(16) && !!r.origin_country?.includes("JP");
   // Chacun dans son rayon : les animés japonais d'un côté, les autres séries de l'autre.
-  const garder = (r: Trouve) => type == "Film" || estUnAnime(r) == (type == "Animé");
-  return (lu?.results ?? []).filter(garder).map(r => ({
-    ...{ ref: String(r.id), titre: r.title ?? r.name ?? "", origine: r.original_title ?? r.original_name },
-    img: r.poster_path ? "https://image.tmdb.org/t/p/w342" + r.poster_path : "",
-    genres: GENRES.filter(([, numeros]) => numeros.some(n => r.genre_ids?.includes(n))).map(([nom]) => nom),
-    par: [],
-    an: (r.release_date ?? r.first_air_date ?? "").slice(0, 4),
-  }));
+  const garder = (r: DeTmdb) => type == "Film" || estUnAnime(r) == (type == "Animé");
+  return (lu?.results ?? []).filter(garder).map(depuisTmdb);
 }
 
 /** Sans clé TMDB, les séries ont encore TVmaze. */
@@ -82,7 +84,7 @@ async function livres(voulu: string): Promise<Proposition[]> {
 }
 const LATIN = /^[\p{Script=Latin}\p{M}\s.,'’-]+$/u;
 /** « 村上春樹 » se lit mieux « MURAKAMI Haruki ». */
-const enLettresLatines = (nom: string, autres: string[] = []) =>
+export const enLettresLatines = (nom: string, autres: string[] = []) =>
   LATIN.test(nom) ? nom : (autres.find(a => LATIN.test(a)) ?? nom);
 
 const albums = async (voulu: string): Promise<Proposition[]> =>
