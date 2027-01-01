@@ -14,6 +14,7 @@ import {
   LIVRE,
   MES_PROCHES,
   MES_TITRES,
+  PAGE_GUIDE,
   PLANNER,
   RACONTE,
   REGLAGES,
@@ -37,6 +38,7 @@ export {
   GOUTS,
   MES_PROCHES,
   MES_TITRES,
+  PAGE_GUIDE,
 };
 
 /** Un endroit quitté pour aller plus loin, et la hauteur où on l'avait laissé. */
@@ -82,6 +84,7 @@ export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
         FILM,
         GOUTS,
         REGLAGES,
+        PAGE_GUIDE,
       ].indexOf(page);
 
 /** Un aller-retour rapide hors du Cercle ne redemande pas l'empreinte. Quitter l'app l'oublie tout de suite. */

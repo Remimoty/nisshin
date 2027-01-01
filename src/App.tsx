@@ -7,6 +7,7 @@ import { animerLaPage } from "./animations/pages";
 import { useBienvenue, useOuverture } from "./animations/reglage";
 import { ClavierFini } from "./composants/ClavierFini";
 import { GuideIphone } from "./composants/GuideIphone";
+import { Visite } from "./composants/Visite";
 import { Menu } from "./composants/Menu";
 import { PhraseDuMatin } from "./composants/PhraseDuMatin";
 import { Secours } from "./composants/Secours";
@@ -27,6 +28,7 @@ import {
   LIVRE,
   MES_PROCHES,
   MES_TITRES,
+  PAGE_GUIDE,
   PLANNER,
   RACONTE,
   rang,
@@ -43,6 +45,7 @@ import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
 import { Calendrier } from "./pages/Calendrier";
 import { MesProches, useTrouves } from "./pages/MesProches";
+import { Guide } from "./pages/Guide";
 import { MesTitres, useTitres } from "./pages/MesTitres";
 import { Livre } from "./pages/Livre";
 import { PorteDuCercle } from "./pages/PorteDuCercle";
@@ -154,6 +157,8 @@ export function App() {
             <Habitudes />
           ) : page == PLANNER ? (
             <Planner />
+          ) : page == PAGE_GUIDE ? (
+            <Guide />
           ) : page == REGLAGES ? (
             <Reglages />
           ) : (
@@ -177,6 +182,11 @@ export function App() {
       <Secours>
         <PhraseDuMatin />
       </Secours>
+      {!bienvenue && (
+        <Secours>
+          <Visite />
+        </Secours>
+      )}
       <GuideIphone />
     </>
   );

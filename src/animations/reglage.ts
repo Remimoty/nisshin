@@ -1,5 +1,6 @@
 import { FICTIF, JAMAIS_OUVERT, journal, useJournal, type Style } from "../outils/journal";
 import { habiller } from "../outils/univers";
+import { preparerLaVisite } from "../outils/guide";
 import { creerMagasin } from "../outils/magasin";
 import { oublier, retenir, seRappeler } from "../outils/memoire";
 
@@ -33,6 +34,8 @@ const bienvenue = creerMagasin({ visible: accueillir });
 export const useBienvenue = () => bienvenue.utiliser().visible;
 export function quitterLaBienvenue() {
   oublier("bienvenue");
+  // Qui vient de retrouver son journal connaît déjà l'app.
+  if (!Object.keys(journal().d).length) preparerLaVisite();
   bienvenue.changer({ visible: false });
   ouverture.changer({ visible: !auCalme() });
 }

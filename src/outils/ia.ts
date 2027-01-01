@@ -12,6 +12,7 @@ import { brancher, telephone } from "./telephone";
 export type EtatDeLIa = "absente" | "a-telecharger" | "telecharge" | "prete";
 const ia = creerMagasin({ etat: "absente" as EtatDeLIa, recu: 0 });
 export const useIa = ia.utiliser;
+export const etatDeLIa = () => ia.lire().etat;
 
 const attentes = new Map<string, (texte: string | null) => void>();
 brancher("ia", (type, valeur) => {

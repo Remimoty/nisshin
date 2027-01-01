@@ -19,6 +19,8 @@ const REGLAGES: (keyof Journal)[] = [
     "joursExpliques",
     "phraseRare",
     "style",
+    "motsAllumes",
+    "motsLus",
   ];
 
 /** Remet l'app à zéro sur ce téléphone, puis la rouvre. Rien ne se rattrape, sauf par une copie. */

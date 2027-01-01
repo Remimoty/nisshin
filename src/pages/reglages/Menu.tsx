@@ -6,7 +6,7 @@ import { useGarde } from "../../outils/magasin";
 /* Les morceaux dont les réglages sont faits. Un réglage simple reste visible ; un long se déplie. */
 
 export const Famille = ({ nom, children }: { nom?: string; children: ReactNode }) => (
-  <div className="g panel" style={teinte("#8a9bb0", { marginBottom: 12 })}>
+  <div className="g panel" style={teinte("#8a9bb0", { marginBottom: 12 })} data-nom={nom}>
     {nom && <h3>{tr(nom)}</h3>}
     {children}
   </div>
@@ -59,7 +59,7 @@ export const Bascule = ({
   actif: boolean;
   basculer: (oui: boolean) => void;
 }) => (
-  <Bouton classe="bascule" role="switch" aria-checked={actif} onClick={() => basculer(!actif)}>
+  <Bouton classe="bascule" data-nom={nom} role="switch" aria-checked={actif} onClick={() => basculer(!actif)}>
     <span>
       {tr(nom)}
       {aide && <small>{tr(aide)}</small>}

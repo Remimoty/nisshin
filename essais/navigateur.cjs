@@ -95,6 +95,7 @@ function faireUnZip(fichiers) {
   return Buffer.concat([...corps, ...table, fin]);
 }
 
+const { FAUX_TELEPHONE } = require("./outils/serveur.cjs");
 const PHRASE_DITE = () => {
   const d = new Date(),
     jour = new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
@@ -154,6 +155,7 @@ const PHRASE_DITE = () => {
     await page.locator(".dawn").waitFor({ state: "detached" });
     await page.locator('h3:has-text("Alix <b>")').waitFor();
     await page.click(".start");
+    await page.click('[aria-label="Passer la visite"]');
     await page.click(".tile >> nth=2");
     await page.click('text="Joie"');
     await page.locator('[aria-label="Joie : pourquoi ?"]').fill("Du soleil");
@@ -3034,6 +3036,114 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** La visite du début, les mots de première fois, et le guide, dont chaque « Montre-moi » doit mener quelque part. */
+  async function guide() {
+    const bulle = page => page.locator(".bulle-de-visite"),
+      titre = (page, nom) => page.locator(`h1:text-is("${nom}")`).waitFor(),
+      /** Première utilisation, jusqu'à la visite. */
+      debuter = async () => {
+        const page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" });
+        await page.click("text=C'est parti");
+        await page.click(".start");
+        await bulle(page).waitFor();
+        return page;
+      };
+    let page = await debuter();
+    const noms = [],
+      suivant = () => bulle(page).locator(".btn").click();
+    // Retour revient d'une bulle ; rien n'est touchable derrière.
+    assert.equal(await page.evaluate(() => document.getElementById("racine").inert), true);
+    await suivant();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop().click());
+    for (let i = 0; i < 5; i++) {
+      noms.push(await bulle(page).locator("h3").textContent());
+      // Ce qui est entouré est à l'écran, et la bulle ne le couvre pas.
+      const trou = await page.locator(".trou").boundingBox(),
+        carte = await bulle(page).boundingBox();
+      assert.ok(trou.y > -10 && trou.y + trou.height < 870, noms[i] + " : hors de l'écran");
+      assert.ok(carte.y >= trou.y + trou.height || carte.y + carte.height <= trou.y, noms[i] + " : la bulle couvre");
+      await suivant();
+    }
+    assert.equal(new Set(noms).size, 5);
+    await bulle(page).waitFor({ state: "detached" });
+    // Un mot en haut du Planner, une seule fois.
+    await page.click('nav [aria-label="Planner"]');
+    await page.locator("text=C'est quoi, le Planner ?").waitFor();
+    await page.click('text="Compris"');
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.locator("text=C'est quoi, la Bibliothèque ?").waitFor();
+    await page.click('nav [aria-label="Planner"]');
+    await titre(page, "Planner");
+    assert.equal(await page.locator("text=C'est quoi, le Planner ?").count(), 0);
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.waitForTimeout(1500);
+    assert.equal(await bulle(page).count(), 0);
+    await page.context().close();
+
+    // Passée, elle ne laisse rien derrière elle.
+    page = await debuter();
+    await page.click('[aria-label="Passer la visite"]');
+    await page.click('nav [aria-label="Planner"]');
+    await titre(page, "Planner");
+    assert.equal(await page.locator("text=C'est quoi, le Planner ?").count(), 0);
+    await page.context().close();
+
+    // Le guide, comme dans l'app Android : aucun « Montre-moi » ne mène à rien.
+    page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, journal, () => {
+      localStorage["nisshin2.verrouChoisi"] = "1";
+    });
+    await page.addInitScript(FAUX_TELEPHONE);
+    await page.reload();
+    await page.click(".start");
+    await page.click('nav [aria-label="Réglages"]');
+    await page.click(".vers-le-guide");
+    const sujets = await page.locator(".sujet > button span").allTextContents();
+    assert.ok(sujets.length > 40);
+    for (const nom of sujets) {
+      await page.locator(".sujet > button").filter({ hasText: nom }).first().dispatchEvent("click");
+      await page.click('text="Montre-moi"');
+      await page
+        .waitForFunction(() => document.getAnimations().some(a => a.id == "montre-moi"), null, { timeout: 6_000 })
+        .catch(() => assert.fail(`« ${nom} » ne montre rien`));
+      await page.evaluate(() => [...document.querySelectorAll("#back")].pop().click());
+      await titre(page, "Guide");
+    }
+    await page.fill('[aria-label="Chercher dans le guide"]', "banque");
+    assert.deepEqual(await page.locator(".sujet > button span").allTextContents(), ["Lire mon relevé de banque"]);
+    await page.context().close();
+    // Une page cachée dans les réglages se rallume de là.
+    page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, pan: { cercle: "0" } });
+    await page.click(".start");
+    await page.click('nav [aria-label="Réglages"]');
+    await page.click(".vers-le-guide");
+    await page.click('.sujet button:has-text("Présenter mes proches")');
+    await page.click('text="Le rallumer"');
+    await page.click('[data-nom="Cercle"]');
+    await page.locator('nav [aria-label="Cercle"]').waitFor();
+    // Et la visite se refait quand on veut.
+    await page.click("#back");
+    await page.click('text="Refaire la visite"');
+    await bulle(page).waitFor();
+    await page.context().close();
+    // Dans un univers dont le menu dépasse de l'écran, il glisse jusqu'aux réglages.
+    page = await ouvrir(
+      { reducedMotion: "reduce", serviceWorkers: "block" },
+      { ...journal, univOn: "1", univ: "pedalier" },
+    );
+    await page.locator(".piece.seuil").waitFor();
+    await page.click('main >> text="Commencer la journée"');
+    await page.locator('nav [aria-label="Réglages"]').dispatchEvent("click");
+    await page.click(".vers-le-guide");
+    await page.click('text="Refaire la visite"');
+    for (let i = 0; i < 4; i++) await bulle(page).locator(".btn").click();
+    await page.waitForTimeout(600);
+    const { x, width } = await page.locator(".trou").boundingBox();
+    assert.ok(x > -10 && x + width < 400, "Les réglages restent hors de l'écran : " + x);
+    await page.context().close();
+  }
+
   /** Raconter ses séries, ou lire le fichier d'une plateforme : tout se vérifie avant d'entrer. */
   async function titres() {
     const page = await ouvrir(
@@ -4322,6 +4432,7 @@ const PHRASE_DITE = () => {
       univers,
       proches,
       titres,
+      guide,
       soins,
       monNisshin,
       sons,
@@ -4341,7 +4452,7 @@ const PHRASE_DITE = () => {
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
     safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
-    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin"],
+    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin", "guide"],
   };
   if (GROUPES[MOITIE])
     for (const nom of GROUPES[MOITIE]) {
@@ -4380,6 +4491,7 @@ const PHRASE_DITE = () => {
     await univers();
     await proches();
     await titres();
+    await guide();
     await soins();
     await monNisshin();
     await reprendreLaVersion1();
