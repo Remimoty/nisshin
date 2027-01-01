@@ -203,6 +203,11 @@ personne, ici comme dans les messages d'enregistrement.
 Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée. Une ou deux par version, pas plus.
 
 **Acceptées, sans ordre** : lecteur d'écran à faire essayer par quelqu'un qui s'en sert.
+**À faire à la prochaine session de code** : les jaquettes d'albums au format carré partout ; il reste la fiche (`.cover`, `Fiches.tsx`), encore en hauteur.
+
+**Maquette montrée, accord attendu** : « Ses autres albums », à déplier dans la fiche d'un album et dans la liste à vérifier de `MesTitres.tsx`, pour cocher
+ceux du même artiste (`chercherLaDiscographie`). Avec elle, corriger `lesEnsembles` (`titres.ts`) : « tous les albums de Metallica, Slipknot et Gojira »
+n'ouvre que Metallica, les autres deviennent un seul titre ; « du groupe Metallica » et « l'intégralité des albums de Gojira » gardent un mot de trop.
 
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
