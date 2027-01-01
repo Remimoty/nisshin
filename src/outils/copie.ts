@@ -35,17 +35,31 @@ const journalVide = () => !Object.keys(journal().d).length;
 
 /* Chaque copie porte cette marque. Sans elle, le fichier vient de la version 1, peut-être encore installée ailleurs. */
 const MARQUE = { app: "nisshin2" };
-const texteDeLaCopie = () =>
-  JSON.stringify({ ...MARQUE, ...journal(), ...photosAJoindre(), ...archivesAJoindre(), ...reserveAJoindre() });
+/** synchro : où en est cet appareil, quand il échange avec un autre (synchro.ts). */
+export const texteDeLaCopie = (synchro?: object) =>
+  JSON.stringify({
+    ...MARQUE,
+    ...(synchro && { synchro }),
+    ...journal(),
+    ...photosAJoindre(),
+    ...archivesAJoindre(),
+    ...reserveAJoindre(),
+  });
 const porteLaMarque = (texte: string) => texte.startsWith(JSON.stringify(MARQUE).slice(0, -1));
 
 /** Faux tant que les photos ne sont pas relues : la copie partirait sans elles. */
 let prete = false;
 
+/** L'échange avec l'ordinateur (echange.ts) prend la place du simple envoi : il lit avant d'écrire. */
+let autrement: (() => void) | null = null;
+export const envoyerAutrement = (fn: typeof autrement) => (autrement = fn);
+
 /** Envoie la copie si des changements attendent. Un journal vide ou fictif ne remplace jamais une copie. */
 export function envoyerCopie() {
   clearTimeout(attente);
-  if (!prete || FICTIF || !seRappeler("aCopier") || journalVide() || !lieuDeCopie()) return;
+  if (!prete || FICTIF || !seRappeler("aCopier") || journalVide()) return;
+  if (autrement) return autrement();
+  if (!lieuDeCopie()) return;
   envoye = seRappeler("aCopier");
   telephone!.copieEcrire(texteDeLaCopie());
 }
@@ -79,6 +93,7 @@ export function copierMaintenant() {
 
 quandEnregistre(() => {
   retenir("aCopier", Date.now());
+  retenir("changeLe", Date.now());
   clearTimeout(attente);
   attente = setTimeout(envoyerCopie, DELAI);
 });
@@ -131,7 +146,16 @@ const REPONSES: Record<string, (texte: string | null) => void> = {
   },
 };
 
+/** Qui attend la réponse d'une lecture ou d'une écriture de l'échange. Une seule à la fois. */
+let quiAttend: ((type: string, texte: string | null) => void) | null = null;
+export const quandLeTelephoneRelit = (fn: typeof quiAttend) => (quiAttend = fn);
+
 function repondre(type: string, texte: string | null = null) {
+  if (/^(relu|pareil|relireCle|relireRate|ecrit|rate|perdue)$/.test(type) && quiAttend) {
+    const dire = quiAttend;
+    quiAttend = null;
+    return dire(type, texte);
+  }
   copie.changer({ message: "" });
   REPONSES[type]?.(texte);
   relireLeTelephone();
@@ -192,5 +216,7 @@ export function ouvrirUnFichier() {
 export function reprendreLaCopie() {
   prete = true;
   if (lieuDeCopie() && !seRappeler("copieLe")) retenir("aCopier", 1);
-  envoyerCopie();
+  // Même sans rien à envoyer, il y a peut-être à recevoir.
+  if (autrement) autrement();
+  else envoyerCopie();
 }

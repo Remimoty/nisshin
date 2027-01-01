@@ -4,7 +4,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.UriPermission;
+import android.database.Cursor;
 import android.net.Uri;
+import android.provider.DocumentsContract;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -106,15 +108,8 @@ class Copie {
         closed = null;
         openedWith = null;
         worker.execute(() -> {
-            try (InputStream in = context.getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new FileNotFoundException();
-                ByteArrayOutputStream all = new ByteArrayOutputStream();
-                byte[] part = new byte[16384];
-                for (int n; (n = in.read(part)) > 0; ) {
-                    all.write(part, 0, n);
-                    if (all.size() > MAX_BYTES) throw new IOException("trop gros");
-                }
-                String file = new String(all.toByteArray(), StandardCharsets.UTF_8);
+            try {
+                String file = content(uri);
                 closed = Coffre.closed(file);
                 if (closed == null) suite.dire("lu", file);
                 else suite.dire("cle", null);
@@ -122,6 +117,77 @@ class Copie {
                 suite.dire("lu", "");
             }
         });
+    }
+
+    private String content(Uri uri) throws IOException {
+        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new FileNotFoundException();
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            byte[] part = new byte[16384];
+            for (int n; (n = in.read(part)) > 0; ) {
+                all.write(part, 0, n);
+                if (all.size() > MAX_BYTES) throw new IOException("trop gros");
+            }
+            return new String(all.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    /** La date du fichier, d'après Drive ; 0 s'il ne la dit pas. */
+    private long changedAt(Uri uri) {
+        try (Cursor c = context.getContentResolver().query(uri,
+                new String[]{DocumentsContract.Document.COLUMN_LAST_MODIFIED}, null, null, null)) {
+            return c != null && c.moveToFirst() && !c.isNull(0) ? c.getLong(0) : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /**
+     * Relit notre propre copie : l'ordinateur a pu y écrire. « pareil » si elle n'a pas bougé, sans la télécharger. password : vide, sauf
+     * quand la clé gardée ici ne sait pas encore relire.
+     */
+    void reread(String password) {
+        Uri uri = target();
+        if (uri == null) return;
+        worker.execute(() -> {
+            try {
+                // Drive ne regarde pas de lui-même s'il y a du neuf.
+                context.getContentResolver().refresh(uri, null, null);
+                long date = changedAt(uri);
+                if (date != 0 && date == memory.getLong("relue", 0) && password.isEmpty()) {
+                    suite.dire("pareil", null);
+                    return;
+                }
+                String file = content(uri);
+                JSONObject closed = Coffre.closed(file);
+                if (closed != null) file = unseal(closed, password);
+                if (file == null) return;
+                memory.edit().putLong("relue", date).apply();
+                suite.dire("relu", file);
+            } catch (IOException | RuntimeException e) {
+                suite.dire("relireRate", null);
+            }
+        });
+    }
+
+    /** null, après l'avoir dit, si la clé manque ou ne convient pas. */
+    private String unseal(JSONObject file, String password) {
+        try {
+            String salt = file.getString("sel");
+            if (password.isEmpty()) {
+                SecretKey key = salt.equals(memory.getString("sel", null)) ? Coffre.key() : null;
+                if (key == null) throw new GeneralSecurityException();
+                return Coffre.open(file, key);
+            }
+            byte[] key = Coffre.derive(password, Coffre.bytes(salt));
+            String journal = Coffre.open(file, key);
+            Coffre.keep(key);
+            memory.edit().putString("sel", salt).commit();
+            return journal;
+        } catch (GeneralSecurityException | IOException | JSONException | RuntimeException e) {
+            suite.dire("relireCle", password.isEmpty() ? null : "faux");
+            return null;
+        }
     }
 
     void adopt() {

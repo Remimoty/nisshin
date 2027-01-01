@@ -4,10 +4,12 @@ import { useTemps } from "../animations/logos/temps";
 import { auCalme, quitterLaBienvenue } from "../animations/reglage";
 import { Bouton, teinte } from "../composants/Base";
 import { tr } from "../outils/langue";
+import { grandEcran } from "../outils/ecran";
 import { rappelsPossibles } from "../outils/rappels";
 import { telephone } from "../outils/telephone";
 import { ChoixDeLaFormule } from "./reglages/Contenu";
 import { AgendaGoogle, VilleDeLaMeteo } from "./reglages/Meteo";
+import { MonOrdinateur } from "./reglages/MonOrdinateur";
 import { Prenom } from "./reglages/Moi";
 import { Rappels } from "./reglages/Rappels";
 import { CopieDuJournal } from "./reglages/Sauvegarde";
@@ -40,6 +42,12 @@ export function Bienvenue() {
         <h3>{tr(telephone ? "Ton journal sur Google Drive" : "Tu as déjà un journal ?")}</h3>
         <CopieDuJournal reprise />
       </motion.section>
+      {grandEcran() && (
+        <motion.section className="g panel" style={teinte("#3fa9c9")} {...arrivee(2)}>
+          <h3>{tr("Ton journal est sur ton téléphone ?")}</h3>
+          <MonOrdinateur />
+        </motion.section>
+      )}
       <motion.section className="g panel" style={teinte("#ee5a3f")} {...arrivee(3)}>
         <h3>{tr("Tu veux noter quoi ?")}</h3>
         <ChoixDeLaFormule bienvenue />

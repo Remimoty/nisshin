@@ -2,6 +2,9 @@ import { useState } from "react";
 import type { Age } from "../../donnees/fictif";
 import { Bouton } from "../../composants/Base";
 import { essayerLeFictif, quitterLeFictif } from "../../outils/fictif";
+import { echangeAllume } from "../../outils/echange";
+import { grandEcran } from "../../outils/ecran";
+import { MonOrdinateur } from "./MonOrdinateur";
 import { lieuDeCopie, useCopie } from "../../outils/copie";
 import { FICTIF, useJournal } from "../../outils/journal";
 import { montre } from "../../outils/panneaux";
@@ -44,6 +47,11 @@ export function Donnees() {
         {telephone && (
           <Menu nom="Mot de passe de la copie" valeur={tr(telephone.copieChiffree() == "non" ? "Aucun" : "Activé")}>
             <MotDePasseDeLaCopie />
+          </Menu>
+        )}
+        {(telephone?.copieRelire || grandEcran()) && (
+          <Menu nom="Mon ordinateur" valeur={telephone && tr(echangeAllume() ? "Allumé" : "Éteint")}>
+            <MonOrdinateur />
           </Menu>
         )}
         {telephone?.copieEnvoyer && (

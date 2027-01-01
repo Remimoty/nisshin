@@ -52,9 +52,10 @@ final class Coffre {
         return store;
     }
 
+    /** Chiffrer, et relire ce que l'ordinateur a écrit. Une clé d'avant la version 4.17 ne sait que chiffrer : le mot de passe se redemande. */
     static void keep(byte[] key) throws GeneralSecurityException, IOException {
         store().setEntry(NAME, new KeyStore.SecretKeyEntry(new SecretKeySpec(key, "AES")),
-                new KeyProtection.Builder(KeyProperties.PURPOSE_ENCRYPT)
+                new KeyProtection.Builder(KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                         .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                         .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
     }
@@ -88,8 +89,12 @@ final class Coffre {
 
     /** Un mot de passe faux ou un fichier modifié déclenchent la même erreur : GCM vérifie les deux. */
     static String open(JSONObject file, byte[] key) throws GeneralSecurityException, JSONException {
+        return open(file, new SecretKeySpec(key, "AES"));
+    }
+
+    static String open(JSONObject file, SecretKey key) throws GeneralSecurityException, JSONException {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, bytes(file.getString("iv"))));
+        cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, bytes(file.getString("iv"))));
         return new String(cipher.doFinal(bytes(file.getString("donnees"))), StandardCharsets.UTF_8);
     }
 

@@ -4977,6 +4977,217 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Le téléphone et l'ordinateur écrivent chacun de leur côté, et se retrouvent par le fichier de la copie, en clair puis chiffré. */
+  async function ordinateur() {
+    const deTel = {
+        ...journal,
+        lib: [{ type: "Film", title: "Dune", status: "Terminé", log: {} }],
+        d: { "2026-12-30": {} },
+      },
+      // Le fichier, tel que Drive le montre au téléphone ; l'ordinateur a le sien, dans son propre dossier.
+      drive = { texte: "", date: 0 };
+    deTel.d["2026-12-30"] = { men: { "Ce qui a compté": "La mer, ce matin" } };
+    const contexteDuTel = { reducedMotion: "reduce", serviceWorkers: "block" },
+      tel = await ouvrir(contexteDuTel, deTel, FAUX_TELEPHONE + "localStorage['nisshin2.echange'] = 1;"),
+      pose = (texte, date = Date.now()) => Object.assign(drive, { texte, date });
+    // Le faux téléphone apprend à écrire et à relire sa copie.
+    await tel.exposeFunction("driveEcrire", texte => void pose(texte));
+    await tel.exposeFunction("driveLire", () => drive);
+    await tel.addInitScript(() => {
+      let relue = 0;
+      Object.assign(Telephone, {
+        copieLieu: () => "Google Drive",
+        copieEcrire: async texte => (await driveEcrire(texte), copie("ecrit", null)),
+        copieRelire: async () => {
+          const { texte, date } = await driveLire();
+          if (date == relue) return copie("pareil", null);
+          relue = date;
+          copie("relu", texte);
+        },
+      });
+    });
+    await tel.reload();
+    const attendre = async (quoi, fn) => {
+      for (let n = 0; n < 60; n++) {
+        // Le journal peut ne pas exister encore.
+        if (await Promise.resolve(fn()).catch(() => false)) return;
+        await new Promise(fin => setTimeout(fin, 150));
+      }
+      assert.fail("toujours pas : " + quoi);
+    };
+    await attendre("la première copie du téléphone", () => drive.texte.includes('"synchro"'));
+
+    const pc = await ouvrir(
+      {
+        userAgent:
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36",
+        ...{ viewport: { width: 1720, height: 720 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 },
+        ...{ reducedMotion: "reduce", serviceWorkers: "block" },
+      },
+      null,
+      MOTEUR == "chromium"
+        ? () => {
+            const dossier = () => navigator.storage.getDirectory(),
+              nom = ["nisshin-sauvegarde.json", { create: true }];
+            FileSystemFileHandle.prototype.requestPermission = async () => "granted";
+            FileSystemFileHandle.prototype.queryPermission = async () => "granted";
+            window.showOpenFilePicker = async () => [await (await dossier()).getFileHandle(...nom)];
+            window.lireIci = async () => (await (await (await dossier()).getFileHandle(...nom)).getFile()).text();
+            window.poserIci = async texte => {
+              const flux = await (await (await dossier()).getFileHandle(...nom)).createWritable();
+              await flux.write(texte);
+              await flux.close();
+            };
+          }
+        : () => {},
+    );
+    // Dès la bienvenue, l'ordinateur propose de retrouver le journal du téléphone.
+    const carte = pc.locator('section:has-text("Ton journal est sur ton téléphone ?")');
+    await carte.waitFor();
+    if (MOTEUR != "chromium") {
+      await carte.locator("text=Ouvre cette page dans Chrome ou Edge").waitFor();
+      await tel.context().close();
+      return pc.context().close();
+    }
+    await pc.evaluate(t => poserIci(t), drive.texte);
+    await carte.locator('text="Choisir ma copie"').click();
+    await carte.locator("text=✓ Relié à nisshin-sauvegarde.json").waitFor();
+    await attendre("le journal sur l'ordinateur", async () => (await garde(pc)).lib?.[0].title == "Dune");
+    await pc.click("text=C'est parti");
+    await pc.locator(".start").waitFor();
+
+    // Chacun ajoute, et l'un efface, sans avoir vu l'autre.
+    const change = (page, recette) =>
+        page.evaluate(recette).then(async () => {
+          await page.reload();
+          await page.locator(".start").waitFor();
+        }),
+      versPc = () => pc.evaluate(t => poserIci(t), drive.texte),
+      versTel = async () => pose(await pc.evaluate(() => lireIci()));
+    const ecrire = recette =>
+      `(() => { const j = JSON.parse(localStorage["nisshin2.journal"]); (${recette})(j); localStorage["nisshin2.journal"] = JSON.stringify(j);
+        localStorage["nisshin2.numero"] = +localStorage["nisshin2.numero"] + 9; localStorage["nisshin2.aCopier"] = localStorage["nisshin2.changeLe"] = Date.now(); })()`;
+    await change(
+      pc,
+      ecrire(
+        `j => { j.lib.unshift({ type: "Livre", title: "Écrit sur PC", status: "Terminé", log: {} }); j.d["2026-12-31"] = { men: { x: "pc" } }; }`,
+      ),
+    );
+    await attendre("le fichier écrit par l'ordinateur", async () =>
+      (await pc.evaluate(() => lireIci())).includes("Écrit sur PC"),
+    );
+    await change(
+      tel,
+      ecrire(
+        `j => { j.lib = [{ type: "Album", title: "Écrit au téléphone", status: "Terminé", log: {} }]; j.d["2026-12-30"].men.y = "tel"; }`,
+      ),
+    );
+    await attendre("le fichier écrit par le téléphone", () => drive.texte.includes("Écrit au téléphone"));
+    // Le téléphone a recouvert le fichier sans voir ce que l'ordinateur avait écrit : rien ne doit s'en perdre.
+    await versPc();
+    const titres = async page =>
+      (await garde(page)).lib
+        .map(o => o.title)
+        .sort()
+        .join();
+    await attendre(
+      "les deux réunis sur l'ordinateur",
+      async () => (await titres(pc)) == "Écrit au téléphone,Écrit sur PC",
+    );
+    await attendre("le fichier réuni", async () => /Écrit sur PC/.test(await pc.evaluate(() => lireIci())));
+    await versTel();
+    await tel.evaluate(() => window.revenir());
+    await tel.click(".start");
+    await tel.click('nav [aria-label="Réglages"]');
+    await tel.click('.onglet:has-text("Données")');
+    await tel.click('summary:has-text("Mon ordinateur")');
+    await tel.click('text="Échanger maintenant"');
+    await attendre(
+      "les deux réunis sur le téléphone",
+      async () => (await titres(tel)) == "Écrit au téléphone,Écrit sur PC",
+    );
+    const jt = await garde(tel),
+      jp = await garde(pc);
+    assert.deepEqual([jt.d["2026-12-31"].men.x, jt.d["2026-12-30"].men.y], ["pc", "tel"]);
+    assert.deepEqual(jt.d, jp.d);
+    // Sans rien de neuf, plus personne n'écrit : le fichier ne fait pas l'aller-retour sans fin.
+    await new Promise(fin => setTimeout(fin, 1500));
+    const fige = drive.date;
+    await tel.click('text="Échanger maintenant"');
+    await new Promise(fin => setTimeout(fin, 800));
+    assert.equal(drive.date, fige);
+
+    // Chiffré par le téléphone, comme le fait Coffre.java : l'ordinateur demande le mot de passe une fois, puis réécrit chiffré.
+    const crypto = require("crypto"),
+      sel = crypto.randomBytes(16),
+      cle = crypto.pbkdf2Sync("karting-1234-nuit", sel, 600_000, 32, "sha256"),
+      fermer = texte => {
+        const iv = crypto.randomBytes(12),
+          c = crypto.createCipheriv("aes-256-gcm", cle, iv),
+          donnees = Buffer.concat([c.update(texte, "utf8"), c.final(), c.getAuthTag()]);
+        return JSON.stringify({
+          ...{ nisshin: "chiffre", version: 1, sel: sel.toString("base64") },
+          ...{ iv: iv.toString("base64"), donnees: donnees.toString("base64") },
+        });
+      },
+      ouvrirLeCoffre = texte => {
+        const o = JSON.parse(texte),
+          donnees = Buffer.from(o.donnees, "base64"),
+          d = crypto.createDecipheriv("aes-256-gcm", cle, Buffer.from(o.iv, "base64"));
+        d.setAuthTag(donnees.subarray(-16));
+        return d.update(donnees.subarray(0, -16), undefined, "utf8") + d.final("utf8");
+      };
+    const clair = JSON.parse(drive.texte);
+    clair.synchro = { ...clair.synchro, de: jt.de ?? "tel", n: 900, le: Date.now() };
+    clair.lib.push({ type: "Film", title: "Secret", status: "Terminé", log: {} });
+    await pc.evaluate(t => poserIci(t), fermer(JSON.stringify(clair)));
+    await pc.reload();
+    await pc.click(".start");
+    await pc.click('nav [aria-label="Réglages"]');
+    await pc.click('.onglet:has-text("Données")');
+    await pc.click('summary:has-text("Mon ordinateur")');
+    for (const [code, attendu] of [
+      ["pas-le-bon-du-tout", "text=Ce n'est pas le bon mot de passe."],
+      ["karting-1234-nuit", "text=Dernier échange"],
+    ]) {
+      await pc.fill('[aria-label="Mot de passe de la copie"]', code);
+      await pc.click('.chips >> text="Ouvrir"');
+      await pc.locator(attendu).waitFor();
+    }
+    assert.ok((await titres(pc)).includes("Secret"));
+    await change(pc, ecrire(`j => { j.d["2027-01-01"] = { men: { x: "chiffré" } }; }`));
+    await attendre("le fichier réécrit, chiffré", async () => {
+      const texte = await pc.evaluate(() => lireIci());
+      return texte.includes('"chiffre"') && ouvrirLeCoffre(texte).includes("2027-01-01");
+    });
+
+    // La page s'étale : le menu est debout à gauche, les panneaux côte à côte, rien ne dépasse, et Échap fait Retour.
+    await pc.click(".start");
+    const nav = await pc.locator("nav").boundingBox();
+    assert.ok(nav.height > nav.width && nav.x < 40, "le menu n'est pas debout");
+    await pc.click('nav [aria-label="Réglages"]');
+    await pc.click(".vers-le-guide");
+    const places = () =>
+      pc.locator(".page-guide > .panel").evaluateAll(l => l.map(x => Math.round(x.getBoundingClientRect().x)));
+    await attendre("les colonnes du guide", async () => new Set(await places()).size == 3);
+    const avant = await places();
+    await pc.click(".sujet button >> nth=0");
+    await new Promise(fin => setTimeout(fin, 300));
+    assert.deepEqual(await places(), avant, "ouvrir un sujet change des panneaux de colonne");
+    assert.ok((await pc.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+    await pc.keyboard.press("Escape");
+    await pc.locator('h1:text-is("Réglages")').waitFor();
+    // Redevenue étroite, c'est la page du téléphone.
+    await pc.setViewportSize({ width: 390, height: 800 });
+    await attendre("le menu recouché", async () => {
+      const b = await pc.locator("nav").boundingBox();
+      return b.width > b.height;
+    });
+    assert.equal(await pc.locator("main").evaluate(m => m.style.gridTemplateColumns), "");
+    await tel.context().close();
+    await pc.context().close();
+  }
+
   /** Une envie dite en racontant se retrouve dans ce qui attend ; et les albums proposent les morceaux qu'on joue. */
   async function souhaits() {
     const cors = { "access-control-allow-origin": "*" },
@@ -6273,6 +6484,7 @@ const PHRASE_DITE = () => {
       glisser,
       pyramide,
       tidal,
+      ordinateur,
       souhaits,
       guide,
       ludique,
@@ -6330,6 +6542,7 @@ const PHRASE_DITE = () => {
       "glisser",
       "pyramide",
       "tidal",
+      "ordinateur",
       "souhaits",
     ],
   };

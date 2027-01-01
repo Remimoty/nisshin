@@ -30,6 +30,8 @@ interface Telephone {
   arreter(annuler: boolean): void;
   copieLieu(): string | null;
   copieEcrire(journal: string): void;
+  /** Relit la copie, où l'ordinateur a pu écrire. Répond par copie() : relu, pareil, relireCle ou relireRate. */
+  copieRelire?(motDePasse: string): void;
   copieChoisir(existante: boolean): void;
   /** Ouvre l'appli de mail avec la copie en pièce jointe, chiffrée si elle a un mot de passe. */
   copieEnvoyer?(journal: string): void;
