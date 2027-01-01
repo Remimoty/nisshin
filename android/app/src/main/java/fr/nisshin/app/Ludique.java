@@ -162,6 +162,8 @@ public class Ludique extends BroadcastReceiver {
         notifications.deleteNotificationChannel(sound ? CHANNEL : CHANNEL_SOUND);
         return new Notification.Builder(context, channel)
                 .setSmallIcon(R.drawable.rappel)
+                // Chacune son groupe : empilées par Android, les toucher ouvrait l'accueil au lieu de ce qu'elles annoncent.
+                .setGroup("question")
                 .setColor(0xFFEE5A3F)
                 // Rien du journal : elle peut se lire et se toucher sur l'écran verrouillé.
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -315,6 +317,7 @@ public class Ludique extends BroadcastReceiver {
         if (today == null) return;
         Notification.Builder face = face(context, content).setContentTitle(today[0]).setContentText(today[1])
                 .setStyle(new Notification.BigTextStyle().bigText(today[1]))
+                .setGroup("resultat")
                 .setContentIntent(open(context, 20, "Appris"))
                 .addAction(button(content.optString("voir"), open(context, 21, "Appris")));
         if (!Rappel.doneToday(context)) face.addAction(button(content.optString("raconter"), open(context, 22, "Raconte")));
