@@ -214,8 +214,13 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Tri par artiste** : codé et essayé, **pas encore publié** ; il part avec ce qui suit.
 
-**Maquette montrée, accord attendu** : les artistes au Hall of Fame. Dans la fiche d'un album, « Mon avis sur … » se déplie : une note et un rang. Une étagère
-« Artistes » en rond, après les albums ; en toucher un ouvre sa fiche. Sur 360x640, huit étagères sont trop serrées : hauteur mini, et la page défile.
+**Acceptés, à coder d'un seul coup quand elle le dira** : les artistes au Hall of Fame. Dans la fiche d'un album, « Mon avis sur … » se déplie : une note et un
+rang. Une étagère « Artistes » en rond, après les albums ; en toucher un ouvre sa fiche. Noté, il prend une place libre ; un rang touché la fixe.
+
+**Maquettes montrées, accord attendu** : la taille des étagères (petites, moyennes, grandes avec les titres, qui se font glisser) ; le Cercle en trois vues, Carte, Arbre
+et Âges. On dit seulement les parents, les couples et les enfants ; frères, oncles, cousins et « ton lien » se déduisent. Une fiche gagne nom, nom de naissance, lieu,
+métier, décès. Le prénom sert de clé partout : deux parents du même prénom demandent un numéro à chacun d'abord. Un mort ne passe ni dans les rappels ni dans les
+anniversaires à souhaiter. Quelqu'un peut n'être que dans l'arbre, sans encombrer la carte.
 
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
