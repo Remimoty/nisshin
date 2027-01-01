@@ -209,6 +209,10 @@ personne, ici comme dans les messages d'enregistrement.
 Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée. Une ou deux par version, pas plus.
 
 **Acceptées, sans ordre** : lecteur d'écran à faire essayer par quelqu'un qui s'en sert.
+
+**Maquette montrée, accord attendu** : regrouper les albums par artiste (`Finies.tsx`) : une ligne qui se déplie sur place en liste, une pile en grille ; un artiste
+d'un seul album garde son album. Interrupteur dans « Filtrer et trier ». La classe `pile` est déjà prise.
+
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
