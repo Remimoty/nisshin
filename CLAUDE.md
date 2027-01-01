@@ -159,6 +159,10 @@ personne, ici comme dans les messages d'enregistrement.
 - Apprendre l'app : la visite (`Visite.tsx`, cinq bulles au plus, pour qui n'a rien écrit), un mot à la première ouverture d'une grande page, et le guide
   (`Guide.tsx`). Tous les textes sont dans `donnees/guide.ts` : **une fonction nouvelle y ajoute son sujet**, une fonction retirée l'enlève. L'essai `guide` touche
   chaque « Montre-moi » ; il ne voit pas un texte dépassé. Passer la visite éteint aussi les mots. Le mot de l'année n'y est pas : c'est voulu.
+- Les notifications ludiques (`ludique.ts`, `questions.ts`, `Ludique.java`) : la page prépare quatorze jours de questions, Android les montre et garde ce qui est
+  touché ; la page le range dans `appris`, par clé (« mot:Laconique »). Ne jamais changer une clé ni l'énoncé d'un vrai ou faux : ce qui est appris s'y retrouve.
+  Un bouton tient dix-huit lettres. Un fait nouveau se vérifie : les morceaux viennent des listes de pistes de Wikipédia, les vrai ou faux de ce qui l'était déjà.
+  Trois par jour au plus, et le résultat du soir prend la place du rappel de la même heure (`Ludique.takes`).
 - Le carnet de santé (`carnet.ts`, `plan.soins`) : sa dépense (`soin:` + identifiant) se pose par `garderLeSoin`, le jour venu, pour ce qui reste à charge ;
   le relevé la reconnaît (`dejaAuCarnet`) et demande. L'agenda se lit un an d'un coup (`agendaEntre`) ; un rendez-vous suivi garde son numéro (`a`), et l'app
   n'y écrit jamais : `agendaAjouter` ouvre l'appli d'agenda. Son rappel (`sante` dans `rappels.ts`) marche sans les autres (`seul`, lu par `Rappel.java`).

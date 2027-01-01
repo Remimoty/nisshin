@@ -18,11 +18,13 @@ import { faite } from "../outils/habitudes";
 import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { garder, useGarde } from "../outils/magasin";
+import { direLeScore } from "../outils/ludique";
 import { allerVoir, CALENDRIER, choisirJour, LIVRE, lieu, useNavigation } from "../outils/navigation";
 import { montre } from "../outils/panneaux";
 import { enVoyage } from "../outils/voyages";
 import { Piece, useUnivers } from "../univers";
 import { Segment } from "./reglages/Menu";
+import { Reponses } from "./Appris";
 import { Tendances } from "./Tendances";
 import { Voyages } from "./Voyages";
 
@@ -294,6 +296,7 @@ function Jour() {
     fetes = anniversairesDu(j, jour),
     rencontres = j.meet?.[jour] ?? [],
     recits = j.told?.[jour] ?? [],
+    appris = j.appris?.[jour] ?? [],
     voix = useSouvenirs()[jour];
   return (
     <div className="g panel" style={teinte("#8b6fc0", { marginTop: 12 })}>
@@ -352,7 +355,16 @@ function Jour() {
           </dl>
         </details>
       ))}
-      {!themes.length && !habitudes.length && !recits.length && !voix && (
+      {appris.length > 0 && (
+        <details style={teinte("#2a9d8f")}>
+          <summary>
+            <span>{tr("Appris ce jour-là")}</span>
+            <small>{direLeScore(appris)}</small>
+          </summary>
+          <Reponses liste={appris} />
+        </details>
+      )}
+      {!themes.length && !habitudes.length && !recits.length && !voix && !appris.length && (
         <p>{tr(jour > aujourdhui() ? "Pas encore vécu." : "Rien de noté ce jour-là.")}</p>
       )}
       <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => allerVoir(null)}>

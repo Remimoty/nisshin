@@ -244,6 +244,7 @@ const FORME: Record<string, Convertisseur> = {
   why: parJour(objet(objetSimple)),
   end: parJour(objetSimple),
   quiz: parJour(objetSimple),
+  appris: parJour(liste("c", "r")),
   like: objetSimple,
   mem: objet(textes),
   people: personnes,

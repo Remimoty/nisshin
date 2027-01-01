@@ -784,3 +784,71 @@ label.btn.wide {
 .proche-trouve.ensemble {
   padding: 12px 0;
 }
+
+/* Ce que j'ai appris : une réponse par ligne, juste ou non, et ce qu'il y a à en retenir. */
+.appris {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--edge);
+}
+.appris > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--soft);
+  border-radius: 50%;
+  color: var(--soft);
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1;
+}
+.appris > .ok {
+  border-color: var(--c);
+  background: var(--c);
+  color: #fff;
+}
+.appris > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.appris small {
+  display: block;
+  color: var(--soft);
+}
+.appris > img {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+h3 + .appris {
+  margin-top: 8px;
+}
+.tableau-a-trouver {
+  display: block;
+  max-width: 100%;
+  max-height: 38vh;
+  margin: 10px auto;
+  border-radius: 12px;
+}
+.en-tout {
+  margin: 4px 0 0;
+  color: var(--soft);
+  text-align: center;
+}
+.entre-deux-heures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.entre-deux-heures .dur input {
+  width: 52px;
+  padding-inline: 6px;
+  text-align: center;
+}

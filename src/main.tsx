@@ -6,6 +6,7 @@ import { archiverLaSemaine } from "./outils/archives";
 import { chargerLesPhotos } from "./outils/photos";
 import { chargerLesSouvenirs } from "./outils/souvenirs";
 import { verifierLIa } from "./outils/ia";
+import { releverLesReponses } from "./outils/ludique";
 import { lireLaSante, lireLEcran } from "./outils/sante";
 import { relireAgenda } from "./outils/agenda";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
@@ -53,11 +54,14 @@ quandMemoirePleine(() =>
 function revenir() {
   relireAgenda();
   relireLeTelephone();
+  releverLesReponses();
   lireLaSante();
   lireLEcran();
   void rafraichirMeteo();
 }
 brancher("revenir", revenir);
+// Ce qui a été répondu aux notifications pendant que l'app était fermée.
+releverLesReponses();
 brancher("ouvrirPage", page => {
   // On sait où l'on va : pas d'animation d'ouverture.
   passerLOuverture();

@@ -53,6 +53,11 @@ public class Rappel extends BroadcastReceiver {
         schedule(context, content);
     }
 
+    /** La journée est déjà remplie, d'après la page. */
+    static boolean doneToday(Context context) {
+        return doneToday(memory(context).getString("contenu", "{}"));
+    }
+
     private static boolean doneToday(String content) {
         try {
             return LocalDate.now().toString().equals(new JSONObject(content).optString("faite"));
@@ -121,6 +126,9 @@ public class Rappel extends BroadcastReceiver {
             if (message == null && json.optBoolean("seul")) return;
             // Journée déjà remplie : on se tait, sauf pour un anniversaire ou le bilan de la semaine.
             if (doneToday(content) && (message == null || !message.optBoolean("toujours"))) return;
+            // Le résultat des notifications ludiques part à la même heure, et propose aussi de raconter sa journée : une seule suffit.
+            JSONArray hours = json.optJSONArray("heures");
+            if ((message == null || !message.optBoolean("toujours")) && hours != null && Ludique.takes(context, hours.optString(rank))) return;
             text = message == null ? neutral : message.optString("texte", neutral);
             page = message == null ? "Tuiles" : message.optString("page", "Tuiles");
             JSONObject pictures = json.optJSONObject("images");

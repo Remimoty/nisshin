@@ -308,7 +308,7 @@ time.sleep(10)
 # En silencieux, l'app se tait : l'émulateur n'a pas de vraie sortie audio. La partie « sons » le remet en marche.
 adb("shell", "cmd", "audio", "set-ringer-mode", "SILENT", check=False)
 # La mise à jour a sa propre partie : la refaire avant chacune des autres coûtait trois minutes à chaque publication.
-light = part in ("widget", "sons", "traduction", "univers")
+light = part in ("widget", "sons", "traduction", "univers", "ludique")
 adb("install", v2 if light else v1)
 launch()
 # La page de bienvenue, vue une seule fois.
@@ -900,6 +900,89 @@ def sounds():
     print("Sons et musique joués, app toujours là", flush=True)
 
 
+def playful():
+    """Une question arrive en notification, se répond d'un bouton sans ouvrir l'app, et le soir donne le résultat."""
+    def notification():
+        """Ce qu'Android montre de l'app, ou rien."""
+        said = adb("shell", "dumpsys", "notification", "--noredact").decode(errors="replace").split("Notification List:")[-1]
+        return next((r for r in re.split(r"(?=NotificationRecord\()", said) if f"pkg={APP}" in r[:300]), "")
+
+
+    def wait_for(text):
+        for _ in range(40):
+            if text in notification():
+                return
+            time.sleep(3)
+        print(notification()[:3000], adb("shell", "dumpsys alarm | grep -A4 " + APP).decode(errors="replace")[:3000], flush=True)
+        sys.exit(f"Aucune notification avec « {text} »")
+
+
+    tap(find("Réglages"))
+    tap(find("Notifications ludiques"))
+    tap(find("Apprendre en passant"))
+    allow = find("Allow", seconds=20, required=False, foreign=True)
+    if allow is not None:
+        tap(allow)
+    # Celle avec une image si possible : c'est la plus fragile. On la met en tête, et Android la reçoit comme les autres.
+    asked = json.loads(ask_page("""(async () => {
+        const plan = JSON.parse(localStorage["nisshin2.ludiquePlan"]);
+        plan[0].c = "peintre:vague";
+        localStorage["nisshin2.ludiquePlan"] = JSON.stringify(plan);
+        setTimeout(() => location.reload(), 200);
+        return JSON.stringify(plan[0]);
+    })()"""))
+    # L'arbre des lecteurs d'écran ne suit pas ce rechargement : on demande à la page elle-même.
+    for _ in range(40):
+        time.sleep(3)
+        try:
+            if ask_page("""!!document.querySelector(".start") && localStorage["nisshin2.ludiquePlan"].includes("peintre:vague")"""):
+                break
+        except (AssertionError, OSError, StopIteration, ValueError) as e:
+            print("La page se recharge :", type(e).__name__, flush=True)
+    else:
+        sys.exit("La page ne s'est pas rechargée")
+    time.sleep(10)
+    adb("shell", "input", "keyevent", "HOME")
+    adb("root", check=False)
+    time.sleep(5)
+    adb("shell", "settings", "put", "global", "auto_time", "0")
+    adb("shell", "date", f"@{asked['t'] // 1000 - 25}")
+    wait_for("Qui a peint ce tableau")
+    shown = notification()
+    assert "actions=3" in shown.replace(" ", "") or shown.count("PendingIntent") >= 4, shown[:3000]
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    time.sleep(6)
+    shot("q-question")
+    answer = find("Hokusai", seconds=30, required=False, foreign=True)
+    if answer is None:
+        # Repliée : on la déroule d'un geste à deux doigts, ou en tirant dessus.
+        title = find("Qui a peint ce tableau ?", foreign=True)
+        x, y = [int(v) for v in re.findall(r"\d+", title.get("bounds"))][:2]
+        adb("shell", "input", "swipe", str(x + 60), str(y + 10), str(x + 60), str(y + 420), "700")
+        time.sleep(3)
+        answer = find("Hokusai", foreign=True)
+    a, b, c, d = map(int, re.findall(r"\d+", answer.get("bounds")))
+    adb("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2))
+    time.sleep(4)
+    assert "Qui a peint" not in notification(), "La notification reste après la réponse"
+    kept = adb("shell", f"cat /data/data/{APP}/shared_prefs/ludique.xml").decode(errors="replace")
+    assert str(asked["t"]) in kept.split('name="reponses"')[1][:200], kept[-600:]
+    print("Répondu depuis la notification, l'app fermée", flush=True)
+    adb("shell", "cmd", "statusbar", "collapse")
+
+    # Le soir : le résultat, et la page qu'il ouvre.
+    adb("shell", "date", f"@{asked['t'] // 1000 + 60}")
+    adb("shell", "date $(date +%m%d)2059$(date +%Y).30")
+    wait_for("1 sur 1 aujourd'hui")
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    time.sleep(6)
+    shot("q-resultat")
+    tap(find("1 sur 1 aujourd'hui", foreign=True))
+    find("Ce que j'ai appris")
+    find("Aujourd'hui · 1 sur 1")
+    print("Résultat du soir reçu, et la réponse est dans l'app", flush=True)
+
+
 def sante():
     """Health Connect, le vrai : une fausse montre y range une nuit et des pas, l'app demande l'accès et les lit."""
     for name in ("WRITE_SLEEP", "WRITE_STEPS", "WRITE_NUTRITION"):
@@ -1098,6 +1181,8 @@ elif part == "traduction":
     translation()
 elif part == "sons":
     sounds()
+elif part == "ludique":
+    playful()
 elif part == "widget":
     widget()
 elif part == "telephone":
@@ -1110,7 +1195,7 @@ elif part == "protection":
     protection()
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
-PICTURES = {"widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
+PICTURES = {"ludique": ("q-question", "q-resultat"), "widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
             "univers": ("u-sumi", "u-veille", "u-generique", "u-courbes", "u-pedalier", "u-ouverture", "u-ouverte")}
 for name in PICTURES.get(part, ()):
     picture(name)

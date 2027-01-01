@@ -1,0 +1,99 @@
+Pulp Fiction||Quentin Tarantino|1994
+Kill Bill||Quentin Tarantino|2003
+Inglourious Basterds||Quentin Tarantino|2009
+Django Unchained||Quentin Tarantino|2012
+Reservoir Dogs||Quentin Tarantino|1992
+Batman Begins||Christopher Nolan|2005
+Le Prestige|The Prestige|Christopher Nolan|2006
+Tenet||Christopher Nolan|2020
+Insomnia||Christopher Nolan|2002
+Avatar||James Cameron|2009
+Titanic||James Cameron|1997
+Les Dents de la mer|Jaws|Steven Spielberg|1975
+E.T., l'extra-terrestre|E.T. the Extra-Terrestrial|Steven Spielberg|1982
+Jurassic Park||Steven Spielberg|1993
+La Liste de Schindler|Schindler's List|Steven Spielberg|1993
+Il faut sauver le soldat Ryan|Saving Private Ryan|Steven Spielberg|1998
+Gladiator||Ridley Scott|2000
+Thelma et Louise|Thelma & Louise|Ridley Scott|1991
+Retour vers le futur|Back to the Future|Robert Zemeckis|1985
+Forrest Gump||Robert Zemeckis|1994
+Seul au monde|Cast Away|Robert Zemeckis|2000
+Les Affranchis|Goodfellas|Martin Scorsese|1990
+Casino||Martin Scorsese|1995
+Shutter Island||Martin Scorsese|2010
+Le Loup de Wall Street|The Wolf of Wall Street|Martin Scorsese|2013
+Gran Torino||Clint Eastwood|2008
+Impitoyable|Unforgiven|Clint Eastwood|1992
+Million Dollar Baby||Clint Eastwood|2004
+Léon||Luc Besson|1994
+Le Grand Bleu|The Big Blue|Luc Besson|1988
+Le Cinquième Élément|The Fifth Element|Luc Besson|1997
+Le Fabuleux Destin d'Amélie Poulain|Amélie|Jean-Pierre Jeunet|2001
+Un prophète|A Prophet|Jacques Audiard|2009
+Les Quatre Cents Coups|The 400 Blows|François Truffaut|1959
+À bout de souffle|Breathless|Jean-Luc Godard|1960
+Le Mépris|Contempt|Jean-Luc Godard|1963
+Le Samouraï||Jean-Pierre Melville|1967
+Le Labyrinthe de Pan|Pan's Labyrinth|Guillermo del Toro|2006
+La Forme de l'eau|The Shape of Water|Guillermo del Toro|2017
+Gravity||Alfonso Cuarón|2013
+Les Fils de l'homme|Children of Men|Alfonso Cuarón|2006
+Birdman||Alejandro González Iñárritu|2014
+The Revenant||Alejandro González Iñárritu|2015
+Whiplash||Damien Chazelle|2014
+La La Land||Damien Chazelle|2016
+Black Swan||Darren Aronofsky|2010
+Requiem for a Dream||Darren Aronofsky|2000
+Her||Spike Jonze|2013
+Drive||Nicolas Winding Refn|2011
+Prisoners||Denis Villeneuve|2013
+Sicario||Denis Villeneuve|2015
+Zodiac||David Fincher|2007
+The Social Network||David Fincher|2010
+Gone Girl||David Fincher|2014
+Elephant Man|The Elephant Man|David Lynch|1980
+Blue Velvet||David Lynch|1986
+The Thing||John Carpenter|1982
+Halloween||John Carpenter|1978
+Heat||Michael Mann|1995
+Le Silence des agneaux|The Silence of the Lambs|Jonathan Demme|1991
+Usual Suspects|The Usual Suspects|Bryan Singer|1995
+Trainspotting||Danny Boyle|1996
+Snatch||Guy Ritchie|2000
+Edward aux mains d'argent|Edward Scissorhands|Tim Burton|1990
+Beetlejuice||Tim Burton|1988
+Scarface||Brian De Palma|1983
+Carrie||Brian De Palma|1976
+RoboCop||Paul Verhoeven|1987
+Total Recall||Paul Verhoeven|1990
+The Truman Show||Peter Weir|1998
+Le Cercle des poètes disparus|Dead Poets Society|Peter Weir|1989
+Full Metal Jacket||Stanley Kubrick|1987
+Les Oiseaux|The Birds|Alfred Hitchcock|1963
+La Mort aux trousses|North by Northwest|Alfred Hitchcock|1959
+Fenêtre sur cour|Rear Window|Alfred Hitchcock|1954
+Mon voisin Totoro|My Neighbor Totoro|Hayao Miyazaki|1988
+Le Château ambulant|Howl's Moving Castle|Hayao Miyazaki|2004
+Le Tombeau des lucioles|Grave of the Fireflies|Isao Takahata|1988
+Memories of Murder||Bong Joon-ho|2003
+Mademoiselle|The Handmaiden|Park Chan-wook|2016
+Get Out||Jordan Peele|2017
+Midsommar||Ari Aster|2019
+Hérédité|Hereditary|Ari Aster|2018
+The Lighthouse||Robert Eggers|2019
+The Grand Budapest Hotel||Wes Anderson|2014
+Le Pianiste|The Pianist|Roman Polanski|2002
+Rosemary's Baby||Roman Polanski|1968
+Il était une fois en Amérique|Once Upon a Time in America|Sergio Leone|1984
+L'Exorciste|The Exorcist|William Friedkin|1973
+Conan le Barbare|Conan the Barbarian|John Milius|1982
+Le Seigneur des anneaux : La Communauté de l'anneau|The Lord of the Rings: The Fellowship of the Ring|Peter Jackson|2001
+King Kong||Peter Jackson|2005
+La Ligne rouge|The Thin Red Line|Terrence Malick|1998
+Melancholia||Lars von Trier|2011
+La Vie est belle|Life Is Beautiful|Roberto Benigni|1997
+Cinema Paradiso||Giuseppe Tornatore|1988
+Brazil||Terry Gilliam|1985
+L'Armée des douze singes|12 Monkeys|Terry Gilliam|1995
+Certains l'aiment chaud|Some Like It Hot|Billy Wilder|1959

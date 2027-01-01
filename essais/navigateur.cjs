@@ -3036,6 +3036,88 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Les notifications ludiques : préparées pour Android, répondues sans lui ouvrir l'app, rangées dans le journal. */
+  async function ludique() {
+    const jour = new Date().toLocaleDateString("sv"),
+      // Une minute après minuit au plus tôt : la question doit être d'aujourd'hui.
+      t = Math.max(+new Date(jour + "T00:00:30"), Date.now() - 3_600_000),
+      reglage = { actifs: true, combien: 3, de: "10:00", a: "20:00", soir: true },
+      page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        { ...journal, appris: { "2026-12-01": [{ c: "mot:Laconique", r: "Limpide", ok: false }] } },
+        new Function(`${FAUX_TELEPHONE}
+          Object.assign(window.Telephone, {
+            ludique: x => (window.donne = JSON.parse(x)),
+            ludiqueReponses: () => localStorage.touchees ?? "[]",
+            ludiqueRepondre: (...x) => (window.repondu = x),
+            rappels() {}, rappelsPermis: () => true, rappelsAutoriser() {},
+          });
+          localStorage["nisshin2.ludique"] ??= '${JSON.stringify(reglage)}';
+          localStorage["nisshin2.ludiquePlan"] ??= '${JSON.stringify([
+            { t: t - 20_000, c: "morceau:Fade to Black|Metallica" },
+            { t, c: "peintre:vague" },
+          ])}';`),
+      ),
+      geste = () => page.evaluate(() => [...document.querySelectorAll("#back")].pop().click()),
+      appris = async () => (await garde(page)).appris[jour] ?? [];
+    await page.locator(".start").waitFor();
+    // Ce qui a été raté il y a plus d'une semaine revient d'abord ; les boutons restent courts, et la bonne réponse parmi eux.
+    const donne = await page.evaluate(() => window.donne),
+      avenir = donne.questions.filter(q => q.t > Date.now());
+    assert.ok(avenir.length >= 39 && avenir.length <= 42, "questions à venir : " + avenir.length);
+    assert.ok(avenir[0].choix.includes("Laconique") && avenir[0].choix[avenir[0].bonne] == "Laconique");
+    assert.equal(donne.soir, "21:00");
+    for (const q of donne.questions) {
+      assert.ok(q.choix.length > 1 && q.choix.length < 4 && q.choix[q.bonne], JSON.stringify(q));
+      assert.ok(q.choix.every(x => x.length <= 18) && new Set(q.choix).size == q.choix.length, JSON.stringify(q));
+      const heure = new Date(q.t).getHours();
+      if (q.t > Date.now()) assert.ok(heure >= 10 && heure < 20, "à " + heure + " h");
+    }
+    assert.ok(new Set(avenir.slice(0, 7).map(q => q.titre)).size > 4, "toujours la même sorte");
+    // Une réponse touchée sur la notification entre dans le journal à l'ouverture, une seule fois.
+    const fondu = donne.questions.find(q => q.texte.includes("Fade to Black"));
+    await page.evaluate(x => (localStorage.touchees = JSON.stringify([x])), { t: fondu.t, r: fondu.bonne });
+    for (let n = 0; n < 2; n++) {
+      await page.reload();
+      await page.locator(".start").waitFor();
+    }
+    assert.deepEqual(await appris(), [{ c: "morceau:Fade to Black|Metallica", r: "Metallica", ok: true }]);
+    // Celle qui attend encore se répond dans l'app, et Android retire sa notification.
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click(`[aria-label="Ce que j'ai appris"]`);
+    await page.locator('h3:text-is("Qui a peint ce tableau ?")').waitFor();
+    await page.click('.chip:not(:text-is("Hokusai")) >> nth=0');
+    await page.locator(`h3:text-is("Aujourd'hui · 1 sur 2")`).waitFor();
+    assert.equal(await page.evaluate(() => window.repondu[0]), String(t));
+    assert.match(await page.locator(".appris >> nth=1").innerText(), /La Grande Vague de Kanagawa, de Hokusai/);
+    await page.locator("text=En tout : 1 chose retenue, 2 à revoir").waitFor();
+    await geste();
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    // Le jour du calendrier le garde aussi.
+    await geste();
+    await page.click('[aria-label="Calendrier"]');
+    await page.click('summary:has-text("Appris ce jour-là")');
+    await page.locator('.appris:has-text("Fade to Black")').waitFor();
+    // La notification du soir ouvre la page ; Retour passe par la bibliothèque.
+    await page.evaluate(() => window.ouvrirPage("Appris"));
+    await page.locator(`h1:text-is("Ce que j'ai appris")`).waitFor();
+    await geste();
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    // Coupées : plus rien ne part, et ce qui est appris reste.
+    await page.click('nav [aria-label="Réglages"]');
+    await page.click('summary:has-text("Notifications ludiques")');
+    await page.click('.chip.on:text-is("Un mot")');
+    assert.ok(await page.evaluate(() => !window.donne.questions.some(q => q.t > Date.now() && /mot/.test(q.titre))));
+    await page.click('[data-nom="Apprendre en passant"]');
+    assert.deepEqual(
+      await page.evaluate(() => [window.donne.actif, window.donne.questions.filter(q => q.t > Date.now()).length]),
+      [false, 0],
+    );
+    assert.equal((await appris()).length, 2);
+    await page.context().close();
+  }
+
   /** La visite du début, les mots de première fois, et le guide, dont chaque « Montre-moi » doit mener quelque part. */
   async function guide() {
     const bulle = page => page.locator(".bulle-de-visite"),
@@ -3085,6 +3167,10 @@ const PHRASE_DITE = () => {
     // Passée, elle ne laisse rien derrière elle.
     page = await debuter();
     await page.click('[aria-label="Passer la visite"]');
+    // Rien d'écrit encore : la bienvenue ne revient pas pour autant.
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.click(".start");
     await page.click('nav [aria-label="Planner"]');
     await titre(page, "Planner");
     assert.equal(await page.locator("text=C'est quoi, le Planner ?").count(), 0);
@@ -4498,6 +4584,7 @@ const PHRASE_DITE = () => {
       proches,
       titres,
       guide,
+      ludique,
       soins,
       monNisshin,
       sons,
@@ -4517,7 +4604,7 @@ const PHRASE_DITE = () => {
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier"],
     safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
-    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin", "guide"],
+    safari4: ["suites", "voix", "fois", "ia", "japonais", "abime", "univers", "monNisshin", "guide", "ludique"],
   };
   if (GROUPES[MOITIE])
     for (const nom of GROUPES[MOITIE]) {
@@ -4557,6 +4644,7 @@ const PHRASE_DITE = () => {
     await proches();
     await titres();
     await guide();
+    await ludique();
     await soins();
     await monNisshin();
     await reprendreLaVersion1();

@@ -15,6 +15,7 @@ import {
   MES_PROCHES,
   MES_TITRES,
   PAGE_GUIDE,
+  APPRIS,
   PLANNER,
   RACONTE,
   REGLAGES,
@@ -39,6 +40,7 @@ export {
   MES_PROCHES,
   MES_TITRES,
   PAGE_GUIDE,
+  APPRIS,
 };
 
 /** Un endroit quitté pour aller plus loin, et la hauteur où on l'avait laissé. */
@@ -79,6 +81,7 @@ export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
         MES_PROCHES,
         BIBLIOTHEQUE,
         MES_TITRES,
+        APPRIS,
         PLANNER,
         ATLAS,
         FILM,
@@ -189,6 +192,11 @@ export function ouvrirDepuisLeWidget(page: string) {
     return ouvrir(PLANNER);
   }
   if (page == BILAN) garder("partie du calendrier", "tendances");
+  // Le résultat des notifications ludiques : Retour ramène à la bibliothèque, d'où la page s'ouvre d'habitude.
+  if (page == "Appris") {
+    ouvrir(BIBLIOTHEQUE);
+    return allerVoir(APPRIS);
+  }
   const voulue = page == BILAN ? CALENDRIER : page == "Tuiles" ? null : page;
   if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER, LIVRE, PLANNER].includes(voulue)) return;
   ouvrir(voulue);
