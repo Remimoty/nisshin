@@ -212,6 +212,11 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Acceptées, sans ordre** : lecteur d'écran à faire essayer par quelqu'un qui s'en sert.
 
+**Tri par artiste** : codé et essayé, **pas encore publié** ; il part avec ce qui suit.
+
+**Maquette montrée, accord attendu** : les artistes au Hall of Fame. Dans la fiche d'un album, « Mon avis sur … » se déplie : une note et un rang. Une étagère
+« Artistes » en rond, après les albums ; en toucher un ouvre sa fiche. Sur 360x640, huit étagères sont trop serrées : hauteur mini, et la page défile.
+
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
