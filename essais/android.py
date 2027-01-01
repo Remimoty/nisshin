@@ -1054,8 +1054,17 @@ def moments():
     adb("shell", "input", "keyevent", "HOME")
     time.sleep(3)
     touch = lambda tag: (adb("shell", "am", "start", "-a", "android.nfc.action.NDEF_DISCOVERED", "-d", f"nisshin://pastille/{tag}", APP), time.sleep(4))
-    touch("etui")
+    adb("shell", "am", "start", "-a", "android.nfc.action.NDEF_DISCOVERED", "-d", "nisshin://pastille/etui", APP)
+    # Le mot d'Android ne reste que trois secondes et demie.
+    said = ""
+    for _ in range(6):
+        said = adb("shell", "dumpsys window windows | grep -i toast", check=False).decode(errors="replace")
+        if said:
+            break
+        time.sleep(0.4)
     shot("i-pastille")
+    assert said, "La pastille ne dit rien à l'écran"
+    time.sleep(4)
     assert ask_page("window.Telephone.nfcTouches()") == "[]", "Le chrono a compté avant la fin"
     touch("etui")
     touch("lit")
