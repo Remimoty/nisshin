@@ -3152,6 +3152,22 @@ const PHRASE_DITE = () => {
     await page.click('text="Ranger dans mes séries"');
     await page.locator('h1:text-is("Bibliothèque")').waitFor();
     assert.ok((await lib()).includes("Série · Fargo · Terminé · 4.5 · 2023-12-31"));
+    // Dicté d'un souffle, sans majuscule ni virgule.
+    await remplir(page, "Raconter");
+    await page.fill(
+      "textarea",
+      "j'ai regardé the mandalorian j'ai adoré ensuite j'ai vu loki et aussi wandavision et là je regarde severance mon frère m'a conseillé the bear",
+    );
+    await page.click('text="Trouver les titres"');
+    await ligne("Loki").waitFor();
+    assert.deepEqual(
+      (await page.locator(".proche-trouve [aria-expanded]").allInnerTexts()).map(x =>
+        x.trim().replace(/\s*\n\s*/g, " "),
+      ),
+      ["The Mandalorian Terminé", "Loki Terminé", "WandaVision Terminé", "Severance En cours", "The Bear À voir"],
+    );
+    await page.click("#back");
+    await page.click("#back");
     // Un PDF : on dit quoi faire, et rien n'entre.
     await donner("liste.pdf", Buffer.from("%PDF-1.4"));
     await page.locator("text=Un PDF ne se lit pas.").waitFor();

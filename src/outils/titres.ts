@@ -33,7 +33,7 @@ const plat = (t: string) =>
 /** Ce qui change l'état des titres qui suivent, le plus précis d'abord. */
 const ETATS: [RegExp, string][] = [
   [
-    /\b(?:voudrais|aimerais|veux|envie|prevu|pense|compte|faut|faudrait|a voir|a lire|a jouer|a ecouter|pas encore (?:vu|lu|joue|ecoute|regarde)|want to|would like|plan to)\b/,
+    /\b(?:voudrais|aimerais|veux|envie|prevu|pense|compte|faut|faudrait|conseillee?|recommandee?|a voir|a lire|a jouer|a ecouter|pas encore (?:vu|lu|joue|ecoute|regarde)|want to|would like|plan to)\b/,
     A_VOIR,
   ],
   [/\b(?:arrete|abandonne|lache|laisse tomber|gave up|stopped|dropped)\b/, "Arrêté"],
@@ -56,11 +56,13 @@ const AVANT = RegExp(
       "(?:i've|i have|i) (?:also |just |already )?(?:watched|seen|finished|read|played|loved|started|saw)",
       "(?:i'm|i am) (?:currently )?(?:watching|reading|playing)",
       "(?:i'd like to|i want to) (?:watch|see|read|play)",
-      "et|puis|ensuite|apres|aussi|alors|donc|euh|ben|bon|ah|oui|y a|il y a|il y avait|il y a eu|voila|sinon|egalement|pareil pour|comme|dont|surtout|notamment|and|then|also",
+      "(?:et )?la(?= (?:je|j'ai|on)\\b)|et|puis|ensuite|apres|aussi|alors|donc|euh|ben|bon|ah|oui|y a|il y a|il y avait|il y a eu|voila|sinon|egalement|pareil pour|comme|dont|surtout|notamment|and|then|also",
+      "(?:mon|ma|mes|un|une|on) (?:\\S+ )?(?:m'a|m'ont) (?:conseille|recommande|parle de)",
       "(?:toute|tout|toutes|tous)(?: (?:la|le|les))?",
       "(?:la |une |les |le |un |l')(?:serie|film|livre|roman|anime|manga|jeu|album|series|films|livres)(?: (?:qui s'appelle|intitulee?|de|:))?",
       "(?:la |les )?(?:premiere|deuxieme|troisieme|derniere|\\d+) saisons?(?: de)?",
-      "en ce moment|en cours|a voir|a lire|deja vue?s?|vue?s?|lue?s?",
+      "sur (?:netflix|disney ?\\+?|disney plus|prime(?: video)?|canal ?\\+?|apple tv ?\\+?|max|crunchyroll|arte)",
+      "en ce moment|maintenant|en cours|a voir|a lire|deja vue?s?|vue?s?|lue?s?",
     ].join("|") +
     ")(?=[ ,:]|$)[ ,:]*",
 );
@@ -69,7 +71,7 @@ const APRES =
     /\s+(?:(?:que |et )?(?:j'ai|je l'ai|je n'ai|on a|je suis|c'est|c'etait|ca)\b|mais\b|parce que\b|qui (?:est|etait|m'a)\b|trop bien|en entier|en ce moment|en cours|la semaine|l'annee|hier|cette annee|il y a (?:un|une|deux|trois|\d)|but\b|which\b|because\b).*$/,
   /** Un morceau qui commence ainsi donne un avis, pas un titre. */
   AVIS =
-    /^(?:mais|c'est|c'etait|c'|trop|super|genial|excellent|nul|pas (?:mal|terrible|fini|termine)|la fin|le debut|parce|car|je (?:sais|crois|trouve|l'ai|n'ai|ne|m'en)|j'ai (?:tout|bien|pas|vraiment|trop|beaucoup)?\s*$|ca|tres|vraiment|et tout|etc|voila|plein|beaucoup|quelques|des trucs|je$|it was|i think)\b/,
+    /^(?:(?:la|que|et|sur \S+)$|mais|c'est|c'etait|c'|trop|super|genial|excellent|nul|pas (?:mal|terrible|fini|termine)|la fin|le debut|parce|car|je (?:sais|crois|trouve|l'ai|n'ai|ne|m'en)|j'ai (?:tout|bien|pas|vraiment|trop|beaucoup)?\s*$|ca|tres|vraiment|et tout|etc|voila|plein|beaucoup|quelques|des trucs|je$|it was|i think)\b/,
   /** « Un prof de chimie, je sais plus » : une description, que personne ne trouvera. */
   VAGUE = /^(?:une?|des|plein de|quelques) .*\b(?:avec|sur|ou|qui|dont|about|with)\b/;
 
@@ -121,6 +123,10 @@ function reperer(texte: string, connus: TitreConnu[]): Place[] {
   return gardees.sort((x, y) => x.de - y.de);
 }
 
+/** Là où un titre finit et où l'autre commence. Dicté d'un souffle, rien ne les sépare que « j'ai vu » ou « je regarde ». */
+const COUPES =
+  /\s*,\s*|\s+(?:et puis|puis|et aussi|et ensuite|ensuite)\s+|\s+mais pas\s+(?=\p{Lu})|(?<!(?:^|\s)(?:que|là|et|mais|moment|maintenant|actuellement|alors|sur \S+))\s+(?=(?:et |mais |et là |là )?(?:j['’](?:ai|aimerais)|je (?:regarde|lis|joue|suis|[ée]coute|veux|voudrais|l['’]ai)|on a|(?:mon|ma|mes) \S+ m['’](?:a|ont))(?:\s|$))/u;
+
 /** Une marque qui ne se dit pas, à la place d'un titre déjà reconnu. */
 const MARQUE = "\u0001";
 
@@ -138,10 +144,16 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
     lignes = masque.split("\n").filter(l => l.trim()),
     // Une liste collée : un titre par ligne, et pas de phrases.
     enListe = lignes.length > 3 && lignes.every(l => l.length < 90);
+  // « loki » dicté sans majuscule : trop court pour être repéré dans une phrase, mais seul dans son morceau, c'est bien le titre.
+  const parNom = new Map(
+    connus.flatMap(c =>
+      [c.titre, c.autre].flatMap(n => (n ? [n, n.split(" : ")[0]] : [])).map(n => [simplifier(n).trim(), c]),
+    ),
+  );
   let etat = "Terminé";
   for (const ligne of lignes)
     for (const phrase of ligne.split(enListe ? /$^/ : /(?<!\b(?:dr|mr|mrs|st|vs))[.!?;…]+(?=\s|$)/i)) {
-      const morceaux = phrase.split(enListe ? /$^/ : /\s*,\s*|\s+(?:et puis|puis|et aussi|et ensuite|ensuite)\s+/);
+      const morceaux = phrase.split(enListe ? /$^/ : COUPES);
       for (const brut of morceaux) {
         // « Breaking Bad et Dark » : deux titres. « Astérix et Obélix » reste entier s'il est connu ; sinon il se corrige à la main.
         for (const bout of enListe ? [brut] : brut.split(/\s+(?:et|and)\s+(?=\S)/)) {
@@ -189,6 +201,11 @@ export function lireLesTitres(texte: string, connus: TitreConnu[]): Cite[] {
               .replace(/^["«“\s]+|["»”\s:,]+$/g, "");
           if (titre.length < 2 || VAGUE.test(plat(titre))) {
             if (titre.length > 1) cites.push({ dit: titre, etat, vague: true });
+            continue;
+          }
+          const connu = parNom.get(simplifier(titre).trim());
+          if (connu) {
+            cites.push({ dit: titre, etat, connu: connu.titre, an: connu.an, type: connu.type });
             continue;
           }
           cites.push({
