@@ -1,36 +1,52 @@
 import { useState } from "react";
 import { Bouton } from "../../composants/Base";
-import { finirAvecEntree, Saisie } from "../../composants/Saisie";
+import { Fantome, useGlisser } from "../../composants/Glisser";
+import { finirAvecEntree } from "../../composants/Saisie";
 import {
   basculerLeParent,
-  direLeLien,
+  enfantDe,
   familleDe,
-  generations,
   MOI,
   mettreEnCouple,
-  type Famille,
+  mettreEnFratrie,
+  partager,
+  possibleEnFratrie,
 } from "../../outils/famille";
-import { journal, modifier, useJournal, type Couple } from "../../outils/journal";
+import { journal, useJournal, type Couple } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
-import { memeNom, simplifier } from "../../outils/recit";
+import { ChoisirQuelquun, nomDe } from "./Choisir";
+import { Suppositions } from "./Suppositions";
 
-const nom = (id: string) => (id == MOI ? frEn("Moi", "Me") : id);
+/** Ce que reçoit une zone d'enfants : « avec|Thomas », ou « avec| » quand l'autre parent n'est pas dit. */
+const AVEC = "avec|";
 
-/** Ses parents, ses couples et ses enfants. Le reste se déduit, et se montre dessous. */
+/** Ses parents, ses frères et sœurs, ses couples et ses enfants. Oncles, cousins et grands-parents se déduisent sans rien demander. */
 export function Liens({ id }: { id: string }) {
   const j = useJournal(),
     f = familleDe(j),
     couples = f.couples(id),
     enfants = f.enfants(id),
     parents = f.parents(id),
+    fratrie = f.fratrie(id),
     [ajout, setAjout] = useState(""),
+    /** Le frère ou la sœur dont on précise les parents. */
+    [precise, setPrecise] = useState(""),
     /** L'autre parent d'un enfant, s'il n'est pas seul. */
     autreDe = (e: string) => f.parents(e).find(p => p != id),
-    groupes = [...new Set([...couples.map(c => c.avec), ...enfants.map(autreDe)])],
-    moi = id == MOI;
-  const fermer = () => setAjout("");
+    seuls = enfants.filter(e => !autreDe(e)),
+    groupes: (string | undefined)[] = [
+      ...new Set([...couples.map(c => c.avec), ...enfants.flatMap(e => autreDe(e) ?? [])]),
+    ],
+    moi = id == MOI,
+    fermer = () => setAjout(""),
+    basculer = (cle: string) => setAjout(ajout == cle ? "" : cle);
+  if (seuls.length || !groupes.length) groupes.push(undefined);
+  const glisser = useGlisser(
+    (enfant, cible) => enfantDe(enfant, [id, cible.slice(AVEC.length)].filter(Boolean)),
+    (enfant, cible) => cible.startsWith(AVEC) && cible != AVEC + (autreDe(enfant) ?? "") && cible != AVEC + enfant,
+  );
   const relier = (enfant: string, autre?: string) => {
-    basculerLeParent(enfant, id);
+    if (!familleDe(journal()).parents(enfant).includes(id)) basculerLeParent(enfant, id);
     if (autre && !familleDe(journal()).parents(enfant).includes(autre)) basculerLeParent(enfant, autre);
   };
   return (
@@ -42,26 +58,79 @@ export function Liens({ id }: { id: string }) {
             key={p}
             classe="chip"
             actif
-            aria-label={nom(p) + ", " + tr("enlever")}
+            aria-label={nomDe(p) + ", " + tr("enlever")}
             onClick={() => basculerLeParent(id, p)}
           >
-            {nom(p)} ×
+            {nomDe(p)} ×
           </Bouton>
         ))}
         {parents.length < 2 && (
-          <Plus
-            nom="Ajouter un parent"
-            ouvert={ajout == "parent"}
-            ouvrir={() => setAjout(ajout == "parent" ? "" : "parent")}
-          />
+          <Plus nom="Ajouter un parent" ouvert={ajout == "parent"} ouvrir={() => basculer("parent")} />
         )}
       </div>
-      {ajout == "parent" && (
+      {ajout == "parent" && parents.length < 2 && (
         <ChoisirQuelquun
           f={f}
-          sauf={[id, ...parents, ...enfants]}
+          sauf={[id, ...parents, ...enfants, ...fratrie]}
           fermer={fermer}
           choisir={p => basculerLeParent(id, p)}
+        />
+      )}
+      <span className="lab">{tr(moi ? "Mes frères et sœurs" : "Ses frères et sœurs")}</span>
+      <div className="chips">
+        {fratrie.map(x => (
+          <Bouton
+            key={x}
+            classe="chip"
+            actif
+            aria-expanded={precise == x}
+            onClick={() => setPrecise(precise == x ? "" : x)}
+          >
+            {nomDe(x)}
+          </Bouton>
+        ))}
+        <Plus nom="Ajouter un frère ou une sœur" ouvert={ajout == "fratrie"} ouvrir={() => basculer("fratrie")} />
+      </div>
+      {fratrie.includes(precise) && (
+        <div className="chips precise">
+          {parents.length == 2 && (
+            <>
+              <Bouton
+                classe="chip"
+                actif={parents.every(p => f.parents(precise).includes(p))}
+                onClick={() => partager(id, precise, parents)}
+              >
+                {tr("Mêmes parents")}
+              </Bouton>
+              {parents.map(p => (
+                <Bouton
+                  key={p}
+                  classe="chip"
+                  actif={f.parents(precise).includes(p) && !parents.every(x => f.parents(precise).includes(x))}
+                  onClick={() => partager(id, precise, [p])}
+                >
+                  {frEn("Seulement ", "Only ") + nomDe(p)}
+                </Bouton>
+              ))}
+            </>
+          )}
+          <Bouton
+            classe="chip"
+            onClick={() => {
+              partager(id, precise, []);
+              setPrecise("");
+            }}
+          >
+            {tr("Enlever")}
+          </Bouton>
+        </div>
+      )}
+      {ajout == "fratrie" && (
+        <ChoisirQuelquun
+          f={f}
+          sauf={[...f.gens.keys()].filter(x => x == id || fratrie.includes(x) || !possibleEnFratrie(f, id, x))}
+          fermer={fermer}
+          choisir={x => mettreEnFratrie(id, x)}
         />
       )}
       <span className="lab">{tr("En couple avec")}</span>
@@ -69,54 +138,62 @@ export function Liens({ id }: { id: string }) {
         <UnCouple key={c.avec} id={id} couple={c} />
       ))}
       <div className="chips">
-        <Plus
-          nom="Ajouter un couple"
-          ouvert={ajout == "couple"}
-          ouvrir={() => setAjout(ajout == "couple" ? "" : "couple")}
-        />
+        <Plus nom="Ajouter un couple" ouvert={ajout == "couple"} ouvrir={() => basculer("couple")} />
       </div>
       {ajout == "couple" && (
         <ChoisirQuelquun
           f={f}
-          sauf={[id, ...parents, ...enfants, ...couples.map(c => c.avec)]}
+          unSeul
+          sauf={[id, ...parents, ...enfants, ...fratrie, ...couples.map(c => c.avec)]}
           fermer={fermer}
           choisir={p => mettreEnCouple(id, p, {})}
         />
       )}
-      {(groupes.length ? groupes : [undefined]).map(autre => {
-        const cle = "enfant|" + (autre ?? "");
+      <span className="lab">{tr(moi ? "Mes enfants" : "Ses enfants")}</span>
+      {groupes.map(autre => {
+        const cle = "enfant|" + (autre ?? ""),
+          zone = AVEC + (autre ?? ""),
+          seul = groupes.length == 1;
         return (
-          <div key={cle}>
-            <span className="lab">
-              {autre
-                ? (moi
-                    ? frEn("Mes enfants avec ", "My children with ")
-                    : frEn("Ses enfants avec ", "Their children with ")) + nom(autre)
-                : tr(moi ? "Mes enfants" : "Ses enfants")}
-            </span>
+          <div
+            key={cle}
+            className={
+              "zone-d-enfants" +
+              (seul && !autre ? " seule" : "") +
+              (glisser.tenu && !seul ? " attend" : "") +
+              (glisser.cible == zone ? " visee" : "")
+            }
+            data-cible={zone}
+          >
+            {(autre || !seul) && (
+              <b>
+                {autre
+                  ? frEn("Avec ", "With ") + (autre == MOI ? frEn("moi", "me") : autre)
+                  : tr("Autre parent pas encore dit")}
+              </b>
+            )}
             <div className="chips">
               {enfants
                 .filter(e => autreDe(e) == autre)
                 .map(e => (
                   <Bouton
                     key={e}
-                    classe="chip"
+                    classe={"chip" + (seul ? "" : " se-glisse") + (glisser.tenu?.id == e ? " parti" : "")}
                     actif
-                    aria-label={nom(e) + ", " + tr("enlever")}
+                    aria-label={nomDe(e) + ", " + tr("enlever")}
                     onClick={() => basculerLeParent(e, id)}
+                    {...(!seul && glisser.saisir(e, "aussitot"))}
                   >
-                    {nom(e)} ×
+                    {nomDe(e)} ×
                   </Bouton>
                 ))}
-              <Plus nom="Ajouter un enfant" ouvert={ajout == cle} ouvrir={() => setAjout(ajout == cle ? "" : cle)} />
+              <Plus nom="Ajouter un enfant" ouvert={ajout == cle} ouvrir={() => basculer(cle)} />
             </div>
             {ajout == cle && (
               <ChoisirQuelquun
                 f={f}
-                sauf={[id, autre ?? "", ...parents, ...enfants, ...couples.map(c => c.avec)].filter(
-                  x => f.parents(x).length < 2 || x == id,
-                )}
-                complets
+                sauf={[id, autre ?? "", ...parents, ...enfants, ...couples.map(c => c.avec), ...fratrie]}
+                incomplets
                 fermer={fermer}
                 choisir={e => relier(e, autre)}
               />
@@ -124,7 +201,13 @@ export function Liens({ id }: { id: string }) {
           </div>
         );
       })}
-      <Deduits f={f} id={id} />
+      {groupes.length > 1 && enfants.length > 0 && (
+        <small>{tr("Un enfant est au mauvais endroit ? Glisse-le dans l'autre cadre.")}</small>
+      )}
+      <Suppositions f={f} id={id} />
+      <Fantome tenu={glisser.tenu}>
+        <span className="chip on">{nomDe(glisser.tenu?.id ?? "")}</span>
+      </Fantome>
     </div>
   );
 }
@@ -143,7 +226,7 @@ function UnCouple({ id, couple: c }: { id: string; couple: Couple }) {
       min={1700}
       max={2100}
       placeholder={tr(texte)}
-      aria-label={nom(c.avec) + ", " + tr(texte)}
+      aria-label={nomDe(c.avec) + ", " + tr(texte)}
       {...finirAvecEntree}
       value={c[cle] ?? ""}
       onChange={e => mettreEnCouple(id, c.avec, { [cle]: +e.target.value || undefined })}
@@ -154,10 +237,10 @@ function UnCouple({ id, couple: c }: { id: string; couple: Couple }) {
       <Bouton
         classe="chip"
         actif
-        aria-label={nom(c.avec) + ", " + tr("enlever")}
+        aria-label={nomDe(c.avec) + ", " + tr("enlever")}
         onClick={() => mettreEnCouple(id, c.avec, null)}
       >
-        {nom(c.avec)} ×
+        {nomDe(c.avec)} ×
       </Bouton>
       {annee("de", "Depuis")}
       {c.fini && annee("a", "Jusqu'en")}
@@ -169,108 +252,5 @@ function UnCouple({ id, couple: c }: { id: string; couple: Couple }) {
         {tr("Séparés")}
       </Bouton>
     </div>
-  );
-}
-
-/** Quelqu'un du Cercle, ou quelqu'un de nouveau. */
-function ChoisirQuelquun({
-  f,
-  sauf,
-  complets,
-  choisir,
-  fermer,
-}: {
-  f: Famille;
-  sauf: string[];
-  /** Écarte ceux qui ont déjà leurs deux parents. */
-  complets?: boolean;
-  choisir: (id: string) => void;
-  fermer: () => void;
-}) {
-  const [voulu, setVoulu] = useState(""),
-    mot = simplifier(voulu).trim(),
-    gens = [...f.gens.entries()]
-      .filter(([id]) => !sauf.includes(id) && (!complets || f.parents(id).length < 2))
-      .filter(([id]) => !mot || simplifier(nom(id)).includes(mot))
-      // La famille d'abord : c'est elle qu'on relie.
-      .sort(
-        ([, a], [, b]) => +!(a?.rel ?? "Famille").startsWith("Famille") - +!(b?.rel ?? "Famille").startsWith("Famille"),
-      )
-      .slice(0, 10),
-    pris = [...f.gens.keys()].some(id => memeNom(id, voulu.trim()));
-  const prendre = (id: string) => {
-    choisir(id);
-    fermer();
-  };
-  const ajouter = (g: "f" | "h") => {
-    const name = voulu.trim();
-    modifier(j => void (j.people ??= []).push({ name, rel: "Famille éloignée", g }));
-    choisir(name);
-    // Un arrière-grand-parent est dans l'arbre, pas sur la carte des gens de ma vie.
-    modifier(j => {
-      if ((generations(familleDe(j)).get(name) ?? 0) < -2) j.people!.find(p => p.name == name)!.cache = true;
-    });
-    fermer();
-  };
-  return (
-    <div className="choisir-quelquun">
-      <Saisie
-        autoFocus
-        valeur={voulu}
-        saisir={setVoulu}
-        placeholder={tr("Un prénom, connu ou nouveau")}
-        aria-label={tr("Un prénom, connu ou nouveau")}
-      />
-      <div className="chips">
-        {gens.map(([id]) => (
-          <Bouton key={id} classe="chip" onClick={() => prendre(id)}>
-            {nom(id)}
-          </Bouton>
-        ))}
-      </div>
-      {mot && !pris && (
-        <div className="chips">
-          <Bouton onClick={() => ajouter("f")}>
-            {frEn(`Ajouter ${voulu.trim()} (elle)`, `Add ${voulu.trim()} (she)`)}
-          </Bouton>
-          <Bouton onClick={() => ajouter("h")}>
-            {frEn(`Ajouter ${voulu.trim()} (lui)`, `Add ${voulu.trim()} (he)`)}
-          </Bouton>
-        </div>
-      )}
-      {mot && pris && (
-        <small>{tr("Quelqu'un porte déjà ce prénom. Si c'est une autre personne, ajoute son nom : Marie Roux.")}</small>
-      )}
-    </div>
-  );
-}
-
-/** Ce que l'arbre a compris : ses frères et sœurs, et ce que chacun est pour moi. */
-function Deduits({ f, id }: { f: Famille; id: string }) {
-  const proches = new Set<string>();
-  for (const p of f.parents(id)) {
-    for (const x of f.enfants(p)) if (x != id) proches.add(x);
-    for (const g of f.parents(p)) for (const x of f.enfants(g)) if (x != p) proches.add(x);
-    for (const c of f.couples(p)) if (!f.parents(id).includes(c.avec)) proches.add(c.avec);
-  }
-  for (const e of f.enfants(id)) for (const x of f.enfants(e)) proches.add(x);
-  const phrases = [...proches].slice(0, 8).map(x => {
-    const lien = direLeLien(f, id, x);
-    return lien && nom(x) + frEn(" : ", ": ") + lien[0].toLowerCase() + lien.slice(1);
-  });
-  if (id != MOI) {
-    const pourMoi = direLeLien(f, MOI, id);
-    if (pourMoi) phrases.unshift(nom(id) + frEn(" : ", ": ") + pourMoi[0].toLowerCase() + pourMoi.slice(1));
-  }
-  if (!phrases.some(Boolean)) return null;
-  return (
-    <>
-      <span className="lab">{tr("Déduit tout seul")}</span>
-      <p className="deduits">
-        {phrases.filter(Boolean).map(p => (
-          <span key={p as string}>{p}</span>
-        ))}
-      </p>
-    </>
   );
 }

@@ -547,6 +547,8 @@ const PHRASE_DITE = () => {
     await page.click(".m3 .socle");
     await page.fill('[aria-label="Chercher un titre"]', "dun");
     await page.click('.card .vu:has-text("Dune")');
+    // Il était deuxième : on le demande d'abord, et la troisième marche est libre.
+    await page.click('text="Le déplacer"');
     await page.locator('.m3:has-text("Dune")').waitFor();
     // Ce qui m'a marqué, dans la fiche seulement.
     await page.click('.m3 [aria-label="Dune"]');
@@ -2432,7 +2434,7 @@ const PHRASE_DITE = () => {
     // Le portrait : onze œuvres, une affiche peinte.
     await page.click('[aria-label="Bibliothèque"]');
     await page.click('[aria-label="Hall of Fame"]');
-    await page.click('text="Mon portrait de goûts"');
+    await page.click('[aria-label="Mon portrait de goûts"]');
     await page.locator(".epoques > div").first().waitFor();
     await page.waitForFunction(() => {
       const c = document.querySelector(".affiche-de-gouts canvas");
@@ -4302,10 +4304,29 @@ const PHRASE_DITE = () => {
     await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
     await page.locator(".card").waitFor({ state: "detached" });
     // Le portrait de goûts ramène à la vitrine.
-    await page.click('text="Mon portrait de goûts"');
+    await page.click('[aria-label="Mon portrait de goûts"]');
     await page.locator('h1:text-is("Hall of Fame")').waitFor({ state: "detached" });
     await page.click("#back");
     await page.locator('h1:text-is("Hall of Fame")').waitFor();
+    // Déjà premier, mis deuxième : on demande, et les deux échangent leur place.
+    await page.click('.expose[aria-label="Albums, 1 : Magma"]');
+    await page.click('.card >> text="Fermer"');
+    await page.click('.expose[aria-label="Albums, 2"]');
+    await page.click('.card .vu:has-text("Lateralus")');
+    await page.click('.nom-de-l-etagere:has-text("Albums")');
+    await page.click(".m2 .socle");
+    await page.click('.card .vu:has-text("Magma")');
+    await page.locator('h3:has-text("Magma est déjà 1er")').waitFor();
+    // Retour revient à la liste, sans rien changer.
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.click('.card .vu:has-text("Magma")');
+    await page.click('text="Échanger"');
+    await page.locator('.m1:has-text("Lateralus")').waitFor();
+    assert.deepEqual(
+      (await garde(page)).lib.filter(o => o.type == "Album").map(o => o.top),
+      [2, 1, undefined],
+    );
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
     // Cachée, l'étagère s'en va ; grandes, les titres s'écrivent. Les deux se retrouvent à la prochaine ouverture.
     await page.click('[aria-label="Taille et choix des étagères"]');
     await page.click('.reglages-de-vitrine .chip:text-is("Animés")');
@@ -4496,14 +4517,17 @@ const PHRASE_DITE = () => {
     });
     assert.equal(proches, false);
     // Paul n'est relié à personne : il attend, et se place depuis sa fiche.
-    await page.click('.legend .chip:text-is("Paul")');
+    await page.click('.a-placer button:has-text("Paul")');
     await page.click('[role="dialog"] >> text="Modifier"');
     await page.click('[aria-label="Ajouter un enfant"]');
     await page.click('.choisir-quelquun .chip:text-is("Bernard")');
     await page.click('[aria-label="Ajouter un couple"]');
     await page.fill('[aria-label="Un prénom, connu ou nouveau"]', "Yvette");
     await page.click('text="Ajouter Yvette (elle)"');
-    await page.locator('.deduits:has-text("Paul : ton grand-père paternel")').waitFor();
+    // Yvette est en couple avec Paul, mais rien ne dit qu'elle est la mère de Bernard : on le demande.
+    await page.locator('.supposition:has-text("Bernard est aussi l\'enfant de Yvette")').waitFor();
+    await page.click('.supposition .chip:text-is("Non")');
+    await page.locator(".supposition").waitFor({ state: "detached" });
     await page.click('[role="dialog"] >> text="Valider"');
     assert.ok((await dits()).includes("Paul, Ton grand-père paternel"));
     assert.deepEqual((await gens()).find(p => p.name == "Bernard").parents, ["Paul"]);
@@ -4536,6 +4560,241 @@ const PHRASE_DITE = () => {
     await page.click('.segment >> text="Âges"');
     await page.click('.hors-de-la-carte >> text="Sur la carte"');
     assert.equal((await gens()).find(p => p.name == "Odile").cache, undefined);
+    await page.context().close();
+  }
+
+  /** Relier en glissant : sur la carte, dans l'arbre, et d'un cadre à l'autre dans une fiche. */
+  async function glisser() {
+    const qui = (name, plus = {}) => ({ name, rel: "Famille proche", ...plus }),
+      people = [
+        ...[
+          qui("Hélène", { g: "f" }),
+          qui("Bernard", { g: "h" }),
+          qui("Julie", { g: "f", parents: ["Hélène", "Bernard"] }),
+        ],
+        ...[qui("Thomas", { g: "h" }), qui("Léo", { g: "h" }), qui("Nora", { g: "f" })],
+        { name: "Karim", rel: "Amis" },
+      ],
+      page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        { ...journal, mouv: "encre", people, moi: { parents: ["Hélène", "Bernard"] } },
+      ),
+      qui_ = async nom => (await garde(page)).people.find(p => p.name == nom),
+      milieu = async cible => {
+        const b = await page.locator(cible).first().boundingBox();
+        return [b.x + b.width / 2, b.y + b.height / 2];
+      },
+      /** attente : un appui long avant de bouger. */
+      tirer = async (de, vers, attente) => {
+        const [x, y] = await milieu(de);
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        if (attente) await page.waitForTimeout(600);
+        else await page.mouse.move(x, y - 30, { steps: 3 });
+        const [a, b] = await milieu(vers);
+        await page.mouse.move(a, b, { steps: 6 });
+        await page.mouse.up();
+      };
+    await page.click(".start");
+    await page.click('nav [aria-label="Cercle"]');
+    // La carte : Thomas, lâché sur Julie, devient sa moitié.
+    await tirer('.node[aria-label^="Thomas"] .base', '.node[aria-label^="Julie"] .base', true);
+    await page.click('.quel-lien >> text="Son compagnon"');
+    await page.click('[role="dialog"] >> text="Valider"');
+    assert.deepEqual((await qui_("Julie")).couples, [{ avec: "Thomas" }]);
+    await page.click('.annuler >> text="Annuler"');
+    assert.equal((await qui_("Julie")).couples, undefined);
+    await tirer('.node[aria-label^="Thomas"] .base', '.node[aria-label^="Julie"] .base', true);
+    await page.click('.quel-lien >> text="Son compagnon"');
+    await page.click('[role="dialog"] >> text="Valider"');
+    // De près, ma génération est sur une ligne, et mes parents sur une autre.
+    await page.click('[aria-label="Zoomer"]');
+    const haut = async nom => Math.round((await milieu(`.node[aria-label^="${nom}"] .base`))[1]);
+    assert.ok(Math.abs((await haut("Hélène")) - (await haut("Bernard"))) < 14);
+    assert.ok((await haut("Julie")) - (await haut("Hélène")) > 80);
+    assert.equal(await page.locator('.sols[aria-hidden] text:text-is("Ma génération")').count(), 1);
+    await page.click('[aria-label="Tout revoir"]');
+    // L'arbre : Léo, lâché entre Julie et Thomas, est leur enfant ; Nora, sur Julie, reste à dire.
+    await page.click('.segment >> text="Arbre"');
+    const [x, y] = await milieu('.a-placer button:has-text("Léo")');
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 40, { steps: 4 });
+    const [a, b] = await milieu('.entre-deux[data-cible*="Thomas"]');
+    await page.mouse.move(a, b, { steps: 6 });
+    await page.locator('.vers-qui:has-text("Léo : l\'enfant de")').waitFor();
+    await page.mouse.up();
+    assert.deepEqual((await qui_("Léo")).parents.toSorted(), ["Julie", "Thomas"]);
+    await tirer('.a-placer button:has-text("Nora")', '.visage[aria-label^="Julie"] circle');
+    await page.click('.quel-lien >> text="Sa fille"');
+    await page.click('[role="dialog"] .chip:text-is("Je ne sais pas")');
+    await page.click('[role="dialog"] >> text="Valider"');
+    assert.deepEqual((await qui_("Nora")).parents, ["Julie"]);
+    // Dans la fiche de Julie, Nora passe du cadre « pas encore dit » à celui de Thomas.
+    await page.locator('.visage[aria-label^="Julie"]').dispatchEvent("click");
+    await page.click('text="Un lien est faux ?"');
+    await page
+      .locator('.zone-d-enfants:has-text("Autre parent pas encore dit") .chip:has-text("Nora")')
+      .scrollIntoViewIfNeeded();
+    await tirer('.zone-d-enfants .chip:has-text("Nora")', '.zone-d-enfants:has-text("Avec Thomas") b');
+    assert.deepEqual((await qui_("Nora")).parents, ["Julie", "Thomas"]);
+    await page.click('[role="dialog"] >> text="Valider"');
+    // Des frères et sœurs à la suite, sans rouvrir le champ ni connaître leurs parents.
+    await page.locator('.visage[aria-label^="Bernard"]').dispatchEvent("click");
+    await page.click('[role="dialog"] >> text="Modifier"');
+    await page.click('[aria-label="Ajouter un frère ou une sœur"]');
+    for (const [nom, mot] of [
+      ["Odile", "elle"],
+      ["Serge", "lui"],
+    ]) {
+      await page.fill('[aria-label="Un prénom, connu ou nouveau"]', nom);
+      await page.click(`text="Ajouter ${nom} (${mot})"`);
+    }
+    assert.equal(await page.evaluate(() => document.activeElement.placeholder), "Le suivant ?");
+    await page.click('.choisir-quelquun >> text="Terminé"');
+    await page.click('[role="dialog"] >> text="Valider"');
+    const dits = await page.locator(".visage").evaluateAll(l => l.map(g => g.getAttribute("aria-label")));
+    for (const d of ["Odile, Ta tante", "Serge, Ton oncle", "Nora, Ta nièce"])
+      assert.ok(dits.includes(d), d + " ? " + dits);
+    // Un parent trouvé vaut pour toute la fratrie.
+    await page.locator('.visage[aria-label^="Odile"]').dispatchEvent("click");
+    await page.click('[role="dialog"] >> text="Modifier"');
+    await page.click('[aria-label="Ajouter un parent"]');
+    await page.fill('[aria-label="Un prénom, connu ou nouveau"]', "Yvette");
+    await page.click('text="Ajouter Yvette (elle)"');
+    await page.click('[role="dialog"] >> text="Valider"');
+    for (const nom of ["Bernard", "Serge", "Odile"]) assert.deepEqual((await qui_(nom)).parents, ["Yvette"]);
+    // Les âges défilent dans leur cadre : tracé à l'encre, il ne part pas avec la liste.
+    await page.click('.segment >> text="Âges"');
+    await page.locator(".ages").evaluate(e => (e.scrollTop = 200));
+    assert.equal(await page.locator(".hud").evaluate(e => ((e.scrollTop = 200), e.scrollTop)), 0);
+    assert.ok((await page.locator(".ages").evaluate(e => e.scrollTop)) > 50);
+    await page.context().close();
+  }
+
+  /** Une envie dite en racontant se retrouve dans ce qui attend ; et les albums proposent les morceaux qu'on joue. */
+  async function souhaits() {
+    const cors = { "access-control-allow-origin": "*" },
+      page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        {
+          ...journal,
+          people: [{ name: "Julie", rel: "Famille proche" }],
+          lib: [
+            { type: "Album", title: "Blackbird", par: "Alter Bridge", an: "2007", status: "Terminé", log: {}, note: 5 },
+            { type: "Album", title: "Iowa", par: "Slipknot", status: "À voir", log: {} },
+          ],
+        },
+        () => {
+          localStorage["nisshin2.avecAffiches"] = "1";
+        },
+      ),
+      lib = async () => (await garde(page)).lib.map(o => [o.type, o.title, o.status, o.par ?? ""].join(" · "));
+    await page.route("https://api.themoviedb.org/**", route => {
+      const { pathname, searchParams } = new URL(route.request().url()),
+        films = [
+          ["Dune : Première partie", "2021-09-15"],
+          ["Dune : Deuxième partie", "2024-02-27"],
+          ["Dune : Troisième partie", "2026-12-16"],
+        ].map(([title, release_date], i) => ({ id: i + 1, title, release_date, genre_ids: [878], vote_count: 900 }));
+      route.fulfill({
+        headers: cors,
+        json: pathname.endsWith("search/movie")
+          ? { results: searchParams.get("query") == "Dune 3" ? [films[0]] : films }
+          : pathname.endsWith("search/collection")
+            ? { results: [{ id: 9, name: "Dune - Saga" }] }
+            : pathname.endsWith("collection/9")
+              ? { parts: films }
+              : { results: [] },
+      });
+    });
+    await page.route("https://musicbrainz.org/**", route => {
+      const lue = new URL(route.request().url());
+      if (lue.pathname.endsWith("/release/premiere"))
+        return route.fulfill({
+          headers: cors,
+          json: { media: [{ tracks: ["Ties That Bind", "Come to Life", "Blackbird"].map(title => ({ title })) }] },
+        });
+      if (lue.pathname.endsWith("/release"))
+        return route.fulfill({
+          headers: cors,
+          json: {
+            releases: [
+              { id: "tardive", title: "Blackbird", date: "2017", "track-count": 20, score: 100 },
+              { id: "single", title: "Blackbird", date: "2006", "track-count": 1, score: 100 },
+              { id: "premiere", title: "Blackbird", date: "2007-10-08", "track-count": 13, score: 90 },
+            ],
+          },
+        });
+      route.fulfill({
+        headers: cors,
+        json: {
+          "release-groups": [
+            ["Blackbird", "2007"],
+            ["Fortress", "2013"],
+            ["Walk the Sky", "2019"],
+          ].map(([title, an]) => ({
+            ...{ id: title, title, score: 100, "first-release-date": an, "artist-credit": [{ name: "Alter Bridge" }] },
+            tags: [{ name: "metal", count: 2 }],
+          })),
+        },
+      });
+    });
+    await page.route("https://coverartarchive.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
+    await page.route("https://en.wikipedia.org/**", route =>
+      route.fulfill({ headers: cors, json: { query: { pages: [] } } }),
+    );
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    const raconter = async texte => {
+      await page.click('nav [aria-label="Raconte"]');
+      await page.fill("textarea", texte);
+      await page.click('.ranger >> text="Ranger"');
+      await page.locator('text="Enregistrer dans ma journée"').waitFor();
+    };
+    await raconter(
+      "Grosse journée au travail. Je veux voir le film Dune 3. Il faut que j'écoute l'album d'Alter Bridge. Il faut que je voie Julie.",
+    );
+    assert.equal(await page.locator(".une-envie").count(), 2);
+    // Vouloir voir un film n'est pas en avoir vu un.
+    assert.equal(await page.locator('.chip:has-text("Écrans")').count(), 0);
+    // Sa phrase ne se range pas deux fois ; celle de Julie, oui.
+    assert.equal(await page.locator(".told").count(), 2);
+    // « Dune 3 » ne s'appelle pas ainsi : le troisième de la saga, à confirmer.
+    if (process.env.VITE_TMDB_CLE) await page.locator('.une-envie:has-text("Troisième partie")').waitFor();
+    await page.click('text="Choisir l\'album"');
+    const pochette = nom => page.locator(`.card .grille button:has-text("${nom}")`);
+    await pochette("Fortress").waitFor();
+    assert.ok(await pochette("Blackbird").isDisabled());
+    await pochette("Fortress").click();
+    await page.click('text="Garder Fortress"');
+    await page.click('text="Enregistrer dans ma journée"');
+    await page.locator("text=/Enregistré dans : .*Bibliothèque/").waitFor();
+    assert.ok((await lib()).includes("Album · Fortress · À voir · Alter Bridge"));
+    assert.ok((await lib()).some(o => /^Film · Dune.* · À voir/.test(o)));
+    // Sans choisir, l'envie attend ; écartée, sa phrase redevient un souvenir.
+    await raconter("J'aimerais lire un livre de Camus. Il faut que j'écoute Nevermind.");
+    await page.click('.une-envie:has-text("Nevermind") .chip');
+    assert.equal(await page.locator('.panel:has-text("Vérifie") .told').count(), 1);
+    await page.click('text="Enregistrer dans ma journée"');
+    await page.locator("text=/Enregistré dans/").waitFor();
+    assert.ok((await lib()).includes("Livre · Un livre de Camus · À voir · Camus"));
+    assert.ok(!(await lib()).some(o => /Nevermind/.test(o)));
+    // « Je joue » : l'album qu'on écoute, sa première édition, et les titres qu'on joue.
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Morceaux"');
+    await page.click('.morceaux .segment >> text="Je joue"');
+    assert.equal(await page.locator(".depuis-mes-albums .rangee button").count(), 1);
+    await page.click('.depuis-mes-albums .rangee button:has-text("Blackbird")');
+    await page.click('.une-piste:has-text("Ties That Bind")');
+    await page.click('.une-piste:has-text("Come to Life")');
+    await page.click('.une-piste:has-text("Come to Life")');
+    await page.click('[role="dialog"] >> text="Terminé · 1 ajouté"');
+    const joues = (await garde(page)).morceaux;
+    assert.deepEqual(
+      joues.map(m => [m.t, m.par, m.alb, m.j[0].n]),
+      [["Ties That Bind", "Alter Bridge", "Blackbird", 2]],
+    );
     await page.context().close();
   }
 
@@ -5692,6 +5951,8 @@ const PHRASE_DITE = () => {
       choisir,
       morceaux,
       famille,
+      glisser,
+      souhaits,
       guide,
       ludique,
       cases,
@@ -5745,6 +6006,8 @@ const PHRASE_DITE = () => {
       "choisir",
       "morceaux",
       "famille",
+      "glisser",
+      "souhaits",
     ],
   };
   if (GROUPES[MOITIE])
@@ -5790,6 +6053,8 @@ const PHRASE_DITE = () => {
     await choisir();
     await morceaux();
     await famille();
+    await glisser();
+    await souhaits();
     await guide();
     await ludique();
     await cases();

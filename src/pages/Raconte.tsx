@@ -20,11 +20,13 @@ import { RACONTE, useNavigation } from "../outils/navigation";
 import { montre } from "../outils/panneaux";
 import { rangerLeRecit } from "../outils/ia";
 import { COULEURS_DES_LIENS, LIENS, nomDuLien } from "../outils/liens";
+import { lireLesEnvies } from "../outils/envies";
 import { prenomsInconnus } from "../outils/proches";
-import { EVOQUE, type Evoquee, type Recit, type Trouvaille } from "../outils/recit";
+import { EVOQUE, trierLeRecit, type Evoquee, type Recit, type Trouvaille } from "../outils/recit";
 import { telephone } from "../outils/telephone";
 import { saitEnregistrer } from "../outils/enregistreur";
 import { useSouvenirs } from "../outils/souvenirs";
+import { EnviesDuRecit, rangerLesEnvies, titreConnu } from "./EnviesDuRecit";
 import { Graines } from "./Graines";
 import { Recherche } from "./Recherche";
 import { arreterEcoute, assembler, direMessage, parler, useVoix } from "../outils/voix";
@@ -145,6 +147,18 @@ function Ecoute({ trier, children }: { trier: (recit: Recit) => void; children: 
     // Partie ailleurs pendant ce temps : son texte est toujours dans la zone, rien ne doit s'ouvrir.
     if (!ici.current) return;
     setEnTri(false);
+    if (montre(j, "biblio"))
+      recit.envies = lireLesEnvies(
+        recit.phrases.map(p => p.texte),
+        titreConnu,
+        [...connus, ...neufs.map(p => p.nom)],
+      );
+    // Vouloir voir un film, ce n'est pas l'avoir vu : rien de cette phrase ne va dans la journée.
+    const dites = recit.phrases.filter((_, i) => !recit.envies?.some(e => e.phrase == i && e.entiere));
+    if (dites.length < recit.phrases.length) {
+      const faits = trierLeRecit(dites.map(p => p.texte.replace(/[.!?…]*$/, ".")).join(" "), []).trouvailles;
+      recit.trouvailles = recit.trouvailles.filter(t => faits.some(f => f.theme == t.theme && f.champ == t.champ));
+    }
     trier(recit);
     scrollTo(0, 0);
   };
@@ -226,7 +240,9 @@ const dire = ({ valeur, type }: Trouvaille) =>
 
 /** Ce que l'app a compris, à corriger avant d'enregistrer. */
 function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: Recit | null) => void; jour: string }) {
-  const { phrases, trouvailles, personnes } = recit;
+  const { phrases, trouvailles, personnes, envies = [] } = recit,
+    /** Une phrase qui ne dit que cette envie ira dans la bibliothèque, pas dans la journée. */
+    ailleurs = (i: number) => envies.some(e => e.phrase == i && e.entiere && e.garde);
   const changerPhrase = (i: number, theme: string) =>
     setRecit({ ...recit, phrases: phrases.with(i, { ...phrases[i], theme }) });
   const basculerTrouvaille = (i: number) =>
@@ -234,30 +250,34 @@ function Verification({ recit, setRecit, jour }: { recit: Recit; setRecit: (r: R
   const changerPersonne = (i: number, partie: Partial<Evoquee>) =>
     setRecit({ ...recit, personnes: personnes.with(i, { ...personnes[i], ...partie }) });
   const valider = () => {
-    enregistrer(recit, jour);
+    enregistrer({ ...recit, phrases: phrases.filter((_, i) => !ailleurs(i)) }, jour);
     setRecit(null);
   };
   return (
     <Panneau couleur={COULEUR} marge>
       <h3>{tr("Vérifie, puis enregistre")}</h3>
       {recit.ia && <small>{tr("Rangé par Shin. Il peut se tromper.")}</small>}
-      {phrases.map(({ texte, theme }, i) => (
-        <div key={i} className="told">
-          <div>{texte}</div>
-          <select
-            className="chip"
-            aria-label={tr("Catégorie")}
-            value={theme}
-            onChange={e => changerPhrase(i, e.target.value)}
-          >
-            {THEMES.map(({ id, nom }) => (
-              <option key={id} value={id}>
-                {tr(nom)}
-              </option>
-            ))}
-          </select>
-        </div>
-      ))}
+      {phrases.map(
+        ({ texte, theme }, i) =>
+          ailleurs(i) || (
+            <div key={i} className="told">
+              <div>{texte}</div>
+              <select
+                className="chip"
+                aria-label={tr("Catégorie")}
+                value={theme}
+                onChange={e => changerPhrase(i, e.target.value)}
+              >
+                {THEMES.map(({ id, nom }) => (
+                  <option key={id} value={id}>
+                    {tr(nom)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ),
+      )}
+      {envies.length > 0 && <EnviesDuRecit recit={recit} setRecit={setRecit} />}
       {trouvailles.length > 0 && (
         <>
           <h3>{tr("Repéré dans ton récit")}</h3>
@@ -347,7 +367,7 @@ function UnePersonne({ p, changer }: { p: Evoquee; changer: (partie: Partial<Evo
 }
 
 /** Range le récit validé dans le journal. */
-function enregistrer({ phrases, trouvailles, personnes }: Recit, jour: string) {
+function enregistrer({ phrases, trouvailles, personnes, envies = [] }: Recit, jour: string) {
   const gardees = trouvailles.filter(t => t.garde),
     entrent = personnes.filter(p => p.neuf?.choix == "ajouter"),
     ignores = personnes.filter(p => p.neuf?.choix == "ignorer"),
@@ -360,7 +380,9 @@ function enregistrer({ phrases, trouvailles, personnes }: Recit, jour: string) {
         ...(neuf!.since && { since: neuf!.since }),
       });
     if (ignores.length) j.pasProches = [...new Set([...(j.pasProches ?? []), ...ignores.map(p => p.nom)])];
-    ((j.told ??= {})[jour] ??= []).push(...phrases.map(({ texte, theme }) => ({ t: theme, x: texte })));
+    if (phrases.length)
+      ((j.told ??= {})[jour] ??= []).push(...phrases.map(({ texte, theme }) => ({ t: theme, x: texte })));
+    rangerLesEnvies(j, envies);
     // Deux séances racontées le même jour font deux fiches, sans effacer la première.
     const enFois = new Map<string, Reponses>();
     for (const { theme, champ, type, principal, valeur } of gardees) {
@@ -392,5 +414,7 @@ function enregistrer({ phrases, trouvailles, personnes }: Recit, jour: string) {
     ...gardees.map(t => t.theme),
     ...(presentes.length ? ["soc"] : []),
   ]);
-  direMessage(frEn("Enregistré dans : ", "Saved in: ") + [...themes].map(id => tr(themeDe(id).nom)).join(", ") + ".");
+  const ou = [...themes].map(id => tr(themeDe(id).nom));
+  if (envies.some(e => e.garde)) ou.push(tr("Bibliothèque"));
+  direMessage(frEn("Enregistré dans : ", "Saved in: ") + ou.join(", ") + ".");
 }

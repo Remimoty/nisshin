@@ -9,10 +9,18 @@ const APPUI = 420,
 
 /**
  * Appui long sur une bulle : elle se décroche et suit le doigt, et une corbeille apparaît. La lâcher dedans appelle
- * jeter ; ailleurs, elle retourne à sa place.
+ * jeter ; sur quelqu'un, relier ; ailleurs, elle retourne à sa place.
  */
-export function usePrise(monde: RefObject<SVGGElement | null>, places: Place[], jeter: (place: Place) => void) {
+export function usePrise(
+  monde: RefObject<SVGGElement | null>,
+  places: Place[],
+  jeter: (place: Place) => void,
+  /** Qui est sous ce point de la carte, à part celle qu'on tient. */
+  sous: (x: number, y: number, tenue: string) => string | null,
+  relier: (place: Place, cible: string) => void,
+) {
   const [tenue, setTenue] = useState<string | null>(null),
+    [cible, setCible] = useState<string | null>(null),
     [surLaCorbeille, setSurLaCorbeille] = useState(false),
     corbeille = useRef<HTMLDivElement>(null),
     doigt = useRef({ x: 0, y: 0 }),
@@ -31,6 +39,7 @@ export function usePrise(monde: RefObject<SVGGElement | null>, places: Place[], 
 
   return {
     tenue,
+    cible,
     corbeille,
     surLaCorbeille,
     /** La place d'une bulle tenue est sous le doigt. */
@@ -72,6 +81,8 @@ export function usePrise(monde: RefObject<SVGGElement | null>, places: Place[], 
       doigt.current = { x: e.clientX, y: e.clientY };
       auPlusFluide(300);
       if (dedans() != surLaCorbeille) setSurLaCorbeille(!surLaCorbeille);
+      const { x, y } = ici();
+      setCible(dedans() ? null : sous(x, y, tenue));
       // Animations réduites : rien ne redessine tout seul.
       if (auCalme()) redessiner(n => n + 1);
       return true;
@@ -84,7 +95,10 @@ export function usePrise(monde: RefObject<SVGGElement | null>, places: Place[], 
       auPlusFluide(900);
       setTenue(null);
       setSurLaCorbeille(false);
-      if (place && e.type == "pointerup" && dedans()) jeter(place);
+      setCible(null);
+      if (!place || e.type != "pointerup") return;
+      if (dedans()) jeter(place);
+      else if (cible) relier(place, cible);
     },
   };
 }

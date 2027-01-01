@@ -1,9 +1,10 @@
-import { MOI, generations, type Famille } from "./famille";
+import { estUneSouche, generations, MOI, type Famille } from "./famille";
 
 /* Où chacun se pose dans l'arbre. Une ligne par génération ; les couples se tiennent côte à côte, et chacun vient se mettre au plus près de ses
    parents et de ses enfants. On range plusieurs fois, et l'on garde le meilleur essai : le résultat est toujours le même pour la même famille. */
 
 export interface PlaceDansLArbre {
+  /** Une souche sans nom a sa place aussi, mais ne se dessine pas. */
   id: string;
   x: number;
   rang: number;
@@ -35,7 +36,7 @@ export function dessinerLArbre(f: Famille) {
     for (const c of f.couples(id))
       if (!unions.has(cle(id, c.avec))) unions.set(cle(id, c.avec), { a: id, b: c.avec, fini: c.fini, enfants: [] });
   for (const id of gens) {
-    const [a, b] = f.parents(id);
+    const [a, b] = f.souches(id);
     if (!a) continue;
     const k = cle(a, b);
     if (!unions.has(k)) unions.set(k, { a, b, enfants: [] });
@@ -155,6 +156,6 @@ export function dessinerLArbre(f: Famille) {
   return {
     places: gens.map((id): PlaceDansLArbre => ({ id, x: gardees.get(id)! - moi, rang: rangs.get(id)! })),
     unions: toutes,
-    rangs: ordreDesRangs,
+    rangs: ordreDesRangs.filter(r => gens.some(id => rangs.get(id) == r && !estUneSouche(id))),
   };
 }

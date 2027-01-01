@@ -328,9 +328,20 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Voir mon arbre généalogique",
         texte:
-          "« Arbre », dans le Cercle. Dis qui sont tes parents et les leurs : les oncles, les cousins et les beaux-parents se trouvent tout seuls. « Âges » montre les dates de naissance.",
+          "« Arbre », dans le Cercle. Dis qui sont tes parents et les leurs : les oncles, les cousins et les beaux-parents se trouvent tout seuls. Ceux qui attendent en bas se glissent dans l'arbre.",
         aller() {
           garder("vue du cercle", "arbre");
+          allerVoir(CERCLE);
+        },
+        cible: ".hud",
+        cache: cachee("cercle"),
+      },
+      {
+        nom: "Relier deux personnes",
+        texte:
+          "Appuie longtemps sur une bulle, puis lâche-la sur une autre : sa fille, son frère, sa moitié… Dans l'arbre, lâche-la entre deux parents. En zoomant sur la carte, chacun se range à son étage.",
+        aller() {
+          garder("vue du cercle", "carte");
           allerVoir(CERCLE);
         },
         cible: ".hud",
@@ -403,6 +414,25 @@ export const GUIDE: Rubrique[] = [
         cache: cachee("biblio"),
       },
       {
+        nom: "Noter une envie en racontant",
+        texte:
+          "« Il faut que j'écoute l'album de Gojira », « je veux voir Dune » : dis-le dans « Raconte », et l'app propose de le ranger dans ce qui t'attend.",
+        aller: () => allerVoir(RACONTE),
+        cible: "textarea",
+        cache: cachee("biblio", "raconte"),
+      },
+      {
+        nom: "Ajouter les morceaux que je joue",
+        texte:
+          "Dans « Morceaux », « Je joue » montre tes albums : touche-en un, puis les titres que tu joues. Rien à taper.",
+        aller() {
+          garder("côté des morceaux", "joue");
+          rayon("Morceau")();
+        },
+        cible: ".morceaux .segment, .outils",
+        cache: cachee("biblio"),
+      },
+      {
         nom: "Supprimer plusieurs titres",
         texte:
           "Appuie longtemps sur un titre, puis « En choisir plusieurs ». Toucher un artiste prend tous ses albums. Après, tu as quelques secondes pour annuler.",
@@ -440,7 +470,7 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Mon Hall of Fame",
         texte:
-          "La coupe, en haut : tes cinq préférés de chaque rayon. Le petit dessin à côté du portrait change la taille des étagères, et celles que tu montres.",
+          "La coupe, en haut : tes cinq préférés de chaque rayon. En haut, le marque-page ouvre ton portrait de goûts ; l'autre dessin change la taille des étagères, et celles que tu montres.",
         aller: rayon("Film"),
         cible: ".trophee",
         cache: cachee("biblio"),

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Carte, type Selection } from "../animations/Carte";
 import { prioriteDe } from "../animations/plan";
 import { Bouton, Choix, Message, teinte } from "../composants/Base";
@@ -8,11 +8,12 @@ import { Propositions } from "../composants/Propositions";
 import { finirAvecEntree, Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { modifier, useJournal, type Journal, type Personne } from "../outils/journal";
-import { genreDe, MOI, oterDuCercle, renommerDansLArbre } from "../outils/famille";
+import { enfantDe, genreDe, MOI, oterDuCercle, renommerDansLArbre } from "../outils/famille";
 import { BarreDeChoix } from "../composants/BarreDeChoix";
 import { Ages } from "./cercle/Ages";
 import { Arbre } from "./cercle/Arbre";
 import { Liens } from "./cercle/Liens";
+import { Relier } from "./cercle/Relier";
 import { VoirPersonne } from "./cercle/VoirPersonne";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
@@ -43,16 +44,21 @@ export function Cercle() {
     // La dernière personne mise à la corbeille, le temps de pouvoir changer d'avis.
     [jetee, setJetee] = useState<{ dit: string; gens?: Personne[]; moi?: Journal["moi"] } | null>(null),
     [vue, setVue] = useGarde<"carte" | "arbre" | "ages">("vue du cercle", "carte"),
-    [choisies, setChoisies] = useState<Set<string>>();
+    [choisies, setChoisies] = useState<Set<string>>(),
+    /** Une bulle vient d'être lâchée sur une autre. */
+    [duo, setDuo] = useState<[string, string] | null>(null);
   useEffect(() => {
     if (!jetee) return;
     const minuterie = setTimeout(() => setJetee(null), 6000);
     return () => clearTimeout(minuterie);
   }, [jetee]);
   /** Un instantané d'avant, liens compris : annuler remet tout. */
-  const agir = (dit: string, recette: (j: Journal) => void) => {
+  const retenir = (dit: string) => {
     setJetee({ dit, gens: people, moi });
     setChoisies(undefined);
+  };
+  const agir = (dit: string, recette: (j: Journal) => void) => {
+    retenir(dit);
     modifier(recette);
   };
   const jeter = ({ name }: Personne) =>
@@ -82,7 +88,7 @@ export function Cercle() {
       <EnTete
         page={CERCLE}
         titre={choisies ? frEn(`Choix : ${n}`, `Selected: ${n}`) : CERCLE}
-        retour={ouverte ? fermer : choisies ? () => setChoisies(undefined) : undefined}
+        retour={duo ? () => setDuo(null) : ouverte ? fermer : choisies ? () => setChoisies(undefined) : undefined}
       />
       {people.length > 0 && !choisies && (
         <Segment
@@ -100,6 +106,12 @@ export function Cercle() {
           <Arbre
             ouvrir={personne => changer({ personne, ajout: null })}
             ajouter={() => changer({ ajout: { rel: "Famille proche" }, personne: null })}
+            relier={(a, b) => setDuo([a, b])}
+            enfanter={(enfant, parents) => {
+              const [a, b] = parents.map(x => (x == MOI ? frEn("toi", "you") : x));
+              retenir(frEn(`${enfant} : l'enfant de ${a} et ${b}.`, `${enfant}: child of ${a} and ${b}.`));
+              enfantDe(enfant, parents);
+            }}
           />
         ) : vue == "ages" && people.length > 0 ? (
           <Ages ouvrir={personne => changer({ personne, ajout: null })} />
@@ -113,6 +125,7 @@ export function Cercle() {
                 personnes={visibles}
                 selection={{ ...selection, lien }}
                 {...{ changer, jeter, choisies, choisir }}
+                relier={(a, b) => setDuo([a, b])}
               />
             }
           />
@@ -162,7 +175,12 @@ export function Cercle() {
           <small>{tr("Cacher garde la fiche, l'anniversaire et la place dans l'arbre.")}</small>
         </BarreDeChoix>
       )}
-      {ouverte && (
+      {duo && (
+        <Volet fermer={() => setDuo(null)} style={teinte(COULEUR)}>
+          <Relier a={duo[0]} b={duo[1]} avant={retenir} fermer={() => setDuo(null)} />
+        </Volet>
+      )}
+      {ouverte && !duo && (
         <Volet
           fermer={fermer}
           style={teinte(
@@ -483,7 +501,13 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
   const j = useJournal(),
     [plus, setPlus] = useGarde("plus d'infos", false),
     [modifie, setModifie] = useState(false),
+    /** Venu pour un lien faux : la fiche s'ouvre dessus. */
+    [corrige, setCorrige] = useState(false),
+    sesLiens = useRef<HTMLDivElement>(null),
     [aConfirmer, setAConfirmer] = useState(false);
+  useEffect(() => {
+    if (corrige) sesLiens.current?.scrollIntoView();
+  }, [corrige]);
   const ecrire = (partie: Partial<Personne>) =>
     modifier(
       j =>
@@ -519,6 +543,10 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
         personne={personne}
         ouvrir={id => changer({ personne: id })}
         modifier={() => setModifie(true)}
+        corriger={() => {
+          setModifie(true);
+          setCorrige(true);
+        }}
         fermer={() => changer({ personne: null })}
       />
     );
@@ -537,7 +565,11 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
           if (lien) changer({ lien: rel });
         }}
       />
-      {(famille || plus) && <Liens id={personne.name} />}
+      {(famille || plus || corrige) && (
+        <div ref={sesLiens}>
+          <Liens id={personne.name} />
+        </div>
+      )}
       {plus && (
         <>
           <Prenom nom={personne.name} renommer={renommer} />

@@ -31,7 +31,7 @@ import { Etagere, type Gestes, type Rangee } from "./Etagere";
 import { aFaire, FAITE, Fiche, Note, noter } from "./Fiches";
 import { Finies } from "./Finies";
 import { ActionsDuTableau, Galerie, TableauOuvert } from "./Galerie";
-import { HallOfFame } from "./HallOfFame";
+import { HallOfFame, OutilsDeVitrine } from "./HallOfFame";
 import { preparer, useTitres } from "./MesTitres";
 import { ART, ChoixDuRang, Podium, type Candidat } from "./Podium";
 import { Ressenti } from "./Ressenti";
@@ -98,6 +98,7 @@ export function Bibliotheque() {
     [tableau, setTableau] = useState<string | null>(null),
     /** Celui qu'on tient d'un appui long. */
     [tableauTenu, setTableauTenu] = useState<string | null>(null),
+    [reglagesVitrine, setReglagesVitrine] = useState(false),
     /** L'artiste ouvert depuis le Hall of Fame. */
     [artiste, setArtiste] = useState<string | null>(null),
     /** Le morceau à ouvrir en arrivant dans son rayon. */
@@ -223,6 +224,7 @@ export function Bibliotheque() {
         }
         retour={reculer}
       >
+        {vitrine && !choisis && <OutilsDeVitrine reglages={reglagesVitrine} regler={setReglagesVitrine} />}
         {!vitrine && !choisis && (
           <>
             {A_COCHER[type] && (
@@ -258,7 +260,7 @@ export function Bibliotheque() {
         )}
       </EnTete>
       {vitrine ? (
-        <HallOfFame ouvrir={montrer} choisir={choisirPour} />
+        <HallOfFame reglages={reglagesVitrine} ouvrir={montrer} choisir={choisirPour} />
       ) : (
         <div className="rayons">
           <Choix

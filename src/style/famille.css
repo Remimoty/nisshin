@@ -3,7 +3,10 @@
   flex: none;
   margin: 0 0 10px;
 }
-.hud.qui-defile {
+/* C'est la liste qui défile, pas le panneau : son cadre, à l'encre ou en grains, partirait avec elle. */
+.hud.qui-defile > .ages {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -233,9 +236,173 @@ body[data-v="c"]:has(.barre-de-choix) main {
 .choisir-quelquun .btn {
   margin: 0;
 }
-.deduits {
-  display: grid;
-  gap: 4px;
+
+/* De près, la carte se range par générations. */
+.web .sols path {
+  fill: none;
+  stroke: var(--soft);
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+  stroke-width: 1.2;
+  opacity: 0.5;
+}
+.web .sols text {
+  fill: var(--soft);
+  font-size: 13.5px;
+  text-anchor: start;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.web .alliance {
+  fill: none;
+  stroke: #ff6b6b;
+  stroke-width: 2;
+}
+.web .alliance.finie {
+  stroke: var(--soft);
+  stroke-dasharray: 3 5;
+}
+/* Celle sur qui l'on s'apprête à lâcher quelqu'un. */
+.node.visee .base,
+.me.visee .base,
+.visage.visee circle {
+  stroke: #5fd38d;
+  stroke-width: 5;
+}
+.entre-deux {
+  fill: color-mix(in srgb, #5fd38d 20%, var(--bg));
+  stroke: #5fd38d;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 4;
+}
+.entre-deux.visee {
+  fill: #5fd38d;
+  stroke-dasharray: none;
+}
+.vers-qui {
+  position: absolute;
+  /* Par-dessus les trois vues : au bord de la carte, elle cacherait ceux sur qui on veut lâcher. */
+  top: -66px;
+  z-index: 3;
+  left: 50%;
+  width: max-content;
+  max-width: 92%;
   margin: 0;
-  color: var(--soft);
+  padding: 8px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background: var(--bg);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.fantome {
+  position: fixed;
+  z-index: 60;
+  transform: translate(-50%, -50%) scale(1.15);
+  filter: drop-shadow(0 8px 14px #0008);
+  pointer-events: none;
+}
+.a-placer {
+  display: flex;
+  flex: none;
+  gap: 14px;
+  margin: 0 -8px;
+  padding: 10px 8px 2px;
+  overflow: auto hidden;
+  border-top: 1px solid var(--edge);
+  scrollbar-width: none;
+}
+.a-placer button {
+  display: grid;
+  flex: none;
+  gap: 4px;
+  justify-items: center;
+  width: 62px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: calc(13px * var(--fs, 1));
+  /* Vers le côté, la rangée défile ; vers le haut, la bulle se prend. */
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.a-placer button > span:last-child {
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rond-de-personne.ajouter {
+  --c: var(--soft);
+  border-style: dashed;
+  background: none;
+}
+.a-placer .parti,
+.zone-d-enfants .parti {
+  opacity: 0.3;
+}
+.quel-lien {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+.quel-lien .btn {
+  width: 100%;
+  margin: 0;
+}
+.quel-lien .btn:disabled {
+  opacity: 0.35;
+}
+.zone-d-enfants {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--edge);
+  border-radius: 16px;
+}
+.zone-d-enfants.seule {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.zone-d-enfants > b {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: inherit;
+}
+.zone-d-enfants.visee {
+  border-color: #5fd38d;
+  background: color-mix(in srgb, #5fd38d 14%, transparent);
+}
+.se-glisse {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.chips.precise {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--edge);
+}
+.supposition {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+}
+.supposition > span {
+  flex: 1;
+}
+.supposition .chip {
+  flex: none;
+}
+
+/* Ses enfants ou sa moitié la relient déjà. */
+.link.sans-lien {
+  display: none;
 }

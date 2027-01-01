@@ -73,6 +73,8 @@ export const estImage = (x: unknown) => /^data:image\/(jpeg|png|webp);base64,[\w
 const estAnnee = (x: unknown) => Number.isInteger(x) && (x as number) > 1700 && (x as number) < 2200,
   /** Les parents et les couples d'une personne, ou les miens. */
   famille = (e: Record<string, unknown>) => ({
+    ...(Array.isArray(e.freres) && { freres: textes(e.freres, "") as string[] }),
+    ...(Array.isArray(e.pas) && { pas: textes(e.pas, "") as string[] }),
     ...(Array.isArray(e.parents) && { parents: (textes(e.parents, "") as string[]).slice(0, 2) }),
     ...(Array.isArray(e.couples) && {
       couples: e.couples

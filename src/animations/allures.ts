@@ -35,17 +35,35 @@ const poser = (e: Element | undefined, attributs: Record<string, string | number
 };
 
 /** Chaque personne flotte autour de sa place. Les voisins bougent presque ensemble : ils ne se heurtent pas. */
-function flotter({ angle, x, y }: Place, t: number) {
+function flotter({ angle, x, y, origine, calme = 0 }: Place, t: number) {
+  const ampleur = 1 - 0.86 * calme,
+    centre: Point = [
+      x + (7 * Math.sin(t * 0.55 + angle * 2) + 2 * Math.sin(t * 0.9 + angle * 3)) * ampleur,
+      y + (7 * Math.cos(t * 0.43 + angle * 2) + 2 * Math.sin(t * 0.8 + angle)) * ampleur,
+    ];
+  if (origine) {
+    // D'un proche à l'autre : la tige descend d'abord, puis va vers la personne.
+    const [ox, oy] = origine,
+      [dx, dy] = [centre[0] - ox, centre[1] - oy],
+      a = Math.atan2(dy, dx),
+      ondulation = 8 * Math.sin(t * 0.7 + angle * 4) * ampleur;
+    return {
+      a,
+      attache: [ox, oy] as Point,
+      depart: () => [ox, oy] as Point,
+      centre,
+      courbure: [ox + dx * 0.28 - Math.sin(a) * ondulation, oy + dy * 0.62 + Math.cos(a) * ondulation] as Point,
+    };
+  }
   const a = angle + 0.1 * Math.sin(t * 0.5 + angle * 2),
     attache: Point = [Math.cos(a) * ORBITE, Math.sin(a) * ORBITE],
-    ondulation = 14 * Math.sin(t * 0.7 + angle * 4);
+    ondulation = 14 * Math.sin(t * 0.7 + angle * 4) * ampleur;
   return {
     a,
     attache,
-    centre: [
-      x + 7 * Math.sin(t * 0.55 + angle * 2) + 2 * Math.sin(t * 0.9 + angle * 3),
-      y + 7 * Math.cos(t * 0.43 + angle * 2) + 2 * Math.sin(t * 0.8 + angle),
-    ] as Point,
+    /** D'où part le lien : plus ou moins loin de moi, selon l'allure. */
+    depart: (rayon: number) => surOrbite(a, rayon),
+    centre,
     courbure: [attache[0] * 1.2 - Math.sin(a) * ondulation, attache[1] * 1.2 + Math.cos(a) * ondulation] as Point,
   };
 }
@@ -57,12 +75,12 @@ const avanceeDeLImpulsion = (t: number, i: number, force: number) =>
 
 const classique: Allure = {
   placer(e, place, i, t, force) {
-    const { a, attache, centre, courbure } = flotter(place, t),
+    const { attache, centre, courbure, depart } = flotter(place, t),
       k = avanceeDeLImpulsion(t, i, force),
       [ix, iy] = surLaCourbe(attache, courbure, centre, k),
       [x, y] = centre,
       [ax, ay] = attache,
-      [dx, dy] = surOrbite(a, 46);
+      [dx, dy] = depart(46);
     poser(e.noeud, { transform: `translate(${x} ${y}) scale(${place.taille})` });
     poser(e.trait, { d: `M${dx} ${dy}L${ax} ${ay}Q${courbure[0]} ${courbure[1]} ${x} ${y}` });
     poser(e.attache, { cx: ax, cy: ay });
@@ -87,13 +105,17 @@ const creerRessorts = (): Ressorts => ({
 
 /** Au bord de la carte, une personne résiste puis s'arrête : son rond et son nom restent visibles. */
 type Limites = (centre: Point) => Point;
-const limiter = ([demiLargeur, demiHauteur]: readonly [number, number]): Limites => {
+const limiter = (cadre: () => readonly [demiLargeur: number, demiHauteur: number, x: number, y: number]): Limites => {
   const freiner = (x: number, bord: number, jeu: number) =>
     x > bord ? bord + jeu * (1 - Math.exp((bord - x) / jeu)) : x;
-  return ([x, y]) => [
-    Math.sign(x) * freiner(Math.abs(x), demiLargeur - 52, 6),
-    y > 0 ? freiner(y, demiHauteur - 62, 10) : -freiner(-y, demiHauteur - 47, 10),
-  ];
+  return ([vx, vy]) => {
+    const [demiLargeur, demiHauteur, cx, cy] = cadre(),
+      [x, y] = [vx - cx, vy - cy];
+    return [
+      cx + Math.sign(x) * freiner(Math.abs(x), demiLargeur - 52, 6),
+      cy + (y > 0 ? freiner(y, demiHauteur - 62, 10) : -freiner(-y, demiHauteur - 47, 10)),
+    ];
+  };
 };
 
 const RETOUR = { type: "spring", stiffness: 210, damping: 9, mass: 0.9 } as const;
@@ -150,7 +172,7 @@ function organique(
   return {
     placer(e, place, i, t, force) {
       const { arrivee, dx, dy } = ressorts[i],
-        { a, attache, centre, courbure } = flotter(place, t),
+        { attache, centre, courbure, depart } = flotter(place, t),
         ne = arrivee.get(),
         // Un lien étiré se tend : sa courbe s'aplatit.
         tension = Math.min(1, Math.hypot(dx.get(), dy.get()) / 80),
@@ -166,10 +188,10 @@ function organique(
         pliIci: Point = [attache[0] + (pli[0] - attache[0]) * ne, attache[1] + (pli[1] - attache[1]) * ne],
         k = avanceeDeLImpulsion(t, i, force),
         [ix, iy] = surLaCourbe(attache, pliIci, ici, k),
-        choisi = e.noeud.classList.contains("on");
+        choisi = !!e.noeud?.classList.contains("on");
       poser(e.noeud, { transform: `translate(${ici[0]} ${ici[1]}) scale(${Math.max(0.01, ne) * place.taille})` });
       poser(e.trait, {
-        d: tige(surOrbite(a, 44), pliIci, ici, [
+        d: tige(depart(44), pliIci, ici, [
           largeur + 7 * taille * place.finesse,
           largeur,
           largeur + 3.5 * taille * place.finesse,
@@ -196,14 +218,14 @@ const jarvis = (
 ): Allure => ({
   placer(e, place, i, t, force) {
     const { arrivee, dx, dy } = ressorts[i],
-      { a, attache, centre, courbure } = flotter(place, t),
+      { attache, centre, courbure, depart: partir } = flotter(place, t),
       ne = arrivee.get(),
       but = limites([centre[0] + dx.get(), centre[1] + dy.get()]),
       ici = surLaCourbe(attache, courbure, but, ne),
       pli: Point = [attache[0] + (courbure[0] - attache[0]) * ne, attache[1] + (courbure[1] - attache[1]) * ne],
-      depart = surOrbite(a, 60),
+      depart = partir(60),
       vitesse = 0.1 + Math.min(5, force) * 0.05,
-      choisi = e.noeud.classList.contains("on"),
+      choisi = !!e.noeud?.classList.contains("on"),
       { quantite } = lireFinesse(),
       flux = Math.max(4, Math.round(FLUX * quantite * place.finesse)),
       parArc = Math.round(8 * quantite);
@@ -246,7 +268,7 @@ const jarvis = (
 const encre = (ressorts: Ressorts[]): Allure => ({
   placer(e, place, i, t, force) {
     const ne = ressorts[i].arrivee.get(),
-      { a, attache, centre, courbure } = flotter(place, t * 0.6),
+      { a, attache, centre, courbure, depart: partir } = flotter(place, t * 0.6),
       avance = Math.min(1, ne / 0.6),
       tache = Math.max(0, (ne - 0.45) / 0.55),
       bout = surLaCourbe(attache, courbure, centre, avance),
@@ -255,13 +277,13 @@ const encre = (ressorts: Ressorts[]): Allure => ({
       largeur = (2 + Math.min(5, force * 0.8)) * taille * place.finesse,
       k = avanceeDeLImpulsion(t * 0.6, i, force),
       [ix, iy] = surLaCourbe(attache, pli, bout, k),
-      choisi = e.noeud.classList.contains("on");
+      choisi = !!e.noeud?.classList.contains("on");
     poser(e.noeud, {
       transform: `translate(${centre[0]} ${centre[1]}) scale(${place.taille})`,
       opacity: Math.min(1, tache * 2),
     });
     // Deux traits de plume qui se croisent : un plein, et un délié très fin.
-    const depart = surOrbite(a, 50),
+    const depart = partir(50),
       ligne = (ecart: number) =>
         Array.from({ length: 21 }, (_, n) => {
           const [x, y] = surLaCourbe(depart, pli, bout, n / 20),
@@ -298,7 +320,8 @@ export function useAllure(
   places: Place[],
   /** Le groupe qui contient toute la carte : son échelle dit combien vaut un pixel. */
   monde: RefObject<SVGGElement | null>,
-  demis: readonly [demiLargeur: number, demiHauteur: number],
+  /** La moitié de ce qui est visible, et son centre. */
+  cadre: () => readonly [demiLargeur: number, demiHauteur: number, x: number, y: number],
   onPince: () => boolean,
 ): Allure {
   // Un jeu de ressorts par personne, gardé tant qu'elle reste sur la carte.
@@ -336,6 +359,6 @@ export function useAllure(
   if (mouvement == "classique") return classique;
   if (mouvement == "encre") return encre(ressorts);
   const versLaCarte = (pixels: number) => pixels / (monde.current!.getScreenCTM()?.a || 1),
-    limites = limiter(demis);
+    limites = limiter(cadre);
   return (mouvement == "jarvis" ? jarvis : organique)(ressorts, versLaCarte, limites, onPince);
 }

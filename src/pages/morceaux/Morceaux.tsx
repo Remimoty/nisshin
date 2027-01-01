@@ -5,7 +5,7 @@ import { Dessin, Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { Volet } from "../../composants/Volet";
 import { activerLesAffiches, chercherLesAffiches, connaitreLImage, useAffiches } from "../../outils/affiches";
-import { modifier, useJournal, type Journal, type Morceau } from "../../outils/journal";
+import { modifier, useJournal, type Journal, type Morceau, type Oeuvre } from "../../outils/journal";
 import { frEn, langue, tr } from "../../outils/langue";
 import { useGarde } from "../../outils/magasin";
 import { retenir, seRappeler } from "../../outils/memoire";
@@ -29,6 +29,7 @@ import { Affiche, Appui } from "../Etagere";
 import { combienDe } from "../Remplir";
 import { Segment } from "../reglages/Menu";
 import { Notes } from "./Accordages";
+import { DepuisMesAlbums, PistesDeLAlbum } from "./DepuisMesAlbums";
 import { FicheDeMorceau } from "./FicheDeMorceau";
 import { MesInstruments, Vignette } from "./Instruments";
 
@@ -102,6 +103,8 @@ export function Morceaux({ ouvert, ouvrir }: { ouvert: string | null; ouvrir: (i
     [instrument, setInstrument] = useState(""),
     [accord, setAccord] = useState(""),
     [chezMoi, setChezMoi] = useState(false),
+    /** L'album dont on choisit les morceaux. */
+    [album, setAlbum] = useState<Oeuvre | null>(null),
     [choisis, setChoisis] = useState<Set<string>>(),
     [avant, setAvant] = useState<{ liste: Morceau[]; partis: string[] } | null>(null),
     joue = cote == "joue",
@@ -230,6 +233,7 @@ export function Morceaux({ ouvert, ouvrir }: { ouvert: string | null; ouvrir: (i
         </div>
       )}
       {joue && !mot && !choisis && <CeSoir liste={duCote} ouvrir={ouvrir} j={j} />}
+      {joue && !mot && !choisis && <DepuisMesAlbums ouvrir={setAlbum} />}
       {(duCote.length > 0 || !mot) && (
         <div className="g panel">
           <div className="entete-de-liste">
@@ -345,16 +349,23 @@ export function Morceaux({ ouvert, ouvrir }: { ouvert: string | null; ouvrir: (i
           }}
         />
       )}
-      {(fiche || chezMoi) && (
+      {(fiche || chezMoi || album) && (
         <Volet
           fermer={() => {
             ouvrir(null);
             setChezMoi(false);
+            setAlbum(null);
           }}
           style={teinte(COULEUR)}
         >
           {fiche ? (
             <FicheDeMorceau key={fiche.id} morceau={fiche} cote={coteDeLaFiche} fermer={() => ouvrir(null)} />
+          ) : album ? (
+            <PistesDeLAlbum
+              album={album}
+              instrument={instrument || instrumentHabituel(j)}
+              fermer={() => setAlbum(null)}
+            />
           ) : (
             <MesInstruments retour={() => setChezMoi(false)} neuf={() => setChezMoi(false)} />
           )}
