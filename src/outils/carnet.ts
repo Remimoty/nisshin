@@ -12,11 +12,12 @@ import { simplifier } from "./recit";
 
 /** Les domaines proposés, et ce qui les dit dans un agenda. L'ordre compte : le plus précis d'abord. Le nom sert de rangement. */
 const DOMAINES: [string, RegExp][] = [
-  ["Dentiste", /dentiste|dentaire|orthodont|detartrage|dentist/],
+  ["Dentiste", /dentiste|dentaire|\bdents?\b|orthodont|detartrage|dentist/],
   [
     "Yeux",
     /ophtal|opticien|orthoptiste|\byeux\b|\bvue\b.*controle|controle.*\bvue\b|optician|eye (?:exam|test|doctor)/,
   ],
+  ["Psy", /\bpsys?\b|psychiatr|psycholog|psychother|psychanal|\btherapeute\b|\btherapie\b|therapist|\bshrink\b/],
   ["Kiné", /\bkine|physio/],
   ["Ostéopathe", /osteo/],
   [
@@ -26,16 +27,16 @@ const DOMAINES: [string, RegExp][] = [
   ["Vaccin", /vaccin/],
   [
     "Analyses",
-    /\banalyses\b(?! d)|\banalyses? (?:de |d |du )?(?:sang|urine|medic)|prise de sang|laboratoire|radiolog|radiograph|scanner|\birm\b|echograph|blood test|\bmri\b/,
+    /bilan sanguin|\blabo\b|\bradio\b|\banalyses\b(?! d)|\banalyses? (?:de |d |du )?(?:sang|urine|medic)|prise de sang|laboratoire|radiolog|radiograph|scanner|\birm\b|echograph|blood test|\bmri\b/,
   ],
   [
     "Médecin",
-    /medecin|docteur|\bdr\b|generaliste|doctolib|dermato|cardio(?:log|\b)|gynec|urolog|\borl\b|rhumato|allergolog|psychiatr|psycholog|hopital|clinique|consultation|doctor|hospital/,
+    /medecin|docteur|\bdr\b|generaliste|doctolib|dermato|cardio(?:log|\b)|gynec|urolog|\borl\b|rhumato|allergolog|gastro(?!nom)|pneumolog|neurolog|endocrino|\bdiabeto|oncolog|podolog|pedicure|sage femme|infirmi|orthophon|nutritionniste|dieteticien|toubib|\bmedicale?\b|\burgences\b|hopital|clinique|consultation|doctor|hospital/,
   ],
 ];
 const BASE = DOMAINES.map(([nom]) => nom),
   /** Dans l'ordre où on les cherche à l'œil. */
-  A_L_ECRAN = ["Médecin", "Dentiste", "Yeux", "Kiné", "Ostéopathe", "Médecine douce", "Analyses", "Vaccin"];
+  A_L_ECRAN = ["Médecin", "Dentiste", "Yeux", "Kiné", "Ostéopathe", "Psy", "Médecine douce", "Analyses", "Vaccin"];
 
 export const soinsDe = (p: Planner | undefined) => p?.soins ?? [];
 /** Ceux de l'app, puis les siens. */
@@ -109,9 +110,10 @@ export function reconnaitre(titre: string, soins: Soin[]): { d: string; p?: stri
         .trim();
       return noms.length > 2 && dit.includes(" " + noms + " ");
     }),
+    // Un domaine à soi passe d'abord : « Podologue » plutôt que « Médecin ».
     domaine =
-      DOMAINES.find(([, motif]) => motif.test(dit))?.[0] ??
-      domainesDe(soins).find(d => !BASE.includes(d) && d.length > 3 && dit.includes(" " + mots(d).trim() + " "));
+      domainesDe(soins).find(d => !BASE.includes(d) && d.length > 2 && dit.includes(" " + mots(d).trim() + " ")) ??
+      DOMAINES.find(([, motif]) => motif.test(dit))?.[0];
   if (!connu) return domaine ? { d: domaine } : null;
   return { d: connu.d, p: connu.p };
 }

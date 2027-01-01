@@ -3127,6 +3127,8 @@ const PHRASE_DITE = () => {
         };
         window.agenda = [
           { titre: "Karting", debut: jour(3), fin: 0, jour: false, id: "1", rep: false },
+          // Un titre court, comme on l'écrit vraiment.
+          { titre: "Psy 14h", debut: jour(4), fin: 0, jour: false, id: "5", rep: false },
           { titre: "RDV dentiste", debut: jour(200), fin: 0, jour: false, id: "2", rep: false },
           ...[7, 14, 21].map(n => ({ titre: "Kiné", debut: jour(n), fin: 0, jour: false, id: "3", rep: true })),
           { titre: "Dr Lopez", debut: jour(40), fin: 0, jour: false, id: "4", rep: false },
@@ -3157,7 +3159,7 @@ const PHRASE_DITE = () => {
     await reperes.waitFor();
     assert.deepEqual(
       (await reperes.locator(".soin > span:nth-child(2)").allInnerTexts()).map(t => t.split("\n")[0].trim()),
-      ["RDV dentiste", "Kiné", "Dr Lopez"],
+      ["Psy 14h", "RDV dentiste", "Kiné", "Dr Lopez"],
     );
     await reperes.locator('.soin:has-text("Dr Lopez") >> text="Ignorer"').click();
     await reperes.locator('.soin:has-text("dentiste") >> text="Ajouter"').click();
@@ -3174,7 +3176,7 @@ const PHRASE_DITE = () => {
     ]);
     // Déplacé dans l'agenda, il suit ; et rien n'est proposé deux fois.
     await page.evaluate(() => {
-      window.agenda[1].debut += 2 * 86_400_000;
+      window.agenda.find(e => e.id == "2").debut += 2 * 86_400_000;
       document.dispatchEvent(new Event("visibilitychange"));
     });
     await page.waitForFunction(() => !/dentiste/i.test(document.querySelector(".panel")?.textContent));
