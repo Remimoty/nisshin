@@ -25,8 +25,10 @@ const CHEMINS = [
   ...[0, 1, 2].map(i => ["calendrier " + i, ".start", ".btn.cal", `main .segment button >> nth=${i}`]),
   ["raconte", ".start", RACONTE],
   ["cercle", ".start", CERCLE],
+  ...[1, 2].map(i => ["cercle " + i, ".start", CERCLE, `main > .segment button >> nth=${i}`]),
   ["biblio", ".start", BIBLIO],
-  ...[0, 1, 2, 3, 4].map(i => [`biblio ${i}`, ".start", BIBLIO, `main .rayons button >> nth=${i}`]),
+  ...[0, 1, 2, 3, 4, 5, 6].map(i => [`biblio ${i}`, ".start", BIBLIO, `main .rayons button >> nth=${i}`]),
+  ["vitrine", ".start", BIBLIO, ".trophee"],
   ["planner", ".start", PLANNER],
   ...[...Array(6).keys()].map(i => ["planner " + i, ".start", PLANNER, `.tile >> nth=${i}`]),
   ...[0, 1, 2, 3, 4].map(i => ["réglages " + i, ".start", REGLAGES, `.onglet >> nth=${i}`]),
@@ -182,7 +184,7 @@ const PAS_TOUCHER = /fictif|langue/,
           await revenir().catch(() => {});
         }
       }
-      await contexte.close();
+      await contexte.close().catch(() => {});
     }
   };
   await Promise.all([1, 2, 3, 4].map(ouvrier));

@@ -339,7 +339,10 @@ interface TitreTrouve extends Trouvaille {
 }
 /** Des titres, avec leur artiste et l'album d'où ils viennent : le disque d'origine plutôt qu'une compilation. */
 export async function chercherDesTitres(voulu: string, par = ""): Promise<TitreTrouve[]> {
-  type Disque = { title: string; "release-group"?: { id: string; "primary-type"?: string; "secondary-types"?: string[] } };
+  type Disque = {
+    title: string;
+    "release-group"?: { id: string; "primary-type"?: string; "secondary-types"?: string[] };
+  };
   type Titre = {
     title: string;
     score: number;
@@ -450,7 +453,8 @@ async function chercherLAlbum({ title, par }: Oeuvre): Promise<Trouvaille> {
 
 const WIKIPEDIA: Source = { chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }), pas: 1500 };
 /** Un groupe ou quelqu'un qui chante ou qui joue, et pas autre chose du même nom : « Tool », « Gojira ». */
-const MUSICIEN = /\b(?:band|singer|musicians?|rapper|musical group|duo|trio|composer|songwriter|guitarist|pianist|DJ|orchestra|producer)\b/i;
+const MUSICIEN =
+  /\b(?:band|singer|musicians?|rapper|musical group|duo|trio|composer|songwriter|guitarist|pianist|DJ|orchestra|producer)\b/i;
 async function chercherLArtiste({ title }: Oeuvre): Promise<Trouvaille> {
   type Page = { index: number; title: string; description?: string; thumbnail?: { source: string } };
   const lu = await demander<{ query?: { pages?: Page[] }; error?: unknown }>("https://en.wikipedia.org/w/api.php", {

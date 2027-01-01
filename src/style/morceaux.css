@@ -1,0 +1,640 @@
+/* Le Hall of Fame : sa taille, et les étagères qu'on montre. */
+.etagere .nom-de-l-etagere::before {
+  content: "";
+  position: absolute;
+  inset: -9px -8px -8px;
+}
+.haut-de-vitrine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.haut-de-vitrine .btn.wide {
+  flex: 1;
+  margin: 0;
+}
+.reglages-de-vitrine {
+  margin-bottom: 10px;
+}
+/* Petites : toutes sur un écran, quel que soit leur nombre. Trop petit, la page défile plutôt que de tout rapetisser. */
+.taille-1 .etagere {
+  flex: none;
+  height: max(56px, calc((100dvh - var(--haut) - var(--bas) - 194px) / var(--n) - clamp(4px, 1.2vh, 12px)));
+}
+.vitrine.taille-2 {
+  gap: 20px;
+}
+.taille-2 .etagere {
+  flex: none;
+  height: 138px;
+}
+.taille-2 .etagere.carree {
+  height: 104px;
+}
+.ronde .affiche {
+  border-radius: 50%;
+}
+.grande-etagere {
+  margin-top: 8px;
+}
+.grande-etagere .nom-de-l-etagere {
+  position: static;
+  min-height: 40px;
+  padding: 0 2px;
+  font-size: calc(18px * var(--fs, 1));
+}
+.grande-etagere > div {
+  display: flex;
+  gap: 14px;
+  margin: 0 -14px;
+  padding: 4px 14px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 4px solid var(--c);
+}
+.grande-etagere .expose {
+  display: block;
+  width: 108px;
+  height: auto;
+  text-align: left;
+}
+.grande-etagere .expose .affiche {
+  display: grid;
+  width: 108px;
+  height: 162px;
+}
+.grande-etagere.carree .expose .affiche {
+  height: 108px;
+}
+.grande-etagere .expose i {
+  top: 6px;
+  bottom: auto;
+}
+.grande-etagere .expose:first-child i {
+  background: #d9a441;
+  color: #1a1405;
+  font-weight: 600;
+}
+.grande-etagere .expose small {
+  display: block;
+  height: 2.5em;
+  margin-top: 6px;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+/* Un artiste. */
+.rond-d-artiste {
+  flex: none;
+  width: 46px;
+}
+.rond-d-artiste .affiche {
+  border-radius: 50%;
+}
+.rond-d-artiste span.affiche {
+  font-size: 0;
+}
+.ses-autres .deplier .rond-d-artiste + span {
+  flex: 1;
+  min-width: 0;
+}
+.ses-autres + .ses-autres {
+  margin-top: -13px;
+}
+.tete-d-artiste {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+}
+.tete-d-artiste .rond-d-artiste {
+  width: 84px;
+}
+.tete-d-artiste h3 {
+  margin: 0;
+}
+
+/* Choisir plusieurs choses à la fois. */
+.barre-de-choix,
+.repris {
+  position: fixed;
+  right: 10px;
+  bottom: calc(10px + var(--bas));
+  left: 10px;
+  z-index: 6;
+  max-width: 440px;
+  margin: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  background: var(--bg);
+  box-shadow: 0 8px 30px #0008;
+}
+.barre-de-choix > div {
+  display: flex;
+  gap: 8px;
+}
+.barre-de-choix > div + div {
+  margin-top: 8px;
+}
+.barre-de-choix > div:empty {
+  display: none;
+}
+.barre-de-choix .btn {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-inline: 8px;
+}
+.barre-de-choix p {
+  margin: 6px 0 10px;
+  color: var(--soft);
+}
+.btn.danger:not(:disabled) {
+  border-color: #e0574b;
+  color: color-mix(in srgb, #ff6b5c 78%, var(--ink));
+}
+.repris {
+  bottom: calc(92px + var(--bas));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.repris .btn {
+  margin: 0;
+}
+body:has(.barre-de-choix) nav {
+  visibility: hidden;
+}
+/* On choisit dans cette liste-là : le reste attend. */
+body:has(.barre-de-choix) :is(.rayons, .outils, .morceaux > .segment) {
+  opacity: 0.35;
+  pointer-events: none;
+}
+body:has(.barre-de-choix) main {
+  padding-bottom: 190px;
+}
+.a-choisir,
+.personne {
+  position: relative;
+}
+.coche-de-choix {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #0009;
+  color: #14161c;
+  font: 700 13px/1 sans-serif;
+}
+.coche-de-choix.oui {
+  border-color: var(--dawn);
+  background: var(--dawn);
+}
+.vu.a-choisir > .coche-de-choix,
+.un-morceau.a-choisir > .coche-de-choix {
+  position: static;
+  flex: none;
+}
+:is(.par-personne, .par-annee) .vu.a-choisir > .coche-de-choix {
+  position: absolute;
+  top: 6px;
+  right: auto;
+  left: 34px;
+}
+:is(.par-personne, .par-annee) .vu.a-choisir:not(:has(.affiche)) > .coche-de-choix {
+  top: calc(50% - 12px);
+  left: 12px;
+}
+.prendre-tout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.par-personne.grille .prendre-tout {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.par-personne:not(.grille) .prendre-tout .coche-de-choix {
+  right: 6px;
+}
+
+/* Mes morceaux. */
+.morceaux .outils input {
+  margin-right: 0;
+}
+.un-jeu .lab,
+.reglages-de-vitrine .lab {
+  display: block;
+  margin: 14px 0 6px;
+}
+.morceaux > * + * {
+  margin-top: 12px;
+}
+.morceaux h4 {
+  margin: 18px 0 2px;
+  color: var(--soft);
+  font-weight: inherit;
+}
+.un-morceau {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 68px;
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  background: none;
+  text-align: left;
+}
+.un-morceau > span:not(.affiche, .vignette-d-instrument, .barres-de-niveau) {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.un-morceau > .affiche {
+  flex: none;
+  width: 50px;
+  font-size: 0;
+}
+.un-morceau small {
+  display: block;
+  color: var(--soft);
+}
+.un-morceau .note-de-morceau {
+  flex: none;
+}
+.un-morceau span > svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 7px;
+  color: var(--c);
+  vertical-align: -3px;
+}
+.un-morceau.serre {
+  min-height: 46px;
+  padding: 7px 0;
+}
+.un-morceau.serre small:not(.note-de-morceau) {
+  display: inline;
+  margin-left: 8px;
+}
+.un-morceau.serre > span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.un-morceau em {
+  flex: none;
+  color: var(--dawn);
+  font-size: calc(13px * var(--fs, 1));
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+.un-morceau > b {
+  font-weight: inherit;
+  font-size: 22px;
+}
+.barres-de-niveau {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 4px;
+}
+.barres-de-niveau i {
+  width: 6px;
+  height: calc(8px + var(--i) * 6px);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.barres-de-niveau .plein {
+  background: var(--dawn);
+}
+.serre .barres-de-niveau i {
+  width: 4px;
+  height: calc(5px + var(--i) * 4px);
+}
+.notes-de-cordes {
+  display: flex;
+  gap: 5px;
+  color: inherit;
+}
+.notes-de-cordes i {
+  min-width: 20px;
+  font-style: normal;
+  text-align: center;
+}
+.notes-de-cordes .change,
+.cordes-a-la-main .change {
+  color: color-mix(in srgb, var(--dawn) 80%, var(--ink));
+  font-weight: 500;
+}
+.un-morceau .notes-de-cordes {
+  gap: 4px;
+  color: color-mix(in srgb, var(--dawn) 80%, var(--ink));
+  font-size: calc(13px * var(--fs, 1));
+}
+.un-morceau .notes-de-cordes i {
+  min-width: 13px;
+}
+.ce-soir {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ce-soir > button:not(.btn) {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.35;
+  text-align: left;
+}
+.ce-soir b {
+  font-weight: 500;
+}
+.ce-soir small {
+  display: block;
+  color: var(--soft);
+}
+.ce-soir .btn {
+  flex: none;
+  margin: 0;
+}
+
+/* Un instrument : sa photo, et son dessin dans le coin. */
+.vignette-d-instrument {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  color: var(--c);
+}
+.vignette-d-instrument > img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.vignette-d-instrument > svg {
+  width: 34px;
+  height: 34px;
+}
+.vignette-d-instrument > i {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.vignette-d-instrument > i svg {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.vignette-d-instrument.petite {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+}
+.vignette-d-instrument.petite > svg {
+  width: 24px;
+  height: 24px;
+}
+.vignette-d-instrument.petite > i {
+  width: 20px;
+  height: 20px;
+}
+.vignette-d-instrument.petite > i svg {
+  width: 12px;
+  height: 12px;
+}
+.vignette-d-instrument.vide {
+  border-style: dashed;
+  font-size: 28px;
+}
+.ligne-d-instrument {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 11px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  background: none;
+  line-height: 1.35;
+  text-align: left;
+}
+.ligne-d-instrument small {
+  display: block;
+  color: var(--soft);
+}
+.photo-d-instrument {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 180px;
+  margin: 12px 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  color: var(--c);
+}
+.photo-d-instrument > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-d-instrument > svg {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 40px;
+}
+.photo-d-instrument > div {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
+}
+.photo-d-instrument .btn {
+  color: var(--ink);
+  margin: 0;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+}
+
+/* La fiche d'un morceau. */
+.tete-de-morceau {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 4px;
+}
+.tete-de-morceau .affiche {
+  width: 84px;
+  border-radius: 13px;
+  cursor: pointer;
+}
+.tete-de-morceau h3 {
+  margin: 0;
+}
+.tete-de-morceau small {
+  display: block;
+}
+.niveaux {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+.niveaux button {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 4px 2px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: none;
+  font-size: calc(13.5px * var(--fs, 1));
+}
+.niveaux [aria-pressed="true"] {
+  border-color: var(--dawn);
+  background: var(--dawn);
+  color: #1a1405;
+}
+.accordage-choisi,
+.aussi-de-l-autre-cote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  margin: 6px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--c);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+  line-height: 1.35;
+  text-align: left;
+}
+:is(.accordage-choisi, .aussi-de-l-autre-cote) > span {
+  flex: 1;
+}
+:is(.accordage-choisi, .aussi-de-l-autre-cote) small {
+  display: block;
+  color: var(--soft);
+}
+.accordage-choisi b {
+  font-weight: 500;
+  font-size: calc(19px * var(--fs, 1));
+  letter-spacing: 0.12em;
+}
+.accordage-choisi svg {
+  width: 20px;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aussi-de-l-autre-cote {
+  margin: 16px 0;
+  border: 1px dashed var(--edge);
+  background: none;
+}
+.aussi-de-l-autre-cote svg {
+  width: 26px;
+  height: 26px;
+  color: var(--c);
+}
+.aussi-de-l-autre-cote b {
+  font-weight: inherit;
+  font-size: 22px;
+}
+.un-jeu + .un-jeu {
+  margin-top: 16px;
+  padding-top: 6px;
+  border-top: 1px solid var(--edge);
+}
+.compte-de-pratique {
+  color: var(--soft);
+}
+.une-prise {
+  padding: 6px 0;
+}
+
+/* La liste des accordages. */
+.choix-de-cordes {
+  margin: 10px 0;
+}
+.ligne-d-accordage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  background: none;
+  text-align: left;
+}
+.ligne-d-accordage[aria-pressed="true"] {
+  border-color: var(--c);
+}
+.ligne-d-accordage[aria-pressed="true"] > span:first-child::after {
+  content: " ✓";
+  color: var(--c);
+}
+.ligne-d-accordage .notes-de-cordes i {
+  min-width: 21px;
+}
+.cordes-a-la-main {
+  display: flex;
+  gap: 5px;
+  margin: 8px 0;
+}
+.cordes-a-la-main > div {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+}
+.cordes-a-la-main button {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 20px;
+}
+.cordes-a-la-main b {
+  font-weight: 500;
+}

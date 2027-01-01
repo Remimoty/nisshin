@@ -16,6 +16,8 @@ import { frEn, langue, tr } from "../outils/langue";
 import { simplifier } from "../outils/recit";
 import { Bouton } from "./Base";
 import { ReponseDuChamp } from "./Champs";
+import { montre } from "../outils/panneaux";
+import { Pratique } from "./Pratique";
 import { useEnPartant } from "./enPartant";
 import { Heure } from "./Heure";
 import { Actions, Ligne, sansBouger, useOuverte } from "./LigneRangee";
@@ -210,6 +212,9 @@ export function UneFois({
             garder={() => foisDu(journal(), jour, cle).some(x => x.id == f.id)}
           />
         </>
+      )}
+      {cle == "loi|Musique" && f.o == "Pratique" && montre(journal(), "morceaux") && montre(journal(), "biblio") && (
+        <Pratique jour={jour} cle={cle} f={f} />
       )}
       {ordre.map(c => (
         <div key={c.nom} className="detail">

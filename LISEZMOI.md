@@ -51,6 +51,10 @@ Pour changer…
 | remplir la bibliothèque d'un coup | `src/pages/MesTitres.tsx` et `Remplir.tsx` ; lire un récit, `src/outils/titres.ts` ; lire un fichier, `src/outils/listes.ts` ; une saga ou un artiste, `src/outils/ensembles.ts` |
 | « Ses autres albums, films, livres » | `src/composants/SesAutres.tsx`, `src/pages/AutresOeuvres.tsx`, et `autresDe` dans `src/outils/ensembles.ts` |
 | le rangement par artiste ou par année | `src/pages/ParPersonne.tsx` ; les tris, `src/pages/Finies.tsx` |
+| mes artistes et le Hall of Fame | `src/outils/artistes.ts`, `src/composants/MonArtiste.tsx`, `src/pages/HallOfFame.tsx` |
+| les morceaux, les instruments, les accordages | `src/outils/morceaux.ts`, `src/pages/morceaux`, `src/donnees/accordages.ts` ; les prises, `src/outils/prises.ts` |
+| l'arbre et les âges du Cercle | `src/outils/famille.ts` (les liens), `src/outils/arbre.ts` (les places), `src/pages/cercle` |
+| choisir plusieurs choses à la fois | `src/composants/BarreDeChoix.tsx` |
 | la visite du début et le guide | les textes, `src/donnees/guide.ts` ; les écrans, `src/composants/Visite.tsx` et `src/pages/Guide.tsx` |
 | les notifications ludiques | les réglages et le choix des questions, `src/outils/ludique.ts` ; les questions, `src/outils/questions.ts` et les listes « à trouver » de `src/donnees` ; Android, `Ludique.java` |
 | les trois cases sous les habitudes | `src/composants/CasesDuJour.tsx`, et `places.ts` pour ce qui est en grand ou en petit |

@@ -15,9 +15,9 @@ export function useZoom(
   dessin: RefObject<SVGSVGElement | null>,
   demiLargeur: number,
   demiHauteur: number,
-  { cle = "vue de la carte", plusPres = PLUS_PRES } = {},
+  { cle = "vue de la carte", plusPres = PLUS_PRES, entiere = ENTIERE } = {},
 ) {
-  const [vue, setVue] = useGarde(cle, ENTIERE),
+  const [vue, setVue] = useGarde(cle, entiere),
     // Pendant un geste, plusieurs mouvements arrivent avant que React ne redessine.
     courante = useRef(vue),
     doigts = useRef(new Map<number, { x: number; y: number; x0: number; y0: number }>()),

@@ -95,9 +95,11 @@ export function GarderMaVoix({
           {tr("Garder")}
         </Bouton>
       </div>
-      {!ailleurs && <small>
-        {tr("Elle reste sur ce téléphone, sans passer par Google. Réglages, Données : de quoi l'emporter ailleurs.")}
-      </small>}
+      {!ailleurs && (
+        <small>
+          {tr("Elle reste sur ce téléphone, sans passer par Google. Réglages, Données : de quoi l'emporter ailleurs.")}
+        </small>
+      )}
     </div>
   );
 }

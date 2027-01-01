@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { Picto } from "../composants/Picto";
 import { chercherLesAffiches, useAffiches } from "../outils/affiches";
 import { ARTISTE, enOeuvre } from "../outils/artistes";
 import { modifier, useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
+import { garder } from "../outils/magasin";
 import { retenir, seRappeler } from "../outils/memoire";
 import { MORCEAU } from "../outils/morceaux";
 import { allerVoir, GOUTS } from "../outils/navigation";
@@ -45,6 +46,11 @@ export function HallOfFame(gestes: Gestes) {
   useEffect(() => {
     if (actives && noms) void chercherLesAffiches(noms.split("|").map(enOeuvre));
   }, [actives, noms]);
+  /** Retour, depuis le portrait, ramène ici. */
+  const partir = () => {
+    garder("vitrine quittée", true);
+    allerVoir(GOUTS);
+  };
   const basculer = (type: string) =>
     modifier(j => {
       const avant = j.vitrine ?? [];
@@ -52,13 +58,14 @@ export function HallOfFame(gestes: Gestes) {
       if (!j.vitrine.length) delete j.vitrine;
     });
   return (
-    <div className={"vitrine taille-" + taille}>
+    <div className={"vitrine taille-" + taille} style={{ "--n": visibles.length } as CSSProperties}>
       <div className="haut-de-vitrine">
-        <Bouton classe="btn wide avec-dessin" onClick={() => allerVoir(GOUTS)}>
+        <Bouton classe="btn wide avec-dessin" onClick={partir}>
           <Picto nom="envie" /> {tr("Mon portrait de goûts")}
         </Bouton>
         <Bouton
           classe="dessin"
+          style={teinte("#8a6d4b")}
           actif={reglages}
           aria-label={tr("Taille et choix des étagères")}
           onClick={() => setReglages(!reglages)}

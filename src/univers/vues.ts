@@ -83,6 +83,7 @@ export function useProches(ouvrir: (p: Personne) => void): { proches: Proche[]; 
     fetes = protection().verrou ? [] : bientot(j, aujourdhui(), 21);
   return {
     proches: (j.people ?? [])
+      .filter(p => !p.cache)
       .map(p => {
         const vu = dernieres.get(p.name),
           lien = lienDe(p);

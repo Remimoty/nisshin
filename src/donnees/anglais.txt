@@ -2183,7 +2183,7 @@ Raconter ce que j'ai vu|Tell what I've watched
 Ajouter un seul titre|Add a single title
 Écris-le dans la recherche, puis choisis-le. Le marque-page, à côté, montre ce qui t'attend encore.|Type it in the search, then choose it. The bookmark, next to it, shows what is still waiting.
 Mon Hall of Fame|My Hall of Fame
-La coupe, en haut : tes cinq préférés de chaque rayon, sur un seul écran.|The cup, at the top: your five favourites from each shelf, on a single screen.
+La coupe, en haut : tes cinq préférés de chaque rayon. Le petit dessin à côté du portrait change la taille des étagères, et celles que tu montres.|The cup, at the top: your five favourites from each shelf. The small icon next to the portrait changes the size of the shelves, and which ones you show.
 Retrouver les tableaux du jour|Find the paintings of the day
 Ceux qui sont passés à l'accueil sont accrochés dans le rayon « Art », à revoir en grand.|Those shown on the home page hang on the “Art” shelf, to see again full size.
 Ce que ta bibliothèque dit de toi, et une affiche à garder en image.|What your library says about you, and a poster to keep as a picture.
@@ -2534,3 +2534,178 @@ Ouvre un album, un film ou un livre : « Ses autres albums », à déplier, mont
 Sans année|No year
 Ranger par artiste, réalisateur ou auteur|Sort by artist, director or author
 Les albums sont réunis par artiste : touche un nom pour voir les siens. « Filtrer et trier » change ce rangement, et par année, chaque titre reparaît seul.|Albums are grouped by artist: tap a name to see theirs. “Filter and sort” changes this, and by year, each title shows up on its own again.
+Prendre la photo|Take the photo
+Elle est bien ? Garde-la, ou refais-la.|Happy with it? Keep it, or take it again.
+Vise, touche le rond.|Aim, tap the circle.
++ Aussi sur un autre instrument|+ On another instrument too
++ M'enregistrer|+ Record myself
+Accordage|Tuning
+Ajouter un couple|Add a partner
+Ajouter un enfant|Add a child
+Ajouter un instrument|Add an instrument
+Ajouter un parent|Add a parent
+Ajouter une date de décès|Add a date of death
+Ajouter une photo|Add a photo
+Arbre|Tree
+Arrière-grands-parents|Great-grandparents
+Artistes|Artists
+Banjo, synthé, harmonica…|Banjo, synth, harmonica…
+Baryton|Baritone
+Basse|Bass
+Batterie|Drums
+C'est|It's a
+Cacher garde la fiche, l'anniversaire et la place dans l'arbre.|Hiding keeps the page, the birthday and the place in the tree.
+Cacher la photo|Hide the photo
+Capodastre|Capo
+Carte|Map
+Ce navigateur ne sait pas enregistrer.|This browser can't record.
+Ce prénom est déjà dans ton cercle. Si c'est quelqu'un d'autre, ajoute son nom : Marie Roux.|This name is already in your circle. If it's someone else, add their last name: Marie Roux.
+Ce qu'il me rappelle|What it reminds me of
+Ce qui coince|What's tricky
+Celles que je montre|The ones I show
+Ceux que tu joues, ou que tu voudrais jouer. Écris un titre juste au-dessus.|The ones you play, or would like to. Write a title just above.
+Chant|Vocals
+Chercher un accordage|Search for a tuning
+Choisir un accordage|Choose a tuning
+Combien de temps|How long
+Commencer par mes parents|Start with my parents
+Corde par corde|String by string
+Cordes|Strings
+Dans la bibliothèque : ceux que tu adores écouter, et ceux que tu joues, avec tes instruments.|In the library: the ones you love listening to, and the ones you play, with your instruments.
+Dans mes 5 artistes|In my 5 artists
+De la plus grave à la plus aiguë. Chaque appui change d'un demi-ton.|From lowest to highest. Each tap moves by a semitone.
+Depuis|Since
+Dernière fois|Last played
+Dis quel instrument c'est.|Say which instrument it is.
+Dis qui sont tes parents : l'arbre se dessine tout seul, et trouve les oncles, les cousins et les grands-parents.|Say who your parents are: the tree draws itself, and works out uncles, cousins and grandparents.
+Dis-le une fois : l'app te proposera les bons accordages.|Say it once: the app will suggest the right tunings.
+Do aigu|High C
+Do standard|C standard
+Do♯ standard|C♯ standard
+Décès|Death
+Déduit tout seul|Worked out for you
+Déjà utilisés|Already used
+Effacer cette prise|Delete this take
+Elle|She
+En choisir plusieurs|Select several
+En couple avec|In a couple with
+Enfants et neveux|Children and nephews
+Envie|Want to
+Envie d'apprendre|Want to learn
+Fa standard|F standard
+Grandes|Large
+Grands-parents|Grandparents
+Guitare acoustique|Acoustic guitar
+Guitare électrique|Electric guitar
+Hors de la carte|Off the map
+Il|He
+Il ira dans « J'écoute », et restera ici|It will go to “I listen”, and stay here
+Il ira dans « Je joue », et restera ici|It will go to “I play”, and stay here
+Instrument|Instrument
+J'adore aussi l'écouter|I also love listening to it
+J'adore écouter|I love listening to
+J'ai joué|I played
+J'apprends|Learning
+J'y arrive à|I can do
+J'écoute|I listen
+Je joue|I play
+Je l'ai joué aujourd'hui|I played it today
+Je le joue|I play it
+Je le joue avec|I play it on
+Je les joue|I play them
+Je veux aussi le jouer|I want to play it too
+Je vise|Aiming for
+Joue, je t'enregistre|Play, I'm recording
+Jusqu'en|Until
+La standard|A standard
+Les courants|Common ones
+Les titres que tu ne te lasses pas d'écouter. Écris le premier juste au-dessus.|The songs you never tire of. Write the first one just above.
+Lien de la tablature|Link to the tab
+Lieu de naissance|Place of birth
+Ma 7 cordes, la folk…|My 7-string, the acoustic…
+Ma génération|My generation
+Ma tablature|My tab
+Mes enfants|My children
+Mes instruments|My instruments
+Mes parents|My parents
+Mes prises|My takes
+Mi standard|E standard
+Mi♭ standard|E♭ standard
+Mon arbre|My tree
+Mon instrument|My instrument
+Morceaux|Songs
+Moyennes|Medium
+Métier|Job
+Naissance|Birth
+Ne plus le jouer avec cet instrument|Stop playing it on this instrument
+Ne rien choisir|Select none
+Niveau|Level
+Nom de famille|Last name
+Nom de naissance|Birth name
+On dit|Pronoun
+On dit de moi|My pronoun
+Ouvrir le lien|Open the link
+Où j'en suis|Where I'm at
+Par cœur|By heart
+Parents, oncles et tantes|Parents, uncles and aunts
+Partir de ceux que j'ai déjà|Start from the ones I have
+Pas encore noté|Not logged yet
+Petites|Small
+Petits-enfants|Grandchildren
+Piano|Piano
+Pour moi, c'est|To me, they're
+Quel instrument|Which instrument
+Quelqu'un porte déjà ce prénom. Si c'est une autre personne, ajoute son nom : Marie Roux.|Someone already has this name. If it's another person, add their last name: Marie Roux.
+Ré|D
+Ré standard|D standard
+Sa famille|Their family
+Sans instrument|No instrument
+Sans photo|No photo
+Ses albums|Their albums
+Ses enfants|Their children
+Ses parents|Their parents
+Si standard|B standard
+Si♭ standard|B♭ standard
+Sol♯ standard|G♯ standard
+Son nom (facultatif)|Its name (optional)
+Séparés|Separated
+Taille et choix des étagères|Shelf size and choice
+Tempo (bpm)|Tempo (bpm)
+Tes prises et la photo restent sur ce téléphone, hors de la copie.|Your takes and the photo stay on this phone, outside the backup.
+Titre et artiste|Title and artist
+Touche des bulles, ou un groupe entier.|Tap bubbles, or a whole group.
+Tout choisir|Select all
+Tout prendre|Take all
+Tout supprimer|Delete all
+Tu joues de quoi ?|What do you play?
+Ukulélé|Ukulele
+Un autre morceau|Another song
+Un demi-ton plus bas|A semitone lower
+Un demi-ton plus haut|A semitone higher
+Un instrument|An instrument
+Un prénom, connu ou nouveau|A name, known or new
+Un souvenir, un endroit, quelqu'un…|A memory, a place, someone…
+Une note à part de celle de ses albums|A rating apart from their albums'
+Violon|Violin
+Voir en détail|Detailed view
+Voir en liste serrée|Compact list
+Voir la photo|See the photo
+Vu pour la dernière fois|Last seen
+enlever|remove
+À placer|To place
+Âges|Ages
+Étagères|Shelves
+Ôter de « J'écoute »|Remove from “I listen”
+Ôter de « Je joue »|Remove from “I play”
+✓ Joué aujourd'hui|✓ Played today
+2015, ou 02/03/2015|2015, or 02/03/2015
+Sur la carte|On the map
+Drop C, ou C G C F A D|Drop C, or C G C F A D
+Mes morceaux|My songs
+« J'écoute » garde les titres que tu adores, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“I listen” keeps the songs you love, “I play” the ones you practise, with your instruments and their tunings. The app reminds you of the ones you've left aside.
+Supprimer plusieurs titres|Delete several titles
+Appuie longtemps sur un titre, puis « En choisir plusieurs ». Toucher un artiste prend tous ses albums. Après, tu as quelques secondes pour annuler.|Hold a title, then “Select several”. Tapping an artist takes all their albums. Afterwards, you have a few seconds to undo.
+Voir mon arbre généalogique|See my family tree
+« Arbre », dans le Cercle. Dis qui sont tes parents et les leurs : les oncles, les cousins et les beaux-parents se trouvent tout seuls. « Âges » montre les dates de naissance.|“Tree”, in the Circle. Say who your parents are, and theirs: uncles, cousins and step-parents are worked out for you. “Ages” shows birth dates.
+Cacher quelqu'un de la carte|Hide someone from the map
+« Choisir », au bout des groupes : touche des bulles ou un groupe entier. Cacher garde la fiche et l'anniversaire ; tu les retrouves en bas de « Âges ».|“Select”, at the end of the groups: tap bubbles or a whole group. Hiding keeps the page and the birthday; you'll find them at the bottom of “Ages”.

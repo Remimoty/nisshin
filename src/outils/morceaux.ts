@@ -29,9 +29,10 @@ export const nomDe = (i?: Instrument) => i?.nom || tr(i?.s ?? "Sans instrument")
 export const cordesPossibles = (famille?: string) => Object.keys(ACCORDAGES[famille ?? ""] ?? {}).map(Number);
 export const cordesDe = (i?: Instrument) => i?.cordes ?? cordesPossibles(familleDe(i))[0];
 
-export const nomDAccordage = (notes: string, famille = "guitare"): string =>
-  Object.values(ACCORDAGES[famille] ?? {})
-    .flat()
+/** Son nom ; sans famille, chez n'importe quel instrument. */
+export const nomDAccordage = (notes: string, famille?: string): string =>
+  (famille ? [ACCORDAGES[famille] ?? {}] : Object.values(ACCORDAGES))
+    .flatMap(f => Object.values(f).flat())
     .find(a => pareils(a.notes, notes))?.nom ?? "À moi";
 /** Ceux que mes morceaux utilisent déjà, le plus courant d'abord. */
 export function accordagesUtilises(j: Journal, famille: string, cordes: number): Accordage[] {
@@ -46,7 +47,10 @@ export function accordagesUtilises(j: Journal, famille: string, cordes: number):
 
 /** Le meilleur de ses niveaux, quand il se joue sur plusieurs instruments. */
 export const niveauDe = ({ j }: Morceau) => Math.max(0, ...(j ?? []).map(x => x.n));
-export const derniereFoisJoue = ({ log }: Morceau) => Object.keys(log ?? {}).sort().at(-1);
+export const derniereFoisJoue = ({ log }: Morceau) =>
+  Object.keys(log ?? {})
+    .sort()
+    .at(-1);
 const JOUR = 86_400_000;
 const joursDepuis = (m: Morceau) => {
   const jour = derniereFoisJoue(m);

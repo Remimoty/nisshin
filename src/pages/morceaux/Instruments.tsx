@@ -56,7 +56,9 @@ export function MesInstruments({ retour, neuf }: { retour: () => void; neuf?: (i
             <Vignette instrument={i} />
             <span>
               {nomDe(i)}
-              <small>{[i.nom && tr(i.s), direLesCordes(i), n > 0 && combienDe("Morceau", n)].filter(Boolean).join(" · ")}</small>
+              <small>
+                {[i.nom && tr(i.s), direLesCordes(i), n > 0 && combienDe("Morceau", n)].filter(Boolean).join(" · ")}
+              </small>
             </span>
           </button>
         );
@@ -188,9 +190,7 @@ function UnInstrument({ instrument, retour }: { instrument?: Instrument; retour:
         <Bouton id="back" onClick={() => retour()}>
           {tr("Annuler")}
         </Bouton>
-        {instrument && (
-          <Bouton onClick={supprimer}>{tr(aConfirmer ? "Confirmer la suppression" : "Supprimer")}</Bouton>
-        )}
+        {instrument && <Bouton onClick={supprimer}>{tr(aConfirmer ? "Confirmer la suppression" : "Supprimer")}</Bouton>}
       </div>
     </>
   );

@@ -1,29 +1,49 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { aujourdhui } from "../outils/dates";
 import { tr } from "../outils/langue";
+import { retenir, seRappeler } from "../outils/memoire";
+import { poserLaPhoto } from "../outils/photos";
 import {
   DUREE,
   extraireUneSeconde,
   filmerUneSeconde,
   garderLaSeconde,
+  oterLaSeconde,
   ouvrirLaCamera,
   photographierLaVideo,
   saitFilmer,
 } from "../outils/secondes";
+import { enGrand } from "../outils/vignette";
 import { Bouton, Message, teinte } from "./Base";
 import { Volet } from "./Volet";
 
 interface Prise {
-  video: Blob;
+  /** Sans vidéo, c'est une photo. */
+  video?: Blob;
   photo?: File;
 }
 
+/** Photo ou seconde : la dernière façon choisie revient. */
+type Mode = "photo" | "film";
 /** Une seconde à filmer : on vise, on touche, ça s'arrête tout seul. Ou bien une seconde prise dans une vidéo déjà faite. */
-export function Seconde({ jour, fermer, gardee }: { jour: string; fermer: () => void; gardee?: () => void }) {
+export function Seconde({
+  jour,
+  fermer,
+  gardee,
+  lesDeux,
+}: {
+  jour: string;
+  fermer: () => void;
+  gardee?: () => void;
+  /** Propose aussi la photo, et s'ouvre droit dessus. */
+  lesDeux?: boolean;
+}) {
   const ecran = useRef<HTMLVideoElement>(null),
     flux = useRef<MediaStream>(undefined),
     /** Un jour passé ne se filme plus : il reste les vidéos qu'on en a. */
     filmable = jour == aujourdhui() && saitFilmer(),
+    [mode, setMode] = useState<Mode>(() => (lesDeux && seRappeler("priseDuJour") != "film" ? "photo" : "film")),
+    enPhoto = mode == "photo",
     [arriere, setArriere] = useState(true),
     [fichier, setFichier] = useState(""),
     [debut, setDebut] = useState(0),
@@ -40,7 +60,7 @@ export function Seconde({ jour, fermer, gardee }: { jour: string; fermer: () => 
   useEffect(() => {
     if (!filmable || fichier || prise) return;
     let parti = false;
-    ouvrirLaCamera(arriere)
+    ouvrirLaCamera(arriere, enPhoto)
       .then(f => {
         if (parti) return f.getTracks().forEach(p => p.stop());
         flux.current = f;
@@ -51,18 +71,49 @@ export function Seconde({ jour, fermer, gardee }: { jour: string; fermer: () => 
       parti = true;
       lacher();
     };
-  }, [filmable, arriere, fichier, prise]);
+  }, [filmable, arriere, fichier, prise, enPhoto]);
   // Une vidéo lue depuis la mémoire garde sa place tant qu'on ne la rend pas.
   useEffect(() => () => void (fichier && URL.revokeObjectURL(fichier)), [fichier]);
   useEffect(() => {
     if (!prise) return setLien("");
+    if (!prise.video) {
+      // La règle de sécurité de l'app n'affiche pas une image tenue en mémoire : on l'écrit en entier.
+      let ici = true;
+      void enGrand(prise.photo!, 1200).then(l => ici && setLien(l));
+      return () => void (ici = false);
+    }
     const l = URL.createObjectURL(prise.video);
     setLien(l);
     return () => URL.revokeObjectURL(l);
   }, [prise]);
 
+  const changerDeMode = (voulu: Mode) => {
+    setMode(voulu);
+    retenir("priseDuJour", voulu);
+    setMessage("");
+    setFichier("");
+    setPrise(null);
+  };
+  const choisirUnePhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    // La même photo doit pouvoir être choisie deux fois de suite.
+    e.target.value = "";
+    if (!f) return;
+    try {
+      await poserLaPhoto(jour, f);
+      await oterLaSeconde(jour);
+      fermer();
+    } catch {
+      setMessage("Cette image ne s'ouvre pas.");
+    }
+  };
   const prendre = async () => {
     setMessage("");
+    if (enPhoto) {
+      // Pas encore d'image à l'écran : il n'y a rien à prendre.
+      if (!ecran.current?.videoWidth) return;
+      return setPrise({ photo: await photographierLaVideo(ecran.current) });
+    }
     setPart(0);
     try {
       if (fichier) setPrise(await extraireUneSeconde(ecran.current!, debut, setPart));
@@ -75,7 +126,12 @@ export function Seconde({ jour, fermer, gardee }: { jour: string; fermer: () => 
   const garder = async () => {
     setPart(1);
     try {
-      await garderLaSeconde(jour, prise!.video, prise!.photo ?? (await photographierLaVideo(ecran.current!)));
+      if (prise!.video)
+        await garderLaSeconde(jour, prise!.video, prise!.photo ?? (await photographierLaVideo(ecran.current!)));
+      else {
+        await poserLaPhoto(jour, prise!.photo!);
+        await oterLaSeconde(jour);
+      }
       gardee?.();
       fermer();
     } catch {
@@ -101,10 +157,27 @@ export function Seconde({ jour, fermer, gardee }: { jour: string; fermer: () => 
   );
   return (
     <Volet fermer={fermer} style={teinte("#ee5a3f")}>
-      <h3>{tr("Une seconde")}</h3>
+      {lesDeux ? (
+        <div className="segment photo-ou-seconde">
+          {(
+            [
+              ["photo", "Une photo"],
+              ["film", "Une seconde"],
+            ] as const
+          ).map(([m, nom]) => (
+            <Bouton key={m} classe="" actif={mode == m} disabled={part != null} onClick={() => changerDeMode(m)}>
+              {tr(nom)}
+            </Bouton>
+          ))}
+        </div>
+      ) : (
+        <h3>{tr("Une seconde")}</h3>
+      )}
       {(filmable || fichier) && (
         <div className="viseur">
-          {prise && lien ? (
+          {prise && !prise.video && lien ? (
+            <img src={lien} alt={tr("Ma photo du jour")} />
+          ) : prise && lien ? (
             <video key={lien} ref={ecran} src={lien} muted playsInline autoPlay loop />
           ) : fichier ? (
             <video
@@ -124,7 +197,7 @@ export function Seconde({ jour, fermer, gardee }: { jour: string; fermer: () => 
             <button
               type="button"
               className="declencheur"
-              aria-label={tr(fichier ? "Prendre cette seconde" : "Filmer une seconde")}
+              aria-label={tr(enPhoto ? "Prendre la photo" : fichier ? "Prendre cette seconde" : "Filmer une seconde")}
               disabled={part != null || (!!fichier && !duree)}
               onClick={prendre}
             >
@@ -162,13 +235,17 @@ export function Seconde({ jour, fermer, gardee }: { jour: string; fermer: () => 
       )}
       <p className="indice">
         {tr(
-          prise
-            ? "Sans le son, et seulement sur ce téléphone."
-            : fichier
-              ? "Glisse jusqu'à la seconde qui compte, puis touche le rond."
-              : filmable
-                ? "Vise, touche le rond. Ça s'arrête tout seul."
-                : "Choisis une vidéo de ce jour-là : tu en garderas une seconde.",
+          enPhoto
+            ? prise
+              ? "Elle est bien ? Garde-la, ou refais-la."
+              : "Vise, touche le rond."
+            : prise
+              ? "Sans le son, et seulement sur ce téléphone."
+              : fichier
+                ? "Glisse jusqu'à la seconde qui compte, puis touche le rond."
+                : filmable
+                  ? "Vise, touche le rond. Ça s'arrête tout seul."
+                  : "Choisis une vidéo de ce jour-là : tu en garderas une seconde.",
         )}
       </p>
       <Message>{message && tr(message)}</Message>
@@ -188,7 +265,21 @@ export function Seconde({ jour, fermer, gardee }: { jour: string; fermer: () => 
           {tr("Fermer")}
         </Bouton>
         {!prise && filmable && !fichier && <Bouton onClick={() => setArriere(!arriere)}>{tr("Retourner")}</Bouton>}
-        {!prise && depuis}
+        {!prise &&
+          (enPhoto ? (
+            <label className="btn">
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                aria-label={tr("Choisir ma photo du jour")}
+                onChange={choisirUnePhoto}
+              />
+              {tr("Mes photos")}
+            </label>
+          ) : (
+            depuis
+          ))}
       </div>
     </Volet>
   );

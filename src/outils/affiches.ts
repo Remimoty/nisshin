@@ -61,6 +61,13 @@ export function apprendre(oeuvre: Oeuvre, { img, genres, par, an }: Trouvaille) 
   retenir("details", JSON.stringify(affiches.lire().details));
 }
 
+/** L'image seule, pour ce qui n'est pas dans la bibliothèque. */
+export function connaitreLImage(oeuvre: Oeuvre, img: string) {
+  const trouvees = { ...affiches.lire().trouvees, [cleDe(oeuvre)]: img };
+  affiches.changer({ trouvees });
+  retenir("affiches", JSON.stringify(trouvees));
+}
+
 /** Rien à chercher : la bibliothèque sait déjà tout de cette œuvre, ou a déjà dit qu'elle ne la connaît pas. */
 export const connue = (details: Record<string, Details>, oeuvre: Oeuvre) => {
   const d = details[cleDe(oeuvre)];

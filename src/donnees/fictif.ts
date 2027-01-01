@@ -31,6 +31,7 @@ export function inventer(age: Age = "unAn"): Journal {
   const j: Journal = {
     ...{ d: {}, w: {}, name: "", meet: {}, told: {}, why: {}, end: {}, hd: {}, dec: {} },
     // Un anniversaire dans trois jours, pour le voir partout.
+    moi: { parents: ["Hélène", "Bernard"] },
     people: PERSONNES.map(p => (p.name == "Julie" ? { ...p, anniv: "1998-" + decaler(fin, 3).slice(5) } : p)),
     lib: bibliotheque(fin),
     hab: [
@@ -227,10 +228,13 @@ const PERSONNES: Personne[] = [
     prio: 3,
     since: "Toujours",
     anniv: "1962-04-18",
+    couples: [{ avec: "Bernard", de: 1986 }],
+    parents: ["Jeanne"],
   },
-  { name: "Bernard", rel: "Famille proche", role: "Père", ico: "personne", prio: 3 },
-  { name: "Julie", rel: "Famille proche", role: "Sœur" },
-  { name: "Marc", rel: "Famille éloignée", role: "Oncle", prio: 1 },
+  { name: "Bernard", rel: "Famille proche", role: "Père", ico: "personne", prio: 3, anniv: "1960-09-02" },
+  { name: "Julie", rel: "Famille proche", role: "Sœur", parents: ["Hélène", "Bernard"] },
+  { name: "Marc", rel: "Famille éloignée", role: "Oncle", prio: 1, parents: ["Jeanne"], ne: 1968 },
+  { name: "Jeanne", rel: "Famille proche", role: "Grand-mère", prio: 1, anniv: "1938-06-30" },
   {
     name: "Karim",
     rel: "Meilleurs amis",

@@ -283,7 +283,7 @@ const FORME: Record<string, Convertisseur> = {
   like: objetSimple,
   mem: objet(textes),
   people: personnes,
-  moi: x => (estObjet(x) ? famille(x) : undefined),
+  moi: x => (estObjet(x) ? { ...famille(x), ...((x.g == "f" || x.g == "h") && { g: x.g }) } : undefined),
   artistes: objet(x =>
     estObjet(x) && estTexte(x.n) && x.n
       ? { n: x.n, ...(estNombre(x.note) && { note: x.note }), ...(estNombre(x.top) && { top: x.top }) }
@@ -302,7 +302,10 @@ const FORME: Record<string, Convertisseur> = {
             ...(estObjet(m.log) && { log: trier(m.log, nombre, estJour) }),
             ...(Array.isArray(m.j) && {
               j: m.j
-                .filter((k: unknown): k is Record<string, unknown> => estObjet(k) && estTexte(k.i) && [0, 1, 2, 3].includes(k.n as number))
+                .filter(
+                  (k: unknown): k is Record<string, unknown> =>
+                    estObjet(k) && estTexte(k.i) && [0, 1, 2, 3].includes(k.n as number),
+                )
                 .map((k: Record<string, unknown>) => ({
                   ...{ i: k.i, n: k.n },
                   ...(estTexte(k.a) && k.a && { a: k.a }),

@@ -92,7 +92,8 @@ export function Bibliotheque() {
     /** Le rayon dont on voit le podium, et s'il s'est ouvert droit sur une place vide de la vitrine. */
     [podium, setPodium] = useState("Film"),
     [direct, setDirect] = useState(false),
-    [vitrine, setVitrine] = useState(false),
+    [vitrineQuittee, oublierLaVitrine] = useGarde("vitrine quittée", false),
+    [vitrine, setVitrine] = useState(vitrineQuittee),
     /** Le tableau décroché du mur. */
     [tableau, setTableau] = useState<string | null>(null),
     /** Celui qu'on tient d'un appui long. */
@@ -105,6 +106,7 @@ export function Bibliotheque() {
     [choisis, setChoisis] = useState<Set<number>>(),
     /** Ce qui vient d'être supprimé, avec sa place, le temps de changer d'avis. */
     [jetees, setJetees] = useState<[Oeuvre, number][] | null>(null);
+  useEffect(() => oublierLaVitrine(false), []);
   useEffect(() => {
     if (!jetees) return;
     const minuterie = setTimeout(() => setJetees(null), LE_TEMPS_DE_REPRENDRE);
@@ -199,18 +201,28 @@ export function Bibliotheque() {
           ? () => setArtiste(null)
           : choisis
             ? () => setChoisis(undefined)
-        : marche
-          ? () => choisirLaMarche(null)
-          : volet == "fichier" || volet == "liste" || volet == "envoyer"
-            ? () => setVolet("facons")
-            : volet
-              ? fermerLeVolet
-              : vitrine
-                ? () => setVitrine(false)
-                : undefined;
+            : marche
+              ? () => choisirLaMarche(null)
+              : volet == "fichier" || volet == "liste" || volet == "envoyer"
+                ? () => setVolet("facons")
+                : volet
+                  ? fermerLeVolet
+                  : vitrine
+                    ? () => setVitrine(false)
+                    : undefined;
   return (
     <>
-      <EnTete page={BIBLIOTHEQUE} titre={choisis ? frEn(`Choix : ${choisis.size}`, `Selected: ${choisis.size}`) : vitrine ? "Hall of Fame" : BIBLIOTHEQUE} retour={reculer}>
+      <EnTete
+        page={BIBLIOTHEQUE}
+        titre={
+          choisis
+            ? frEn(`Choix : ${choisis.size}`, `Selected: ${choisis.size}`)
+            : vitrine
+              ? "Hall of Fame"
+              : BIBLIOTHEQUE
+        }
+        retour={reculer}
+      >
         {!vitrine && !choisis && (
           <>
             {A_COCHER[type] && (

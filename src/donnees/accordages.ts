@@ -72,18 +72,25 @@ export const ACCORDAGES: Record<string, Record<number, Accordage[]>> = {
 const DIESES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"],
   BEMOLS = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"],
   /** Ce qu'on tape : « la », « si b », « f# ». */
-  EN_FRANCAIS: Record<string, string> = { do: "C", ut: "C", ré: "D", re: "D", mi: "E", fa: "F", sol: "G", la: "A", si: "B" };
+  EN_FRANCAIS: Record<string, string> = {
+    do: "C",
+    ut: "C",
+    ré: "D",
+    re: "D",
+    mi: "E",
+    fa: "F",
+    sol: "G",
+    la: "A",
+    si: "B",
+  };
 const demiTon = (note: string) => Math.max(DIESES.indexOf(note), BEMOLS.indexOf(note));
 /** La note un demi-ton plus haut, ou plus bas. */
-export const decalerLaNote = (note: string, n: 1 | -1) =>
-  (n > 0 ? DIESES : BEMOLS)[(demiTon(note) + n + 12) % 12];
+export const decalerLaNote = (note: string, n: 1 | -1) => (n > 0 ? DIESES : BEMOLS)[(demiTon(note) + n + 12) % 12];
 
 /** « c g c f a d », « CGCFAD », « do sol do fa la ré » : les notes, ou rien si ce n'en est pas une suite. */
 export function lireLesNotes(texte: string): string[] | undefined {
   const net = texte.trim().toLowerCase().replace(/#/g, "♯"),
-    mots = /[\s,-]/.test(net)
-      ? net.split(/[\s,-]+/)
-      : (net.match(/[a-g][♯♭]?/g) ?? []),
+    mots = /[\s,-]/.test(net) ? net.split(/[\s,-]+/) : (net.match(/[a-g][♯♭]?/g) ?? []),
     notes = mots.map(mot => {
       const lu = /^(do|ut|r[ée]|mi|fa|sol|la|si|[a-g])(♯|♭|b)?$/.exec(mot);
       return lu ? (EN_FRANCAIS[lu[1]] ?? lu[1].toUpperCase()) + (lu[2] == "b" ? "♭" : (lu[2] ?? "")) : "";

@@ -50,7 +50,15 @@ export const Niveaux = ({ valeur, choisir }: { valeur: number; choisir: (n: numb
 /** Une seule couche à la fois dans la fenêtre ; Retour revient à la fiche. */
 type Couche = null | { accordage: number } | { instrument: number } | "prise";
 
-export function FicheDeMorceau({ morceau: m, cote, fermer }: { morceau: Morceau; cote: "ecoute" | "joue"; fermer: () => void }) {
+export function FicheDeMorceau({
+  morceau: m,
+  cote,
+  fermer,
+}: {
+  morceau: Morceau;
+  cote: "ecoute" | "joue";
+  fermer: () => void;
+}) {
   const j = useJournal(),
     { instruments = [] } = j,
     image = useImageDeMorceau(),
@@ -158,7 +166,11 @@ export function FicheDeMorceau({ morceau: m, cote, fermer }: { morceau: Morceau;
                   {nomDe(i)}
                 </Bouton>
               ))}
-              <Bouton classe="chip" aria-label={tr("Ajouter un instrument")} onClick={() => setCouche({ instrument: k })}>
+              <Bouton
+                classe="chip"
+                aria-label={tr("Ajouter un instrument")}
+                onClick={() => setCouche({ instrument: k })}
+              >
                 +
               </Bouton>
             </div>
@@ -188,7 +200,12 @@ export function FicheDeMorceau({ morceau: m, cote, fermer }: { morceau: Morceau;
                 <span className="lab">{tr("Capodastre")}</span>
                 <div className="chips">
                   {[0, 1, 2, 3, 4, 5, 6, 7].map(n => (
-                    <Bouton key={n} classe="chip" actif={(jeu.capo ?? 0) == n} onClick={() => changerLeJeu(k, { capo: n })}>
+                    <Bouton
+                      key={n}
+                      classe="chip"
+                      actif={(jeu.capo ?? 0) == n}
+                      onClick={() => changerLeJeu(k, { capo: n })}
+                    >
                       {n || tr("Aucun")}
                     </Bouton>
                   ))}
@@ -208,7 +225,10 @@ export function FicheDeMorceau({ morceau: m, cote, fermer }: { morceau: Morceau;
           {[
             frEn(`Joué ${fois} fois`, `Played ${fois} time${fois > 1 ? "s" : ""}`),
             direLaDerniereFois(m),
-            minutes > 0 && (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + String(minutes % 60).padStart(2, "0")),
+            minutes > 0 &&
+              (minutes < 60
+                ? minutes + " min"
+                : Math.floor(minutes / 60) + " h " + String(minutes % 60).padStart(2, "0")),
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -220,10 +240,7 @@ export function FicheDeMorceau({ morceau: m, cote, fermer }: { morceau: Morceau;
             <Bouton
               classe="lien-discret"
               onClick={() =>
-                changer(
-                  m =>
-                    void m.j!.push({ i: instruments.find(i => !m.j!.some(x => x.i == i.id))?.id ?? "", n: 1 }),
-                )
+                changer(m => void m.j!.push({ i: instruments.find(i => !m.j!.some(x => x.i == i.id))?.id ?? "", n: 1 }))
               }
             >
               {tr("+ Aussi sur un autre instrument")}
@@ -274,7 +291,13 @@ export function FicheDeMorceau({ morceau: m, cote, fermer }: { morceau: Morceau;
           <Picto nom={ailleurs == "joue" ? "guitare" : "casque"} />
           <span>
             {tr(ailleurs == "joue" ? "Je veux aussi le jouer" : "J'adore aussi l'écouter")}
-            <small>{tr(ailleurs == "joue" ? "Il ira dans « Je joue », et restera ici" : "Il ira dans « J'écoute », et restera ici")}</small>
+            <small>
+              {tr(
+                ailleurs == "joue"
+                  ? "Il ira dans « Je joue », et restera ici"
+                  : "Il ira dans « J'écoute », et restera ici",
+              )}
+            </small>
           </span>
           <b>+</b>
         </button>
@@ -282,7 +305,11 @@ export function FicheDeMorceau({ morceau: m, cote, fermer }: { morceau: Morceau;
       {plus && (
         <>
           <span className="lab">{tr("Titre et artiste")}</span>
-          <Saisie valeur={m.t} saisir={t => t.trim() && changer(m => void (m.t = t.trim()))} aria-label={tr("Le titre")} />
+          <Saisie
+            valeur={m.t}
+            saisir={t => t.trim() && changer(m => void (m.t = t.trim()))}
+            aria-label={tr("Le titre")}
+          />
           <Saisie
             valeur={m.par}
             saisir={par =>
@@ -323,7 +350,13 @@ export function FicheDeMorceau({ morceau: m, cote, fermer }: { morceau: Morceau;
               fermer();
             }}
           >
-            {tr(aConfirmer ? "Confirmer la suppression" : cote == "ecoute" ? "Ôter de « J'écoute »" : "Ôter de « Je joue »")}
+            {tr(
+              aConfirmer
+                ? "Confirmer la suppression"
+                : cote == "ecoute"
+                  ? "Ôter de « J'écoute »"
+                  : "Ôter de « Je joue »",
+            )}
           </Bouton>
         )}
       </div>
@@ -402,7 +435,9 @@ function Tablature({ morceau: m, changer }: { morceau: Morceau; changer: Changer
             {tr("Ouvrir le lien")}
           </LienExterne>
         )}
-        {image && <Bouton onClick={() => setGrande(!grande)}>{tr(grande ? "Cacher la photo" : "Voir la photo")}</Bouton>}
+        {image && (
+          <Bouton onClick={() => setGrande(!grande)}>{tr(grande ? "Cacher la photo" : "Voir la photo")}</Bouton>
+        )}
         <label className="btn">
           <input type="file" accept="image/*" hidden onChange={choisir} />
           {tr(image ? "Changer la photo" : "Ajouter une photo")}

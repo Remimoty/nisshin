@@ -49,12 +49,16 @@ export function ParPersonne({
   choisis?: Set<number>;
   /** Prend, ou rend, toutes les œuvres de quelqu'un. */
   choisir?: (places: number[]) => void;
-  personnes: Personne[]; type: string; /** En grille ; sans lui, une liste. */ colonnes?: number }) {
+  personnes: Personne[];
+  type: string;
+  /** En grille ; sans lui, une liste. */ colonnes?: number;
+}) {
   const [ouverte, setOuverte] = useState(""),
     { actives, trouvees } = useAffiches(),
     basculer = (bouton: HTMLElement, cle: string) => sansBouger(bouton, () => setOuverte(ouverte == cle ? "" : cle));
   const carte = ({ cle, nom, rangees }: Personne) => {
-    if (rangees.length < 2) return <Etagere key={cle} rangees={rangees} colonnes={colonnes} nue choisis={choisis} {...gestes} />;
+    if (rangees.length < 2)
+      return <Etagere key={cle} rangees={rangees} colonnes={colonnes} nue choisis={choisis} {...gestes} />;
     const ici = ouverte == cle,
       notes = rangees.flatMap(({ oeuvre }) => oeuvre.note ?? []),
       moyenne = notes.length && Math.round((notes.reduce((a, b) => a + b) / notes.length) * 10) / 10,
@@ -144,7 +148,13 @@ export function ParAnnee({
       <h4>
         {an || tr("Sans année")} · {combienDe(type, toutes.filter(r => (anDe(r) ?? "") == an).length)}
       </h4>
-      <Etagere rangees={rangees.filter(r => (anDe(r) ?? "") == an)} colonnes={colonnes} sansAn choisis={choisis} {...gestes} />
+      <Etagere
+        rangees={rangees.filter(r => (anDe(r) ?? "") == an)}
+        colonnes={colonnes}
+        sansAn
+        choisis={choisis}
+        {...gestes}
+      />
     </section>
   ));
 }

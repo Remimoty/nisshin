@@ -177,8 +177,7 @@ p.vide {
 main:has(.vitrine) {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--haut) - var(--bas));
-  min-height: 0;
+  min-height: calc(100dvh - var(--haut) - var(--bas));
   padding-bottom: 84px;
 }
 main:has(.vitrine) > header {

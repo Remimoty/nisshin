@@ -1099,7 +1099,7 @@ body[data-m="light"] .vise {
   border-radius: 16px;
   background: #000;
 }
-.viseur video {
+.viseur :is(video, img) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1141,6 +1141,9 @@ body[data-m="light"] .vise {
 }
 .declencheur:disabled {
   opacity: 1;
+}
+.photo-ou-seconde {
+  margin-top: 8px;
 }
 .viseur ~ .indice {
   margin: 12px 0 0;

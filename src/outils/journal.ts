@@ -403,8 +403,8 @@ export interface Journal extends Style {
   like?: Record<string, number>;
   mem?: Record<string, string[]>;
   people?: Personne[];
-  /** Mes parents et mes couples, pour l'arbre. */
-  moi?: { parents?: string[]; couples?: Couple[] };
+  /** Mes parents et mes couples, pour l'arbre, et comment on parle de moi. */
+  moi?: { parents?: string[]; couples?: Couple[]; g?: "f" | "h" };
   /** Mes artistes, par leur nom simplifié : voir outils/artistes.ts. */
   artistes?: Record<string, { n: string; note?: number; top?: number }>;
   /** Les étagères du Hall of Fame qu'on ne montre pas. */

@@ -21,7 +21,10 @@ export const cleDeLArtiste = (nom: string) => simplifier(nom).trim();
 
 export function artistesDe(j: Journal, details: Record<string, Details>): Artiste[] {
   const tous = new Map<string, Artiste>(
-    Object.entries(j.artistes ?? {}).map(([cle, { n, note, top }]) => [cle, { cle, nom: n, note, fixe: top, albums: [] }]),
+    Object.entries(j.artistes ?? {}).map(([cle, { n, note, top }]) => [
+      cle,
+      { cle, nom: n, note, fixe: top, albums: [] },
+    ]),
   );
   (j.lib ?? []).forEach((oeuvre, place) => {
     const nom = oeuvre.type == "Album" && oeuvre.status != A_VOIR && detailsDe(details, oeuvre)?.par[0];
@@ -53,7 +56,8 @@ export const changerLArtiste = (j: Journal, cle: string, nom: string, partie: { 
   if (a.note || a.top) j.artistes[cle] = a;
   else delete j.artistes[cle];
 };
-export const noterLArtiste = (cle: string, nom: string, note: number) => modifier(j => changerLArtiste(j, cle, nom, { note }));
+export const noterLArtiste = (cle: string, nom: string, note: number) =>
+  modifier(j => changerLArtiste(j, cle, nom, { note }));
 
 /** Ce qu'on cherche en ligne pour lui : sa photo. */
 export const enOeuvre = (nom: string): Oeuvre => ({ type: ARTISTE, title: nom, status: "Terminé", log: {} });

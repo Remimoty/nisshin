@@ -326,6 +326,28 @@ export const GUIDE: Rubrique[] = [
         cache: cachee("cercle"),
       },
       {
+        nom: "Voir mon arbre généalogique",
+        texte:
+          "« Arbre », dans le Cercle. Dis qui sont tes parents et les leurs : les oncles, les cousins et les beaux-parents se trouvent tout seuls. « Âges » montre les dates de naissance.",
+        aller() {
+          garder("vue du cercle", "arbre");
+          allerVoir(CERCLE);
+        },
+        cible: ".hud",
+        cache: cachee("cercle"),
+      },
+      {
+        nom: "Cacher quelqu'un de la carte",
+        texte:
+          "« Choisir », au bout des groupes : touche des bulles ou un groupe entier. Cacher garde la fiche et l'anniversaire ; tu les retrouves en bas de « Âges ».",
+        aller() {
+          garder("vue du cercle", "carte");
+          allerVoir(CERCLE);
+        },
+        cible: ".hud",
+        cache: cachee("cercle"),
+      },
+      {
         nom: "Noter qui j'ai vu",
         texte: "Dans « Relations et sorties », ou en racontant ta journée : « j'ai mangé avec Théo » suffit.",
         ...tuile("soc", "Relations et sorties"),
@@ -373,6 +395,22 @@ export const GUIDE: Rubrique[] = [
         cache: cachee("biblio"),
       },
       {
+        nom: "Mes morceaux",
+        texte:
+          "« J'écoute » garde les titres que tu adores, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
+        aller: rayon("Morceau"),
+        cible: ".morceaux .segment, .outils",
+        cache: cachee("biblio"),
+      },
+      {
+        nom: "Supprimer plusieurs titres",
+        texte:
+          "Appuie longtemps sur un titre, puis « En choisir plusieurs ». Toucher un artiste prend tous ses albums. Après, tu as quelques secondes pour annuler.",
+        aller: rayon("Film"),
+        cible: ".vu, .grille, .outils",
+        cache: cachee("biblio"),
+      },
+      {
         nom: "Ranger par artiste, réalisateur ou auteur",
         texte:
           "Les albums sont réunis par artiste : touche un nom pour voir les siens. « Filtrer et trier » change ce rangement, et par année, chaque titre reparaît seul.",
@@ -401,7 +439,8 @@ export const GUIDE: Rubrique[] = [
       },
       {
         nom: "Mon Hall of Fame",
-        texte: "La coupe, en haut : tes cinq préférés de chaque rayon, sur un seul écran.",
+        texte:
+          "La coupe, en haut : tes cinq préférés de chaque rayon. Le petit dessin à côté du portrait change la taille des étagères, et celles que tu montres.",
         aller: rayon("Film"),
         cible: ".trophee",
         cache: cachee("biblio"),
