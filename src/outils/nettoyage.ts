@@ -304,6 +304,7 @@ const FORME: Record<string, Convertisseur> = {
       "name",
       "draft",
       "presente",
+      "titres",
       "mur",
       "cases",
       "playlist",

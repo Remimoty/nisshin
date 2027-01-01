@@ -691,8 +691,6 @@ Tu as vu lesquelles ?|Which ones have you seen?
 Ouvre la page d'export, connecte-toi, puis touche « Export your data ». Reviens ici avec le fichier ZIP téléchargé, sans l'ouvrir.|Open the export page, sign in, then tap “Export your data”. Come back here with the downloaded ZIP file, without opening it.
 Dans Lexu, exporte ta bibliothèque en CSV, puis reviens ici avec le fichier.|In Lexu, export your library as CSV, then come back here with the file.
 Je ne trouve pas de liste de titres dans ce fichier.|I can't find a list of titles in this file.
-Page d'export|Export page
-Importer mon fichier|Import my file
 Ma note|My rating
 Toutes|All
 ★ 4 et plus|★ 4 and up
@@ -2082,3 +2080,48 @@ C'est la même|It's the same
 Une autre|Another one
 Vu en vrai|In person
 Psy|Therapist
+Mes titres|My titles
+Aucun titre trouvé. Mets une virgule entre deux titres.|No title found. Put a comma between two titles.
+Coche si c'est bien ça.|Tick it if that's the one.
+Dis d'abord quelques titres.|Name a few titles first.
+Dis-les à la suite, ou colle une liste. Tu vérifies tout avant de ranger.|Say them in a row, or paste a list. You check everything before adding.
+Décoche ce que tu ne veux pas. Touche une ligne pour la corriger ou la noter.|Untick what you don't want. Tap a line to correct or rate it.
+Déjà chez toi|Already yours
+J'ai fini Journey. Je joue à Zelda. J'aimerais essayer Hades…|I've finished Journey. I'm playing Zelda. I want to play Hades…
+J'ai lu L'Étranger et 1984. Je lis Dune. J'aimerais lire Sapiens…|I've read The Stranger and 1984. I'm reading Dune. I want to read Sapiens…
+J'ai vu Dark et The Crown. Je regarde Severance. J'aimerais voir Shōgun…|I've seen Dark and The Crown. I'm watching Severance. I want to watch Shōgun…
+J'ai vu Interstellar et Parasite. J'aimerais voir Dune…|I've seen Interstellar and Parasite. I want to watch Dune…
+J'ai vu Naruto et Death Note. Je regarde One Piece…|I've seen Naruto and Death Note. I'm watching One Piece…
+J'ai écouté Paranoid et Nevermind. J'aimerais écouter Kid A…|I've played Paranoid and Nevermind. I want to play Kid A…
+Je cherche les titres exacts…|Looking up the exact titles…
+Je ne les connais pas. Chercher les titres exacts en ligne ? Seuls les titres sont envoyés.|I don't know these. Look up the exact titles online? Only the titles are sent.
+La recherche en ligne n'a pas répondu. Relis les titres, ou réessaie plus tard.|The online search didn't answer. Check the titles yourself, or try again later.
+La recherche en ligne ne répond pas.|The online search isn't answering.
+Le titre|The title
+Pas trouvé|Not found
+Pas vérifié|Not checked
+Rien de nouveau|Nothing new
+Rien trouvé à ce nom.|Nothing found under that name.
+Réessayer|Try again
+Seuls les titres partent en ligne, jamais le reste de ton texte.|Only the titles go online, never the rest of your text.
+Touche une ligne pour chercher, ou laisse de côté.|Tap a line to search, or leave it aside.
+Trouver les titres|Find the titles
+Ce tableur ne se lit pas tel quel. Enregistre-le en CSV, puis reviens.|This spreadsheet can't be read as is. Save it as CSV, then come back.
+Choisir mon fichier|Choose my file
+Choisir parmi les plus connues|Pick from the best known
+Choisir parmi les plus connus|Pick from the best known
+Dans les réglages de Trakt, demande l'export de tes données. Le fichier ZIP se lit tel quel.|In Trakt's settings, request your data export. The ZIP file is read as is.
+Dans un navigateur : ton compte, ton profil, puis l'historique de visionnage. Tout en bas, « Télécharger tout ». Il y a un fichier par profil.|In a browser: your account, your profile, then viewing activity. At the very bottom, “Download all”. There is one file per profile.
+Depuis un ordinateur, touche « Export Library », attends le lien, puis reviens ici avec le fichier.|From a computer, tap “Export Library”, wait for the link, then come back here with the file.
+Disney+ n'a pas de bouton pour exporter. Il faut demander tes données à Disney, et ça peut prendre un mois. Plus rapide : raconter, ou coller une liste.|Disney+ has no export button. You have to request your data from Disney, which can take a month. Faster: tell me, or paste a list.
+Exporté d'une plateforme ou d'une appli|Exported from a platform or an app
+Je lis…|Reading…
+Lire un fichier|Read a file
+N'importe quelle liste de titres. Les dates et les notes sont lues aussi, s'il y en a.|Any list of titles. Dates and ratings are read too, if there are any.
+Où le trouver|Where to find it
+Prime Video n'a pas de bouton pour exporter. Il faut demander tes données à Amazon, et ça prend quelques jours. Plus rapide : raconter, ou coller une liste.|Prime Video has no export button. You have to request your data from Amazon, which takes a few days. Faster: tell me, or paste a list.
+Raconter, ou coller une liste|Tell me, or paste a list
+Un PDF ne se lit pas. Ouvre-le, copie son texte, et colle-le dans « Raconter ».|A PDF can't be read. Open it, copy its text, and paste it under “Tell me”.
+Une note, un tableur enregistré en CSV, ou le fichier d'une autre appli : choisis-le. Un PDF ne se lit pas : copie son texte, et colle-le dans « Raconter ».|A note, a spreadsheet saved as CSV, or another app's file: choose it. A PDF can't be read: copy its text, and paste it under “Tell me”.
+À la voix, au clavier, ou copiée de n'importe où|By voice, by keyboard, or copied from anywhere
+parmi les plus connues, touche celles que tu as vues|among the best known, tap the ones you have seen

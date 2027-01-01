@@ -26,6 +26,7 @@ import {
   lieu,
   LIVRE,
   MES_PROCHES,
+  MES_TITRES,
   PLANNER,
   RACONTE,
   rang,
@@ -42,6 +43,7 @@ import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
 import { Calendrier } from "./pages/Calendrier";
 import { MesProches, useTrouves } from "./pages/MesProches";
+import { MesTitres, useTitres } from "./pages/MesTitres";
 import { Livre } from "./pages/Livre";
 import { PorteDuCercle } from "./pages/PorteDuCercle";
 import { Atlas } from "./pages/Atlas";
@@ -64,6 +66,7 @@ export function App() {
     { accueil, page, courbe } = useNavigation(),
     [recit, setRecit] = useRecit(),
     [trouves] = useTrouves(),
+    [titres] = useTitres(),
     { visible: ouvertureEnCours } = useOuverture(),
     bienvenue = useBienvenue(),
     partie = usePartie(),
@@ -76,7 +79,7 @@ export function App() {
     ? "w"
     : page == null
       ? "h"
-      : (page == RACONTE && !recit) || (page == MES_PROCHES && !trouves)
+      : (page == RACONTE && !recit) || (page == MES_PROCHES && !trouves) || (page == MES_TITRES && !titres)
         ? "t"
         : page == CERCLE
           ? "c"
@@ -133,6 +136,8 @@ export function App() {
             <PorteDuCercle />
           ) : page == MES_PROCHES ? (
             <MesProches />
+          ) : page == MES_TITRES ? (
+            <MesTitres />
           ) : page == BIBLIOTHEQUE ? (
             <Bibliotheque />
           ) : page == CALENDRIER ? (
