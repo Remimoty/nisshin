@@ -331,6 +331,7 @@ const Mois = ({ cases, lettres, choisir }: Pieces["Mois"]) => (
               <text x={x} y={y + 7}>
                 {c.n}
               </text>
+              {c.travail && <path className="travail" d={`M${x - 8} ${y + 16}h16`} />}
               {c.fete && <circle cx={x + 17} cy={y - 9} r="4" fill="#c8261b" />}
             </g>
           );

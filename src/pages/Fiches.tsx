@@ -70,7 +70,8 @@ export function Fiche({
 
 function Couverture({ oeuvre, place }: { oeuvre: Oeuvre; place: number }) {
   const { trouvees } = useAffiches(),
-    image = oeuvre.img ?? afficheDe(trouvees, oeuvre);
+    image = oeuvre.img ?? afficheDe(trouvees, oeuvre),
+    carre = oeuvre.type == "Album" ? " carre" : "";
   const choisir = async (e: ChangeEvent<HTMLInputElement>) => {
     const fichier = e.target.files?.[0];
     if (!fichier) return;
@@ -83,9 +84,9 @@ function Couverture({ oeuvre, place }: { oeuvre: Oeuvre; place: number }) {
     <label>
       <input type="file" accept="image/*" hidden onChange={choisir} />
       {image ? (
-        <img className="cover" src={image} alt={frEn("Couverture de ", "Cover of ") + oeuvre.title} />
+        <img className={"cover" + carre} src={image} alt={frEn("Couverture de ", "Cover of ") + oeuvre.title} />
       ) : (
-        <div className="cover">{tr("+ photo")}</div>
+        <div className={"cover" + carre}>{tr("+ photo")}</div>
       )}
     </label>
   );

@@ -4,10 +4,11 @@ import { Bouton, Message, Panneau, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { EnTete } from "../composants/EnTete";
 import { Saisie } from "../composants/Saisie";
+import { aDesAutres, SesAutres, type Rangement } from "../composants/SesAutres";
 import { activerLesAffiches, apprendre, useAffiches } from "../outils/affiches";
 import { A_VOIR, journal, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
-import { contenu, estExclu } from "../outils/ensembles";
+import { autresDe, contenu, estExclu, type Membre } from "../outils/ensembles";
 import type { Lu } from "../outils/listes";
 import { useGarde } from "../outils/magasin";
 import { MES_TITRES, reculer } from "../outils/navigation";
@@ -19,7 +20,7 @@ import { lireLesTitres, ressemblance, type Groupe } from "../outils/titres";
 import { arreterEcoute, assembler, dicterDans, direMessage, parler, useVoix } from "../outils/voix";
 import { direLaDate, seFinitEnUneFois } from "../outils/bibliotheque";
 import { aFaire } from "./Fiches";
-import { nomDOrigine } from "../outils/envoyer";
+import { chercherDans, chercherLeMembre } from "./memeOeuvre";
 import { A_COCHER, combienDe, connusDe, LESQUELS, mes } from "./Remplir";
 
 const COULEUR = "#8a6d4b";
@@ -38,8 +39,14 @@ interface Titre extends Lu {
   vu?: Proposition;
   /** « Toutes les séries Marvel », avant d'être ouvert. */
   groupe?: Groupe;
+  /** Peut-être un artiste, peut-être un titre : on essaie le premier. */
+  peutEtre?: boolean;
   /** L'ensemble d'où il vient : il a son propre panneau. */
   lot?: string;
+  /** Ce qui a été entendu, quand l'ensemble trouvé porte un autre nom. */
+  entendu?: string;
+  /** Coché dans « Ses autres albums » : il se voit là, pas dans la liste. */
+  joint?: boolean;
 }
 interface Recolte {
   titres: Titre[];
@@ -49,28 +56,6 @@ interface Recolte {
   fichier: boolean;
 }
 export const useTitres = () => useGarde<Recolte | null>("titres trouvés", null);
-
-/** Tous les noms d'une œuvre : le français, celui d'origine, et le début de « Lost : Les Disparus ». */
-function nomsDe({ type, title }: { type: string; title: string }) {
-  const net = simplifier(title).trim(),
-    connu = A_COCHER[type]?.find(c => [c.titre, c.autre].some(t => t && simplifier(t).trim() == net)),
-    tous = [title, nomDOrigine({ type, title } as Oeuvre), connu?.titre, connu?.autre];
-  if (type == "Série" || type == "Animé") tous.push(...tous.map(t => t?.split(" : ")[0]));
-  return new Set(tous.filter(t => t).map(t => simplifier(t!).trim()));
-}
-/** Celui de la bibliothèque qui est le même, à une année près. */
-function chercherDans(lib: Oeuvre[]) {
-  const parNom = new Map<string, Oeuvre[]>();
-  for (const o of lib)
-    for (const nom of nomsDe(o)) {
-      const cle = o.type + "|" + nom;
-      parNom.set(cle, [...(parNom.get(cle) ?? []), o]);
-    }
-  return ({ type, titre, an }: Pick<Lu, "type" | "titre" | "an">) => {
-    for (const nom of nomsDe({ type, title: titre }))
-      for (const o of parNom.get(type + "|" + nom) ?? []) if (!o.an || !an || Math.abs(+o.an - +an) < 2) return o;
-  };
-}
 
 /** Met de côté ce qui est déjà dans la bibliothèque. Un titre « à voir » qu'on dit avoir vu reste dans la liste. */
 function trier(titres: Titre[], lib: Oeuvre[], fichier: boolean): Recolte {
@@ -101,7 +86,13 @@ const attendre = (ms: number) => new Promise(fin => setTimeout(fin, ms));
 
 /** Ce que contient un ensemble, tout coché sauf ce qui a été exclu. Introuvable, il reste une ligne à corriger à la main. */
 async function ouvrirLEnsemble(t: Titre, groupe: Groupe): Promise<Titre[]> {
-  const membres = await contenu(t.type, groupe);
+  const membres = await (t.peutEtre ? autresDe(t.type, groupe.nom) : contenu(t.type, groupe));
+  // « … de Slipknot et Nevermind » : ce n'était pas un artiste.
+  if (t.peutEtre && membres.length < 2)
+    return [await verifier({ ...t, groupe: undefined, peutEtre: undefined, titre: t.titre, garde: true })];
+  const trouve = t.type == "Album" ? membres[0]?.par[0] : undefined,
+    entendu = trouve && simplifier(trouve) != simplifier(groupe.nom) ? groupe.nom : undefined,
+    nom = trouve ?? groupe.nom;
   if (!membres.length)
     return [{ ...t, groupe: undefined, titre: groupe.nom, dit: t.titre, garde: false, certitude: "rien" }];
   return membres.map(m => ({
@@ -112,7 +103,8 @@ async function ouvrirLEnsemble(t: Titre, groupe: Groupe): Promise<Titre[]> {
         etat: t.etat,
         garde: true,
         certitude: "sur",
-        lot: groupe.nom[0].toUpperCase() + groupe.nom.slice(1),
+        lot: nom[0].toUpperCase() + nom.slice(1),
+        ...(entendu && { entendu }),
       },
       m,
     ),
@@ -283,7 +275,7 @@ function Ecoute({
           connu = c.connu && A_COCHER[rayon].find(x => x.titre == c.connu);
         return {
           ...{ titre: c.connu ?? c.dit, type: rayon, certitude: c.connu ? "sur" : c.vague ? "rien" : "brut" },
-          ...(c.groupe && { groupe: c.groupe }),
+          ...(c.groupe && { groupe: c.groupe, peutEtre: c.peutEtre }),
           etat: c.etat == "En cours" && seFinitEnUneFois(rayon) ? "Terminé" : c.etat,
           // Une longue phrase n'est sans doute pas un titre.
           garde: !!c.connu || (!c.vague && !c.groupe && c.dit.split(" ").length < 9),
@@ -415,6 +407,51 @@ function Liste({
     reculer();
   };
 
+  /** « Ses autres albums », sous un titre de la liste : ce qu'on y coche attend « Ranger » avec le reste. */
+  const rangementDe = (i: number): Rangement => {
+    const { type } = titres[i],
+      enOeuvre = (t: Titre): Oeuvre => ({
+        ...{ type: t.type, title: t.titre, status: t.etat, log: {}, an: t.an, par: t.par, ref: t.vu?.ref },
+      }),
+      ici = titres.map(enOeuvre),
+      dansLaListe = chercherLeMembre(type, ici),
+      chezMoi = chercherLeMembre(type, journal().lib ?? []),
+      placeDe = (m: Membre) => {
+        const la = dansLaListe(m);
+        return la ? ici.indexOf(la) : -1;
+      };
+    return {
+      estMoi: m => placeDe(m) == i,
+      etatDe: m => (titres[placeDe(m)]?.garde ? titres[placeDe(m)].etat : chezMoi(m)?.status),
+      poser: (membres, etat) => {
+        const suite = [...titres],
+          changes = membres.filter(m => {
+            const place = placeDe(m),
+              la = chezMoi(m);
+            if (place >= 0) suite[place] = { ...suite[place], etat, garde: true };
+            // Ce qui est déjà rangé ne recule pas vers « À voir » depuis ici.
+            else if (la && la.status != A_VOIR) return false;
+            else
+              suite.push({
+                ...choisir({ titre: "", type, etat, garde: true, certitude: "sur", joint: true }, m),
+                ...(la && { titre: la.title, avant: la.status }),
+              });
+            return true;
+          });
+        setRecolte({ titres: suite, deja, fichier });
+        return changes;
+      },
+      oter: membres => {
+        const places = new Set(membres.map(placeDe).filter(p => p >= 0));
+        if (places.size)
+          setRecolte({
+            titres: titres.flatMap((t, p) => (!places.has(p) ? [t] : t.joint ? [] : [{ ...t, garde: false }])),
+            ...{ deja, fichier },
+          });
+        return membres.filter(m => placeDe(m) >= 0);
+      },
+    };
+  };
   const lignes = (groupe: string) => {
     const places = depart.flatMap((d, i) => (d.groupe == groupe && titres[i] ? [i] : [])),
       montrees =
@@ -431,6 +468,8 @@ function Liste({
             changer={partie => changer(i, partie)}
             ouverte={ouverte == i}
             ouvrir={() => setOuverte(ouverte == i ? -1 : i)}
+            rangement={titres[i].lot ? undefined : rangementDe(i)}
+            seul={depart.length == 1}
           />
         ))}
         {places.length > 5 && (
@@ -444,7 +483,7 @@ function Liste({
               classe="chip"
               onClick={() =>
                 setRecolte({
-                  titres: titres.map((t, i) => (depart[i].groupe == groupe ? { ...t, garde: !cochees } : t)),
+                  titres: titres.map((t, i) => (depart[i]?.groupe == groupe ? { ...t, garde: !cochees } : t)),
                   ...{ deja, fichier },
                 })
               }
@@ -456,6 +495,7 @@ function Liste({
       </>
     );
   };
+  const entenduDe = (groupe: string) => titres.find((_, i) => depart[i]?.groupe == groupe)?.entendu;
   const combien = (groupe: string) => depart.filter(d => d.groupe == groupe).length;
   return (
     <>
@@ -472,6 +512,7 @@ function Liste({
               ? g.split("|")[2] + " · " + combienDe(g.split("|")[1], combien(g))
               : combienDe(g, combien(g)) + frEn(" à ranger", " to add")}
           </h3>
+          {entenduDe(g) && <small>{frEn(`Tu as dit « ${entenduDe(g)} ».`, `You said “${entenduDe(g)}”.`) + " "}</small>}
           {!n && <small>{tr("Décoche ce que tu ne veux pas. Touche une ligne pour la corriger ou la noter.")}</small>}
           {lignes(g)}
         </Panneau>
@@ -532,8 +573,14 @@ function Ligne({
   changer,
   ouverte,
   ouvrir,
+  rangement,
+  seul,
 }: {
   titre: Titre;
+  /** Ce qu'il faut pour proposer les autres œuvres de la même personne. */
+  rangement?: Rangement;
+  /** Seul dans la liste : ses « autres » se proposent sans l'ouvrir. */
+  seul?: boolean;
   changer: (partie: Partial<Titre>) => void;
   ouverte: boolean;
   ouvrir: () => void;
@@ -597,6 +644,9 @@ function Ligne({
             </>
           )}
         </div>
+      )}
+      {rangement && (ouverte || seul) && t.par && aDesAutres(t.type) && (
+        <SesAutres key={t.type + t.par} type={t.type} nom={t.par} {...rangement} />
       )}
     </div>
   );

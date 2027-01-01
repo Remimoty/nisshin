@@ -2155,7 +2155,7 @@ Revenir sur un jour passé|Go back to a past day
 Touche un jour dans le calendrier : tu peux le relire, et rouvrir ses tuiles pour les compléter.|Tap a day in the calendar: you can read it again, and reopen its tiles to complete them.
 L'humeur change dans la journée. Sous les émotions, un toucher sépare les deux moitiés, et la courbe montre les deux.|Moods change during the day. Below the emotions, one tap splits the two halves, and the chart shows both.
 Alléger les jours de travail|Lighten work days
-Ces jours-là, trois questions suffisent. La mallette ou la montagne, en haut de la page des tuiles, passe de l'un à l'autre.|On those days, three questions are enough. The briefcase or the mountain, at the top of the tiles page, switches between the two.
+Ces jours-là, trois questions suffisent. La mallette ou la montagne, en haut de la page des tuiles, passe de l'un à l'autre. Un trait les marque dans le calendrier.|On those days, three questions are enough. The briefcase or the mountain, at the top of the tiles page, switches between the two. A small line marks them in the calendar.
 Semer une idée|Plant an idea
 La petite plante, en haut de « Raconte », garde les idées qui te traversent, même en trois mots. Touche-en une pour la faire grandir.|The little plant, at the top of “Tell me”, keeps the ideas that cross your mind, even in three words. Tap one to make it grow.
 Se souvenir|Remembering
@@ -2517,3 +2517,17 @@ C'est noté : la prochaine fois, seul ce qui a changé te sera proposé.|Noted: 
 Envoyer mes titres ailleurs|Send my titles elsewhere
 Le tiroir, en haut, fait aussi le chemin inverse : un fichier prêt pour Letterboxd, Goodreads, Lexu, Babelio et d'autres, avec tes notes et tes dates.|The drawer, at the top, also works the other way round: a file ready for Letterboxd, Goodreads, Lexu, Babelio and others, with your ratings and dates.
 État|Status
+Ses autres albums|Their other albums
+Ses autres films|Their other movies
+Ses autres livres|Their other books
+Touche ceux que tu as écoutés.|Tap the ones you've listened to.
+Touche ceux que tu as vus.|Tap the ones you've watched.
+Touche ceux que tu as lus.|Tap the ones you've read.
+Touche ceux que tu veux écouter.|Tap the ones you want to listen to.
+Touche ceux que tu veux voir.|Tap the ones you want to watch.
+Touche ceux que tu veux lire.|Tap the ones you want to read.
+Tu l'as déjà noté ou daté : change-le depuis sa fiche.|You've already rated or dated it: change it from its own page.
+La liste se cherche en ligne. Seul ce nom est envoyé.|The list is looked up online. Only this name is sent.
+Rien d'autre trouvé à ce nom.|Nothing else found under this name.
+Voir ce qu'il me reste de quelqu'un|See what I have left from someone
+Ouvre un album, un film ou un livre : « Ses autres albums », à déplier, montre ce que la même personne a fait. Un toucher, et c'est vu ou à voir.|Open an album, a movie or a book: “Their other albums” unfolds to show what the same person made. One tap, and it's seen or to see.

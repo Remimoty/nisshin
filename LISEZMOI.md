@@ -49,6 +49,7 @@ Pour changer…
 | les adages du matin, et quand chacun se dit | `src/donnees/adages.txt` et `src/outils/phrases.ts` ; leurs traits de pinceau dans `public/pinceau` |
 | reconnaître les prénoms et les liens | `src/outils/proches.ts`, la liste `src/donnees/prenoms.txt` ; l'écran, `src/pages/MesProches.tsx` |
 | remplir la bibliothèque d'un coup | `src/pages/MesTitres.tsx` et `Remplir.tsx` ; lire un récit, `src/outils/titres.ts` ; lire un fichier, `src/outils/listes.ts` ; une saga ou un artiste, `src/outils/ensembles.ts` |
+| « Ses autres albums, films, livres » | `src/composants/SesAutres.tsx`, `src/pages/AutresOeuvres.tsx`, et `autresDe` dans `src/outils/ensembles.ts` |
 | la visite du début et le guide | les textes, `src/donnees/guide.ts` ; les écrans, `src/composants/Visite.tsx` et `src/pages/Guide.tsx` |
 | les notifications ludiques | les réglages et le choix des questions, `src/outils/ludique.ts` ; les questions, `src/outils/questions.ts` et les listes « à trouver » de `src/donnees` ; Android, `Ludique.java` |
 | les trois cases sous les habitudes | `src/composants/CasesDuJour.tsx`, et `places.ts` pour ce qui est en grand ou en petit |

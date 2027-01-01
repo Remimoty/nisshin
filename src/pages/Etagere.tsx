@@ -72,16 +72,13 @@ export function Etagere({
       ),
     );
   return (
-    <div
-      className={"grille" + (rangees[0]?.oeuvre.type == "Album" ? " carree" : "")}
-      style={{ "--colonnes": colonnes } as CSSProperties}
-    >
+    <div className="grille" style={{ "--colonnes": colonnes } as CSSProperties}>
       {rangees.map(r =>
         carte(
           r,
           undefined,
           <>
-            <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} />
+            <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} carree={r.oeuvre.type == "Album"} />
             <b>{r.oeuvre.title}</b>
             <small>
               {decrire(r.oeuvre)}

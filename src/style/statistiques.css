@@ -326,6 +326,22 @@ button.rond-habitude:not([aria-pressed]) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Un jour travaillé : un petit trait sous le chiffre. */
+.mois .travail {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  width: 34%;
+  height: 2px;
+  margin-left: -17%;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.75;
+}
+.mois .illustre .travail {
+  opacity: 1;
+  box-shadow: 0 0 3px #000;
+}
 .mois .choisi {
   box-shadow: 0 0 0 2px var(--ink);
 }

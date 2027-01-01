@@ -15,6 +15,7 @@ import { usePhotos } from "../outils/photos";
 import { useSouvenirs } from "../outils/souvenirs";
 import { useBalayage } from "../outils/balayage";
 import { faite } from "../outils/habitudes";
+import { jourConnu } from "../outils/journee";
 import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { garder, useGarde } from "../outils/magasin";
@@ -160,6 +161,13 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
     imageDuJour = (d: string, ecrit: boolean) =>
       (j.cases != "art" && j.cases != "couleur" && photos[d]) ||
       (ecrit && (!j.cases || j.cases == "art") ? `oeuvres/petites/${oeuvreDuJour(d).fichier}.webp` : undefined),
+    travailles = casesDuMois(mois).filter(d => d && jourConnu(j, d) == "travail"),
+    /** Ceux qui sont passés, et aujourd'hui. */
+    combien = travailles.filter(d => d! <= aujourdhui()).length,
+    dire = (d: string) =>
+      [jourEcrit(d), travailles.includes(d) && tr("Jour de travail"), fetes.has(d) && tr("Anniversaire")]
+        .filter(Boolean)
+        .join(", "),
     // Une semaine quelconque commençant un lundi, pour écrire L M M J V S D dans la bonne langue.
     lettres = Array.from({ length: 7 }, (_, i) =>
       new Date(2024, 0, 1 + i).toLocaleDateString(langue(), { weekday: "narrow" }),
@@ -170,7 +178,10 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
         titre={nomDuMois(mois)}
         avant={() => setMois(moisSuivant(mois, -1))}
         apres={() => setMois(moisSuivant(mois, 1))}
-        detail={notes(joursNotes(j, mois))}
+        detail={
+          notes(joursNotes(j, mois)) +
+          (combien ? frEn(` · ${combien}\u00a0travaillé${combien > 1 ? "s" : ""}`, ` · ${combien}\u00a0worked`) : "")
+        }
       />
       <div key={mois} {...(univers && balayage)}>
         <Piece
@@ -191,9 +202,10 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
                       choisi: d == jour,
                       aujourdhui: d == aujourdhui(),
                       fete: fetes.has(d),
+                      travail: travailles.includes(d),
                     },
                     image: vue.cle ? undefined : imageDuJour(d, part != null),
-                    dit: jourEcrit(d) + (fetes.has(d) ? ", " + tr("Anniversaire") : ""),
+                    dit: dire(d),
                   };
                 })
               : []
@@ -214,7 +226,7 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
                     className={
                       (d == jour ? "choisi" : "") + (d == aujourdhui() ? " ce-jour" : "") + (image ? " illustre" : "")
                     }
-                    aria-label={jourEcrit(d) + (fetes.has(d) ? ", " + tr("Anniversaire") : "")}
+                    aria-label={dire(d)}
                     aria-pressed={d == jour}
                     style={
                       image
@@ -226,6 +238,7 @@ function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) =>
                     onClick={() => choisirJour(d)}
                   >
                     {+d.slice(8)}
+                    {travailles.includes(d) && <i className="travail" />}
                     {fetes.has(d) && <Picto nom="gateau" />}
                   </button>
                 );
@@ -292,6 +305,7 @@ function Annee({
 function Jour() {
   const j = useJournal(),
     { jour } = useNavigation(),
+    connu = jourConnu(j, jour),
     themes = resumeDuJour(j, jour),
     habitudes = (j.hab ?? []).filter(h => faite(j, h, jour)),
     evenements = evenementsDu(jour),
@@ -303,7 +317,10 @@ function Jour() {
   return (
     <div className="g panel" style={teinte("#8b6fc0", { marginTop: 12 })}>
       <div className="tete-du-jour">
-        <h3>{jourEcrit(jour)}</h3>
+        <h3>
+          {jourEcrit(jour)}
+          {connu && <small>{tr(connu == "travail" ? "Jour de travail" : "Jour libre")}</small>}
+        </h3>
         <PhotoDuJour jour={jour} />
       </div>
       <VoixDuJour key={jour} jour={jour} />

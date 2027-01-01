@@ -12,6 +12,7 @@ import { verifierLIa } from "./outils/ia";
 import { releverLesReponses } from "./outils/ludique";
 import { lireLaSante, lireLEcran } from "./outils/sante";
 import { relireAgenda } from "./outils/agenda";
+import { retenirLeTravail } from "./outils/journee";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
 import { aujourdhui } from "./outils/dates";
@@ -57,6 +58,7 @@ quandMemoirePleine(() =>
 /** Au retour dans l'app : l'agenda, la météo et les autorisations ont pu changer. */
 function revenir() {
   relireAgenda();
+  retenirLeTravail();
   relireLeTelephone();
   releverLesReponses();
   releverLesPastilles();

@@ -24,6 +24,10 @@ nav button,
   flex: 1;
   min-width: 0;
 }
+.tete-du-jour h3 small {
+  display: block;
+  color: var(--soft);
+}
 [data-v="h"] .tete-du-jour,
 [data-v="h"] main > .panel.mes-habitudes,
 [data-v="h"] main > .panel.tout-fait {

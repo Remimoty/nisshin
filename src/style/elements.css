@@ -207,6 +207,11 @@ nav .pop svg {
   text-align: center;
   cursor: pointer;
 }
+/* Une pochette d'album est carrée. */
+.cover.carre {
+  width: 92px;
+  height: 92px;
+}
 .delta {
   margin-left: 8px;
   font-size: calc(13px * var(--fs, 1));

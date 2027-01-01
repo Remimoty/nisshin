@@ -12,6 +12,7 @@ import { Musique } from "../composants/Musique";
 import { SorteDeJour } from "../composants/SorteDeJour";
 import { bientot, direLAnniversaire } from "../outils/anniversaires";
 import { relireAgenda, useAgenda, type Evenement } from "../outils/agenda";
+import { retenirLeTravail } from "../outils/journee";
 import { aujourdhui, decaler, enJour } from "../outils/dates";
 import { direLaPhrase, preparerLesTraits } from "../outils/phrases";
 import { motDuJour, oeuvreDuJour, type OeuvreDuJour } from "../outils/duJour";
@@ -217,7 +218,10 @@ function Meteo() {
 
 function AgendaDuJour() {
   const agenda = useAgenda();
-  useEffect(() => void relireAgenda(), []);
+  useEffect(() => {
+    relireAgenda();
+    retenirLeTravail();
+  }, []);
 
   if (agenda?.etat == "permission")
     return (

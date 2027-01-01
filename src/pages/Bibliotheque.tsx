@@ -17,6 +17,7 @@ import { useNouveau } from "../outils/nouveautes";
 import { retenir, seRappeler } from "../outils/memoire";
 import { allerVoir, APPRIS, BIBLIOTHEQUE, MES_TITRES, useNavigation } from "../outils/navigation";
 import { simplifier } from "../outils/recit";
+import { AutresOeuvres } from "./AutresOeuvres";
 import { ALAveugle } from "./ALAveugle";
 import { Envoyer } from "./Envoyer";
 import { EnLigne } from "./EnLigne";
@@ -380,6 +381,7 @@ export function Bibliotheque() {
                   : ["Terminé", "Commencer"]
             }
           />
+          <AutresOeuvres oeuvre={choisie} place={ouverte!} deplacer={setOuverte} />
           {choisie.status != A_VOIR && (
             <>
               {seVoitAPlusieurs(choisie.type) && (

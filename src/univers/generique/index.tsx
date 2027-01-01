@@ -265,6 +265,7 @@ const Mois = ({ cases, lettres, choisir }: Pieces["Mois"]) => (
                 />
               )}
               <span>{c.n}</span>
+              {c.travail && <u />}
               {c.fete && <i />}
             </button>
           ) : (

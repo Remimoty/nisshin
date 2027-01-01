@@ -61,6 +61,7 @@ export function inventer(age: Age = "unAn"): Journal {
       forme = 5 + 1.5 * progres + (nuit >= 7 ? 1.2 : -0.8) + (bouge ? 0.6 : -0.3) + vague * 0.6,
       reveuse = alea() > 0.55,
       sortie = !travail && alea() > 0.4;
+    if (n) (j.jours ??= {})[jour] = travail ? "e" : "l";
     j.d[jour] = {
       som: {
         "État au réveil": un(nuit >= 7 ? ["En forme", "Normal", "Énergie débordante"] : ["Fatigué", "Normal"]),

@@ -318,6 +318,7 @@ function Mois({ cases, lettres, choisir }: Pieces["Mois"]) {
                     <text x={x} y={pied + 13} className={c.aujourdhui ? "ce-jour" : ""}>
                       {c.n}
                     </text>
+                    {c.travail && <path className="travail" d={`M${x - 7} ${pied + 19}h14`} />}
                     {c.fete && <circle cx={x} cy={haut[i]} r="5" className="but" />}
                   </g>
                 );
