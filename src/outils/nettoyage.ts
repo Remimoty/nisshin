@@ -196,6 +196,15 @@ const PLANNER: Record<string, Convertisseur> = {
           .map(aPlat)
       : undefined,
   pasSoins: textes,
+  bingo: objet(
+    x =>
+      Array.isArray(x)
+        ? x
+            .slice(0, 25)
+            .map(c => (estObjet(c) && estTexte(c.t) ? { t: c.t, ...(c.ok === true && { ok: true }) } : { t: "" }))
+        : undefined,
+    cle => /^\d{4}$/.test(cle),
+  ),
   soins: x =>
     Array.isArray(x)
       ? x
@@ -245,6 +254,13 @@ const FORME: Record<string, Convertisseur> = {
   end: parJour(objetSimple),
   quiz: parJour(objetSimple),
   appris: parJour(liste("c", "r")),
+  quetes: parJour(x =>
+    estObjet(x) && estTexte(x.q) && ["vue", "oui", "fait", "non"].includes(x.e as string)
+      ? { q: x.q, e: x.e, ...((x.n as number) > 0 && { n: x.n }) }
+      : undefined,
+  ),
+  nfc: liste("id", "nom", "s"),
+  nfcLu: nombre,
   like: objetSimple,
   mem: objet(textes),
   people: personnes,

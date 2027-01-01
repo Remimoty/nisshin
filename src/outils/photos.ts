@@ -16,6 +16,7 @@ const COTE = 220,
   fictives: Photos = {},
   photos = creerMagasin<{ toutes: Photos }>({ toutes: {} });
 export const usePhotos = () => photos.utiliser().toutes;
+export const photosDuMoment = () => photos.lire().toutes;
 
 export async function chargerLesPhotos() {
   if (FICTIF) return;

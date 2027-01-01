@@ -180,6 +180,8 @@ export function ouvrirReglage(nom: string, onglet: string) {
   );
 }
 
+export const INSTANT_DEMANDE = "instant demandé",
+  QUETE_DEMANDEE = "quête demandée";
 /** Page demandée depuis le widget ou un rappel. */
 export function ouvrirDepuisLeWidget(page: string) {
   const { accueil } = lieu();
@@ -196,6 +198,11 @@ export function ouvrirDepuisLeWidget(page: string) {
   if (page == "Appris") {
     ouvrir(BIBLIOTHEQUE);
     return allerVoir(APPRIS);
+  }
+  // L'instant au hasard, ou la quête : on arrive sur les tuiles, la caméra ou la quête déjà ouverte.
+  if (page == "Instant" || page == "Quete") {
+    garder(page == "Instant" ? INSTANT_DEMANDE : QUETE_DEMANDEE, aujourdhui());
+    return ouvrir(null);
   }
   const voulue = page == BILAN ? CALENDRIER : page == "Tuiles" ? null : page;
   if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER, LIVRE, PLANNER].includes(voulue)) return;

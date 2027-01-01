@@ -10,18 +10,18 @@
   --cadre: var(--cadre-grains);
   --etirer: round;
 }
-:is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, nav, .card) {
+:is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, nav, .card, .case-du-jour) {
   border-color: transparent;
 }
 :is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, .card) {
   position: relative;
 }
 /* Demandés par-dessus un autre style, ils remplacent ses bordures en relief au lieu de les doubler. */
-:is([data-a="encre"], [data-a="jarvis"]):not([data-s=""]) :is(.tile, .panel, nav, .card) {
+:is([data-a="encre"], [data-a="jarvis"]):not([data-s=""]) :is(.tile, .panel, nav, .card, .case-du-jour) {
   box-shadow: none;
   border-radius: 20px;
 }
-:is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, nav, .card):after {
+:is([data-a="encre"], [data-a="jarvis"]) :is(.tile, .panel, nav, .card, .case-du-jour):after {
   content: "";
   position: absolute;
   inset: -5px;
@@ -37,11 +37,11 @@
   opacity: 0.55;
 }
 /* Le pinceau est chargé du côté choisi pour la couleur des bordures. */
-[data-a="encre"][data-b="top"] :is(.tile, .panel, .card):after {
+[data-a="encre"][data-b="top"] :is(.tile, .panel, .card, .case-du-jour):after {
   transform: scaleY(-1);
 }
 /* « Épaisseur des bordures » à zéro : pas de cadre. */
-body[data-sans-trait] :is(.tile, .panel, nav, .card):after {
+body[data-sans-trait] :is(.tile, .panel, nav, .card, .case-du-jour):after {
   display: none;
 }
 

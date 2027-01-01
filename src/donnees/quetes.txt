@@ -1,0 +1,110 @@
+1|f|Filme un reflet|Une vitre, une flaque, un œil. Une seconde suffit.|Film a reflection|A window, a puddle, an eye. One second is enough.
+2||Rentre par une autre rue|Même si c'est plus long. Regarde ce que tu n'avais jamais vu.|Go home by another street|Even if it is longer. Look at what you had never seen.
+3|f|Filme une ombre|La tienne, celle d'un arbre, celle d'un passant.|Film a shadow|Yours, a tree's, a passer-by's.
+4||Écoute un album en entier|Sans rien faire d'autre, du premier au dernier morceau.|Listen to a whole album|Doing nothing else, from the first track to the last.
+5||Écris à quelqu'un que tu n'as pas vu depuis longtemps|Trois lignes, sans raison particulière.|Write to someone you haven't seen in a while|Three lines, for no particular reason.
+6|f|Trouve un visage là où il n'y en a pas|Une prise, une façade, une voiture.|Find a face where there is none|A socket, a house front, a car.
+7||Mange quelque chose que tu n'as jamais goûté|Un fruit, une épice, un plat d'ailleurs.|Eat something you have never tasted|A fruit, a spice, a dish from elsewhere.
+8|f|Filme la même chose trois fois|De loin, de près, puis de très près.|Film the same thing three times|From afar, up close, then very close.
+9||Passe dix minutes dehors sans téléphone|Laisse-le à la maison, ou éteint au fond du sac.|Spend ten minutes outside without your phone|Leave it at home, or off at the bottom of your bag.
+10||Ouvre un livre au hasard et lis une page|Celle qui vient, pas celle que tu cherchais.|Open a book at random and read one page|The one that comes, not the one you wanted.
+11|f|Filme quelque chose de rouge|Et rien d'autre de rouge dans le cadre.|Film something red|With nothing else red in the frame.
+12||Dis un vrai compliment à quelqu'un|Précis, et que tu penses vraiment.|Pay someone a real compliment|Specific, and one you truly mean.
+13||Regarde le ciel cinq minutes|Assis ou allongé, sans rien attendre.|Watch the sky for five minutes|Sitting or lying down, expecting nothing.
+14|f|Filme à ras du sol|Le monde à hauteur de chat.|Film at ground level|The world at cat height.
+15||Cuisine sans recette|Avec ce qu'il y a. Goûte en chemin.|Cook without a recipe|With what there is. Taste along the way.
+16||Demande à un proche une histoire que tu ne connais pas|Son premier boulot, son pire voyage, son école.|Ask someone close for a story you don't know|Their first job, their worst trip, their school.
+17|f|Filme de l'eau|Un robinet, la pluie, la mer, un verre.|Film some water|A tap, the rain, the sea, a glass.
+18||Range un seul tiroir|Un seul. Puis arrête-toi.|Tidy one drawer|Just one. Then stop.
+19||Apprends cinq mots d'une langue|Et dis-les à voix haute.|Learn five words of a language|And say them out loud.
+20|f|Attends que quelqu'un traverse ton cadre|Pose ton plan d'abord, et sois patient.|Wait for someone to cross your frame|Set up the shot first, and be patient.
+21||Va voir un endroit de ta ville où tu n'es jamais entré|Une église, une cour, un magasin étrange.|Visit a place in your town you have never entered|A church, a courtyard, a strange shop.
+22||Écris dix titres de films qui n'existent pas|Ne réfléchis pas, écris.|Write ten titles of films that don't exist|Don't think, write.
+23|f|Filme une lumière qui entre|Par une porte, un volet, des feuilles.|Film light coming in|Through a door, a shutter, leaves.
+24||Lève-toi vingt minutes plus tôt demain|Et garde-les pour toi.|Get up twenty minutes earlier tomorrow|And keep them for yourself.
+25||Joue un morceau que tu connais, mais deux fois plus lentement|Ou siffle-le, si tu n'as pas d'instrument.|Play a tune you know, twice as slowly|Or whistle it, if you have no instrument.
+26|f|Filme tes mains qui font quelque chose|Cuisiner, réparer, écrire, jouer.|Film your hands doing something|Cooking, fixing, writing, playing.
+27||Remercie quelqu'un pour une vieille chose|Un coup de main d'il y a des années.|Thank someone for an old thing|A favour from years ago.
+28||Marche sans but pendant un quart d'heure|À chaque coin, choisis au hasard.|Walk aimlessly for fifteen minutes|At every corner, choose at random.
+29|f|Filme un son|On doit le deviner rien qu'en regardant.|Film a sound|You should guess it just by looking.
+30||Regarde un film d'un pays dont tu n'as jamais rien vu|Ou juste son premier quart d'heure.|Watch a film from a country you've never seen one from|Or just its first fifteen minutes.
+31||Prends un petit déjeuner sans écran|Juste toi, et ce qu'il y a dans l'assiette.|Have breakfast without a screen|Just you, and what's on the plate.
+32|f|Trouve trois choses de la même couleur|Et fais-en un seul plan.|Find three things of the same colour|And make a single shot of them.
+33||Relis un vieux message qui t'a fait du bien|Il est encore là, quelque part.|Read again an old message that did you good|It is still there, somewhere.
+34||Dessine ce que tu vois par la fenêtre|Mal, c'est très bien.|Draw what you see from your window|Badly is fine.
+35|f|Filme ta ville comme si tu étais en voyage|Qu'est-ce que tu montrerais ?|Film your town as if you were travelling|What would you show?
+36||Fais une chose que tu repousses, pendant dix minutes|Mets un minuteur, et arrête-toi quand il sonne.|Do something you keep putting off, for ten minutes|Set a timer, and stop when it rings.
+37||Invente la vie d'un inconnu croisé aujourd'hui|Son nom, son métier, son secret.|Invent the life of a stranger you saw today|Their name, their job, their secret.
+38|f|Filme à travers quelque chose|Un grillage, un verre, des branches.|Film through something|A fence, a glass, branches.
+39||Appelle au lieu d'écrire|Une fois, aujourd'hui.|Call instead of texting|Once, today.
+40||Écoute une musique d'un pays où tu n'iras peut-être jamais|Trois morceaux, les yeux fermés.|Listen to music from a country you may never visit|Three tracks, eyes closed.
+41|f|Filme le moment où une lumière s'allume|Un lampadaire, une fenêtre, un phare.|Film the moment a light comes on|A street lamp, a window, a headlight.
+42||Donne quelque chose dont tu ne te sers plus|À quelqu'un à qui ça ferait plaisir.|Give away something you no longer use|To someone who would enjoy it.
+43||Écris la première phrase d'un roman|Une seule. Elle doit donner envie.|Write the first sentence of a novel|Only one. It must make you want more.
+44|f|Filme quelque chose de très lent|Une ombre, un nuage, une vapeur.|Film something very slow|A shadow, a cloud, some steam.
+45||Assieds-toi à une place inhabituelle|À table, dans le bus, chez toi.|Sit somewhere unusual|At the table, on the bus, at home.
+46||Apprends le nom d'un arbre près de chez toi|Et retiens-le.|Learn the name of a tree near your home|And remember it.
+47|f|Filme un objet comme si c'était un personnage|Il entre, il attend, il repart.|Film an object as if it were a character|It enters, waits, leaves.
+48||Passe une heure sans te plaindre|Même dans ta tête.|Spend an hour without complaining|Not even in your head.
+49||Regarde de vieilles photos pendant cinq minutes|Et envoies-en une à quelqu'un qui est dessus.|Look at old photos for five minutes|And send one to someone who is in it.
+50|f|Filme un plan qui commence par du noir|Une main, une porte, une poche.|Film a shot that starts in black|A hand, a door, a pocket.
+51||Fais un détour pour voir le coucher du soleil|Vérifie l'heure, et sois là.|Take a detour to see the sunset|Check the time, and be there.
+52||Lis un poème à voix haute|Seul dans la pièce, c'est parfait.|Read a poem out loud|Alone in the room is perfect.
+53|f|Trouve une ligne parfaite|Une route, un fil, un quai.|Find a perfect line|A road, a wire, a platform.
+54||Goûte ton plat les yeux fermés|La première bouchée seulement.|Taste your meal with your eyes closed|Only the first bite.
+55||Note trois choses que tu as bien faites cette semaine|Petites, c'est permis.|Note three things you did well this week|Small ones count.
+56|f|Filme le ciel, mais avec quelque chose devant|Un toit, une main, un oiseau.|Film the sky, with something in front|A roof, a hand, a bird.
+57||Réécoute la musique de tes quinze ans|Un morceau, fort.|Listen again to the music of your fifteenth year|One track, loud.
+58||Demande à quelqu'un son film préféré, et pourquoi|Et regarde-le, un jour.|Ask someone for their favourite film, and why|And watch it, one day.
+59|f|Filme une texture|Un mur, un tissu, une écorce, une peau.|Film a texture|A wall, some fabric, bark, skin.
+60||Fais une activité de tous les jours avec l'autre main|Te brosser les dents, écrire ton nom.|Do an everyday thing with your other hand|Brush your teeth, write your name.
+61||Va quelque part à pied au lieu d'y aller autrement|Une seule fois, aujourd'hui.|Walk somewhere you would normally not walk to|Just once, today.
+62|f|Filme quelqu'un qui rit, avec son accord|Ou toi.|Film someone laughing, with their consent|Or yourself.
+63||Écris ce que tu dirais à toi d'il y a dix ans|Cinq lignes, dans « Raconte ».|Write what you would tell yourself ten years ago|Five lines, in “Tell me”.
+64||Découvre ce qui pousse en ce moment|Un légume de saison, et mange-le.|Find out what is in season|One vegetable, and eat it.
+65|f|Filme un mouvement qui se répète|Une machine, des pas, des vagues.|Film a movement that repeats|A machine, footsteps, waves.
+66||Reste cinq minutes dans le silence|Pas de musique, pas de podcast.|Stay five minutes in silence|No music, no podcast.
+67||Répare une petite chose|Un bouton, une vis, une lampe.|Mend a small thing|A button, a screw, a lamp.
+68|f|Filme le dernier rayon de soleil de la journée|Où est-ce qu'il se pose ?|Film the day's last ray of sun|Where does it land?
+69||Change l'ordre d'une pièce|Un seul meuble suffit.|Rearrange a room|One piece of furniture is enough.
+70||Apprends une blague et raconte-la|Mauvaise, c'est encore mieux.|Learn a joke and tell it|A bad one is even better.
+71|f|Filme une porte|Et imagine ce qu'il y a derrière.|Film a door|And imagine what is behind it.
+72||Passe devant un musée et entre|Ou visite-en un en ligne, dix minutes.|Walk past a museum and go in|Or visit one online for ten minutes.
+73||Écris une carte à la main|Et poste-la.|Write a card by hand|And post it.
+74|f|Filme la pluie, ou ce qu'elle laisse|Les gouttes, les flaques, les parapluies.|Film the rain, or what it leaves behind|Drops, puddles, umbrellas.
+75||Prépare demain ce soir|Tes affaires, ton repas, et c'est réglé.|Prepare tomorrow tonight|Your things, your meal, and it's done.
+76||Regarde une seule chose pendant deux minutes|Une feuille, une tasse, un visage en photo.|Look at one single thing for two minutes|A leaf, a cup, a face in a photo.
+77|f|Filme un plan parfaitement symétrique|Prends le temps de le caler.|Film a perfectly symmetrical shot|Take the time to line it up.
+78||Dis non à une chose, aujourd'hui|Poliment, et sans te justifier.|Say no to one thing today|Politely, and without explaining.
+79||Essaie une recette de grand-mère|La tienne, ou celle d'un autre.|Try a grandmother's recipe|Yours, or someone else's.
+80|f|Filme ton trajet en trois plans|Le départ, le milieu, l'arrivée.|Film your journey in three shots|The start, the middle, the arrival.
+81||Trouve un mot que tu ne connaissais pas|Et place-le dans une phrase avant ce soir.|Find a word you didn't know|And use it in a sentence before tonight.
+82||Fais une sieste de vingt minutes|Avec un réveil, sans culpabiliser.|Take a twenty-minute nap|With an alarm, without guilt.
+83|f|Filme du vent|On ne le voit pas. Montre ce qu'il fait.|Film the wind|You can't see it. Show what it does.
+84||Écoute quelqu'un sans l'interrompre|Jusqu'au bout, même si tu as une réponse.|Listen to someone without interrupting|To the end, even if you have an answer.
+85||Fais la liste de dix choses que tu aimes chez toi|Chez toi, l'endroit, ou chez toi, la personne.|List ten things you like about your home|The place, or yourself.
+86|f|Filme quelque chose d'abandonné|Un gant, une chaise, un vélo.|Film something abandoned|A glove, a chair, a bicycle.
+87||Achète une fleur, ou cueille-en une|Et mets-la où tu la verras.|Buy a flower, or pick one|And put it where you will see it.
+88||Regarde un court-métrage|Dix minutes, puis note une idée à voler.|Watch a short film|Ten minutes, then note one idea to steal.
+89|f|Filme en gardant la caméra parfaitement immobile|C'est le monde qui bouge.|Film with the camera perfectly still|It's the world that moves.
+90||Bois un verre d'eau, maintenant|Oui, c'est la quête. Il y a des jours comme ça.|Drink a glass of water, now|Yes, that is the quest. Some days are like that.
+91||Étire-toi pendant une chanson|Une entière, pas la moitié.|Stretch for the length of a song|A whole one, not half.
+92|f|Filme une fenêtre allumée, la nuit|De loin, sans montrer personne.|Film a lit window at night|From afar, without showing anyone.
+93||Planifie une journée idéale|Heure par heure. Puis choisis-en une heure, et vis-la.|Plan an ideal day|Hour by hour. Then pick one hour, and live it.
+94||Jette ou donne cinq choses|Cinq, c'est cinq minutes.|Throw out or give away five things|Five things take five minutes.
+95|f|Filme le début d'une histoire|Un seul plan, et on veut savoir la suite.|Film the beginning of a story|One shot, and we want to know what's next.
+96||Parle à quelqu'un que tu croises souvent sans le connaître|Un bonjour, une question, c'est tout.|Talk to someone you often see but don't know|A hello, a question, that's all.
+97||Éteins tout une heure avant de dormir|Et vois ce qui vient.|Switch everything off an hour before bed|And see what comes.
+98|f|Filme la fumée, la vapeur ou la brume|Un café chaud suffit.|Film smoke, steam or mist|A hot coffee is enough.
+99||Refais quelque chose que tu adorais à dix ans|Pour de vrai, pas en souvenir.|Do again something you loved at ten|For real, not from memory.
+100||Écris la fin d'une dispute, comme tu aurais aimé|Puis ferme la page.|Write the end of an argument as you'd have liked it|Then close the page.
+101|f|Filme une chose minuscule|Plus petite que ton ongle.|Film something tiny|Smaller than your fingernail.
+102||Invite quelqu'un à faire une chose simple|Un café, une marche, une course.|Invite someone for something simple|A coffee, a walk, an errand.
+103||Regarde comment on fait un objet que tu utilises tous les jours|Une vidéo, cinq minutes.|Look up how an object you use every day is made|One video, five minutes.
+104|f|Filme un escalier|D'en haut, d'en bas, ou au milieu.|Film a staircase|From above, from below, or halfway.
+105||Mets de l'ordre dans une seule pensée|Écris-la dans « Raconte », et laisse-la là.|Tidy up one single thought|Write it in “Tell me”, and leave it there.
+106||Écoute le même morceau chanté par deux personnes|Une reprise, et l'original.|Listen to the same song sung by two people|A cover, and the original.
+107|f|Filme quelque chose qui brille|Et cherche l'angle où il brille le plus.|Film something that shines|And find the angle where it shines most.
+108||Fais un pas vers un projet qui dort|Un seul : ouvrir le dossier, c'en est un.|Take one step towards a sleeping project|Just one: opening the folder counts.
+109||Va te coucher une heure plus tôt|Sans rien prévoir de ce temps gagné.|Go to bed an hour earlier|With no plan for the time you gain.
+110|f|Filme ton endroit préféré, sans dire pourquoi|Le plan doit suffire.|Film your favourite place, without saying why|The shot should be enough.

@@ -1559,3 +1559,48 @@ body[data-m="light"] .a-cocher .traitee i {
   display: block;
   color: var(--soft);
 }
+
+/* Le bingo de l'année. */
+.bingo {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.bingo button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.16;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 7%, var(--bg));
+  color: var(--ink);
+  font-size: calc(10.5px * var(--fs, 1));
+  line-height: 1.16;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.bingo .vide {
+  background: none;
+  color: var(--soft);
+  font-size: 18px;
+}
+.bingo .on {
+  border-color: #ee5a3f;
+  background: #c9432b;
+  color: #fff;
+}
+.bingo .ligne {
+  border-color: #f2a541;
+  background: #f2a541;
+  color: #14100a;
+}
+.bingo.corrige button {
+  border-style: dashed;
+}
+.etat-du-bingo {
+  color: var(--soft);
+}

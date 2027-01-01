@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Age } from "../../donnees/fictif";
 import { Bouton } from "../../composants/Base";
 import { essayerLeFictif, quitterLeFictif } from "../../outils/fictif";
 import { lieuDeCopie, useCopie } from "../../outils/copie";
@@ -6,7 +8,7 @@ import { montre } from "../../outils/panneaux";
 import { useSouvenirs } from "../../outils/souvenirs";
 import { tr } from "../../outils/langue";
 import { protection, telephone, useTelephone } from "../../outils/telephone";
-import { Famille, Menu } from "./Menu";
+import { Famille, Menu, Segment } from "./Menu";
 import { CapsuleScellee, RepartirDeZero } from "./Remise";
 import { Emporter } from "./Emporter";
 import { MesVoix } from "./MesVoix";
@@ -17,6 +19,7 @@ import { Archives, CopieDuJournal, CopieParMail, dateDe, MotDePasseDeLaCopie } f
 export function Donnees() {
   useTelephone();
   useCopie();
+  const [age, setAge] = useState<Age>("unAn");
   const j = useJournal(),
     combienDeVoix = Object.keys(useSouvenirs()).length,
     { verrou, discret } = protection(),
@@ -71,8 +74,17 @@ export function Donnees() {
         </Famille>
       )}
       <Famille nom="Données fictives">
-        <p>{tr("Pour voir l'app bien remplie : un an de journal inventé, à ton style. Le tien n'est pas touché.")}</p>
-        <Bouton onClick={essayerLeFictif}>{tr("Voir avec des données fictives")}</Bouton>
+        <p>{tr("Pour voir l'app remplie : un journal inventé, à ton style. Le tien n'est pas touché.")}</p>
+        <Segment
+          options={[
+            ["debut", "Au début"],
+            ["sixMois", "À 6 mois"],
+            ["unAn", "À 1 an"],
+          ]}
+          valeur={age}
+          choisir={setAge}
+        />
+        <Bouton onClick={() => void essayerLeFictif(age)}>{tr("Voir avec des données fictives")}</Bouton>
       </Famille>
       <CapsuleScellee />
       <RepartirDeZero />

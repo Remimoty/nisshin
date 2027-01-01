@@ -6,7 +6,14 @@ import { anglais } from "./langue";
 
 /* Les habitudes de la personne. Rien ne se casse et rien ne se perd : on compte ce qui est fait, jamais ce qui manque. */
 
-export const habitudesDe = (j: Journal, jour: string) => (j.hab ?? []).filter(h => !h.fin || jour < h.fin);
+export const habitudesDe = (j: Journal, jour: string) =>
+  (j.hab ?? []).filter(h => (!h.fin || jour < h.fin) && (!h.pause || jour < h.pause));
+/** Celles qui attendent qu'on les reprenne. */
+export const habitudesEnPause = (j: Journal) => (j.hab ?? []).filter(h => h.pause && !h.fin);
+export const reprendre = (id: string) =>
+  modifier(j => {
+    j.hab = j.hab?.map(({ pause, ...h }) => (h.id == id ? h : { ...h, ...(pause && { pause }) }));
+  });
 
 /** Ce qui a été fait ce jour-là : un nombre de fois, ou une quantité. */
 export const quantite = (j: Journal, { id }: Habitude, jour: string) => j.hd?.[jour]?.[id] ?? 0;

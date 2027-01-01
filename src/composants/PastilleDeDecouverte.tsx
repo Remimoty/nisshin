@@ -9,6 +9,7 @@ import { useNavigation } from "../outils/navigation";
 import { phraseDuJour, revoirLaPhrase, type Phrase } from "../outils/phrases";
 import { grandeOccasion } from "../outils/planner";
 import { Bouton, teinte } from "./Base";
+import { CaseDuJour } from "./CaseDuJour";
 import { CarteADecouvrir } from "./CarteADecouvrir";
 import { Picto } from "./Picto";
 import { Volet } from "./Volet";
@@ -18,6 +19,8 @@ const noterLaDecouverteVue = (jour: string) => {
   retenir("decouverteVue", jour);
   garder("découverte vue", jour);
 };
+/** Lue une seule fois, en arrivant sur la page. */
+export const dejaVue = (jour: string) => (seRappeler("decouverteVue") ?? "") >= jour;
 const useDejaVue = (jour: string) => (useGarde("découverte vue", seRappeler("decouverteVue"))[0] ?? "") >= jour;
 
 /** La découverte du jour : une carte à retourner ou à gratter la première fois, le texte ensuite. */
@@ -50,7 +53,7 @@ export function DecouverteDuJour({ jour }: { jour: string }) {
 
 /** L'ampoule, à côté des habitudes : la phrase du matin, et la découverte dès que la moitié est faite. Un point rouge dit
  *  que la découverte n'a pas été lue. */
-export function PastilleDeDecouverte() {
+export function PastilleDeDecouverte({ grande }: { grande?: boolean }) {
   const { dec } = useJournal(),
     { jour } = useNavigation(),
     [ouverte, setOuverte] = useState(false),
@@ -59,17 +62,28 @@ export function PastilleDeDecouverte() {
     phrase = jour == aujourdhui() ? phraseDuJour() : null,
     nom = tr(gagnee ? "Ta découverte du jour" : "Ta phrase de ce matin"),
     fermer = () => setOuverte(false);
-  if (!gagnee && !phrase) return null;
+  if (!gagnee && !phrase && !grande) return null;
   return (
     <>
-      <button type="button" className="pastille-de-decouverte" aria-label={nom} onClick={() => setOuverte(true)}>
-        <Picto nom="idee" />
-        {gagnee && !vue && <i className="pastille" />}
-      </button>
+      {grande ? (
+        <CaseDuJour
+          {...{ couleur: "#f2a541", nom: tr("Idée du jour"), neuf: !!gagnee && !vue, faite: !!gagnee && vue }}
+          dessin={<Picto nom="idee" />}
+          onClick={() => setOuverte(true)}
+        />
+      ) : (
+        <button type="button" className="pastille-de-decouverte" aria-label={nom} onClick={() => setOuverte(true)}>
+          <Picto nom="idee" />
+          {gagnee && !vue && <i className="pastille" />}
+        </button>
+      )}
       {ouverte && (
         <Volet fermer={fermer} style={teinte("#f2a541")}>
           {phrase && <PhraseRelue phrase={phrase} fermer={fermer} />}
           <DecouverteDuJour jour={jour} />
+          {!gagnee && grande && (
+            <p className="indice">{tr("La moitié de tes habitudes faites, une découverte s'ouvre ici.")}</p>
+          )}
           <div className="chips fin">
             {/* id="back" : c'est ce bouton qu'Android touche quand on fait Retour. */}
             <Bouton id="back" onClick={fermer}>

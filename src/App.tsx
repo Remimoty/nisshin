@@ -7,6 +7,8 @@ import { animerLaPage } from "./animations/pages";
 import { useBienvenue, useOuverture } from "./animations/reglage";
 import { ClavierFini } from "./composants/ClavierFini";
 import { GuideIphone } from "./composants/GuideIphone";
+import { Seconde } from "./composants/Seconde";
+import { SouvenirTombe } from "./composants/SouvenirTombe";
 import { Visite } from "./composants/Visite";
 import { Menu } from "./composants/Menu";
 import { PhraseDuMatin } from "./composants/PhraseDuMatin";
@@ -15,6 +17,8 @@ import { appliquerApparence } from "./outils/apparence";
 import { APERCU } from "./outils/fictif";
 import { FICTIF, journal, useJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
+import { aujourdhui } from "./outils/dates";
+import { useGarde } from "./outils/magasin";
 import {
   ATLAS,
   BIBLIOTHEQUE,
@@ -22,6 +26,7 @@ import {
   CERCLE,
   FILM,
   HABITUDES,
+  INSTANT_DEMANDE,
   glisserVers,
   GOUTS,
   lieu,
@@ -41,6 +46,8 @@ import {
 import { tuilesDe } from "./outils/panneaux";
 import { usePartie } from "./outils/planner";
 import { envoyerLesLudiques } from "./outils/ludique";
+import { preparerLesPastilles } from "./outils/pastilles";
+import { usePhotos } from "./outils/photos";
 import { envoyerLesRappels } from "./outils/rappels";
 import { Accueil } from "./pages/Accueil";
 import { Bienvenue } from "./pages/Bienvenue";
@@ -77,6 +84,7 @@ export function App() {
     bienvenue = useBienvenue(),
     partie = usePartie(),
     univers = useUnivers(),
+    photos = usePhotos(),
     vuePage = accueil ? "accueil" : "page " + page,
     tuile = tuileDe(page);
 
@@ -99,8 +107,10 @@ export function App() {
     actualiserLeWidget(j);
     actualiserLesMiens(j);
     envoyerLesRappels(j);
-    envoyerLesLudiques(j);
+    preparerLesPastilles(j);
   }, [j]);
+  // Une photo prise, et l'instant au hasard n'a plus de raison de sonner aujourd'hui.
+  useEffect(() => envoyerLesLudiques(j), [j, photos]);
   // Une partie du Planner s'ouvre comme une page.
   const dedans = !accueil && page == PLANNER ? partie : "";
   useAnimationDePage(
@@ -193,9 +203,21 @@ export function App() {
           <Visite />
         </Secours>
       )}
+      {!bienvenue && (
+        <Secours>
+          <SouvenirTombe />
+          <InstantOuvert />
+        </Secours>
+      )}
       <GuideIphone />
     </>
   );
+}
+
+/** L'instant au hasard : touché sur la notification, la caméra s'ouvre tout de suite. */
+function InstantOuvert() {
+  const [demande, setDemande] = useGarde(INSTANT_DEMANDE, "");
+  return demande == aujourdhui() && <Seconde jour={demande} fermer={() => setDemande("")} />;
 }
 
 function useAnimationDePage(vue: string, place: number) {

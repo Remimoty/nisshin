@@ -852,3 +852,36 @@ h3 + .appris {
   padding-inline: 6px;
   text-align: center;
 }
+.rangee > .segment + small {
+  display: block;
+  margin-top: 8px;
+  color: var(--soft);
+}
+/* Mes pastilles NFC. */
+.etapes-des-pastilles {
+  margin: 6px 0 14px;
+  padding-left: 20px;
+}
+.etapes-des-pastilles li {
+  margin-bottom: 9px;
+  line-height: 1.4;
+}
+.ma-pastille {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  border-top: 1px solid var(--edge);
+}
+.ma-pastille > span {
+  flex: 1;
+  min-width: 0;
+}
+.ma-pastille small {
+  display: block;
+  color: var(--soft);
+}
+.ma-pastille + .lab {
+  display: block;
+  margin-top: 14px;
+}

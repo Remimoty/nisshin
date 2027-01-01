@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Sans elle, la page n'a pas droit au micro, même accordé : garder sa voix s'enregistre dans la page. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Une seconde filmée par jour, sans le son. Demandée la première fois qu'on la filme. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Lire et écrire une pastille NFC, seulement si la personne en a. -->
+    <uses-permission android:name="android.permission.NFC" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Le sommeil et les pas de Health Connect, seulement si la personne connecte sa montre. -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
@@ -24,6 +28,9 @@
     <!-- Une vibration à la place des petits sons. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
     <!-- Pour retrouver Lexu et Letterboxd parmi les applis installées. -->
     <queries>
@@ -55,6 +62,21 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Une pastille NFC vient d'être touchée : un mot à l'écran, et rien ne s'ouvre. -->
+        <activity
+            android:name=".Pastille"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="nisshin" android:host="pastille" />
             </intent-filter>
         </activity>
 

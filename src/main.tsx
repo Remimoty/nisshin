@@ -4,6 +4,9 @@ import { App } from "./App";
 import { Secours } from "./composants/Secours";
 import { archiverLaSemaine } from "./outils/archives";
 import { chargerLesPhotos } from "./outils/photos";
+import { releverLesPastilles } from "./outils/pastilles";
+import { noterLOuverture } from "./outils/ouvertures";
+import { chargerLesSecondes } from "./outils/secondes";
 import { chargerLesSouvenirs } from "./outils/souvenirs";
 import { verifierLIa } from "./outils/ia";
 import { releverLesReponses } from "./outils/ludique";
@@ -55,11 +58,15 @@ function revenir() {
   relireAgenda();
   relireLeTelephone();
   releverLesReponses();
+  releverLesPastilles();
+  noterLOuverture();
   lireLaSante();
   lireLEcran();
   void rafraichirMeteo();
 }
 brancher("revenir", revenir);
+noterLOuverture();
+releverLesPastilles();
 // Ce qui a été répondu aux notifications pendant que l'app était fermée.
 releverLesReponses();
 brancher("ouvrirPage", page => {
@@ -109,7 +116,9 @@ if (univers) {
 // Les photos et les archives partent avec la copie : on les relit d'abord, sans jamais l'attendre plus de cinq secondes.
 void Promise.race([
   // Le filet d'abord : l'archive et la copie doivent partir du journal le plus récent.
-  rattraperLeJournal().then(() => Promise.all([chargerLesPhotos(), chargerLesSouvenirs(), archiverLaSemaine()])),
+  rattraperLeJournal().then(() =>
+    Promise.all([chargerLesPhotos(), chargerLesSecondes(), chargerLesSouvenirs(), archiverLaSemaine()]),
+  ),
   new Promise(fin => setTimeout(fin, 5_000)),
 ]).then(reprendreLaCopie);
 lireLaSante();

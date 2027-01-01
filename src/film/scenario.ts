@@ -11,7 +11,7 @@ import { retenir, seRappeler } from "../outils/memoire";
 
 export interface Choix {
   /** Secondes par plan. */
-  rythme: "lent" | "vif";
+  rythme: "lent" | "vif" | "seconde";
   duree: 30 | 60 | 120;
   format: "vertical" | "carre" | "large";
 }
@@ -20,7 +20,7 @@ export const TAILLES: Record<Choix["format"], [number, number]> = {
   carre: [1080, 1080],
   large: [1280, 720],
 };
-const PAS = { lent: 4.4, vif: 2.5 };
+const PAS = { lent: 4.4, vif: 2.5, seconde: 1.05 };
 /** En dessous, ce ne serait pas un film. */
 export const ASSEZ = 6;
 
@@ -56,6 +56,10 @@ export const marquerLeFilmVu = (cle: string) => retenir("filmVu", cle);
 const repartir = <T>(liste: T[], n: number) =>
   liste.length <= n ? liste : Array.from({ length: n }, (_, i) => liste[Math.floor((i * liste.length) / n)]);
 
+/** Les jours filmés de cette saison : assez nombreux, ils font un film à eux seuls, une seconde par jour. */
+export const joursFilmes = (secondes: string[], { debut, fin }: Edition) =>
+  secondes.filter(jour => jour >= debut && jour <= fin).sort();
+
 export function ecrireLeFilm(j: Journal, photos: Record<string, string>, e: Edition, choix: Choix) {
   const jours = joursEnImages(photos, e),
     livre = composer(j, e, photos),
@@ -73,20 +77,22 @@ export function ecrireLeFilm(j: Journal, photos: Record<string, string>, e: Edit
     ],
     reste = choix.duree - debut[0] - fin.reduce((s, [d]) => s + d, 0),
     // Peu de photos : chacune reste un peu plus, mais jamais jusqu'à l'ennui.
-    voulus = Math.max(1, Math.round(reste / PAS[choix.rythme]));
+    voulus = Math.max(1, Math.round(reste / PAS[choix.rythme])),
+    seconde = choix.rythme == "seconde";
   // Un plan sur trois réunit les photos de quelques jours voisins, si elles ne servent pas déjà.
   const ancres = repartir(jours, voulus),
     gardes = ancres.map((jour, i) =>
-      i % 3 == 2
+      i % 3 == 2 && !seconde
         ? [jour, ...jours.filter(d => d > jour && d <= decaler(jour, 6) && !ancres.includes(d)).slice(0, 2)]
         : [jour],
     ),
-    pas = Math.min(PAS[choix.rythme] * 1.5, reste / gardes.length);
+    // Une seconde dure une seconde : tant pis si le film est plus court que demandé.
+    pas = seconde ? PAS.seconde : Math.min(PAS[choix.rythme] * 1.5, reste / gardes.length);
   const brutes: [number, Brute][] = [
     debut,
     ...gardes.map((p): [number, Brute] => [
       pas,
-      { sorte: "photos", jours: p, date: jourEcrit(p[0]), texte: p.map(phraseDe).find(Boolean) ?? "" },
+      { sorte: "photos", jours: p, date: jourEcrit(p[0]), texte: seconde ? "" : (p.map(phraseDe).find(Boolean) ?? "") },
     ]),
     ...fin,
   ];

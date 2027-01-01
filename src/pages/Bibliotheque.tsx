@@ -7,6 +7,7 @@ import { Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
 import { aujourdhui } from "../outils/dates";
 import { detailsDe, useAffiches } from "../outils/affiches";
+import { ASSEZ } from "../outils/aveugle";
 import { derniereFois, seVoitAPlusieurs } from "../outils/bibliotheque";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
@@ -16,6 +17,7 @@ import { useNouveau } from "../outils/nouveautes";
 import { retenir, seRappeler } from "../outils/memoire";
 import { allerVoir, APPRIS, BIBLIOTHEQUE, MES_TITRES, useNavigation } from "../outils/navigation";
 import { simplifier } from "../outils/recit";
+import { ALAveugle } from "./ALAveugle";
 import { EnLigne } from "./EnLigne";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
 import { aFaire, FAITE, Fiche, Note, noter } from "./Fiches";
@@ -74,7 +76,7 @@ export function Bibliotheque() {
     // Coupées, et rien d'appris : l'ampoule s'en va, une fois vue.
     avecAmpoule = ampouleNeuve || ludiques.actifs || !!Object.keys(appris).length,
     /** Le petit volet ouvert depuis les dessins du haut. */
-    [volet, setVolet] = useState<"facons" | "fichier" | "liste" | "podium" | null>(null),
+    [volet, setVolet] = useState<"facons" | "fichier" | "liste" | "podium" | "aveugle" | null>(null),
     /** Le rayon dont on voit le podium, et s'il s'est ouvert droit sur une place vide de la vitrine. */
     [podium, setPodium] = useState("Film"),
     [direct, setDirect] = useState(false),
@@ -263,6 +265,11 @@ export function Bibliotheque() {
           )}
           {voulu && <Trouvees lib={lib} voulu={voulu} {...gestes} />}
           {voulu && <EnLigne key={type} type={type} nom={TYPES.find(([t]) => t == type)![1]} voulu={voulu} />}
+          {!voulu && aVoir && rangees.length >= ASSEZ && (
+            <Bouton classe="btn au-hasard" style={teinte(COULEUR)} onClick={() => setVolet("aveugle")}>
+              <Picto nom="des" /> {tr("Choisir à l'aveugle")}
+            </Bouton>
+          )}
           {!voulu && rangees.length > 0 && (
             <Finies
               key={type + rayon}
@@ -301,15 +308,19 @@ export function Bibliotheque() {
           )}
           {volet == "liste" && <ACocher key={type} type={type} />}
           {volet == "podium" && <Podium type={podium} ouvrir={montrer} rang={marche} choisir={choisirLaMarche} />}
-          <div className="chips fin">
-            {marche ? (
-              <Bouton onClick={() => choisirLaMarche(null)}>{tr("Retour")}</Bouton>
-            ) : volet == "fichier" ? (
-              <Bouton onClick={() => setVolet("facons")}>{tr("Retour")}</Bouton>
-            ) : (
-              <Bouton onClick={fermerLeVolet}>{volet == "liste" ? frEn("Valider", "Done") : tr("Fermer")}</Bouton>
-            )}
-          </div>
+          {volet == "aveugle" ? (
+            <ALAveugle type={type} fermer={fermerLeVolet} />
+          ) : (
+            <div className="chips fin">
+              {marche ? (
+                <Bouton onClick={() => choisirLaMarche(null)}>{tr("Retour")}</Bouton>
+              ) : volet == "fichier" ? (
+                <Bouton onClick={() => setVolet("facons")}>{tr("Retour")}</Bouton>
+              ) : (
+                <Bouton onClick={fermerLeVolet}>{volet == "liste" ? frEn("Valider", "Done") : tr("Fermer")}</Bouton>
+              )}
+            </div>
+          )}
         </Volet>
       )}
       {tableauTenu && (

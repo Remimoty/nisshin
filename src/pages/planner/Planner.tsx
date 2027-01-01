@@ -5,6 +5,7 @@ import { Picto } from "../../composants/Picto";
 import { poserLesSoins } from "../../outils/budget";
 import { couleurUnique } from "../../outils/couleurs";
 import { aRefaireBientot, aVenir, nomDuDomaine, soinsDe } from "../../outils/carnet";
+import { bingoDe, etatDuBingo } from "../../outils/bingo";
 import { aujourdhui, jourEtMois, nomDuMois } from "../../outils/dates";
 import { useJournal, type Journal } from "../../outils/journal";
 import { enPhrase, frEn, tr } from "../../outils/langue";
@@ -13,6 +14,7 @@ import { useADecouvrir } from "../../outils/nouveautes";
 import { montre, type PartieDuPlanner } from "../../outils/panneaux";
 import { moment, ouvrirLaPartie, PARTIES, usePartie } from "../../outils/planner";
 import { Affirmations } from "./Affirmations";
+import { Bingo } from "./Bingo";
 import { Budget, enEuros, resteDuMois } from "./Budget";
 import { Carnet } from "./Carnet";
 import { Ciel } from "./Ciel";
@@ -27,6 +29,7 @@ const PAGES: Record<PartieDuPlanner, () => React.ReactNode> = {
   plMots: Affirmations,
   plCiel: Ciel,
   plBudget: Budget,
+  plBingo: Bingo,
   plSante: Carnet,
 };
 
@@ -109,6 +112,13 @@ function resume(j: Journal, cle: PartieDuPlanner): string {
   }
   if (cle == "plMots") return p.mot ? tr("une choisie") : tr("à choisir");
   if (cle == "plCiel") return tr("ce soir");
+  if (cle == "plBingo") {
+    const grille = bingoDe(j, jour.slice(0, 4)),
+      ecrites = grille.filter(c => c.t).length;
+    return ecrites
+      ? frEn(`${etatDuBingo(grille).faites} sur ${ecrites}`, `${etatDuBingo(grille).faites} of ${ecrites}`)
+      : tr("à remplir");
+  }
   if (cle == "plSante") {
     const [prochain] = aVenir(soinsDe(p));
     if (prochain) return nomDuDomaine(prochain.d) + frEn(" le ", ", ") + jourEtMois(prochain.j);
