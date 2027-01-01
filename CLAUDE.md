@@ -212,6 +212,7 @@ personne, ici comme dans les messages d'enregistrement.
   variables de `base.css`. Les pages gardent leurs noms : c'est le dessin qui change, pas les mots.
 - Le CSS d'un univers tient dans `body[data-u="…"] { … }`. Une classe déjà prise par l'app (`src/style`) y déteint : chercher le nom avant de le donner.
   Un menu plus long que l'écran : dans un essai, `dispatchEvent("click")`. Tout regarder d'un coup : `essais/outils/univers.cjs sumi image.png`.
+- Le numéro de version ne se choisit pas : c'est `4.` puis le numéro du passage de GitHub moins 131, échecs compris.
 - Un émulateur se fige parfois. Relancer la seule partie en échec, après avoir lu le journal. Une page qui s'allonge peut
   aussi perdre l'essai : ses gestes sont lents exprès, et cherchent dans les deux sens. Une seule partie se relance sur la branche :
   `gh api -X POST …/dispatches -f ref=<branche> -f 'inputs[partie]=protection' -F 'inputs[complet]=true'`, sans rien publier.

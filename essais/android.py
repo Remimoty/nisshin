@@ -903,7 +903,8 @@ def sounds():
 def notification():
     """Ce qu'Android montre de l'app, ou rien."""
     said = adb("shell", "dumpsys", "notification", "--noredact").decode(errors="replace").split("Notification List:")[-1]
-    return next((r for r in re.split(r"(?=NotificationRecord\()", said) if f"pkg={APP}" in r[:300]), "")
+    # Deux à la fois, Android les regroupe sous une ligne à lui, qui vient en premier : on lit toutes celles de l'app.
+    return "\n".join(r for r in re.split(r"(?=NotificationRecord\()", said) if f"pkg={APP}" in r[:300])
 
 
 def wait_for(text):
