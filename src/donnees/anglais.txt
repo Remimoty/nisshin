@@ -934,8 +934,6 @@ Dans mon top 5|In my top 5
 rien ici pour l'instant. Ajoute un titre juste au-dessus.|nothing here yet. Add a title just above.
 Voir en liste|View as list
 Voir en grille|View as grid
-Renvoyer vers Letterboxd|Send back to Letterboxd
-Deux fichiers : tes films vus avec leurs notes, et ceux à voir. Donne-les ensuite à Letterboxd sur sa page d'import, et vérifie sa liste avant de valider.|Two files: your watched films with their ratings, and the ones to watch. Then give them to Letterboxd on its import page, and check its list before confirming.
 Page d'import|Import page
 Touche un + ou un numéro pour choisir le titre, une affiche pour ouvrir sa fiche.|Tap a + or a number to choose the title, a poster to open its page.
 Choisir le numéro|Choose number
@@ -2497,3 +2495,25 @@ Rien à raconter pour ce jour-là.|Nothing to tell for that day.
 Le haut-parleur, en haut de l'accueil, raconte la page : météo, agenda, œuvre et mot du jour. Dans les réglages, tu choisis la voix et ce dont elle parle.|The speaker, at the top of the home page, reads it out: weather, calendar, artwork and word of the day. In the settings, you choose the voice and what it talks about.
 Écouter ma journée qui finit|Listen to the day behind
 À partir de 18 h, le même haut-parleur la résume en une demi-minute, s'il y a au moins trois choses à en dire. Un jour passé se réécoute depuis le calendrier.|From 6 pm, the same speaker sums it up in half a minute, if there are at least three things to say. A past day can be heard again from the calendar.
+Envoyer vers une autre appli|Send to another app
+Un fichier prêt à être importé|A file ready to import
+Ceux à voir s'importent à part, depuis ta watchlist. Vérifie la liste qu'il te montre avant de valider : c'est difficile à défaire.|The ones to watch are imported separately, from your watchlist. Check the list it shows you before confirming: it's hard to undo.
+Seulement des étoiles entières : 3,5 devient 4.|Whole stars only: 3.5 becomes 4.
+Choisis l'import « CSV ». Il reconnaît les titres à leur numéro : ceux que tu as écrits à la main, sans les choisir dans la recherche, n'en ont pas.|Choose the “CSV” import. It recognises titles by their number: those you typed by hand, without picking them in the search, have none.
+Choisis « Goodreads » dans son import : c'est le format du fichier. Seulement des étoiles entières : 3,5 devient 4.|Choose “Goodreads” in its import: that's the format of the file. Whole stars only: 3.5 becomes 4.
+Il lit les fichiers de Goodreads, et celui-ci en a la forme. Seulement des étoiles entières : 3,5 devient 4.|It reads Goodreads files, and this one has the same shape. Whole stars only: 3.5 becomes 4.
+Il lit les fichiers de Goodreads, demi-étoiles comprises.|It reads Goodreads files, half stars included.
+Je n'ai pas trouvé d'import chez Rate Your Music ni Musicboard. Celle-ci prend les titres, pas encore les notes.|I found no import at Rate Your Music or Musicboard. This one takes the titles, not the ratings yet.
+Tout ce que l'app sait de tes titres, à ouvrir dans Excel ou Google Sheets.|Everything the app knows about your titles, to open in Excel or Google Sheets.
+Rayon|Shelf
+Avec mes commentaires|With my comments
+Là-bas, ils peuvent être lus par tout le monde.|Over there, anyone may read them.
+Ceux de « Ce qui m'a marqué ».|The ones from “What struck me”.
+Ce qui a changé|What has changed
+Déjà faits|Already done
+Le fichier|The file
+Ceux qui attendent|The ones waiting
+C'est noté : la prochaine fois, seul ce qui a changé te sera proposé.|Noted: next time, only what has changed will be offered.
+Envoyer mes titres ailleurs|Send my titles elsewhere
+Le tiroir, en haut, fait aussi le chemin inverse : un fichier prêt pour Letterboxd, Goodreads, Lexu, Babelio et d'autres, avec tes notes et tes dates.|The drawer, at the top, also works the other way round: a file ready for Letterboxd, Goodreads, Lexu, Babelio and others, with your ratings and dates.
+État|Status

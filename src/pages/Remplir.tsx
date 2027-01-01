@@ -7,12 +7,9 @@ import { FILMS } from "../donnees/films";
 import { JEUX } from "../donnees/jeux";
 import { LIVRES } from "../donnees/livres";
 import { SERIES } from "../donnees/series";
-import { detailsDe, useAffiches } from "../outils/affiches";
-import { donnerUnFichier } from "../outils/fichiers";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { anglais, frEn, tr } from "../outils/langue";
 import { lireUneListe, type Lu, type Rate } from "../outils/listes";
-import { nomAnglaisDuPlan } from "../outils/mur";
 import type { TitreConnu } from "../outils/titres";
 
 /* Remplir la bibliothèque d'un coup : cocher les plus connus, ou lire ce qu'une autre appli sait déjà. Raconter est dans MesTitres.tsx. */
@@ -110,55 +107,6 @@ export function ACocher({ type }: { type: string }) {
             {c.par && <small> · {c.par}</small>}
           </Bouton>
         ))}
-      </div>
-    </>
-  );
-}
-
-/** Letterboxd ne connaît que le nom d'origine ; nos listes, elles, sont en français. */
-export const nomDOrigine = ({ type, title }: Oeuvre) =>
-  (type == "Film" && (FILMS.find(f => f.titre == title)?.anglais ?? nomAnglaisDuPlan(title))) || title;
-
-/** Les films au format que Letterboxd sait relire (letterboxd.com/about/importing-data). */
-function pourLetterboxd(films: Oeuvre[], details: Parameters<typeof detailsDe>[0]) {
-  const champ = (texte: string) => (/[",\n]/.test(texte) ? `"${texte.replaceAll('"', '""')}"` : texte);
-  return [
-    // Le numéro TMDB, quand on l'a, évite toute confusion entre deux films du même nom.
-    "tmdbID,Title,Year,Rating",
-    ...films.map(o =>
-      [o.ref ?? "", nomDOrigine(o), o.an ?? detailsDe(details, o)?.an ?? "", String(o.note ?? "")].map(champ).join(),
-    ),
-  ].join("\n");
-}
-
-/** Repartir vers Letterboxd avec ce qui a été ajouté ou noté ici. */
-function Exporter() {
-  const { lib = [] } = useJournal(),
-    { details } = useAffiches(),
-    films = lib.filter(o => o.type == "Film"),
-    donner = (nom: string, liste: Oeuvre[]) =>
-      // Feuille de partage refermée sans choisir : rien à dire.
-      void donnerUnFichier(nom, pourLetterboxd(liste, details), "text/csv").catch(() => {}),
-    vus = films.filter(o => o.status != A_VOIR),
-    envies = films.filter(o => o.status == A_VOIR);
-  return (
-    <>
-      <h3 style={{ marginTop: 22 }}>{tr("Renvoyer vers Letterboxd")}</h3>
-      <p>
-        {tr(
-          "Deux fichiers : tes films vus avec leurs notes, et ceux à voir. Donne-les ensuite à Letterboxd sur sa page d'import, et vérifie sa liste avant de valider.",
-        )}
-      </p>
-      <div className="chips">
-        <Bouton onClick={() => donner("letterboxd-vus.csv", vus)}>
-          {tr("Vus")} · {vus.length}
-        </Bouton>
-        <Bouton onClick={() => donner("letterboxd-a-voir.csv", envies)}>
-          {tr("À voir")} · {envies.length}
-        </Bouton>
-        <LienExterne className="btn" vers="https://letterboxd.com/import/">
-          {tr("Page d'import")}
-        </LienExterne>
       </div>
     </>
   );
@@ -273,7 +221,6 @@ export function LireUnFichier({ type, lu }: { type: string; lu: (lues: Lu[]) => 
               </LienExterne>
             </div>
           )}
-          {choix == LETTERBOXD && <Exporter />}
         </>
       )}
     </>
@@ -286,11 +233,13 @@ export const Facons = ({
   raconter,
   cocher,
   lire,
+  envoyer,
 }: {
   type: string;
   raconter: () => void;
   cocher: () => void;
   lire: () => void;
+  envoyer: () => void;
 }) => (
   <>
     <h3>
@@ -307,6 +256,7 @@ export const Facons = ({
           cocher,
         ],
         ["fichier", "Lire un fichier", tr("Exporté d'une plateforme ou d'une appli"), lire],
+        ["echange", "Envoyer vers une autre appli", tr("Un fichier prêt à être importé"), envoyer],
       ] as const
     ).map(([picto, nom, detail, faire]) => (
       <button key={nom} type="button" className="facon" onClick={faire}>
