@@ -217,7 +217,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 **Acceptés, à coder d'un seul coup quand elle le dira** : les artistes au Hall of Fame. Dans la fiche d'un album, « Mon avis sur … » se déplie : une note et un
 rang. Une étagère « Artistes » en rond, après les albums ; en toucher un ouvre sa fiche. Noté, il prend une place libre ; un rang touché la fixe.
 
-**Maquettes montrées, accord attendu** : la taille des étagères (petites, moyennes, grandes avec les titres, qui se font glisser) ; le Cercle en trois vues, Carte, Arbre
+**Acceptés aussi, tout en une seule version** : la taille des étagères (petites, moyennes, grandes avec les titres, qui se font glisser) ; le Cercle en trois vues, Carte, Arbre
 et Âges. On dit seulement les parents, les couples et les enfants ; frères, oncles, cousins et « ton lien » se déduisent. Une fiche gagne nom, nom de naissance, lieu,
 métier, décès. Le prénom sert de clé partout : deux parents du même prénom demandent un numéro à chacun d'abord. Un mort ne passe ni dans les rappels ni dans les
 anniversaires à souhaiter. Quelqu'un peut n'être que dans l'arbre, sans encombrer la carte.
@@ -225,6 +225,11 @@ Familles recomposées prévues dès le départ : plusieurs couples avec leurs an
 violet par alliance. Le mot déduit (« beau-père ») se remplace par le sien. Un arrière-grand-parent n'est que dans l'arbre, sauf demande.
 Et choisir plusieurs à la fois : dans le Cercle, « Choisir » au bout des groupes (l'appui long y glisse déjà vers la corbeille), un groupe se prend d'un toucher, puis
 « Cacher » (hors de la carte, tout est gardé) ou « Supprimer » ; dans la bibliothèque, depuis l'appui long. « Annuler » après coup ; ce qui est noté se demande d'abord.
+
+Deux parents du même prénom : plutôt que des numéros partout, le second s'écrit avec son nom (« Marie Roux »), et rien de ce qui est déjà noté ne bouge.
+
+**Maquette montrée, accord attendu** : le répertoire. Un rayon de la bibliothèque pour les morceaux joués : envie, j'apprends, je le joue, par cœur ; un morceau à
+rejouer, tiré de ceux laissés de côté ; tempo, accordage, ce qui coince, lien de la tablature, prises. « Pratique », dans Loisirs, choisit dans ce répertoire.
 
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
