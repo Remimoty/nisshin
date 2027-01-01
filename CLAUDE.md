@@ -210,6 +210,9 @@ ceux du même artiste (`chercherLaDiscographie`). Avec elle, corriger `lesEnsemb
 n'ouvre que Metallica, les autres deviennent un seul titre ; « du groupe Metallica » et « l'intégralité des albums de Gojira » gardent un mot de trop.
 Deux boutons, « Écoutés » et « À écouter », disent ce que fait un toucher sur une pochette. « Les albums de… » sans « tous », et « tout … » sans verbe, ne
 sont pas lus comme un ensemble ; et `chercherLaDiscographie` veut le nom exact : « Bullet from My Valentine » (pour « for ») ne trouve rien.
+La même ligne pour un film (sa réalisation) et un livre (son auteur ou autrice) : « Ses autres films », « Ses autres livres » (`contenu`, `lien: "de"`). Ni
+séries ni jeux. Proposé aussi : montrer les jours de travail dans le calendrier. `j.jours` les garde, mais aucun écran du calendrier ne le lit, et un jour
+deviné par l'agenda puis laissé vide n'y est pas écrit.
 
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
