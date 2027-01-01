@@ -233,6 +233,14 @@ def show_everything():
     tap(find("Accueil"))
 
 
+def skip_tour(seconds=40):
+    """La visite du début recouvre les tuiles : sans elle, l'essai touche l'app comme quelqu'un qui la connaît."""
+    button = find("Passer la visite", seconds, required=False)
+    if button is not None:
+        tap(button)
+        time.sleep(2)
+
+
 def open_mental():
     # Si l'émulateur a relancé l'app entre-temps, elle revient à la page d'accueil : on recommence.
     for _ in range(3):
@@ -240,6 +248,7 @@ def open_mental():
         if find("Commencer la journée", 60, required=False) is None:
             leave_welcome()
         tap(find("Commencer la journée"))
+        skip_tour(15)
         if find("Mental", 30, required=False) is not None:
             show_everything()
             return tap(find("Mental"))
@@ -311,6 +320,7 @@ freezes = exits().count("(ANR)")
 shot("1-ouverture")
 if light:
     tap(find("Commencer la journée"))
+    skip_tour()
     show_everything()
 else:
     open_mental()

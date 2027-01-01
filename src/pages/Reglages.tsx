@@ -4,7 +4,7 @@ import { etatDeLaCopie, useCopie } from "../outils/copie";
 import { modifier, useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { useGarde } from "../outils/magasin";
-import { REGLAGES } from "../outils/navigation";
+import { allerVoir, PAGE_GUIDE, REGLAGES } from "../outils/navigation";
 import { direMessage } from "../outils/voix";
 import { Apparence } from "./reglages/Apparence";
 import { Contenu } from "./reglages/Contenu";
@@ -27,6 +27,11 @@ export function Reglages() {
       <EnTete page={REGLAGES}>
         <Langue />
       </EnTete>
+      <Bouton classe="vers-le-guide" onClick={() => allerVoir(PAGE_GUIDE)}>
+        <span>{tr("Guide")}</span>
+        <small>{tr("Tout ce que l'app sait faire")}</small>
+        <Icone nom="Avancer" />
+      </Bouton>
       <div className="onglets" role="tablist">
         {(Object.keys(ONGLETS) as Onglet[]).map(nom => (
           <Bouton

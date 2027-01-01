@@ -650,3 +650,134 @@ label.btn.wide {
 .titre-trouve [aria-expanded] > .chip {
   flex: none;
 }
+
+/* Le guide, et la visite du début (.guide est déjà pris par celui de l'iPhone). */
+.vers-le-guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.vers-le-guide small {
+  flex: 1;
+  color: var(--soft);
+}
+.vers-le-guide svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--soft);
+}
+.page-guide {
+  margin-top: 12px;
+}
+.sujet {
+  border-top: 1px solid var(--edge);
+}
+.sujet > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.sujet > button span {
+  flex: 1;
+  min-width: 0;
+}
+.sujet > button i {
+  color: var(--soft);
+  font-style: normal;
+}
+.sujet > div {
+  padding-bottom: 16px;
+}
+.sujet p {
+  margin: 0 0 12px;
+  color: var(--soft);
+}
+.sujet small {
+  display: block;
+  margin-bottom: 10px;
+}
+.visite {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  overflow: hidden;
+  animation: apparaitre 0.3s;
+}
+.trou {
+  position: absolute;
+  border-radius: 20px;
+  /* Un seul trait, et l'ombre fait le voile tout autour. */
+  box-shadow:
+    0 0 0 2px var(--dawn),
+    0 0 0 200vmax color-mix(in srgb, var(--bg) 82%, transparent);
+  transition:
+    left 0.35s,
+    top 0.35s,
+    width 0.35s,
+    height 0.35s;
+}
+.bulle-de-visite {
+  position: absolute;
+  right: 18px;
+  left: 18px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  border: 1.6px solid var(--dawn);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--dawn) 6%, var(--bg));
+  outline: none;
+}
+.bulle-de-visite h3 {
+  margin: 0 0 6px;
+}
+.bulle-de-visite p {
+  margin: 0 0 16px;
+}
+.bulle-de-visite > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bulle-de-visite > div > span {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+}
+.bulle-de-visite span i {
+  width: 7px;
+  height: 7px;
+  border-radius: 9px;
+  background: var(--soft);
+  opacity: 0.5;
+}
+.bulle-de-visite span .ici {
+  width: 18px;
+  background: var(--dawn);
+  opacity: 1;
+}
+.bulle-de-visite .passer {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .trou {
+    transition: none;
+  }
+}

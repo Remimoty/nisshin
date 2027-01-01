@@ -2125,3 +2125,131 @@ Un PDF ne se lit pas. Ouvre-le, copie son texte, et colle-le dans « Raconter »
 Une note, un tableur enregistré en CSV, ou le fichier d'une autre appli : choisis-le. Un PDF ne se lit pas : copie son texte, et colle-le dans « Raconter ».|A note, a spreadsheet saved as CSV, or another app's file: choose it. A PDF can't be read: copy its text, and paste it under “Tell me”.
 À la voix, au clavier, ou copiée de n'importe où|By voice, by keyboard, or copied from anywhere
 parmi les plus connues, touche celles que tu as vues|among the best known, tap the ones you have seen
+Une tuile, un sujet|One tile, one topic
+Touche-la et réponds à ce que tu veux. Rien n'est obligatoire, et tout se corrige plus tard.|Tap it and answer what you like. Nothing is required, and everything can be changed later.
+Pas le courage de remplir ?|No energy to fill it in?
+Raconte ta journée à voix haute. L'app range ce que tu dis au bon endroit, et tu vérifies.|Tell your day out loud. The app files what you say in the right place, and you check it.
+Un jour oublié ?|Missed a day?
+Le calendrier te ramène à n'importe quel jour, pour le relire ou le remplir.|The calendar takes you back to any day, to read it again or fill it in.
+Le reste de l'app|The rest of the app
+Chaque dessin ouvre une grande page. Celles qui ne te servent pas se cachent dans les réglages.|Each icon opens a main page. Those you don't use can be hidden in the settings.
+Perdu ? Il y a un guide|Lost? There is a guide
+Dans les réglages, tout en haut : ce que l'app sait faire, et un bouton qui t'y emmène.|At the very top of the settings: what the app can do, and a button that takes you there.
+Comment ça marche ?|How does it work?
+Parle comme à quelqu'un : ce que tu as fait, avec qui, comment tu te sens. Touche « Ranger », vérifie, et c'est noté dans tes tuiles.|Talk as you would to someone: what you did, with whom, how you feel. Tap “Sort”, check, and it goes into your tiles.
+C'est quoi, le Cercle ?|What is the Circle?
+Les gens qui comptent, rangés autour de toi. Touche quelqu'un pour noter une rencontre, un anniversaire, ou ce que tu veux retenir.|The people who matter, arranged around you. Tap someone to note a meeting, a birthday, or anything you want to remember.
+C'est quoi, la Bibliothèque ?|What is the Library?
+Tout ce que tu as lu, vu, joué ou écouté, et ce qui t'attend. Le tiroir, en haut, remplit un rayon d'un coup.|Everything you have read, seen, played or heard, and what is waiting. The tray, at the top, fills a shelf in one go.
+C'est quoi, le Planner ?|What is the Planner?
+Ce qui regarde devant : objectifs, budget, santé, voyages. Prends une partie, ignore les autres.|What lies ahead: goals, budget, health, travel. Pick one part, ignore the others.
+À quoi sert le calendrier ?|What is the calendar for?
+Touche un jour pour le relire ou le compléter. « Tendances » montre ce qui revient, une fois quelques jours remplis.|Tap a day to read it again or complete it. “Trends” shows what keeps coming back, once a few days are filled in.
+Comment marchent les habitudes ?|How do habits work?
+Choisis-en une ou deux. Chaque fois que tu en fais une, un coup de pinceau s'ajoute au tableau du mois. Un jour manqué n'efface rien.|Choose one or two. Each time you do one, a brush stroke is added to the month's painting. A missed day erases nothing.
+Chaque jour|Every day
+Remplir une tuile|Fill in a tile
+Chaque tuile est un sujet. Réponds à ce que tu veux : tout s'enregistre seul. « Détails » montre les autres questions, et glisser le doigt de côté passe à la tuile voisine.|Each tile is a topic. Answer what you like: everything saves itself. “Details” shows the other questions, and swiping sideways moves to the next tile.
+Raconter à la voix|Tell it out loud
+Parle normalement, puis touche « Ranger ». Tes activités, tes émotions et les gens que tu cites vont au bon endroit, et tu vérifies avant d'enregistrer.|Speak normally, then tap “Sort”. Your activities, your emotions and the people you mention go to the right place, and you check before saving.
+Ajouter la photo du jour|Add the photo of the day
+Une par jour, avec l'appareil photo à côté de tes habitudes. Elle revient dans le calendrier et dans ton livre.|One a day, with the camera next to your habits. It comes back in the calendar and in your book.
+Suivre mes habitudes|Follow my habits
+Touche un rond quand c'est fait. Chaque habitude faite ajoute un coup de pinceau au tableau du mois, et un jour manqué n'efface rien.|Tap a circle when it's done. Each habit done adds a brush stroke to the month's painting, and a missed day erases nothing.
+Revenir sur un jour passé|Go back to a past day
+Touche un jour dans le calendrier : tu peux le relire, et rouvrir ses tuiles pour les compléter.|Tap a day in the calendar: you can read it again, and reopen its tiles to complete them.
+L'humeur change dans la journée. Sous les émotions, un toucher sépare les deux moitiés, et la courbe montre les deux.|Moods change during the day. Below the emotions, one tap splits the two halves, and the chart shows both.
+Alléger les jours de travail|Lighten work days
+Ces jours-là, trois questions suffisent. La mallette ou la montagne, en haut de la page des tuiles, passe de l'un à l'autre.|On those days, three questions are enough. The briefcase or the mountain, at the top of the tiles page, switches between the two.
+Semer une idée|Plant an idea
+La petite plante, en haut de « Raconte », garde les idées qui te traversent, même en trois mots. Touche-en une pour la faire grandir.|The little plant, at the top of “Tell me”, keeps the ideas that cross your mind, even in three words. Tap one to make it grow.
+Se souvenir|Remembering
+Voir mes courbes|See my charts
+En haut d'une tuile, le dessin de courbe montre comment ses réponses évoluent.|At the top of a tile, the chart icon shows how its answers change over time.
+Lire mes tendances|Read my trends
+Tous les thèmes d'un coup d'œil, et ce qui va ensemble dans tes journées. Il faut au moins quatre jours remplis.|Every theme at a glance, and what goes together in your days. It takes at least four filled days.
+Relire mon livre|Read my book
+Une saison ou une année de tes journées, mise en page toute seule, à garder en PDF. Une saison finie avec au moins six photos devient aussi un film.|A season or a year of your days, laid out by itself, to keep as a PDF. A finished season with at least six photos also becomes a film.
+Chercher dans mon carnet|Search my journal
+Un prénom, un lieu, un mot : sous « Raconte », la recherche retrouve les jours où tu l'as noté.|A name, a place, a word: below “Tell me”, the search finds the days you noted it.
+Ce qui revient dans tes rêves, relié par ce qui se rêve ensemble. Il se dessine au fil des rêves que tu décris.|What keeps coming back in your dreams, linked by what is dreamt together. It takes shape as you describe your dreams.
+Deux minutes au plus, gardées telles quelles, sans être écrites. L'accueil fait réentendre celles des bons jours, un mois puis un an après.|Two minutes at most, kept as they are, never written down. The home page plays back those from good days, a month and then a year later.
+Écrire à mon moi de plus tard|Write to my later self
+Écris quelque chose dans « Raconte », puis touche « Sceller ». Tu ne pourras le relire que le jour choisi.|Write something in “Tell me”, then tap “Seal”. You will only be able to read it on the chosen day.
+Dis leurs prénoms et qui ils sont pour toi, d'une traite. L'app propose de les ajouter, et tu vérifies.|Say their names and who they are to you, in one go. The app offers to add them, and you check.
+Ouvrir la fiche de quelqu'un|Open someone's page
+Touche une personne dans le Cercle : rencontres, anniversaire, souvenirs, ce dont vous avez parlé. Toucher un lien, sous la carte, ne montre que ces gens-là.|Tap a person in the Circle: meetings, birthday, memories, what you talked about. Tapping a link, below the map, shows only those people.
+Noter qui j'ai vu|Note who I saw
+Dans « Relations et sorties », ou en racontant ta journée : « j'ai mangé avec Théo » suffit.|In “People and outings”, or while telling your day: “I had lunch with Theo” is enough.
+Remplir un rayon d'un coup|Fill a shelf in one go
+Le tiroir, en haut : raconter ou coller une liste, toucher les plus connus, ou lire un fichier de Netflix, Letterboxd ou ailleurs.|The tray, at the top: tell or paste a list, tap the best known, or read a file from Netflix, Letterboxd or elsewhere.
+Raconter ce que j'ai vu|Tell what I've watched
+« J'ai vu Dark, j'ai arrêté Lost, j'aimerais voir Dune » : l'app reconnaît les titres et où tu en es. Les notes, c'est toi qui les mets.|“I've seen Dark, I stopped Lost, I want to watch Dune”: the app recognises the titles and where you are with them. The ratings are up to you.
+Ajouter un seul titre|Add a single title
+Écris-le dans la recherche, puis choisis-le. Le marque-page, à côté, montre ce qui t'attend encore.|Type it in the search, then choose it. The bookmark, next to it, shows what is still waiting.
+Mon Hall of Fame|My Hall of Fame
+La coupe, en haut : tes cinq préférés de chaque rayon, sur un seul écran.|The cup, at the top: your five favourites from each shelf, on a single screen.
+Retrouver les tableaux du jour|Find the paintings of the day
+Ceux qui sont passés à l'accueil sont accrochés dans le rayon « Art », à revoir en grand.|Those shown on the home page hang on the “Art” shelf, to see again full size.
+Ce que ta bibliothèque dit de toi, et une affiche à garder en image.|What your library says about you, and a poster to keep as a picture.
+Devant moi|Ahead of me
+Suivre un objectif|Follow a goal
+Une envie, une raison, et de petites étapes à cocher. Trois à la fois au plus.|A wish, a reason, and small steps to tick off. Three at a time at most.
+Tenir mon budget|Keep my budget
+Ce que tu as, tes charges fixes, puis une enveloppe par sorte de dépense. Glisse le rond à la louche, ou note chaque dépense.|What you have, your fixed costs, then one envelope per kind of expense. Slide the dot roughly, or note each expense.
+Lire mon relevé de banque|Read my bank statement
+Un fichier CSV donné par ta banque : l'app réunit les achats par commerçant, tu les ranges, et elle s'en souvient.|A CSV file from your bank: the app groups purchases by shop, you sort them, and it remembers.
+Tenir mon carnet de santé|Keep my health record
+Tes rendez-vous, ce qu'ils ont coûté, et ce qui est à refaire, avec un rappel si tu veux.|Your appointments, what they cost, and what is due again, with a reminder if you like.
+Faire ma roue de la vie|Do my wheel of life
+Huit domaines à noter au début du mois. Elle se rouvre le 28, pour montrer ce qui a bougé.|Eight areas to rate at the start of the month. It reopens on the 28th, to show what has moved.
+Découvrir des pays|Discover countries
+Les pays que tu suis, à feuilleter, et la carte du monde avec tes voyages rêvés et faits.|The countries you follow, to leaf through, and the world map with your dreamt and made trips.
+Choisir ma phrase du matin|Choose my morning phrase
+Un adage japonais, ou une affirmation que tu choisis ou écris toi-même.|A Japanese saying, or an affirmation you choose or write yourself.
+Lire mon ciel|Read my sky
+La lune de ce soir, ta carte du ciel et tes nombres, d'après ta naissance. Pour le plaisir.|Tonight's moon, your birth chart and your numbers, from your birth. Just for fun.
+À ma façon|My way
+Choisir ce que je note|Choose what I note
+L'essentiel en trente secondes, tout, ou thème par thème. Cacher n'efface rien : tes réponses reviennent avec le thème.|The essentials in thirty seconds, everything, or theme by theme. Hiding erases nothing: your answers come back with the theme.
+Changer les couleurs et le style|Change the colours and style
+Sombre ou clair, palette, écriture, formes, et la façon dont l'app bouge.|Dark or light, palette, lettering, shapes, and the way the app moves.
+Cinq façons de redessiner toute l'app, avec les mêmes données. Éteins, et tu retrouves la tienne.|Five ways to redraw the whole app, with the same data. Turn it off, and yours comes back.
+Régler la musique et les sons|Set the music and sounds
+L'ambiance, ta playlist, et le son au toucher.|The mood, your playlist, and the sound when you tap.
+Recevoir un rappel|Get a reminder
+Trois par jour au plus. Journée déjà remplie : rien, sauf un anniversaire ou le bilan du dimanche.|Three a day at most. Day already filled in: nothing, except a birthday or the Sunday review.
+Poser un widget|Add a widget
+Une forme, ce que tu veux dedans et un fond. Tu peux en poser plusieurs, tous différents.|A shape, what you want in it and a background. You can add several, all different.
+Relier mon agenda|Connect my calendar
+Tes rendez-vous du jour à l'accueil, et ceux de santé dans ton carnet.|Today's appointments on the home page, and health ones in your record.
+Relier ma montre|Connect my watch
+Ton sommeil et tes pas se remplissent tout seuls. Ce que tu écris toi-même n'est jamais remplacé.|Your sleep and steps fill in by themselves. What you write yourself is never replaced.
+Compter mon temps d'écran|Count my screen time
+Android compte, l'app ne garde que les minutes, jamais le nom des applis.|Android counts, the app keeps only the minutes, never the names of the apps.
+Me faire aider par Shin|Get help from Shin
+L'IA de ton téléphone range tes récits et tes relevés. Rien n'en sort, et elle ne parle que si tu l'appelles.|Your phone's AI sorts your stories and statements. Nothing leaves it, and it only speaks when you call it.
+Mes données|My data
+Sans elle, ton journal n'existe que sur ce téléphone. Une minute suffit, et elle se met à jour seule.|Without it, your journal exists only on this phone. One minute is enough, and it updates itself.
+Ton journal n'existe que sur cet appareil. Enregistre un fichier de temps en temps, et range-le ailleurs.|Your journal exists only on this device. Save a file from time to time, and keep it elsewhere.
+Verrouiller l'app|Lock the app
+Empreinte, visage ou code du téléphone, à l'ouverture et à l'entrée du Cercle.|Fingerprint, face or phone code, on opening and when entering the Circle.
+Emporter mes textes|Take my texts with me
+Tout ton journal en clair, à lire sans l'app.|Your whole journal in plain text, readable without the app.
+Voir l'app déjà remplie|See the app already filled in
+Un an de journées inventées, pour voir ce que ça donne. Ton vrai journal ne bouge pas.|A year of made-up days, to see what it looks like. Your real journal doesn't move.
+Chercher : budget, photo, rappel…|Search: budget, photo, reminder…
+Chercher dans le guide|Search the guide
+Rien à ce nom. Essaie un mot plus simple.|Nothing by that name. Try a simpler word.
+Reprendre depuis le début|Start again from the beginning
+Un mot la première fois|A word the first time
+Deux phrases en haut d'une grande page, quand tu l'ouvres pour la première fois.|Two sentences at the top of a main page, when you open it for the first time.
+Refaire la visite|Take the tour again
+Tu l'as caché dans les réglages.|You hid it in the settings.
+Le rallumer|Turn it back on
+Montre-moi|Show me
+Passer la visite|Skip the tour
+Passer|Skip
+Compris|Got it
+Guide|Guide
+Tout ce que l'app sait faire|Everything the app can do

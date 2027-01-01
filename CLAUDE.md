@@ -154,6 +154,9 @@ personne, ici comme dans les messages d'enregistrement.
 - Remplir la bibliothèque (`MesTitres.tsx`) : raconter (`titres.ts`), cocher, ou lire un fichier (`listes.ts`, colonnes trouvées seules) passent tous par une
   liste à vérifier. Aucune note n'est devinée : « j'ai adoré » n'en donne pas. Un titre raconté et inconnu se cherche en ligne, seulement avec l'accord. Ce qui
   entre d'un coup n'a pas de `le`, sinon le mois compterait cent nouveautés. Une plateforme de plus : un faux fichier dans l'essai `titres` d'abord.
+- Apprendre l'app : la visite (`Visite.tsx`, cinq bulles au plus, pour qui n'a rien écrit), un mot à la première ouverture d'une grande page, et le guide
+  (`Guide.tsx`). Tous les textes sont dans `donnees/guide.ts` : **une fonction nouvelle y ajoute son sujet**, une fonction retirée l'enlève. L'essai `guide` touche
+  chaque « Montre-moi » ; il ne voit pas un texte dépassé. Passer la visite éteint aussi les mots. Le mot de l'année n'y est pas : c'est voulu.
 - Le carnet de santé (`carnet.ts`, `plan.soins`) : sa dépense (`soin:` + identifiant) se pose par `garderLeSoin`, le jour venu, pour ce qui reste à charge ;
   le relevé la reconnaît (`dejaAuCarnet`) et demande. L'agenda se lit un an d'un coup (`agendaEntre`) ; un rendez-vous suivi garde son numéro (`a`), et l'app
   n'y écrit jamais : `agendaAjouter` ouvre l'appli d'agenda. Son rappel (`sante` dans `rappels.ts`) marche sans les autres (`seul`, lu par `Rappel.java`).
