@@ -931,8 +931,17 @@ def playful():
         setTimeout(() => location.reload(), 200);
         return JSON.stringify(plan[0]);
     })()"""))
-    find("Commencer la journée")
-    time.sleep(15)
+    # L'arbre des lecteurs d'écran ne suit pas ce rechargement : on demande à la page elle-même.
+    for _ in range(40):
+        time.sleep(3)
+        try:
+            if ask_page("""!!document.querySelector(".start") && localStorage["nisshin2.ludiquePlan"].includes("peintre:vague")"""):
+                break
+        except (AssertionError, OSError, StopIteration, ValueError) as e:
+            print("La page se recharge :", type(e).__name__, flush=True)
+    else:
+        sys.exit("La page ne s'est pas rechargée")
+    time.sleep(10)
     adb("shell", "input", "keyevent", "HOME")
     adb("root", check=False)
     time.sleep(5)

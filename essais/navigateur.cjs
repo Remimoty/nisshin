@@ -3167,6 +3167,10 @@ const PHRASE_DITE = () => {
     // Passée, elle ne laisse rien derrière elle.
     page = await debuter();
     await page.click('[aria-label="Passer la visite"]');
+    // Rien d'écrit encore : la bienvenue ne revient pas pour autant.
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.click(".start");
     await page.click('nav [aria-label="Planner"]');
     await titre(page, "Planner");
     assert.equal(await page.locator("text=C'est quoi, le Planner ?").count(), 0);

@@ -2,7 +2,7 @@ import { FICTIF, JAMAIS_OUVERT, journal, useJournal, type Style } from "../outil
 import { habiller } from "../outils/univers";
 import { preparerLaVisite } from "../outils/guide";
 import { creerMagasin } from "../outils/magasin";
-import { oublier, retenir, seRappeler } from "../outils/memoire";
+import { retenir, seRappeler } from "../outils/memoire";
 
 /** Les façons de bouger, au choix dans les réglages. */
 export type Mouvement = "organique" | "encre" | "jarvis" | "classique";
@@ -28,12 +28,14 @@ export const auCalme = () => calme.matches;
 
 /* La page de bienvenue ne s'affiche qu'une fois. Quittée en cours de route, elle revient au lancement suivant. */
 // Sur les données fictives, il n'y a personne à accueillir.
-const accueillir = (JAMAIS_OUVERT && !FICTIF) || seRappeler("bienvenue") == "encours";
+// « vue » : quittée sans rien écrire, elle ne doit pas revenir à chaque ouverture.
+const etat = seRappeler("bienvenue"),
+  accueillir = (JAMAIS_OUVERT && !FICTIF && etat != "vue") || etat == "encours";
 if (accueillir) retenir("bienvenue", "encours");
 const bienvenue = creerMagasin({ visible: accueillir });
 export const useBienvenue = () => bienvenue.utiliser().visible;
 export function quitterLaBienvenue() {
-  oublier("bienvenue");
+  retenir("bienvenue", "vue");
   // Qui vient de retrouver son journal connaît déjà l'app.
   if (!Object.keys(journal().d).length) preparerLaVisite();
   bienvenue.changer({ visible: false });
