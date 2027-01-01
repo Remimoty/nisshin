@@ -1,7 +1,7 @@
 # Nisshin 日新
 
 Un journal quotidien : des tuiles à remplir, un récit à dicter, le cercle des proches et des courbes. L'app tourne sur
-Android (APK) et sur iPhone (page web à installer). Tout reste sur le téléphone : il n'y a ni compte ni serveur.
+Android (APK), sur iPhone et sur ordinateur (page web à installer). Tout reste chez soi : il n'y a ni compte ni serveur.
 
 L'app n'est pas publique : elle se donne par une adresse secrète, hébergée par Cloudflare Pages.
 
@@ -25,6 +25,7 @@ La page est écrite en TypeScript avec React ; Motion fait les animations. Un fi
 | `src/animations` | l'ouverture, l'orbe, la carte du Cercle, les cadres et les éclats de chaque mouvement |
 | `src/sons` | la musique Nisshin (calculée, sans fichier audio) et les sons au toucher |
 | `src/widget` | les images du widget Android |
+| `src/ordinateur` | la mise en page du grand écran, le clavier, et le fichier partagé avec le téléphone |
 | `src/univers` | les cinq univers graphiques, un dossier chacun, et ce qu'ils partagent |
 | `src/style` | les couleurs et les styles |
 | `android/app` | l'enveloppe Android en Java : micro, agenda, rappels, verrou, Google Drive |
@@ -52,6 +53,9 @@ Pour changer…
 | « Ses autres albums, films, livres » | `src/composants/SesAutres.tsx`, `src/pages/AutresOeuvres.tsx`, et `autresDe` dans `src/outils/ensembles.ts` |
 | le rangement par artiste ou par année | `src/pages/ParPersonne.tsx` ; les tris, `src/pages/Finies.tsx` |
 | mes artistes et le Hall of Fame | `src/outils/artistes.ts`, `src/composants/MonArtiste.tsx`, `src/pages/HallOfFame.tsx` |
+| le rayon « Musique », et l'import des playlists (Tidal) | `src/pages/musique` ; `src/outils/reserve.ts` (ce qu'on garde), `src/outils/tidal.ts` (lire, deviner, comparer), `src/outils/pochettes.ts` (les images) |
+| l'échange entre le téléphone et l'ordinateur | `src/outils/echange.ts` (quand), `synchro.ts` (depuis où), `fusion.ts` (réunir), `src/ordinateur/fichier.ts`, et `Copie.java` |
+| le haut d'un rayon de la bibliothèque | `src/composants/EnTeteDeListe.tsx` |
 | les morceaux, les instruments, les accordages | `src/outils/morceaux.ts`, `src/pages/morceaux`, `src/donnees/accordages.ts` ; les prises, `src/outils/prises.ts` |
 | l'arbre et les âges du Cercle | `src/outils/famille.ts` (les liens), `src/outils/arbre.ts` (les places), `src/animations/etages.ts` (la carte par générations), `src/pages/cercle` |
 | les envies lues dans un récit | `src/outils/envies.ts`, `src/pages/EnviesDuRecit.tsx` |
@@ -115,6 +119,7 @@ Pour changer…
 - Mes phrases se traduisent sur le téléphone : il télécharge ses langues chez Google une fois, quand on le demande, et rien ne lui est envoyé.
 - Le relevé de banque se lit sur le téléphone, et seules les dépenses gardées entrent dans le journal, donc dans la copie.
 - La copie sur Google Drive peut être chiffrée par un mot de passe ; il n'est gardé nulle part.
+- L'ordinateur lit et écrit cette même copie, dans le dossier que Google Drive tient à jour. Chiffrée, il en redemande le mot de passe une fois et n'en garde qu'une clé, que la page ne peut pas ressortir.
 - Les photos du jour et les états passés du journal vivent dans la base du navigateur (`src/outils/base.ts`), à côté du
   journal. Ils partent avec la copie, sur Drive ou par mail. Des photos, seule la vignette part : la version de 800 pixels reste sur le
   téléphone.

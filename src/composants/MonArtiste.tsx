@@ -1,13 +1,25 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { detailsDe, useAffiches } from "../outils/affiches";
 import { ARTISTE, cleDeLArtiste, noterLArtiste, useArtistes, useImageDArtiste, type Artiste } from "../outils/artistes";
 import type { Oeuvre } from "../outils/journal";
+import { initiales } from "../outils/liens";
 import { frEn, langue, tr } from "../outils/langue";
 import { Affiche, Etagere } from "../pages/Etagere";
+import { AutresOeuvres } from "../pages/AutresOeuvres";
+import { useGrille } from "../pages/musique/grille";
+import { DesTitres } from "../pages/musique/TitreDeReserve";
 import { ChoixDuRang } from "../pages/Podium";
 import { combienDe } from "../pages/Remplir";
 import { Bouton } from "./Base";
 import { Curseur } from "./Curseur";
+import { Dessin } from "./Picto";
+
+/** Sa photo, sinon ses initiales. */
+export const RondDArtiste = ({ artiste: { cle, nom }, image }: { artiste: Artiste; image?: string }) => (
+  <span className="rond-d-artiste" style={{ "--n": cle.length % 7 } as CSSProperties}>
+    {image ? <Affiche image={image} titre={nom} carree /> : <i aria-hidden="true">{initiales(nom)}</i>}
+  </span>
+);
 
 const etoiles = (note: number) => "★\u00a0" + note.toLocaleString(langue());
 
@@ -34,9 +46,7 @@ export function MonArtiste({ oeuvre }: { oeuvre: Oeuvre }) {
   return (
     <div className="ses-autres">
       <Bouton classe="deplier" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>
-        <span className="rond-d-artiste">
-          <Affiche image={image(artiste)} titre={nom} carree />
-        </span>
+        <RondDArtiste artiste={artiste} image={image(artiste)} />
         <span>
           {frEn("Mon avis sur ", "My take on ") + nom}
           <small>
@@ -60,21 +70,22 @@ export function MonArtiste({ oeuvre }: { oeuvre: Oeuvre }) {
 /** Un artiste, ouvert depuis le Hall of Fame : ma note, son rang, ses albums. */
 export function FicheDArtiste({ cle, ouvrir }: { cle: string; ouvrir: (place: number) => void }) {
   const artiste = useArtistes().find(a => a.cle == cle),
-    image = useImageDArtiste();
+    image = useImageDArtiste(),
+    [tous, setTous] = useState(false),
+    [grille, basculer] = useGrille();
   if (!artiste) return null;
-  const { nom, albums } = artiste,
+  const { nom, albums, prefs } = artiste,
     notes = albums.flatMap(a => a.oeuvre.note ?? []),
     moyenne = notes.length && Math.round((notes.reduce((a, b) => a + b) / notes.length) * 10) / 10;
   return (
     <>
       <div className="tete-d-artiste">
-        <span className="rond-d-artiste">
-          <Affiche image={image(artiste)} titre={nom} carree />
-        </span>
+        <RondDArtiste artiste={artiste} image={image(artiste)} />
         <div>
           <h3>{nom}</h3>
           <small>
             {[
+              prefs.length > 0 && combienDe("Morceau", prefs.length),
               albums.length > 0 && combienDe("Album", albums.length),
               moyenne > 0 && etoiles(moyenne) + frEn(" en moyenne", " on average"),
             ]
@@ -84,12 +95,38 @@ export function FicheDArtiste({ cle, ouvrir }: { cle: string; ouvrir: (place: nu
         </div>
       </div>
       <Avis artiste={artiste} />
+      {prefs.length > 0 && (
+        <>
+          <div className="entete-de-liste">
+            <h3>{frEn(`Mes préférés · ${prefs.length}`, `My favourites · ${prefs.length}`)}</h3>
+            <Dessin
+              nom={tr(grille ? "Voir en liste" : "Voir en grille")}
+              picto={grille ? "rangs" : "grille"}
+              onClick={basculer}
+            />
+          </div>
+          <DesTitres titres={tous ? prefs : prefs.slice(0, 6)} sansArtiste />
+          {prefs.length > 6 && !tous && (
+            <div className="chips">
+              <Bouton classe="chip" onClick={() => setTous(true)}>
+                {frEn(`Voir les ${prefs.length}`, `Show all ${prefs.length}`)}
+              </Bouton>
+            </div>
+          )}
+        </>
+      )}
       {albums.length > 0 && (
         <>
           <span className="lab">{tr("Ses albums")}</span>
           <Etagere rangees={albums} colonnes={4} sansNom ouvrir={ouvrir} tenir={ouvrir} />
         </>
       )}
+      {/* Aucun album d'où l'on vient : ils y sont tous. */}
+      <AutresOeuvres
+        oeuvre={{ type: "Album", title: "", par: nom, status: "", log: {} }}
+        place={-1}
+        deplacer={() => {}}
+      />
     </>
   );
 }

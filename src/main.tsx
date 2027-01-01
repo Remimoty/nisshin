@@ -3,6 +3,8 @@ import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
 import { Secours } from "./composants/Secours";
 import { archiverLaSemaine } from "./outils/archives";
+import { chargerLesPochettes } from "./outils/pochettes";
+import { chargerLaReserve } from "./outils/reserve";
 import { chargerLesPhotos } from "./outils/photos";
 import { releverLesPastilles } from "./outils/pastilles";
 import { noterLOuverture } from "./outils/ouvertures";
@@ -15,6 +17,8 @@ import { relireAgenda } from "./outils/agenda";
 import { retenirLeTravail } from "./outils/journee";
 import { suivreLaTaille, suivreLesBarres } from "./outils/apparence";
 import { envoyerCopie, reprendreLaCopie } from "./outils/copie";
+import { reprendreLEchange } from "./outils/echange";
+import { grandEcran } from "./outils/ecran";
 import { aujourdhui } from "./outils/dates";
 import { APERCU, essayerLeFictif } from "./outils/fictif";
 import { FICTIF, journal, quandMemoirePleine, rattraperLeJournal } from "./outils/journal";
@@ -45,6 +49,8 @@ import "./style/web.css";
 import "./style/reglages.css";
 import "./style/bibliotheque.css";
 import "./style/morceaux.css";
+import "./style/liste.css";
+import "./style/musique.css";
 import "./style/carnet.css";
 import "./style/planner.css";
 import "./style/lecture.css";
@@ -99,6 +105,8 @@ if (APERCU && !FICTIF) {
   oublier("bienvenue");
   void essayerLeFictif();
 }
+/** Un grand écran a sa propre mise en page, qu'un téléphone ne charge jamais. */
+const ordinateur = grandEcran() ? import("./ordinateur") : undefined;
 const montrer = () =>
   createRoot(document.getElementById("racine")!).render(
     <Secours revenir={() => location.reload()}>
@@ -122,10 +130,21 @@ if (univers) {
 void Promise.race([
   // Le filet d'abord : l'archive et la copie doivent partir du journal le plus récent.
   rattraperLeJournal().then(() =>
-    Promise.all([chargerLesPhotos(), chargerLesSecondes(), chargerLesSouvenirs(), archiverLaSemaine()]),
+    Promise.all([
+      chargerLesPhotos(),
+      chargerLesSecondes(),
+      chargerLesSouvenirs(),
+      chargerLaReserve(),
+      chargerLesPochettes(),
+      archiverLaSemaine(),
+    ]),
   ),
   new Promise(fin => setTimeout(fin, 5_000)),
-]).then(reprendreLaCopie);
+]).then(async () => {
+  reprendreLEchange();
+  reprendreLaCopie();
+  if (!FICTIF) await (await ordinateur)?.relierLeTelephone();
+});
 lireLaSante();
 lireLEcran();
 verifierLIa();

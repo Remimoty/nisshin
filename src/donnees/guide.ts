@@ -15,6 +15,7 @@ import {
   PLANNER,
   RACONTE,
 } from "../outils/navigation";
+import { grandEcran } from "../outils/ecran";
 import { etatDeLIa } from "../outils/ia";
 import { journal, type Journal } from "../outils/journal";
 import { garder } from "../outils/magasin";
@@ -400,7 +401,8 @@ export const GUIDE: Rubrique[] = [
       },
       {
         nom: "Ajouter un seul titre",
-        texte: "Écris-le dans la recherche, puis choisis-le. Le marque-page, à côté, montre ce qui t'attend encore.",
+        texte:
+          "La loupe, puis son nom, et tu le choisis. Ce que le panneau montre s'ouvre aussi : « À lire » ou « À voir », c'est ce qui t'attend encore.",
         aller: rayon("Livre"),
         cible: "@Chercher ou ajouter",
         cache: cachee("biblio"),
@@ -408,9 +410,9 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Mes morceaux",
         texte:
-          "« J'écoute » garde les titres que tu adores, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
+          "« Musique » a quatre vues, derrière le dessin doré : touche-le, ou reste appuyé, glisse et lâche. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
         aller: rayon("Morceau"),
-        cible: ".morceaux .segment, .outils",
+        cible: ".dessin.dore",
         cache: cachee("biblio"),
       },
       {
@@ -424,12 +426,20 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Ajouter les morceaux que je joue",
         texte:
-          "Dans « Morceaux », « Je joue » montre tes albums : touche-en un, puis les titres que tu joues. Rien à taper.",
+          "Dans « Musique », « Je joue » te laisse piocher dans une playlist, chez un artiste ou dans un album : touche les titres que tu joues. Rien à taper.",
         aller() {
           garder("côté des morceaux", "joue");
           rayon("Morceau")();
         },
-        cible: ".morceaux .segment, .outils",
+        cible: ".dessin.dore",
+        cache: cachee("biblio"),
+      },
+      {
+        nom: "Importer mes playlists Tidal",
+        texte:
+          "Le tiroir, en haut de « Musique » : un fichier tiré de Tidal apporte tes playlists, tes albums et tes artistes. L'app demande où va chaque chose. Recommence quand tu veux : seul ce qui est nouveau s'ajoute.",
+        aller: rayon("Album"),
+        cible: ".outil",
         cache: cachee("biblio"),
       },
       {
@@ -437,7 +447,7 @@ export const GUIDE: Rubrique[] = [
         texte:
           "Appuie longtemps sur un titre, puis « En choisir plusieurs ». Toucher un artiste prend tous ses albums. Après, tu as quelques secondes pour annuler.",
         aller: rayon("Film"),
-        cible: ".vu, .grille, .outils",
+        cible: ".vu, .grille, .tete-de-liste",
         cache: cachee("biblio"),
       },
       {
@@ -445,7 +455,7 @@ export const GUIDE: Rubrique[] = [
         texte:
           "Les albums sont réunis par artiste : touche un nom pour voir les siens. « Filtrer et trier » change ce rangement, et par année, chaque titre reparaît seul.",
         aller: rayon("Album"),
-        cible: ".outils",
+        cible: ".tete-de-liste",
         cache: cachee("biblio"),
       },
       {
@@ -453,7 +463,7 @@ export const GUIDE: Rubrique[] = [
         texte:
           "Ouvre un album, un film ou un livre : « Ses autres albums », à déplier, montre ce que la même personne a fait. Un toucher, et c'est vu ou à voir.",
         aller: rayon("Film"),
-        cible: ".vu, .grille, .outils",
+        cible: ".vu, .grille, .tete-de-liste",
         cache: cachee("biblio"),
       },
       {
@@ -464,7 +474,7 @@ export const GUIDE: Rubrique[] = [
           garder("rayon", "envie");
           rayon("Film")();
         },
-        cible: ".au-hasard, .outils",
+        cible: ".au-hasard, .tete-de-liste",
         cache: cachee("biblio"),
       },
       {
@@ -669,6 +679,13 @@ export const GUIDE: Rubrique[] = [
           "Ton journal n'existe que sur cet appareil. Enregistre un fichier de temps en temps, et range-le ailleurs.",
         ...reglage("Copie dans un fichier", "Données"),
         absent: () => !!telephone,
+      },
+      {
+        nom: "Écrire sur l'ordinateur",
+        texte:
+          "Ouvre l'adresse web de Nisshin sur ton ordinateur : la même app, à la taille de l'écran. « Mon ordinateur » relie les deux par ta copie Google Drive, et ce que tu écris d'un côté arrive de l'autre.",
+        ...reglage("Mon ordinateur", "Données"),
+        absent: () => !telephone?.copieRelire && !grandEcran(),
       },
       {
         nom: "Verrouiller l'app",

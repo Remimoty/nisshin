@@ -931,7 +931,6 @@ Continuer sans verrou|Continue without a lock
 Tu pourras changer d'avis dans Réglages, Données, Protection.|You can change your mind in Settings, Data, Protection.
 Mon top 5|My top 5
 Dans mon top 5|In my top 5
-rien ici pour l'instant. Ajoute un titre juste au-dessus.|nothing here yet. Add a title just above.
 Voir en liste|View as list
 Voir en grille|View as grid
 Page d'import|Import page
@@ -2181,7 +2180,7 @@ Le tiroir, en haut : raconter ou coller une liste, toucher les plus connus, ou l
 Raconter ce que j'ai vu|Tell what I've watched
 « J'ai vu Dark, j'ai arrêté Lost » : l'app reconnaît les titres et où tu en es. « Toutes les séries Marvel » ou « tous les albums de Metallica » marchent aussi.|“I've seen Dark, I stopped Lost”: the app recognises the titles and where you are with them. “All the Marvel series” or “every Metallica album” work too.
 Ajouter un seul titre|Add a single title
-Écris-le dans la recherche, puis choisis-le. Le marque-page, à côté, montre ce qui t'attend encore.|Type it in the search, then choose it. The bookmark, next to it, shows what is still waiting.
+La loupe, puis son nom, et tu le choisis. Ce que le panneau montre s'ouvre aussi : « À lire » ou « À voir », c'est ce qui t'attend encore.|The magnifier, then its name, and you pick it. What the panel shows opens too: “To read” or “To watch” is what still awaits you.
 Mon Hall of Fame|My Hall of Fame
 Retrouver les tableaux du jour|Find the paintings of the day
 Ceux qui sont passés à l'accueil sont accrochés dans le rayon « Art », à revoir en grand.|Those shown on the home page hang on the “Art” shelf, to see again full size.
@@ -2562,7 +2561,7 @@ Ce prénom est déjà dans ton cercle. Si c'est quelqu'un d'autre, ajoute son no
 Ce qu'il me rappelle|What it reminds me of
 Ce qui coince|What's tricky
 Celles que je montre|The ones I show
-Ceux que tu joues, ou que tu voudrais jouer. Écris un titre juste au-dessus.|The ones you play, or would like to. Write a title just above.
+Ceux que tu joues, ou que tu voudrais jouer. Touche la loupe pour en écrire un.|The ones you play, or would like to. Tap the magnifier to write one.
 Chant|Vocals
 Chercher un accordage|Search for a tuning
 Choisir un accordage|Choose a tuning
@@ -2601,7 +2600,6 @@ Il ira dans « J'écoute », et restera ici|It will go to “I listen”, and st
 Il ira dans « Je joue », et restera ici|It will go to “I play”, and stay here
 Instrument|Instrument
 J'adore aussi l'écouter|I also love listening to it
-J'adore écouter|I love listening to
 J'ai joué|I played
 J'apprends|Learning
 J'y arrive à|I can do
@@ -2617,7 +2615,7 @@ Joue, je t'enregistre|Play, I'm recording
 Jusqu'en|Until
 La standard|A standard
 Les courants|Common ones
-Les titres que tu ne te lasses pas d'écouter. Écris le premier juste au-dessus.|The songs you never tire of. Write the first one just above.
+Les titres que tu ne te lasses pas d'écouter. Touche la loupe pour écrire le premier.|The songs you never tire of. Tap the magnifier to write the first one.
 Lien de la tablature|Link to the tab
 Lieu de naissance|Place of birth
 Ma 7 cordes, la folk…|My 7-string, the acoustic…
@@ -2699,7 +2697,6 @@ enlever|remove
 Sur la carte|On the map
 Drop C, ou C G C F A D|Drop C, or C G C F A D
 Mes morceaux|My songs
-« J'écoute » garde les titres que tu adores, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“I listen” keeps the songs you love, “I play” the ones you practise, with your instruments and their tunings. The app reminds you of the ones you've left aside.
 Supprimer plusieurs titres|Delete several titles
 Appuie longtemps sur un titre, puis « En choisir plusieurs ». Toucher un artiste prend tous ses albums. Après, tu as quelques secondes pour annuler.|Hold a title, then “Select several”. Tapping an artist takes all their albums. Afterwards, you have a few seconds to undo.
 Voir mon arbre généalogique|See my family tree
@@ -2725,16 +2722,13 @@ Mes frères et sœurs|My brothers and sisters
 Ses frères et sœurs|Their brothers and sisters
 Mêmes parents|Same parents
 Mêmes parents ?|Same parents?
-Parmi tes albums|From your albums
 Tes envies|What you'd like
-Touche un album, puis les morceaux que tu joues.|Tap an album, then the songs you play.
 Touche un titre si ce n'est pas le bon.|Tap a title if it's the wrong one.
 Tu as déjà deux parents.|You already have two parents.
 Tu le joues déjà : change-le depuis sa fiche.|You already play it: change it from its page.
 Tu peux en prendre plusieurs.|You can take several.
 Un enfant est au mauvais endroit ? Glisse-le dans l'autre cadre.|A child in the wrong place? Drag them to the other box.
 Un lien est faux ?|Is a link wrong?
-Un titre qui manque|A missing title
 À placer : tire une bulle vers l'arbre|To place: drag a bubble to the tree
 Écarter|Dismiss
 Échanger|Swap
@@ -2745,7 +2739,87 @@ Appuie longtemps sur une bulle, puis lâche-la sur une autre : sa fille, son fr�
 Noter une envie en racontant|Noting a wish while telling
 « Il faut que j'écoute l'album de Gojira », « je veux voir Dune » : dis-le dans « Raconte », et l'app propose de le ranger dans ce qui t'attend.|“I need to listen to the album Magma”, “I want to watch the movie Dune”: say it in “Tell me”, and the app offers to put it with what awaits you.
 Ajouter les morceaux que je joue|Adding the songs I play
-Dans « Morceaux », « Je joue » montre tes albums : touche-en un, puis les titres que tu joues. Rien à taper.|In “Songs”, “I play” shows your albums: tap one, then the songs you play. Nothing to type.
 La coupe, en haut : tes cinq préférés de chaque rayon. En haut, le marque-page ouvre ton portrait de goûts ; l'autre dessin change la taille des étagères, et celles que tu montres.|The cup, at the top: your five favourites on each shelf. There, the bookmark opens your taste portrait; the other icon changes the size of the shelves, and which ones you show.
 La base est occupée, je réessaie…|The database is busy, trying again…
 Famille à relier|Family to link
+« Musique » a quatre vues, derrière le dessin doré : touche-le, ou reste appuyé, glisse et lâche. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“Music” has four views, behind the golden icon: tap it, or press, slide and let go. “Songs” keeps the ones you love and your moods, “I play” the ones you practise, with your instruments and their tunings. The app reminds you of those you left aside.
+Dans « Musique », « Je joue » te laisse piocher dans une playlist, chez un artiste ou dans un album : touche les titres que tu joues. Rien à taper.|In “Music”, “I play” lets you pick from a playlist, an artist or an album: tap the songs you play. Nothing to type.
+Importer mes playlists Tidal|Importing my Tidal playlists
+Le tiroir, en haut de « Musique » : un fichier tiré de Tidal apporte tes playlists, tes albums et tes artistes. L'app demande où va chaque chose. Recommence quand tu veux : seul ce qui est nouveau s'ajoute.|The drawer, at the top of “Music”: a file made from Tidal brings your playlists, albums and artists. The app asks where each thing goes. Do it again whenever you like: only what is new is added.
+Tidal ne semble pas donner de fichier. Un site comme TuneMyMusic le fait pour toi : connecte ton compte, choisis tout, puis l'export vers un fichier, en CSV.|Tidal doesn't seem to offer a file. A site like TuneMyMusic does it for you: connect your account, pick everything, then export to a file, as CSV.
+Ajouter ce que je joue|Add what I play
+Chacun aura sa page, avec tes préférés et ses albums.|Each gets a page, with your favourites and their albums.
+Changer la place de l'une d'elles|Change where one of them goes
+Chercher, ou écrire un titre|Search, or write a title
+Chez un artiste|From an artist
+Dans mes playlists|In my playlists
+Dans un album|From an album
+Dans une playlist|From a playlist
+De Tidal ou d'ailleurs, par un fichier|From Tidal or elsewhere, with a file
+Importer mes playlists|Import my playlists
+J'adore|I love it
+J'ai mis une première idée. Change ce qui ne va pas.|I made a first guess. Change what's wrong.
+J'aimerais les apprendre|I'd like to learn them
+Je les adore|I love them
+Je ne reconnais pas ce fichier. Il faut le CSV de toute ta bibliothèque.|I don't recognise this file. It should be the CSV of your whole library.
+Les autres|The others
+Les enlever|Remove them
+Les garder|Keep them
+Leurs albums restent dans ta bibliothèque.|Their albums stay in your library.
+Mes préférés de l'artiste|My favourites of the artist
+N'en ranger aucun|Add none
+Ne pas ranger|Don't add
+Ordre de la playlist|Playlist order
+Où vont mes playlists|Where my playlists go
+Où vont tes playlists ?|Where do your playlists go?
+Personne de ce nom.|Nobody by that name.
+Préférés|Favourites
+Que j'adore|Ones I love
+Ranger tout ça|Put it all away
+Reviens ensuite avec le fichier. Il est lu ici, et rien ne part en ligne.|Then come back with the file. It is read here, and nothing goes online.
+Rien de nouveau depuis la dernière fois.|Nothing new since last time.
+Rien ici pour l'instant.|Nothing here for now.
+Seulement ceux d'une playlist|Only those with a playlist
+Tes artistes viendront de tes albums, de tes playlists, ou de la loupe.|Your artists will come from your albums, your playlists, or the magnifier.
+Tes notes, tes morceaux et ce que tu as déjà rangé ne bougent pas.|Your ratings, your songs and what you already sorted don't move.
+Tes préférés de chacun, sur sa page|Your favourites of each, on their page
+Titres|Songs
+Tous à écouter|All to listen to
+Tous écoutés|All listened to
+Tu l'as déjà noté ou joué : change-le depuis sa fiche.|You already rated or played it: change it from its page.
+Un par un|One by one
+Une ambiance|A mood
+Une fois l'export fini, tu peux retirer l'accès de ce site à ton compte.|Once the export is done, you can revoke that site's access to your account.
+« Écouté » si tu aimes déjà un de ses titres, « À écouter » sinon. Touche pour changer.|“Listened to” if you already like one of its songs, “To listen to” otherwise. Tap to change.
+Écris un titre avec la loupe, ou apporte tes playlists pour piocher dedans.|Write a title with the magnifier, or bring your playlists to pick from.
+Changer de vue|Change view
+Fermer la recherche|Close the search
+Tu peux aussi rester appuyé, glisser, et lâcher.|You can also press, slide, and release.
+Les pochettes se cherchent en ligne. Seuls les codes des titres et les noms des albums sont envoyés.|Covers are looked up online. Only the songs' codes and album names are sent.
+Rien ici pour l'instant. Touche la loupe pour ajouter un titre.|Nothing here for now. Tap the magnifier to add a title.
+Échanger avec mon ordinateur|Exchange with my computer
+Mon ordinateur|My computer
+Allumé|On
+Éteint|Off
+Ton journal est sur ton téléphone ?|Is your journal on your phone?
+Écris sur l'un, retrouve-le sur l'autre. Les deux passent par ta copie Google Drive : aucun autre serveur ne la voit.|Write on one, find it on the other. Both go through your Google Drive copy: no other server sees it.
+Connecte d'abord Google Drive, juste au-dessus.|Connect Google Drive first, just above.
+Sur l'ordinateur, installe « Google Drive pour ordinateur », avec le même compte.|On the computer, install “Google Drive for desktop”, with the same account.
+Ouvre l'adresse web de Nisshin dans Chrome ou Edge.|Open Nisshin's web address in Chrome or Edge.
+Réglages, Données, Mon ordinateur : choisis le fichier nisshin-sauvegarde, dans Mon Drive.|Settings, Data, My computer: choose the nisshin-sauvegarde file, in My Drive.
+La copie est chiffrée. Donne son mot de passe une fois ; cet appareil n'en garde qu'une clé.|The copy is encrypted. Give its password once; this device only keeps a key from it.
+Le fichier ne répond pas. L'app réessaie toute seule.|The file doesn't answer. The app tries again by itself.
+Relié. Il reste à allumer « Mon ordinateur » dans l'app du téléphone, à jour.|Linked. What's left: turn on “My computer” in the up-to-date phone app.
+En attente de l'autre appareil.|Waiting for the other device.
+Échanger maintenant|Exchange now
+Ce navigateur ne sait pas garder un fichier ouvert. Ouvre cette page dans Chrome ou Edge.|This browser can't keep a file open. Open this page in Chrome or Edge.
+Retrouve ici ton journal, et écris des deux côtés. Rien ne passe ailleurs que par ton Google Drive.|Find your journal here, and write on both sides. Nothing goes anywhere but through your Google Drive.
+Sur le téléphone : Réglages, Données, connecte Google Drive, puis allume Mon ordinateur.|On the phone: Settings, Data, connect Google Drive, then turn on My computer.
+Ici, installe « Google Drive pour ordinateur », avec le même compte.|Here, install “Google Drive for desktop”, with the same account.
+Choisis le fichier nisshin-sauvegarde, dans Mon Drive.|Choose the nisshin-sauvegarde file, in My Drive.
+Choisir ma copie|Choose my copy
+Reprendre l'échange|Resume the exchange
+Délier cet ordinateur|Unlink this computer
+Ton journal reste ici et sur le téléphone ; ils ne s'échangent plus rien.|Your journal stays here and on the phone; they no longer exchange anything.
+Écrire sur l'ordinateur|Write on the computer
+Ouvre l'adresse web de Nisshin sur ton ordinateur : la même app, à la taille de l'écran. « Mon ordinateur » relie les deux par ta copie Google Drive, et ce que tu écris d'un côté arrive de l'autre.|Open Nisshin's web address on your computer: the same app, fitted to the screen. “My computer” links the two through your Google Drive copy, and what you write on one side reaches the other.

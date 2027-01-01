@@ -1,0 +1,188 @@
+/* Le grand écran. Tout commence par body[data-large] : la page du téléphone n'en sait rien. */
+body[data-large] {
+  /* La place du menu, à gauche. */
+  --rail: 104px;
+  /* Combien de colonnes au plus, leur largeur, et celle d'un panneau seul. */
+  --colonnes: 4;
+  --colonne: 440;
+  --seul: 760;
+}
+
+/* Le menu, debout. */
+body[data-large] nav {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 18px;
+  flex-direction: column;
+  gap: 6px;
+  width: 68px;
+  margin: 0;
+  transform: translateY(-50%);
+}
+body[data-large] nav button {
+  position: relative;
+  flex: none;
+  height: 54px;
+}
+body[data-large] nav button.on::before {
+  content: "";
+  position: absolute;
+  inset: 13px auto 13px 0;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--sun);
+}
+/* Le nom, à côté de celui qu'on survole. */
+body[data-large] nav button::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 16px);
+  padding: 6px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: calc(15px * var(--fs, 1));
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-6px, -50%);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+body[data-large] nav button:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+body[data-large] .trait-du-menu {
+  display: none;
+}
+
+/* La page : des colonnes, que colonnes.ts remplit. */
+body[data-large] main:not(.bienvenue, [data-page="Cercle"]),
+body[data-large] main > :is(.home, .planner:not(.grid), .page-guide) {
+  display: grid;
+  grid-auto-rows: 4px;
+  gap: 0 16px;
+  align-items: start;
+  justify-content: center;
+}
+body[data-large] main:not(.bienvenue, [data-page="Cercle"]) {
+  max-width: none;
+  padding: 28px 32px 48px var(--rail);
+}
+body[data-large] #racine:has(nav)::after {
+  content: none;
+}
+body[data-large] header {
+  margin-bottom: 4px;
+}
+body[data-large] .fictif {
+  margin-bottom: 0;
+}
+
+/* Un volet s'ouvre au milieu, et la page reste visible derrière. */
+body[data-large] .fond-de-fiche {
+  align-items: center;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+}
+body[data-large] .fond-de-fiche .card {
+  max-width: 600px;
+  max-height: min(86dvh, 900px);
+}
+body[data-large]:has(.fond-de-fiche) #racine {
+  visibility: visible;
+}
+
+/* La souris montre ce qui se touche. */
+@media (hover: hover) {
+  body[data-large] :is(.tile, .vu, .une-piste, .chip, .btn, .dessin, summary):hover {
+    filter: brightness(1.12);
+  }
+  body[data-large] ::-webkit-scrollbar {
+    width: 10px;
+  }
+  body[data-large] ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ink) 26%, transparent) content-box;
+  }
+}
+
+/* Page par page. */
+body[data-large] main:has(> :is(.home, .planner:not(.grid), .page-guide)) {
+  --seul: 1808;
+}
+body[data-large] main[data-page="accueil"] .home {
+  --colonnes: 3;
+  --colonne: 480;
+  align-content: start;
+  padding-top: 5vh;
+}
+body[data-large] .home > * {
+  margin-block: 0;
+}
+/* Les tuiles : quatre de front. */
+body[data-large] main[data-page="tuiles"] > .grid,
+body[data-large] main > .grid.planner {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+body[data-large] main > .grid .tile {
+  min-height: 168px;
+}
+body[data-large] main > .grid .tile:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+body[data-large] main[data-page="tuiles"] {
+  --colonnes: 2;
+  --colonne: 620;
+  --seul: 1256;
+}
+body[data-large] main[data-page="Planner"] {
+  --colonnes: 2;
+  --colonne: 620;
+  --seul: 1256;
+}
+/* Une tuile à plusieurs thèmes : un panneau par thème, côte à côte. */
+body[data-large] main[data-page="tuile"] {
+  --colonnes: 3;
+  --colonne: 560;
+}
+body[data-large] main[data-page="Raconte"] {
+  --colonnes: 2;
+  --colonne: 620;
+}
+/* La bibliothèque : des titres sur plusieurs colonnes, et des affiches autant qu'il en tient. */
+body[data-large] main[data-page="Bibliothèque"] {
+  --colonnes: 1;
+  --seul: 1808;
+}
+body[data-large] main[data-page="Bibliothèque"] > .panel:has(> .vu),
+body[data-large] main[data-page="Bibliothèque"] :is(.par-personne:not(.grille), .par-annee, .en-cours),
+body[data-large] .titres-en-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  column-gap: 36px;
+  align-items: start;
+}
+body[data-large] main[data-page="Bibliothèque"] > .panel:has(> .vu) > :not(.vu),
+body[data-large] main[data-page="Bibliothèque"] .par-annee > h4,
+body[data-large] .en-cours > .lab {
+  grid-column: 1 / -1;
+}
+body[data-large] main[data-page="Bibliothèque"] .grille,
+body[data-large] .titres-en-grille,
+body[data-large] .mur-d-artistes:not(.en-liste) {
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
+}
+/* La carte du Cercle prend tout l'écran. */
+body[data-large] main[data-page="Cercle"] {
+  height: 100dvh;
+  max-width: none;
+  padding: 20px 28px 20px var(--rail);
+}

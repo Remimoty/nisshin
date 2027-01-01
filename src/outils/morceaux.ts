@@ -4,6 +4,7 @@ import { aujourdhui } from "./dates";
 import { modifier, type Instrument, type Jeu, type Journal, type Morceau, type Oeuvre } from "./journal";
 import { frEn, tr } from "./langue";
 import { nouvelIdentifiant } from "./planner";
+import { usePochette } from "./pochettes";
 import { simplifier } from "./recit";
 
 /* Mes morceaux : ceux que j'adore écouter, et ceux que je joue. Un même morceau peut être des deux côtés, et n'a qu'une fiche. */
@@ -136,8 +137,9 @@ export const enOeuvre = (m: Morceau): Oeuvre => ({
   ...(m.par && { par: m.par }),
 });
 export function useImageDeMorceau() {
-  const { actives, trouvees } = useAffiches();
-  return (m: Morceau) => m.img ?? (actives ? afficheDe(trouvees, enOeuvre(m)) : undefined);
+  const { actives, trouvees } = useAffiches(),
+    pochette = usePochette();
+  return (m: Morceau) => m.img ?? (actives ? afficheDe(trouvees, enOeuvre(m)) : undefined) ?? pochette(m.par, m.alb);
 }
 
 /** L'instrument d'un nouveau morceau : celui qui sert le plus. */

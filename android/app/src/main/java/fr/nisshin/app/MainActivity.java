@@ -466,6 +466,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void copieRelire(String password) {
+            copie.reread(password);
+        }
+
+        @JavascriptInterface
         public void copieEnvoyer(String journal) {
             copie.attach(journal, () -> runOnUiThread(MainActivity.this::mail));
         }

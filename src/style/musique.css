@@ -1,0 +1,221 @@
+/* Le rayon « Musique » : artistes, titres, et l'arrivée des playlists. */
+.mur-d-artistes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 10px;
+  margin: 16px 0;
+}
+.mur-d-artistes > button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.25;
+  text-align: center;
+}
+.mur-d-artistes .rond-d-artiste {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 5px;
+}
+.rond-d-artiste > i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* Sept teintes autour de celle du rayon : on les distingue, sans arc-en-ciel. */
+  background: color-mix(in srgb, hsl(calc(var(--n) * 51deg) 38% 45%) 42%, var(--bg));
+  color: var(--ink);
+  font-size: 22px;
+  font-style: normal;
+}
+.mur-d-artistes b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(14px * var(--fs, 1));
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+.mur-d-artistes small {
+  color: var(--soft);
+}
+.une-piste span > small {
+  display: block;
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.une-piste > em {
+  flex: none;
+  color: var(--soft);
+  font-size: calc(13px * var(--fs, 1));
+  font-style: normal;
+}
+.une-piste > .chip {
+  flex: none;
+}
+.titre-de-reserve.ouvert > .une-piste {
+  border-bottom-color: transparent;
+}
+.ce-que-j-en-fais {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.ce-que-j-en-fais .niveaux {
+  width: 100%;
+}
+.a-piocher {
+  max-height: 50vh;
+  margin-top: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.importer {
+  margin-top: 12px;
+}
+.importer > .panel {
+  margin-bottom: 12px;
+}
+.importer > .suite {
+  margin: 16px 0;
+}
+.importer .panel > small {
+  display: flex;
+  margin: 10px 0;
+}
+.ou-va {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.ou-va:last-child {
+  border: 0;
+}
+.ou-va b {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: inherit;
+}
+.ou-va b small {
+  margin-left: 8px;
+  color: var(--soft);
+}
+.ce-qui-a-change {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+/* Sur une ligne, et non sur une pochette : le rond vide se fond dans la page. */
+.une-piste .coche-de-choix:not(.oui) {
+  border-color: var(--soft);
+  background: none;
+}
+.titres-en-grille {
+  display: grid;
+  /* Ce qu'on ouvre prend toute la largeur : les suivants remplissent la fin de la rangée. */
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin: 8px 0 14px;
+}
+.titres-en-grille > .ce-que-j-en-fais {
+  grid-column: 1 / -1;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.titres-en-grille > .ce-que-j-en-fais > b {
+  font-weight: inherit;
+}
+.case-de-titre {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.3;
+  text-align: left;
+}
+.case-de-titre .affiche {
+  width: 100%;
+  margin-bottom: 7px;
+}
+.case-de-titre > span:not(.affiche) {
+  display: block;
+  overflow: hidden;
+  font-size: calc(14px * var(--fs, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.case-de-titre small {
+  display: block;
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+}
+.case-de-titre em {
+  color: var(--dawn);
+  font-size: calc(12px * var(--fs, 1));
+  font-style: normal;
+}
+.titre-de-reserve.pas .affiche {
+  opacity: 0.5;
+}
+.titre-de-reserve.ouvert .affiche {
+  outline: 2px solid var(--dawn);
+  outline-offset: 2px;
+}
+.titres-en-liste .une-piste {
+  min-height: 62px;
+}
+.titres-en-liste .une-piste > .affiche {
+  flex: none;
+  width: 48px;
+}
+.titres-en-liste .une-piste > em {
+  color: var(--dawn);
+}
+.mur-d-artistes.en-liste {
+  display: block;
+  margin: 6px 0;
+}
+.mur-d-artistes.en-liste > button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 62px;
+  border-bottom: 1px solid var(--edge);
+  text-align: left;
+}
+.mur-d-artistes.en-liste .rond-d-artiste {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+}
+.mur-d-artistes.en-liste .rond-d-artiste > i {
+  font-size: 16px;
+}
+.mur-d-artistes.en-liste b {
+  flex: 1;
+}
+.mur-d-artistes.en-liste .coche-de-choix {
+  position: static;
+  order: 3;
+}
+/* Dans « Je joue », tout tient dans un seul cadre. */
+.morceaux .panel > :is(.sans-instrument, .ce-soir, .depuis-mes-albums) {
+  margin: 0 0 12px;
+  padding: 4px 0 14px;
+  border-bottom: 1px solid var(--edge);
+}

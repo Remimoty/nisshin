@@ -235,31 +235,49 @@ export const Facons = ({
   cocher,
   lire,
   envoyer,
+  importer,
+  revoir,
 }: {
   type: string;
   raconter: () => void;
   cocher: () => void;
   lire: () => void;
   envoyer: () => void;
+  /** Ses playlists, pour la musique seulement. */
+  importer?: () => void;
+  revoir?: () => void;
 }) => (
   <>
     <h3>
       {frEn("Remplir ", "Fill in ")}
-      {mes(type)}
+      {A_COCHER[type] ? mes(type) : frEn("ma musique", "my music")}
     </h3>
-    {(
-      [
-        ["micro", "Raconter, ou coller une liste", tr("À la voix, au clavier, ou copiée de n'importe où"), raconter],
-        [
-          "liste",
-          type == "Série" ? "Choisir parmi les plus connues" : "Choisir parmi les plus connus",
-          combienDe(type, A_COCHER[type].length) + frEn(", à toucher", ", to tap"),
-          cocher,
-        ],
-        ["fichier", "Lire un fichier", tr("Exporté d'une plateforme ou d'une appli"), lire],
-        ["echange", "Envoyer vers une autre appli", tr("Un fichier prêt à être importé"), envoyer],
-      ] as const
-    ).map(([picto, nom, detail, faire]) => (
+    {[
+      ...(importer
+        ? [["musique", "Importer mes playlists", tr("De Tidal ou d'ailleurs, par un fichier"), importer] as const]
+        : []),
+      ...(revoir
+        ? [["filtres", "Où vont mes playlists", tr("Changer la place de l'une d'elles"), revoir] as const]
+        : []),
+      ...(A_COCHER[type]
+        ? ([
+            [
+              "micro",
+              "Raconter, ou coller une liste",
+              tr("À la voix, au clavier, ou copiée de n'importe où"),
+              raconter,
+            ],
+            [
+              "liste",
+              type == "Série" ? "Choisir parmi les plus connues" : "Choisir parmi les plus connus",
+              combienDe(type, A_COCHER[type].length) + frEn(", à toucher", ", to tap"),
+              cocher,
+            ],
+            ["fichier", "Lire un fichier", tr("Exporté d'une plateforme ou d'une appli"), lire],
+            ["echange", "Envoyer vers une autre appli", tr("Un fichier prêt à être importé"), envoyer],
+          ] as const)
+        : []),
+    ].map(([picto, nom, detail, faire]) => (
       <button key={nom} type="button" className="facon" onClick={faire}>
         <Picto nom={picto} />
         <span>

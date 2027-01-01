@@ -1,3 +1,4 @@
+import { lireLesTraits, type Traits } from "./traits";
 import { telephone } from "./telephone";
 import { adageDe } from "../donnees/affirmations";
 import adages from "../donnees/adages.txt?raw";
@@ -135,16 +136,11 @@ export function direLaPhrase() {
   revoirLaPhrase();
 }
 
-/** Les traits d'un signe : son contour, puis le chemin du pinceau. Tracés d'animCJK, voir public/pinceau. */
-type Traits = Record<string, [string, [number, number][]][]>;
 const traits: Traits = {};
 let demande: Promise<void> | null = null,
   lus = false;
 export const lesTraits = () => (lus ? traits : null);
-const chercher = (nom: string) =>
-  fetch(`pinceau/${nom}.json`)
-    .then(r => r.json())
-    .then(ceux => void Object.assign(traits, ceux));
+const chercher = (nom: string) => lireLesTraits(`pinceau/${nom}.bin`).then(ceux => void Object.assign(traits, ceux));
 /** Les adages d'abord ; puis, par paquets, les signes d'une phrase à soi. Sans eux, on écrit avec la police du téléphone. */
 export async function preparerLesTraits(mots = "") {
   await (demande ??= chercher("traits")

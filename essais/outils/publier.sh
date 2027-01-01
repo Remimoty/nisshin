@@ -16,7 +16,7 @@ $signature}" || exit 1
 git push -q -u origin "$branche" || exit 1
 git fetch -q origin main
 # Ce qui parle à Android, ou garde les données, passe toujours par tous les essais du téléphone.
-sensible='^(android/|\.github/|essais/|index\.html|public/|package|vite\.config|src/main\.tsx|src/composants/(GarderMaVoix|LecteurDeVoix|Seconde|Lecture)|src/widget/|src/sons/|src/film/|src/outils/(telephone|sante|agenda|rappels|messages|copie|filet|base|journal|memoire|nettoyage|archives|photos|souvenirs|ludique|pastilles|secondes|prises|lecture|enregistreur|voix|fichiers|remise|ia|listesGardees)\.ts)'
+sensible='^(android/|\.github/|essais/|index\.html|public/|package|vite\.config|src/main\.tsx|src/composants/(GarderMaVoix|LecteurDeVoix|Seconde|Lecture)|src/widget/|src/sons/|src/film/|src/outils/(telephone|sante|agenda|rappels|messages|copie|filet|base|journal|memoire|nettoyage|archives|photos|souvenirs|ludique|pastilles|secondes|prises|lecture|enregistreur|voix|fichiers|remise|ia|listesGardees|reserve|pochettes|fusion|synchro|echange)\.ts)'
 # Par rapport à ce qui est en ligne, pas à main : une publication arrêtée en route n'a pas fini ses essais.
 enligne=$(gh api "$depot/actions/workflows/v2.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
 # Et une fois sur six, même les autres : ce qu'un navigateur ne montre pas ne doit pas s'accumuler.

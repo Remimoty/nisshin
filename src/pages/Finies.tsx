@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
 import { Curseur } from "../composants/Curseur";
 import { Dessin } from "../composants/Picto";
@@ -13,7 +13,7 @@ import { retenir, seRappeler } from "../outils/memoire";
 import { simplifier } from "../outils/recit";
 import { Piece, useUnivers } from "../univers";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
-import { combienDePersonnes, ParAnnee, ParPersonne, regrouper } from "./ParPersonne";
+import { ParAnnee, ParPersonne, regrouper } from "./ParPersonne";
 import { Bascule } from "./reglages/Menu";
 
 /* Ce qui est lu ou vu, ou ce qu'on veut lire ou voir, avec de quoi filtrer et trier. */
@@ -105,7 +105,6 @@ function compter(valeurs: string[]) {
 }
 
 export function Finies({
-  titre,
   type,
   aVoir,
   liste,
@@ -116,14 +115,16 @@ export function Finies({
   deplacer,
   ouvrir,
   tenir,
+  entete,
 }: Gestes & {
+  /** Le haut du rayon, que les outils d'ici complètent. */
+  entete: (combien: ReactNode, outils: ReactNode) => ReactNode;
   /** Les places choisies ; rien : on ne choisit pas. */
   choisis?: Set<number>;
   setChoisis: (choisis: Set<number> | undefined) => void;
   jeter: (places: number[]) => void;
   /** Passe de « vus » à « à voir », ou l'inverse. */
   deplacer: (places: number[]) => void;
-  titre: string;
   type: string;
   /** Pas encore vues : ni note, ni tri par note. */
   aVoir: boolean;
@@ -207,21 +208,25 @@ export function Finies({
 
   return (
     <div className="g panel" style={teinte("#8a6d4b", { marginTop: 12 })}>
-      <div className="entete-de-liste">
-        <h3>
-          {tr(titre)} · {retenues.length < liste.length && retenues.length + "/"}
-          {liste.length}
-          {personnes && " · " + combienDePersonnes(type, personnes.filter(p => p.nom).length)}
-        </h3>
-        <Dessin
-          nom={tr(vue.grille ? "Voir en liste" : "Voir en grille")}
-          picto={vue.grille ? "rangs" : "grille"}
-          onClick={() => changer({ grille: !vue.grille })}
-        />
-        <Dessin nom={tr("Filtrer et trier")} picto="filtres" actif={reglages} onClick={() => setReglages(!reglages)}>
-          {enPlace > 0 && <i>{enPlace}</i>}
-        </Dessin>
-      </div>
+      {entete(
+        retenues.length < liste.length ? retenues.length + "/" + liste.length : liste.length,
+        <>
+          <Dessin
+            nom={tr("En choisir plusieurs")}
+            picto="choisir"
+            actif={!!choisis}
+            onClick={() => setChoisis(choisis ? undefined : new Set())}
+          />
+          <Dessin
+            nom={tr(vue.grille ? "Voir en liste" : "Voir en grille")}
+            picto={vue.grille ? "rangs" : "grille"}
+            onClick={() => changer({ grille: !vue.grille })}
+          />
+          <Dessin nom={tr("Filtrer et trier")} picto="filtres" actif={reglages} onClick={() => setReglages(!reglages)}>
+            {enPlace > 0 && <i>{enPlace}</i>}
+          </Dessin>
+        </>,
+      )}
       {enTravaux && <Travaux fait={liste.length - aTrouver} total={liste.length} pause={etat == "pause"} />}
       {actives && etat == "horsLigne" && (
         <small role="status">{tr("Pas de réseau : les affiches viendront plus tard.")}</small>

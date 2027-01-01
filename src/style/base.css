@@ -83,6 +83,11 @@ textarea {
 .g {
   backdrop-filter: blur(16px);
 }
+/* Un panneau dans la page peut dépasser l'écran : flouté, le téléphone le redessinait par bandes en défilant, avec des barres au milieu. Le
+   décor derrière lui est déjà flou. */
+main .panel {
+  backdrop-filter: none;
+}
 .btn {
   padding: 8px 14px;
 }

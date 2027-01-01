@@ -56,6 +56,19 @@ export const photosAJoindre = (): { photos?: Photos } => {
   return Object.keys(toutes).length ? { photos: toutes } : {};
 };
 
+/** Ce qu'un échange avec l'ordinateur apporte, et ce qu'il enlève. */
+export async function appliquerLesPhotos(neuves: Photos, otees: string[]) {
+  await reprendreLesPhotos(neuves);
+  if (!otees.length) return;
+  photos.changer({
+    toutes: Object.fromEntries(Object.entries(photos.lire().toutes).filter(([jour]) => !otees.includes(jour))),
+  });
+  for (const jour of otees) {
+    await oterLaGrande(jour);
+    await oterDeLaBase(DEBUT + jour);
+  }
+}
+
 /** Les photos d'une copie qu'on restaure. Le fichier a pu être trafiqué : seulement de vraies images, à de vrais jours. */
 export async function reprendreLesPhotos(lues: unknown) {
   if (!lues || typeof lues != "object") return;

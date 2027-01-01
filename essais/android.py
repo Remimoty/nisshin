@@ -616,6 +616,43 @@ def protection():
     shot("11-chiffree")
     assert set(json.loads(saved)) == {"nisshin", "version", "sel", "iv", "donnees"} and "Joie" not in saved, saved[:300]
     print("Copie chiffrée", flush=True)
+
+    # L'ordinateur : il réécrit la copie, et l'app la relit avec sa propre clé, sans redemander le mot de passe.
+    def vault(action, text, *more):
+        return subprocess.run(["node", "essais/outils/coffre.cjs", action, SECRET, *more], input=text.encode(),
+                              capture_output=True, check=True).stdout.decode()
+
+    def backup():
+        return adb("shell", f"cat /sdcard/Download/{BACKUP}").decode()
+
+    def until(what, test):
+        for _ in range(30):
+            if test():
+                return
+            time.sleep(2)
+        shot("echec")
+        sys.exit("Échange : toujours pas " + what)
+
+    ask_page("""[...document.querySelectorAll("summary")].find(s => s.textContent.startsWith("Mon ordinateur")).click()""")
+    time.sleep(1)
+    ask_page("""document.querySelector('[data-nom="Échanger avec mon ordinateur"]').click()""")
+    until("la marque de l'échange", lambda: '"synchro"' in vault("lire", backup()))
+    with open("/tmp/nisshin-copie.json", "w") as f:
+        f.write(vault("ajouter", backup(), "Venu de l'ordinateur"))
+    # Par le même chemin que les applis, pour que sa date change aussi aux yeux d'Android.
+    subprocess.run(["adb", "shell", f"cat > /sdcard/Download/{BACKUP}"], stdin=open("/tmp/nisshin-copie.json"), check=True)
+
+    def arrived():
+        ask_page("""[...document.querySelectorAll("button")].find(b => b.textContent == "Échanger maintenant")?.click()""")
+        time.sleep(3)
+        return ask_page("""localStorage["nisshin2.journal"].includes("Venu de l'ordinateur")""")
+
+    until("ce que l'ordinateur a écrit", arrived)
+    ask_page("""localStorage["nisshin2.aCopier"] = 1""")
+    until("la réponse du téléphone", lambda: arrived() and '"essai":1' in vault("lire", backup()))
+    assert "Venu de l'ordinateur" in vault("lire", backup()) and '"Joie"' in vault("lire", backup())
+    shot("11-ordinateur")
+    print("Échangé avec un ordinateur, toujours chiffré", flush=True)
     adb("uninstall", APP)
     adb("install", v2)
     launch()

@@ -75,7 +75,9 @@ export function TraitDuMenu({ barre, active }: { barre: RefObject<HTMLElement | 
     let debut: { x: number; id: number } | null = null,
       proche = -1;
     const poser = (e: PointerEvent) => {
-        if (e.isPrimary && e.button == 0) debut = { x: e.clientX, id: e.pointerId };
+        // À gauche d'un grand écran, le menu est debout : on y clique, on ne s'y promène pas.
+        if (e.isPrimary && e.button == 0 && nav.offsetWidth > nav.offsetHeight)
+          debut = { x: e.clientX, id: e.pointerId };
       },
       bouger = (e: PointerEvent) => {
         if (!debut || e.pointerId != debut.id) return;

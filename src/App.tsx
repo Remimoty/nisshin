@@ -136,7 +136,7 @@ export function App() {
   const pages = (
     <>
       {/* Rien n'est touchable ni lu derrière l'animation d'ouverture. */}
-      <main id="app" inert={ouvertureEnCours}>
+      <main id="app" inert={ouvertureEnCours} data-page={accueil ? "accueil" : tuile ? "tuile" : (page ?? "tuiles")}>
         {APERCU && <p className="fictif">{tr("Aperçu · tout est inventé, rien n'est gardé dans ton app")}</p>}
         {FICTIF && !APERCU && (
           <button type="button" className="fictif" onClick={quitterLeFictif}>

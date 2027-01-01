@@ -475,6 +475,28 @@ const PHRASE_DITE = () => {
     await page.click("header .outil");
     await page.click(`.facon:has-text("${facon}")`);
   }
+  /** Le dessin doré : un toucher l'ouvre, un autre choisit. */
+  async function laVue(page, vue) {
+    await page.click(".dessin.dore");
+    await page.click(`[data-vue]:has-text("${vue}")`);
+    await page.locator(".menu-flottant").waitFor({ state: "detached" });
+  }
+  /** La loupe d'abord. Le champ reste le même du premier au dernier caractère : on tape lettre à lettre pour le prouver. */
+  async function chercher(page, texte) {
+    await page.click('button[aria-label="Chercher ou ajouter"]');
+    await page.locator('input[aria-label="Chercher ou ajouter"]').pressSequentially(texte);
+    assert.equal(await page.inputValue('input[aria-label="Chercher ou ajouter"]'), texte);
+  }
+  /** Ce que le titre ouvre : une playlist, ou « À écouter ». */
+  async function leChoix(page, nom) {
+    await page.click(".titre-a-menu");
+    await page.click(`.menu-flottant button:has(span:text-is("${nom}"))`);
+  }
+  /** Le rayon « Musique », et l'une de ses quatre vues. */
+  async function musique(page, vue) {
+    await page.click('.rayons >> text="Musique"');
+    await laVue(page, vue);
+  }
   /** La bibliothèque lit le ZIP de Letterboxd sans qu'on l'ouvre, et les séries se cochent. */
   async function bibliotheque() {
     // Sans la copie hors ligne : dans le moteur de Safari, elle empêche l'essai de répondre à la place de Wikipédia.
@@ -502,15 +524,15 @@ const PHRASE_DITE = () => {
     await page.click("#back");
     await page.locator("text=2021 · ★ 4,5").waitFor();
     // Ceux à voir ont leur rayon ; un film vu passe tout seul de l'un à l'autre.
-    await page.click('.outils [aria-label="À voir"]');
+    await leChoix(page, "À voir");
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.fill('[aria-label="Chercher ou ajouter"]', "Stalker");
+    await chercher(page, "Stalker");
     await page.click('text="Ajouter"');
     await page.click('.vu:has-text("Stalker")');
     await page.click('.card >> text="Terminé"');
     await page.click('text="Fermer"');
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.click('.outils [aria-label="Vus"]');
+    await leChoix(page, "Vus");
     await page.click('.vu:has-text("Stalker")');
     await page.click('.card >> text="Supprimer"');
     await page.click('.card >> text="Confirmer la suppression"');
@@ -525,10 +547,10 @@ const PHRASE_DITE = () => {
     await tenir("Le Bon");
     await page.click('.card >> text="Remettre dans « À voir »"');
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.click('.outils [aria-label="À voir"]');
+    await leChoix(page, "À voir");
     await tenir("Le Bon");
     await page.click('.card >> text="Marquer comme vu"');
-    await page.click('.outils [aria-label="Vus"]');
+    await leChoix(page, "Vus");
     assert.equal(await page.locator(".vu").count(), 2);
     // Le top 5 : prendre une place occupée fait descendre l'autre d'une marche.
     for (const titre of ["Dune", "Le Bon"]) {
@@ -585,9 +607,9 @@ const PHRASE_DITE = () => {
     await page.click('.card >> text="Retour"');
     await page.click('.card >> text="Fermer"');
     // La recherche passe par tous les rayons, et trouve aussi une année.
-    await page.fill('[aria-label="Chercher ou ajouter"]', "1985");
+    await chercher(page, "1985");
     assert.equal(await page.locator(".vu").count(), 1);
-    await page.fill('[aria-label="Chercher ou ajouter"]', "");
+    await page.click('[aria-label="Fermer la recherche"]');
     // Chaque tri a deux sens.
     await page.click('[aria-label="Filtrer et trier"]');
     await page.click('.filtres .chip:text-is("Année")');
@@ -708,9 +730,9 @@ const PHRASE_DITE = () => {
       }),
     );
     await page.route("https://coverartarchive.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
-    await page.click('text="Albums"');
+    await musique(page, "Albums");
     // Choisi dans ce que la recherche en ligne propose ; ce qui est déjà là ne se propose plus.
-    await page.fill('[aria-label="Chercher ou ajouter"]', "rust in pea");
+    await chercher(page, "rust in pea");
     await page.locator(".proposition").nth(1).waitFor();
     // Safari finit ces textes par un retour à la ligne.
     const proposees = await page.locator(".proposition > span:not(.affiche)").allInnerTexts();
@@ -3354,7 +3376,7 @@ const PHRASE_DITE = () => {
     page = await ouvrir(options, { ...vide, lib }, () => {});
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
-    await page.click(".outils button >> nth=1");
+    await leChoix(page, "À lire");
     await page.click(".au-hasard");
     const volet = page.locator('[role="dialog"]');
     for (let n = 0; n < 2; n++) {
@@ -3678,8 +3700,9 @@ const PHRASE_DITE = () => {
         await page.waitForFunction(() => window.donne);
         return page.evaluate(() => window.donne);
       },
-      rayon = async nom => {
+      rayon = async (nom, puis) => {
         await page.click(`.rayons .chip:text-is("${nom}")`);
+        await puis?.();
         await remplir(page, "Envoyer vers une autre appli");
       };
     await page.click(".start");
@@ -3727,7 +3750,7 @@ const PHRASE_DITE = () => {
     await page.locator('.card .chip.on:text-is("Tableur")').waitFor();
     await page.click('[role="dialog"] >> text="Retour"');
     await page.click('[role="dialog"] >> text="Fermer"');
-    await rayon("Albums");
+    await rayon("Musique", () => laVue(page, "Albums"));
     assert.equal((await donne("Déjà faits"))[1], "Title,Artist,Year\nLateralus,Tool,2001");
     await page.context().close();
   }
@@ -4035,7 +4058,7 @@ const PHRASE_DITE = () => {
     await page.click('text="Ranger les 3 dans mes livres"');
     await page.locator('h1:text-is("Bibliothèque")').waitFor();
     assert.equal((await lib()).length, avant + 3);
-    await page.click('.rayons >> text="Albums"');
+    await musique(page, "Albums");
     await remplir(page, "Raconter");
     await page.fill("textarea", "j'ai écouté tous les albums de metallica");
     await page.click('text="Trouver les titres"');
@@ -4122,7 +4145,7 @@ const PHRASE_DITE = () => {
     await page.click("text=Juste essayer");
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
-    await page.click('.rayons >> text="Albums"');
+    await musique(page, "Albums");
     await page.locator(".personne button").click();
     await page.click('.ses-oeuvres button:has-text("Gravity")');
     const pochette = nom => page.locator(`.ses-autres .grille button[aria-label^="${nom}"]`),
@@ -4220,8 +4243,8 @@ const PHRASE_DITE = () => {
     // Les films gardent leur ordre : on ne les regroupe que si on le demande.
     await page.click('.rayons >> text="Films"');
     assert.deepEqual(await noms(), ["Tenet", "Dune", "Memento"]);
-    await page.click('.rayons >> text="Albums"');
-    await page.locator("h3:has-text('4 artistes')").waitFor();
+    await musique(page, "Albums");
+    await page.locator('.titre-a-menu:has-text("Écoutés") em:text-is("6")').waitFor();
     // Seul Gojira a deux albums ; sans artiste connu, à la fin.
     assert.deepEqual(await noms(), ["Venom", "Gojira", "Nevermind", "Iowa", "Sans nom"]);
     const gojira = page.locator('.personne [aria-expanded]:has-text("Gojira")');
@@ -4256,7 +4279,7 @@ const PHRASE_DITE = () => {
     await page.click('[aria-label="Filtrer et trier"]');
     await page.click('.filtres .tri .chip:text-is("Réalisateur")');
     assert.deepEqual(await noms(), ["Christopher Nolan", "Dune"]);
-    await page.click('.rayons >> text="Albums"');
+    await musique(page, "Albums");
     await page.locator(".par-annee").first().waitFor();
     await page.context().close();
   }
@@ -4271,7 +4294,7 @@ const PHRASE_DITE = () => {
       page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, lib });
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
-    await page.click('.rayons >> text="Albums"');
+    await musique(page, "Albums");
     const noter = async (titre, touche) => {
       await page.click(`.vu:has-text("${titre}")`);
       await page.click('.deplier:has-text("Mon avis sur")');
@@ -4354,7 +4377,7 @@ const PHRASE_DITE = () => {
       titres = async () => (await garde(page)).lib.map(o => o.title + (o.status == "Terminé" ? "" : " ?"));
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
-    await page.click('.rayons >> text="Albums"');
+    await musique(page, "Albums");
     const tenir = async nom => {
       // Un appui long : sur la machine d'essai, le clic droit fait la même chose.
       await page.locator(`.vu:has-text("${nom}")`).click({ button: "right" });
@@ -4406,9 +4429,9 @@ const PHRASE_DITE = () => {
       lus = async () => (await garde(page)).morceaux;
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
-    await page.click('.rayons >> text="Morceaux"');
-    await page.fill('[aria-label="Chercher ou ajouter"]', "Time");
-    await page.click('.outils >> text="Ajouter"');
+    await musique(page, "Titres");
+    await chercher(page, "Time");
+    await page.click('.recherche-ouverte >> text="Ajouter"');
     await page.locator('[role="dialog"] h3:text-is("Time")').waitFor();
     await page.click('[role="dialog"] .rangs .chip:text-is("1")');
     await page.fill('textarea[aria-label="Ce qu\'il me rappelle"]', "La fin du film");
@@ -4417,7 +4440,7 @@ const PHRASE_DITE = () => {
     await page.click('[role="dialog"] >> text="Fermer"');
     let m = (await lus()).find(m => m.t == "Time");
     assert.deepEqual([m.e, m.top, m.x, m.j], [true, 1, "La fin du film", [{ i: "", n: 0 }]]);
-    await page.click('.morceaux .segment >> text="Je joue"');
+    await musique(page, "Je joue");
     // Laissé de côté depuis plus d'un mois : c'est lui qu'on propose.
     await page.locator('.ce-soir:has-text("Nothing Else Matters")').waitFor();
     await page.click('text="Ajouter un instrument"');
@@ -4726,6 +4749,445 @@ const PHRASE_DITE = () => {
     await page.context().close();
   }
 
+  /** Les playlists d'un fichier : ce qu'on devine, ce qu'on demande, et un second import qui n'apporte que du neuf. */
+  async function tidal() {
+    const code = id => ("ISRC" + id.toUpperCase()).padEnd(12, "0"),
+      entete = '"Track name","Artist name","Album","Playlist name","Type","ISRC","Tidal - id"',
+      ligne = (...x) => x.map(c => `"${c.replaceAll('"', '""')}"`).join(","),
+      titre = (t, par, alb, liste, id) =>
+        ligne(t, par, alb, liste, liste == "Favorites tracks" ? "Favorite" : "Playlist", code(id), id),
+      a7x = ["Nightmare", "Afterlife", "Hail to the King"].map((t, i) =>
+        titre(t, "Avenged Sevenfold", "Disque " + i, "A7X", "a" + i),
+      ),
+      fichier = lignes => ({
+        name: "biblio.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from("\ufeff" + lignes.join("\n")),
+      }),
+      premier = fichier([
+        ...[entete, ...a7x],
+        ...[
+          titre("Stitch", "Wage War", "Deadweight", "Riffs", "r1"),
+          titre("Hourglass", "Lamb of God", "Sacrament", "Riffs", "r2"),
+        ],
+        ...[
+          titre("Arrival", "Hans Zimmer", "Film", "Soir", "s1"),
+          titre("Dreams", "AURORA", "Infections", "Soir", "s2"),
+        ],
+        ...[
+          titre("Alpha", "Un", "Alpha", "Favorites tracks", "f1"),
+          titre("Bravo", "Deux", "Bravo", "Favorites tracks", "f2"),
+        ],
+        titre("Charlie", "Trois", "Charlie", "Favorites tracks", "f3"),
+        ligne("City of Evil", "Avenged Sevenfold", "City of Evil", "Favorites albums", "Album", "", "x1"),
+        ligne("Alpha (Deluxe Edition)", "Un", "Alpha (Deluxe Edition)", "Favorites albums", "Album", "", "x2"),
+        ligne("Gojira", "", "", "Favorites artists", "Artist", "", "g"),
+      ]),
+      second = fichier([
+        ...[entete, titre("Stitch", "Wage War", "Deadweight", "Riffs", "r1")],
+        ...[
+          titre("Hourglass", "Lamb of God", "Sacrament", "Riffs", "r2"),
+          titre("Kid Ego", "Extreme", "II", "Riffs", "r3"),
+        ],
+        ...[
+          titre("Arrival", "Hans Zimmer", "Film", "Soir", "s1"),
+          titre("Dreams", "AURORA", "Infections", "Soir", "s2"),
+        ],
+        ...[
+          titre("Alpha", "Un", "Alpha", "Favorites tracks", "f1"),
+          titre("Delta", "Quatre", "Delta", "Favorites tracks", "f4"),
+        ],
+        titre("Charlie", "Trois", "Charlie", "Favorites tracks", "f3"),
+        titre("Neuf", "Cinq", "Neuf", "Nouvelle", "n1"),
+        ligne("City of Evil", "Avenged Sevenfold", "City of Evil", "Favorites albums", "Album", "", "x1"),
+        ligne("Magma", "Gojira", "Magma", "Favorites albums", "Album", "", "x3"),
+      ]),
+      page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, journal),
+      importer = async f => {
+        await page.click("header .outil");
+        await page.click('.facon:has-text("Importer mes playlists")');
+        await page.setInputFiles('[aria-label="Choisir mon fichier"]', f);
+      },
+      titres = () =>
+        page.locator(".titre-de-reserve button > span:not(.affiche)").evaluateAll(l => l.map(x => x.firstChild.data)),
+      choix = nom => page.locator(`.ou-va:has(b:has-text("${nom}")) .chip.on`).innerText(),
+      demandes = [];
+    await page.route("https://coverartarchive.org/**", route => route.fulfill({ path: SITE + "/icone-180.png" }));
+    await page.route("https://en.wikipedia.org/**", route =>
+      route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: {} }),
+    );
+    await page.route("https://musicbrainz.org/**", route => {
+      const headers = { "access-control-allow-origin": "*" },
+        lot = new URL(route.request().url()).searchParams.get("query") ?? "";
+      if (!lot.startsWith("isrc:")) return route.fulfill({ headers, json: {} });
+      demandes.push(lot);
+      if (demandes.length == 1) return route.fulfill({ status: 503, headers, body: "" });
+      const disque = (code, title) => ({
+        isrcs: [code],
+        releases: [{ title, "release-group": { id: "g-" + code, "primary-type": "Album" } }],
+      });
+      return route.fulfill({
+        headers,
+        json: { recordings: [disque(code("f1"), "Alpha"), disque(code("f2"), "Bravo")] },
+      });
+    });
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await musique(page, "Artistes");
+    await importer({ name: "x.csv", mimeType: "text/csv", buffer: Buffer.from("Titre\nDune") });
+    await page.locator("text=Je ne reconnais pas ce fichier").waitFor();
+    await page.setInputFiles('[aria-label="Choisir mon fichier"]', premier);
+    // « A7X » est reconnue ; les deux autres se demandent, avec une première idée.
+    await page.locator("text=1 playlist d'un seul artiste").waitFor();
+    await page.locator('h3:text-is("2 où je ne suis pas sûr")').waitFor();
+    assert.deepEqual([await choix("Riffs"), await choix("Soir")], ["J'aimerais les apprendre", "Une ambiance"]);
+    // Rien n'est rangé avant la fin, et Retour revient d'un pas.
+    await page.click('text="Continuer"');
+    await page.locator('.une-piste:has-text("Alpha") >> text="Écouté"').waitFor();
+    await page.locator('.une-piste:has-text("City of Evil") >> text="À écouter"').waitFor();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.locator(".ou-va").first().waitFor();
+    assert.equal((await garde(page)).morceaux, undefined);
+    await page.click('text="Continuer"');
+    await page.click('text="Ranger tout ça"');
+    await page.locator('.mur-d-artistes button:has-text("Avenged Sevenfold"):has-text("3 préférés")').waitFor();
+    await page.locator('.mur-d-artistes button:has-text("Gojira")').waitFor();
+    const lu = await garde(page);
+    assert.deepEqual(
+      lu.lib.map(o => [o.title, o.status, o.par]),
+      [
+        ["City of Evil", "À voir", "Avenged Sevenfold"],
+        ["Alpha", "Terminé", "Un"],
+      ],
+    );
+    assert.deepEqual(
+      lu.morceaux.map(m => [m.t, m.j[0].n, m.e]),
+      [
+        ["Stitch", 0, undefined],
+        ["Hourglass", 0, undefined],
+      ],
+    );
+    // La page de l'artiste : ses préférés, et ce que j'en fais.
+    await page.click('.mur-d-artistes button:has-text("Avenged Sevenfold")');
+    await page.click('.titre-de-reserve button:has-text("Nightmare")');
+    await page.click('.ce-que-j-en-fais >> text="J\'apprends"');
+    assert.equal((await garde(page)).morceaux.find(m => m.t == "Nightmare").j[0].n, 1);
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    // Likes : on en retire deux, on se ravise, puis un seul.
+    await laVue(page, "Titres");
+    await leChoix(page, "Likes");
+    assert.deepEqual(await titres(), ["Alpha", "Bravo", "Charlie"]);
+    // Les pochettes : tous les codes partent ensemble, et un refus de la base n'arrête rien.
+    await page.click('text="Chercher en ligne"');
+    await page.locator('.titres-en-grille button:has-text("Alpha") img').waitFor();
+    await page.locator('.titres-en-grille button:has-text("Bravo") img').waitFor();
+    assert.ok(/ISRCF10+ .*ISRCA00+/.test(demandes.at(-1)), "ce qu'on regarde d'abord, puis le reste : " + demandes);
+    assert.equal(new Set(demandes).size, 1);
+    await page.click('[aria-label="Voir en liste"]');
+    assert.deepEqual(await titres(), ["Alpha", "Bravo", "Charlie"]);
+    await page.locator('.titres-en-liste button:has-text("Alpha") img').waitFor();
+    // Rester appuyé sur le dessin doré, glisser, lâcher : la vue change sans second toucher.
+    const milieu = async x => {
+      const b = await page.locator(x).boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 });
+    };
+    await milieu(".dessin.dore");
+    await page.mouse.down();
+    await milieu('[data-vue="albums"]');
+    await page.locator('[data-vue="albums"].vise').waitFor();
+    await page.mouse.up();
+    await page.locator('.titre-a-menu:has-text("Écoutés")').waitFor();
+    assert.equal(await page.locator(".menu-flottant").count(), 0);
+    // Lâché ailleurs, il se referme et rien ne change.
+    await milieu(".dessin.dore");
+    await page.mouse.down();
+    await page.mouse.move(40, 600, { steps: 5 });
+    await page.mouse.up();
+    assert.equal(await page.locator(".menu-flottant").count(), 0);
+    await page.locator('.titre-a-menu:has-text("Écoutés")').waitFor();
+    await laVue(page, "Titres");
+    await leChoix(page, "Likes");
+    const retirer = async noms => {
+      await page.click('.tete-de-liste [aria-label="En choisir plusieurs"]');
+      for (const n of noms) await page.click(`.titre-de-reserve button:has-text("${n}")`);
+      await page.click(".barre-de-choix .danger");
+    };
+    await retirer(["Alpha", "Charlie"]);
+    assert.deepEqual(await titres(), ["Bravo"]);
+    await page.click('.repris >> text="Annuler"');
+    assert.deepEqual(await titres(), ["Alpha", "Bravo", "Charlie"]);
+    await retirer(["Charlie"]);
+    // Un morceau supprimé ne doit pas revenir non plus.
+    await laVue(page, "Je joue");
+    await page.locator('.un-morceau:has-text("Hourglass")').click({ button: "right" });
+    await page.click(".barre-de-choix .danger");
+    // On pioche dans une playlist, et l'on écrit un titre sans attendre.
+    await page.click('text="Dans une playlist"');
+    await page.click('.a-piocher >> text="Soir"');
+    await page.click('[role="dialog"] .une-piste:has-text("Arrival")');
+    await page.fill('[aria-label="Chercher, ou écrire un titre"]', "Inédit");
+    await page.click('[role="dialog"] >> text="Ajouter"');
+    await page.click('[role="dialog"] >> text="Terminé · 2 ajoutés"');
+    // Un mois plus tard, après avoir fermé l'app.
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await musique(page, "Titres");
+    await importer(second);
+    const bilan = await page.locator(".ce-qui-a-change li").allInnerTexts();
+    assert.deepEqual(
+      bilan.map(x => x.trim()),
+      [
+        ...["2 titres de plus dans tes playlists", "1 titre n'y est plus : il la quitte ici aussi"],
+        ...["1 playlist à ranger", "1 album à ranger"],
+      ],
+    );
+    // « A7X » manque à ce fichier : on choisit de la garder.
+    await page.click('.chip:text-is("Les garder")');
+    await page.click('text="Continuer"');
+    assert.equal(await page.locator(".ou-va").count(), 1);
+    await page.click('.ou-va .chip:text-is("Je les adore")');
+    await page.click('text="Continuer"');
+    await page.click('text="Ranger tout ça"');
+    await leChoix(page, "Likes");
+    assert.deepEqual(await titres(), ["Alpha", "Delta"]);
+    const fin = await garde(page),
+      joues = fin.morceaux.filter(m => m.j).map(m => m.t);
+    assert.deepEqual(joues.toSorted(), ["Arrival", "Inédit", "Kid Ego", "Nightmare", "Stitch"]);
+    assert.deepEqual(
+      fin.morceaux.filter(m => m.e).map(m => m.t),
+      ["Neuf"],
+    );
+    await laVue(page, "Artistes");
+    await page.locator('.mur-d-artistes button:has-text("Avenged Sevenfold"):has-text("3 préférés")').waitFor();
+    // Retirer un artiste laisse ses albums.
+    await page.click('.tete-de-liste [aria-label="En choisir plusieurs"]');
+    await page.click('.mur-d-artistes button:has-text("Avenged Sevenfold")');
+    await page.click(".barre-de-choix .danger");
+    assert.equal(await page.locator('.mur-d-artistes button:has-text("Avenged")').count(), 0);
+    assert.ok((await garde(page)).lib.some(o => o.title == "City of Evil"));
+    // Changer d'avis sur une playlist, plus tard.
+    await page.click("header .outil");
+    await page.click('.facon:has-text("Où vont mes playlists")');
+    await page.click('.ou-va:has(b:has-text("Soir")) .chip:text-is("Ne pas ranger")');
+    await page.click('text="Valider"');
+    await page.locator(".importer").waitFor({ state: "detached" });
+    assert.equal((await garde(page)).reserve.dest.Soir, "non");
+    await page.context().close();
+  }
+
+  /** Le téléphone et l'ordinateur écrivent chacun de leur côté, et se retrouvent par le fichier de la copie, en clair puis chiffré. */
+  async function ordinateur() {
+    const deTel = {
+        ...journal,
+        lib: [{ type: "Film", title: "Dune", status: "Terminé", log: {} }],
+        d: { "2026-12-30": {} },
+      },
+      // Le fichier, tel que Drive le montre au téléphone ; l'ordinateur a le sien, dans son propre dossier.
+      drive = { texte: "", date: 0 };
+    deTel.d["2026-12-30"] = { men: { "Ce qui a compté": "La mer, ce matin" } };
+    const contexteDuTel = { reducedMotion: "reduce", serviceWorkers: "block" },
+      tel = await ouvrir(contexteDuTel, deTel, FAUX_TELEPHONE + "localStorage['nisshin2.echange'] = 1;"),
+      pose = (texte, date = Date.now()) => Object.assign(drive, { texte, date });
+    // Le faux téléphone apprend à écrire et à relire sa copie.
+    await tel.exposeFunction("driveEcrire", texte => void pose(texte));
+    await tel.exposeFunction("driveLire", () => drive);
+    await tel.addInitScript(() => {
+      let relue = 0;
+      Object.assign(Telephone, {
+        copieLieu: () => "Google Drive",
+        copieEcrire: async texte => (await driveEcrire(texte), copie("ecrit", null)),
+        copieRelire: async () => {
+          const { texte, date } = await driveLire();
+          if (date == relue) return copie("pareil", null);
+          relue = date;
+          copie("relu", texte);
+        },
+      });
+    });
+    await tel.reload();
+    const attendre = async (quoi, fn) => {
+      for (let n = 0; n < 60; n++) {
+        // Le journal peut ne pas exister encore.
+        if (await Promise.resolve(fn()).catch(() => false)) return;
+        await new Promise(fin => setTimeout(fin, 150));
+      }
+      assert.fail("toujours pas : " + quoi);
+    };
+    await attendre("la première copie du téléphone", () => drive.texte.includes('"synchro"'));
+
+    const pc = await ouvrir(
+      {
+        userAgent:
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36",
+        ...{ viewport: { width: 1720, height: 720 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 },
+        ...{ reducedMotion: "reduce", serviceWorkers: "block" },
+      },
+      null,
+      MOTEUR == "chromium"
+        ? () => {
+            const dossier = () => navigator.storage.getDirectory(),
+              nom = ["nisshin-sauvegarde.json", { create: true }];
+            FileSystemFileHandle.prototype.requestPermission = async () => "granted";
+            FileSystemFileHandle.prototype.queryPermission = async () => "granted";
+            window.showOpenFilePicker = async () => [await (await dossier()).getFileHandle(...nom)];
+            window.lireIci = async () => (await (await (await dossier()).getFileHandle(...nom)).getFile()).text();
+            window.poserIci = async texte => {
+              const flux = await (await (await dossier()).getFileHandle(...nom)).createWritable();
+              await flux.write(texte);
+              await flux.close();
+            };
+          }
+        : () => {},
+    );
+    // Dès la bienvenue, l'ordinateur propose de retrouver le journal du téléphone.
+    const carte = pc.locator('section:has-text("Ton journal est sur ton téléphone ?")');
+    await carte.waitFor();
+    if (MOTEUR != "chromium") {
+      await carte.locator("text=Ouvre cette page dans Chrome ou Edge").waitFor();
+      await tel.context().close();
+      return pc.context().close();
+    }
+    await pc.evaluate(t => poserIci(t), drive.texte);
+    await carte.locator('text="Choisir ma copie"').click();
+    await carte.locator("text=✓ Relié à nisshin-sauvegarde.json").waitFor();
+    await attendre("le journal sur l'ordinateur", async () => (await garde(pc)).lib?.[0].title == "Dune");
+    await pc.click("text=C'est parti");
+    await pc.locator(".start").waitFor();
+
+    // Chacun ajoute, et l'un efface, sans avoir vu l'autre.
+    const change = (page, recette) =>
+        page.evaluate(recette).then(async () => {
+          await page.reload();
+          await page.locator(".start").waitFor();
+        }),
+      versPc = () => pc.evaluate(t => poserIci(t), drive.texte),
+      versTel = async () => pose(await pc.evaluate(() => lireIci()));
+    const ecrire = recette =>
+      `(() => { const j = JSON.parse(localStorage["nisshin2.journal"]); (${recette})(j); localStorage["nisshin2.journal"] = JSON.stringify(j);
+        localStorage["nisshin2.numero"] = +localStorage["nisshin2.numero"] + 9; localStorage["nisshin2.aCopier"] = localStorage["nisshin2.changeLe"] = Date.now(); })()`;
+    await change(
+      pc,
+      ecrire(
+        `j => { j.lib.unshift({ type: "Livre", title: "Écrit sur PC", status: "Terminé", log: {} }); j.d["2026-12-31"] = { men: { x: "pc" } }; }`,
+      ),
+    );
+    await attendre("le fichier écrit par l'ordinateur", async () =>
+      (await pc.evaluate(() => lireIci())).includes("Écrit sur PC"),
+    );
+    await change(
+      tel,
+      ecrire(
+        `j => { j.lib = [{ type: "Album", title: "Écrit au téléphone", status: "Terminé", log: {} }]; j.d["2026-12-30"].men.y = "tel"; }`,
+      ),
+    );
+    await attendre("le fichier écrit par le téléphone", () => drive.texte.includes("Écrit au téléphone"));
+    // Le téléphone a recouvert le fichier sans voir ce que l'ordinateur avait écrit : rien ne doit s'en perdre.
+    await versPc();
+    const titres = async page =>
+      (await garde(page)).lib
+        .map(o => o.title)
+        .sort()
+        .join();
+    await attendre(
+      "les deux réunis sur l'ordinateur",
+      async () => (await titres(pc)) == "Écrit au téléphone,Écrit sur PC",
+    );
+    await attendre("le fichier réuni", async () => /Écrit sur PC/.test(await pc.evaluate(() => lireIci())));
+    await versTel();
+    await tel.evaluate(() => window.revenir());
+    await tel.click(".start");
+    await tel.click('nav [aria-label="Réglages"]');
+    await tel.click('.onglet:has-text("Données")');
+    await tel.click('summary:has-text("Mon ordinateur")');
+    await tel.click('text="Échanger maintenant"');
+    await attendre(
+      "les deux réunis sur le téléphone",
+      async () => (await titres(tel)) == "Écrit au téléphone,Écrit sur PC",
+    );
+    const jt = await garde(tel),
+      jp = await garde(pc);
+    assert.deepEqual([jt.d["2026-12-31"].men.x, jt.d["2026-12-30"].men.y], ["pc", "tel"]);
+    assert.deepEqual(jt.d, jp.d);
+    // Sans rien de neuf, plus personne n'écrit : le fichier ne fait pas l'aller-retour sans fin.
+    await new Promise(fin => setTimeout(fin, 1500));
+    const fige = drive.date;
+    await tel.click('text="Échanger maintenant"');
+    await new Promise(fin => setTimeout(fin, 800));
+    assert.equal(drive.date, fige);
+
+    // Chiffré par le téléphone, comme le fait Coffre.java : l'ordinateur demande le mot de passe une fois, puis réécrit chiffré.
+    const crypto = require("crypto"),
+      sel = crypto.randomBytes(16),
+      cle = crypto.pbkdf2Sync("karting-1234-nuit", sel, 600_000, 32, "sha256"),
+      fermer = texte => {
+        const iv = crypto.randomBytes(12),
+          c = crypto.createCipheriv("aes-256-gcm", cle, iv),
+          donnees = Buffer.concat([c.update(texte, "utf8"), c.final(), c.getAuthTag()]);
+        return JSON.stringify({
+          ...{ nisshin: "chiffre", version: 1, sel: sel.toString("base64") },
+          ...{ iv: iv.toString("base64"), donnees: donnees.toString("base64") },
+        });
+      },
+      ouvrirLeCoffre = texte => {
+        const o = JSON.parse(texte),
+          donnees = Buffer.from(o.donnees, "base64"),
+          d = crypto.createDecipheriv("aes-256-gcm", cle, Buffer.from(o.iv, "base64"));
+        d.setAuthTag(donnees.subarray(-16));
+        return d.update(donnees.subarray(0, -16), undefined, "utf8") + d.final("utf8");
+      };
+    const clair = JSON.parse(drive.texte);
+    clair.synchro = { ...clair.synchro, de: jt.de ?? "tel", n: 900, le: Date.now() };
+    clair.lib.push({ type: "Film", title: "Secret", status: "Terminé", log: {} });
+    await pc.evaluate(t => poserIci(t), fermer(JSON.stringify(clair)));
+    await pc.reload();
+    await pc.click(".start");
+    await pc.click('nav [aria-label="Réglages"]');
+    await pc.click('.onglet:has-text("Données")');
+    await pc.click('summary:has-text("Mon ordinateur")');
+    for (const [code, attendu] of [
+      ["pas-le-bon-du-tout", "text=Ce n'est pas le bon mot de passe."],
+      ["karting-1234-nuit", "text=Dernier échange"],
+    ]) {
+      await pc.fill('[aria-label="Mot de passe de la copie"]', code);
+      await pc.click('.chips >> text="Ouvrir"');
+      await pc.locator(attendu).waitFor();
+    }
+    assert.ok((await titres(pc)).includes("Secret"));
+    await change(pc, ecrire(`j => { j.d["2027-01-01"] = { men: { x: "chiffré" } }; }`));
+    await attendre("le fichier réécrit, chiffré", async () => {
+      const texte = await pc.evaluate(() => lireIci());
+      return texte.includes('"chiffre"') && ouvrirLeCoffre(texte).includes("2027-01-01");
+    });
+
+    // La page s'étale : le menu est debout à gauche, les panneaux côte à côte, rien ne dépasse, et Échap fait Retour.
+    await pc.click(".start");
+    const nav = await pc.locator("nav").boundingBox();
+    assert.ok(nav.height > nav.width && nav.x < 40, "le menu n'est pas debout");
+    await pc.click('nav [aria-label="Réglages"]');
+    await pc.click(".vers-le-guide");
+    const places = () =>
+      pc.locator(".page-guide > .panel").evaluateAll(l => l.map(x => Math.round(x.getBoundingClientRect().x)));
+    await attendre("les colonnes du guide", async () => new Set(await places()).size == 3);
+    const avant = await places();
+    await pc.click(".sujet button >> nth=0");
+    await new Promise(fin => setTimeout(fin, 300));
+    assert.deepEqual(await places(), avant, "ouvrir un sujet change des panneaux de colonne");
+    assert.ok((await pc.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+    await pc.keyboard.press("Escape");
+    await pc.locator('h1:text-is("Réglages")').waitFor();
+    // Redevenue étroite, c'est la page du téléphone.
+    await pc.setViewportSize({ width: 390, height: 800 });
+    await attendre("le menu recouché", async () => {
+      const b = await pc.locator("nav").boundingBox();
+      return b.width > b.height;
+    });
+    assert.equal(await pc.locator("main").evaluate(m => m.style.gridTemplateColumns), "");
+    await tel.context().close();
+    await pc.context().close();
+  }
+
   /** Une envie dite en racontant se retrouve dans ce qui attend ; et les albums proposent les morceaux qu'on joue. */
   async function souhaits() {
     const cors = { "access-control-allow-origin": "*" },
@@ -4839,8 +5301,8 @@ const PHRASE_DITE = () => {
     assert.ok(!(await lib()).some(o => /Nevermind/.test(o)));
     // « Je joue » : l'album qu'on écoute, sa première édition, et les titres qu'on joue.
     await page.click('nav [aria-label="Bibliothèque"]');
-    await page.click('.rayons >> text="Morceaux"');
-    await page.click('.morceaux .segment >> text="Je joue"');
+    await musique(page, "Je joue");
+    await page.click('text="Dans un album"');
     assert.equal(await page.locator(".depuis-mes-albums .rangee button").count(), 1);
     await page.click('.depuis-mes-albums .rangee button:has-text("Blackbird")');
     await page.locator("text=La base est occupée, je réessaie").waitFor();
@@ -4860,8 +5322,7 @@ const PHRASE_DITE = () => {
     await page.click("text=Juste essayer");
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
-    await page.click('.rayons >> text="Morceaux"');
-    await page.click('.morceaux .segment >> text="Je joue"');
+    await musique(page, "Je joue");
     await page.click('.depuis-mes-albums .rangee button:has-text("Blackbird")');
     await page.locator('.une-piste:has-text("Come to Life")').waitFor({ timeout: 3000 });
     await page.context().close();
@@ -6022,6 +6483,8 @@ const PHRASE_DITE = () => {
       famille,
       glisser,
       pyramide,
+      tidal,
+      ordinateur,
       souhaits,
       guide,
       ludique,
@@ -6078,6 +6541,8 @@ const PHRASE_DITE = () => {
       "famille",
       "glisser",
       "pyramide",
+      "tidal",
+      "ordinateur",
       "souhaits",
     ],
   };
@@ -6126,6 +6591,7 @@ const PHRASE_DITE = () => {
     await famille();
     await glisser();
     await pyramide();
+    await tidal();
     await souhaits();
     await guide();
     await ludique();
