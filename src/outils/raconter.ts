@@ -48,8 +48,14 @@ const enListe = (noms: string[]) =>
   noms.length < 2 ? (noms[0] ?? "") : noms.slice(0, -1).join(", ") + frEn(" et ", " and ") + noms.at(-1);
 const phrase = (x: string) => (/[.!?…]$/.test(x.trim()) ? x.trim() : x.trim() + ".");
 /** « Vendredi 1er janvier » */
-const leJour = (jour: string) => jourEcrit(jour).replace(/ 1 /, frEn(" 1er ", " 1 "));
+export const leJour = (jour: string) => jourEcrit(jour).replace(/ 1 /, frEn(" 1er ", " 1 "));
 const sansMajuscule = (x: string) => x[0].toLowerCase() + x.slice(1);
+
+/** Ce qu'il y a à voir dans un tableau, pour cadrer dessus. */
+export const coeurDuTableau = (fichier: string) => {
+  const [x, y] = (lignes(details).find(l => l[0] == fichier)?.[1] ?? "50,40").split(",");
+  return `${x}% ${y}%`;
+};
 
 /** Les détails d'un tableau, chacun à sa place, et l'anecdote. */
 export function direLeTableau({ fichier, titre, peintre, annee, anecdote, genre }: OeuvreDuJour): Omit<Phrase, "ou">[] {

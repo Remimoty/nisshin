@@ -243,3 +243,13 @@ body[data-u] .piece :is(.ligne, .scene, .palier) > .a-decouvrir {
   overflow: hidden;
   clip-path: inset(50%);
 }
+/* Le salut laisse leur place aux trois boutons d'en face ; un long prénom passe à la ligne. La carte a le sien plus bas. */
+body[data-u]:not([data-u="courbes"]) .home .seuil > :first-child {
+  max-width: calc(100% - 152px);
+  line-height: 1.12;
+  text-align: left;
+}
+body[data-u="veille"] .home .seuil .doux {
+  max-width: calc(100% - 152px);
+  line-height: 1.3;
+}

@@ -3,14 +3,14 @@ import { Bouton, teinte } from "../composants/Base";
 import { CommandesDeLecture, HautParleur, PhraseDite, useEcouter, useSeTaire } from "../composants/Lecture";
 import { Picto } from "../composants/Picto";
 import { EnTete } from "../composants/EnTete";
-import { aujourdhui, jourEcrit } from "../outils/dates";
+import { aujourdhui } from "../outils/dates";
 import { oeuvreDuJour } from "../outils/duJour";
 import { useJournal } from "../outils/journal";
 import { tr } from "../outils/langue";
 import { allerA, arreter, raconter, useLecteur } from "../outils/lecture";
 import { MA_JOURNEE, useNavigation } from "../outils/navigation";
 import { lireLaGrande, usePhotos } from "../outils/photos";
-import { momentsDuJour, raconterLeSoir } from "../outils/raconter";
+import { coeurDuTableau, leJour, momentsDuJour, raconterLeSoir } from "../outils/raconter";
 
 const suivre = (e: HTMLElement | null) => e?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 /** La journée qui finit, racontée en une demi-minute : la photo du jour, et ses moments sur une ligne, qui s'allument quand on en parle. */
@@ -40,8 +40,9 @@ export function MaJournee() {
         <img
           src={belle ?? photo ?? `oeuvres/${tableau.fichier}.webp`}
           alt={photo ? tr("Ma photo du jour") : tableau.titre}
+          style={photo ? undefined : { objectPosition: coeurDuTableau(tableau.fichier) }}
         />
-        <h2>{jourEcrit(jour)}</h2>
+        <h2>{leJour(jour)}</h2>
         {moments.length > 0 && (
           <HautParleur rond nom={tr("Écouter ma journée")} actif={parle} onClick={parle ? arreter : ecouter} />
         )}

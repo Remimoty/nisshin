@@ -55,10 +55,9 @@ body[data-m="light"] .home .panel.se-dit {
 .home .frame img {
   transition: transform 2.4s cubic-bezier(0.3, 0, 0.2, 1);
 }
-.qui-raconte .art .chips,
-.qui-raconte .art .des {
-  opacity: 0.35;
-  pointer-events: none;
+/* Le tableau prend leur place : on est là pour le regarder. */
+.qui-raconte .art :is(.chips, .des) {
+  display: none;
 }
 .barre-de-lecture {
   flex: none;
@@ -243,7 +242,7 @@ body[data-m="light"] .home .panel.se-dit {
   margin-bottom: 8px;
 }
 .ligne-du-soir li {
-  scroll-margin-bottom: 110px;
+  scroll-margin-bottom: 88px;
 }
 /* Choisir sa voix. */
 .choix-de-la-voix {
@@ -289,6 +288,16 @@ body[data-m="light"] .home .panel.se-dit {
 }
 .choix-de-la-voix + .ma-pastille {
   margin-top: 12px;
+}
+/* Un univers défile : la voix garde ses commandes sous le pouce. */
+body[data-u] .barre-de-lecture {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: 12px;
+  padding: 10px 0 14px;
+  border-top: 1px solid var(--edge);
+  background: var(--bg);
 }
 body[data-u] :is(.photo-racontee, .voix-a-choisir) {
   border-radius: var(--rayon);

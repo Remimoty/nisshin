@@ -177,6 +177,11 @@ personne, ici comme dans les messages d'enregistrement.
   sans réponse : Android demande lui-même s'il continue (`lasse`), et la page l'apprend par `ludiqueLasse`.
 - Les pastilles NFC (`Pastille.java`, `pastilles.ts`) ne portent qu'un numéro. Android répond et retient, la page range. Un coucher du soir va à la nuit du lendemain.
 - Secouer (`secouer.ts`) n'existe pas sur iPhone : Safari redemanderait la permission à chaque ouverture.
+- La voix qui raconte : `raconter.ts` écrit les phrases (l'accueil, et la journée du soir), `lecture.ts` les joue, `Parole.java` les prononce. Les voix (Piper, par
+  sherpa-onnx) se téléchargent de Hugging Face, figées par révision et empreinte ; le moteur n'est pas dans le dépôt, `essais/outils/parole.sh` le prend.
+  Aucune IA n'écrit ces phrases. Un jour dur se dit court ; ce qui manque ne se dit jamais. Ce dont elle parle se règle (`lire…` dans `pan`).
+- Un tableau nouveau demande ses détails dans `donnees/tableaux-dits.txt` : la place en pour cent, le grossissement, et seulement ce qu'on voit. `*` : l'anecdote.
+- L'accueil a trois boutons en haut : un univers qui pose le salut au même endroit lui laisse 152 pixels (`univers/base.css`).
 - Les univers (`src/univers`, réglages dans `outils/univers.ts`) : cinq façons de redessiner l'app, coupées d'un seul interrupteur (`univOn`). Éteint,
   rien ne se charge et la page est identique au caractère près : l'essai `univers` le prouve. Allumé, `habiller` remplace les réglages de style sans
   toucher au journal, et `accorder` ramène chaque couleur à la palette. Un univers dessine ce que `contrat.ts` lui donne, jamais plus ; `<Piece>`
@@ -200,7 +205,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
+**Jamais vérifié** : la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
 téléphone (celle de l'émulateur marche) ; ce que TMDB et MusicBrainz répondent vraiment pour un ensemble (essayé avec de fausses réponses ; Open Library, pour de vrai) ; un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
