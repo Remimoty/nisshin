@@ -3167,7 +3167,8 @@ const PHRASE_DITE = () => {
     // Passée, elle ne laisse rien derrière elle.
     page = await debuter();
     await page.click('[aria-label="Passer la visite"]');
-    // Rien d'écrit encore : la bienvenue ne revient pas pour autant.
+    // Rien d'écrit encore : la bienvenue ne revient pas pour autant. Recharger pendant un téléchargement est une erreur pour Safari.
+    await page.waitForLoadState("networkidle");
     await page.reload();
     await page.click("text=Juste essayer");
     await page.click(".start");
