@@ -234,6 +234,9 @@ tempo, ce qui coince, lien de la tablature, prises. « Pratique », dans Loisirs
 **Maquette montrée, accord attendu** : plusieurs instruments, choisis une fois ; un morceau a son instrument, son accordage corde par corde et son capodastre. Le nom du
 rayon reste à choisir : « Morceaux » est proposé, avec « Setlist », « Je joue » et « Mes reprises ».
 
+L'accordage se montre en entier (« D A D G B E »), de la corde grave à l'aiguë, puis son nom. Il se choisit dans une liste de 6, 7 ou 8 cordes, qui se cherche par nom
+ou par notes, ou se règle corde par corde, au demi-ton. Pas de « ma guitare est en ce moment en… » : un filtre par accordage suffit.
+
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
