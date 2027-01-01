@@ -9,7 +9,7 @@ body[data-large] {
 }
 
 /* Le menu, debout. */
-body[data-large]:not([data-u]) nav {
+body[data-large] nav {
   top: 50%;
   right: auto;
   bottom: auto;
@@ -20,12 +20,12 @@ body[data-large]:not([data-u]) nav {
   margin: 0;
   transform: translateY(-50%);
 }
-body[data-large]:not([data-u]) nav button {
+body[data-large] nav button {
   position: relative;
   flex: none;
   height: 54px;
 }
-body[data-large]:not([data-u]) nav button.on::before {
+body[data-large] nav button.on::before {
   content: "";
   position: absolute;
   inset: 13px auto 13px 0;
@@ -34,7 +34,7 @@ body[data-large]:not([data-u]) nav button.on::before {
   background: var(--sun);
 }
 /* Le nom, à côté de celui qu'on survole. */
-body[data-large]:not([data-u]) nav button::after {
+body[data-large] nav button::after {
   content: attr(aria-label);
   position: absolute;
   top: 50%;
@@ -53,7 +53,7 @@ body[data-large]:not([data-u]) nav button::after {
     opacity 0.15s,
     transform 0.15s;
 }
-body[data-large]:not([data-u]) nav button:is(:hover, :focus-visible)::after {
+body[data-large] nav button:is(:hover, :focus-visible)::after {
   opacity: 1;
   transform: translate(0, -50%);
 }
@@ -62,15 +62,15 @@ body[data-large] .trait-du-menu {
 }
 
 /* La page : des colonnes, que colonnes.ts remplit. */
-body[data-large]:not([data-u]) main:not(.bienvenue, [data-page="Cercle"]),
-body[data-large]:not([data-u]) main > :is(.home, .planner:not(.grid), .page-guide) {
+body[data-large] main:not(.bienvenue, [data-page="Cercle"]),
+body[data-large] main > :is(.home, .planner:not(.grid), .page-guide) {
   display: grid;
   grid-auto-rows: 4px;
   gap: 0 16px;
   align-items: start;
   justify-content: center;
 }
-body[data-large]:not([data-u]) main:not(.bienvenue, [data-page="Cercle"]) {
+body[data-large] main:not(.bienvenue, [data-page="Cercle"]) {
   max-width: none;
   padding: 28px 32px 48px var(--rail);
 }
@@ -113,7 +113,7 @@ body[data-large]:has(.fond-de-fiche) #racine {
 }
 
 /* Page par page. */
-body[data-large]:not([data-u]) main:has(> :is(.home, .planner:not(.grid), .page-guide)) {
+body[data-large] main:has(> :is(.home, .planner:not(.grid), .page-guide)) {
   --seul: 1808;
 }
 body[data-large] main[data-page="accueil"] .home {
@@ -143,7 +143,7 @@ body[data-large] main[data-page="tuiles"] {
   --colonne: 620;
   --seul: 1256;
 }
-body[data-large]:not([data-u]) main[data-page="Planner"] {
+body[data-large] main[data-page="Planner"] {
   --colonnes: 2;
   --colonne: 620;
   --seul: 1256;
@@ -181,7 +181,7 @@ body[data-large] .mur-d-artistes:not(.en-liste) {
   grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
 }
 /* La carte du Cercle prend tout l'écran. */
-body[data-large]:not([data-u]) main[data-page="Cercle"] {
+body[data-large] main[data-page="Cercle"] {
   height: 100dvh;
   max-width: none;
   padding: 20px 28px 20px var(--rail);

@@ -82,6 +82,8 @@ export function suivreLesColonnes() {
       if (x instanceof HTMLElement) x.style.gridColumn = x.style.gridRow = x.style.gridTemplateColumns = "";
   }
   new MutationObserver(bientot).observe(document.getElementById("racine")!, { childList: true, subtree: true });
+  // Passer sur un univers, ou en revenir.
+  new MutationObserver(bientot).observe(document.body, { attributeFilter: ["data-large"] });
   addEventListener("resize", bientot);
   bientot();
 }

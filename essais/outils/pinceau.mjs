@@ -1,6 +1,7 @@
-// Prépare les traits de pinceau des adages (public/pinceau/traits.json). À relancer si adages.txt gagne un signe nouveau.
+// Prépare les traits de pinceau des adages (public/pinceau/traits.bin). À relancer si adages.txt gagne un signe nouveau.
 // Usage : node essais/outils/pinceau.mjs dossier-d-animCJK      (git clone https://github.com/parsimonhi/animCJK)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { ranger } from "./traits.mjs";
 const dossier = process.argv[2],
   signes = new Set(
     readFileSync("src/donnees/adages.txt", "utf8")
@@ -19,9 +20,9 @@ for (const fichier of ["graphicsJa.txt", "graphicsJaKana.txt"])
   }
 const absents = [...signes].filter(s => !traits[s]);
 if (absents.length) throw Error("Sans tracé : " + absents.join(" "));
-const texte = JSON.stringify(traits);
-writeFileSync("public/pinceau/traits.json", texte);
-console.log(`${signes.size} signes, ${Math.round(texte.length / 1024)} Ko`);
+const rangees = ranger(traits);
+writeFileSync("public/pinceau/traits.bin", rangees);
+console.log(`${signes.size} signes, ${Math.round(rangees.length / 1024)} Ko`);
 
 // Tous les signes courants, pour écrire en japonais une phrase de la personne : par paquets, on ne lit que ceux qu'il faut.
 const PAQUETS = 96,
@@ -42,7 +43,7 @@ for (const fichier of ["graphicsJa.txt", "graphicsJaKana.txt"])
     combien++;
   }
 mkdirSync("public/pinceau/tous", { recursive: true });
-paquets.forEach((p, i) => writeFileSync(`public/pinceau/tous/${i}.json`, JSON.stringify(p)));
+paquets.forEach((p, i) => writeFileSync(`public/pinceau/tous/${i}.bin`, ranger(p)));
 console.log(`${combien} autres signes`);
 
 // Les signes que l'univers « Sumi » dessine lui-même : le menu, les tuiles, les émotions, les jours et les nombres.

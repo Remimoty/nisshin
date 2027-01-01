@@ -1,4 +1,5 @@
 import { changerCopie, envoyerAutrement, quandLeTelephoneRelit, texteDeLaCopie } from "./copie";
+import { journal } from "./journal";
 import { creerMagasin } from "./magasin";
 import { oublier, retenir, seRappeler } from "./memoire";
 import { marquer, oublierLesEchanges, recevoir } from "./synchro";
@@ -50,7 +51,8 @@ export async function echanger(demande = false, motDePasse = "") {
     const recu = texte ? await recevoir(texte) : undefined;
     if (recu?.quoi == "seul") quoi = "seul";
     else if (!recu && etat.lire().quoi == "seul") quoi = "seul";
-    if (recu?.ecrire || seRappeler("aCopier")) {
+    // Un journal vide ne remplace jamais une copie.
+    if ((recu?.ecrire || seRappeler("aCopier")) && Object.keys(journal().d).length) {
       const avant = seRappeler("aCopier"),
         marque = await marquer();
       await transport.ecrire(texteDeLaCopie(marque));

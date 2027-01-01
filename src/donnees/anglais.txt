@@ -2797,3 +2797,29 @@ Fermer la recherche|Close the search
 Tu peux aussi rester appuyé, glisser, et lâcher.|You can also press, slide, and release.
 Les pochettes se cherchent en ligne. Seuls les codes des titres et les noms des albums sont envoyés.|Covers are looked up online. Only the songs' codes and album names are sent.
 Rien ici pour l'instant. Touche la loupe pour ajouter un titre.|Nothing here for now. Tap the magnifier to add a title.
+Échanger avec mon ordinateur|Exchange with my computer
+Mon ordinateur|My computer
+Allumé|On
+Éteint|Off
+Ton journal est sur ton téléphone ?|Is your journal on your phone?
+Écris sur l'un, retrouve-le sur l'autre. Les deux passent par ta copie Google Drive : aucun autre serveur ne la voit.|Write on one, find it on the other. Both go through your Google Drive copy: no other server sees it.
+Connecte d'abord Google Drive, juste au-dessus.|Connect Google Drive first, just above.
+Sur l'ordinateur, installe « Google Drive pour ordinateur », avec le même compte.|On the computer, install “Google Drive for desktop”, with the same account.
+Ouvre l'adresse web de Nisshin dans Chrome ou Edge.|Open Nisshin's web address in Chrome or Edge.
+Réglages, Données, Mon ordinateur : choisis le fichier nisshin-sauvegarde, dans Mon Drive.|Settings, Data, My computer: choose the nisshin-sauvegarde file, in My Drive.
+La copie est chiffrée. Donne son mot de passe une fois ; cet appareil n'en garde qu'une clé.|The copy is encrypted. Give its password once; this device only keeps a key from it.
+Le fichier ne répond pas. L'app réessaie toute seule.|The file doesn't answer. The app tries again by itself.
+Relié. Il reste à allumer « Mon ordinateur » dans l'app du téléphone, à jour.|Linked. What's left: turn on “My computer” in the up-to-date phone app.
+En attente de l'autre appareil.|Waiting for the other device.
+Échanger maintenant|Exchange now
+Ce navigateur ne sait pas garder un fichier ouvert. Ouvre cette page dans Chrome ou Edge.|This browser can't keep a file open. Open this page in Chrome or Edge.
+Retrouve ici ton journal, et écris des deux côtés. Rien ne passe ailleurs que par ton Google Drive.|Find your journal here, and write on both sides. Nothing goes anywhere but through your Google Drive.
+Sur le téléphone : Réglages, Données, connecte Google Drive, puis allume Mon ordinateur.|On the phone: Settings, Data, connect Google Drive, then turn on My computer.
+Ici, installe « Google Drive pour ordinateur », avec le même compte.|Here, install “Google Drive for desktop”, with the same account.
+Choisis le fichier nisshin-sauvegarde, dans Mon Drive.|Choose the nisshin-sauvegarde file, in My Drive.
+Choisir ma copie|Choose my copy
+Reprendre l'échange|Resume the exchange
+Délier cet ordinateur|Unlink this computer
+Ton journal reste ici et sur le téléphone ; ils ne s'échangent plus rien.|Your journal stays here and on the phone; they no longer exchange anything.
+Écrire sur l'ordinateur|Write on the computer
+Ouvre l'adresse web de Nisshin sur ton ordinateur : la même app, à la taille de l'écran. « Mon ordinateur » relie les deux par ta copie Google Drive, et ce que tu écris d'un côté arrive de l'autre.|Open Nisshin's web address on your computer: the same app, fitted to the screen. “My computer” links the two through your Google Drive copy, and what you write on one side reaches the other.

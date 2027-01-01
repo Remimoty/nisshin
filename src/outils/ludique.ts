@@ -74,7 +74,6 @@ function chargerLePlan(): Prevue[] {
   }
 }
 const magasin = creerMagasin({ reglage: charger(), plan: chargerLePlan() });
-export const ludiquesActives = () => magasin.lire().reglage.actifs;
 export const ludiquesPossibles = !!telephone?.ludique;
 export function useLudique() {
   useRappels();

@@ -97,10 +97,21 @@ personne, ici comme dans les messages d'enregistrement.
   ou un avis se demande avant. Dans le Cercle, « Choisir » est au bout des groupes : l'appui long y décroche déjà une bulle.
 - « Musique » est un seul rayon à quatre vues (`pages/musique`) : Artistes, Albums, Titres, Je joue. Dans le code, `onglet` garde `ARTISTE`, `Album` ou `MORCEAU`,
   et `cote` dit Titres ou Je joue. L'artiste est au centre, pas la playlist : l'app ne joue pas la musique, elle n'imite pas un service d'écoute.
-- Le haut de ces vues (`EnTeteDeListe.tsx`) tient sur une ligne, **dans le panneau**, jamais en haut de la page : le titre, qui s'ouvre quand il y a le choix, la
+- Le haut de chaque rayon (`EnTeteDeListe.tsx`, `vues` pour le dessin doré de la musique) tient sur une ligne, **dans le panneau**, jamais en haut de la page : le titre, qui s'ouvre quand il y a le choix, la
   loupe, le dessin doré qui mène aux autres vues, et les outils. En 360 px, un dessin de plus couperait le titre.
 - Les pochettes des titres (`pochettes.ts`) se demandent à MusicBrainz par codes ISRC, soixante d'un coup ; par leur nom seulement ce qu'on regarde. La clé est
   l'album, pas le titre. Elles sont dans la base du téléphone (`pochettes`), jamais dans la copie. Tidal ne donne pas ses images sans clé.
+- La version ordinateur est la même page web, au-delà de 1 000 px (`grandEcran`, `src/ordinateur`) : chargée à part, jamais dans l'APK. `data-large` sur la page, `data-page` sur
+  `main` ; `colonnes.ts` range les panneaux, et un panneau ne change pas de colonne quand on en ouvre un autre. Un univers garde sa colonne unique. Une page nouvelle se regarde aussi
+  en 2560x1080.
+- L'échange téléphone-ordinateur : le fichier de la copie, rien d'autre. Android le relit (`copieRelire`, sans le télécharger s'il n'a pas bougé) ; l'ordinateur l'ouvre dans le dossier
+  de Google Drive (`ordinateur/fichier.ts`, Chrome et Edge seulement). `echange.ts` lit, réunit, puis écrit ; `synchro.ts` retrouve le dernier point commun (`synchro` dans le fichier : qui a
+  écrit, son numéro, ce qu'il avait lu) ; `fusion.ts` réunit à trois. **Dans le doute, on garde.** Une liste nouvelle du journal s'y réunit par `id`, `name` ou `title` ; si c'est la place qui
+  compte, l'inscrire dans `PAR_PLACE`, et ce qui ne se coupe pas dans `ENTIER`. Rien ne s'ajoute sous une fenêtre ouverte : elle désigne un titre par sa place.
+- Ce qui passe du téléphone à l'ordinateur et pas : voix, secondes filmées, grandes photos et prises restent sur leur appareil, comme pour la copie.
+- R8 élague le Java (`proguard.pro`), dans la version d'essai aussi : ce qui passe les essais est ce qui se publie. Une bibliothèque appelée par son nom ou par du C++ s'y ajoute.
+- Découper la page en morceaux chargés plus tard a été mesuré : l'ouverture en devient plus lente, pas plus rapide. Ne pas recommencer.
+- Les tracés au pinceau (`public/pinceau/*.bin`) sont rangés par `essais/outils/traits.mjs`, relus par `outils/traits.ts`.
 - Ma réserve (`reserve.ts`, lue par `tidal.ts`) : titres et playlists d'un fichier de TuneMyMusic, dans la base et dans la copie (`maReserve`) ; ce que la personne en a
   décidé est dans le journal (`j.reserve`). Un nouvel import suit le service (ajouts et départs), sans ramener ce qu'elle a ôté (`ote`, `faits`) ni redemander ce qui a
   sa réponse (`dest`, `vus`). Une playlist d'un seul artiste va sur sa page ; dans le doute, on demande. Les favoris s'appellent « Likes » (`LIKES`).
@@ -176,7 +187,8 @@ personne, ici comme dans les messages d'enregistrement.
 - La dictée (`Dictee.java`) tient le micro elle-même (`Micro.java`) et donne le son au service vocal : sinon il sonne à chaque phrase. Quatre façons
   se succèdent, celle qui a marché est retenue. L'émulateur n'a pas de voix : seul un vrai téléphone la prouve.
 - Une question d'un panneau a sa teinte (`couleurDeQuestion`) : elle glisse vers le bleu, et pas avec « Une seule couleur ».
-- Un panneau plus haut que l'écran (`long`) n'a pas de flou : le téléphone laissait un trou en défilant.
+- Un panneau de page (`main .panel`) n'a pas de flou : plus haut que l'écran, le téléphone le redessinait par bandes, avec des barres en plein milieu. Aucun navigateur
+  d'essai ne le montre.
 - « Loisirs » n'écrit que les réponses cochées : titre, état, note et avis vont dans la bibliothèque (`outils/bibliotheque.ts`), avec le jour dans
   `log`. De même, « Avancée sur un objectif » écrit dans les objectifs du Planner (`log`, et `le` sur chaque étape). Un panneau qui a un
   équivalent ailleurs l'utilise, il ne fait jamais saisir deux fois.
@@ -253,7 +265,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : le « Dune 3 » de TMDB (essayé avec une fausse réponse) ; glisser une bulle avec un vrai doigt ; ce que Wikipédia donne comme photo d'un artiste, et MusicBrainz comme titres (essayés sans réponse) ; la netteté d'une photo prise par l'app ; la recherche d'un nom de groupe mal entendu chez MusicBrainz (`dismax`, essayée avec une fausse réponse) ; les pochettes par codes affichées pour de bon (les codes, oui ; l'hôte des images est bloqué d'ici) ; rester appuyé sur le dessin doré avec un vrai doigt ; un vrai import chez Letterboxd, Trakt, Goodreads, Lexu, Babelio, StoryGraph ou Record Club (colonnes prises dans leurs guides, ou chez des tiers) ; la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
+**Jamais vérifié** : l'échange avec un vrai Google Drive, des deux côtés (essayé avec un faux téléphone et un vrai fichier) ; l'IA du téléphone après l'élagage R8 ; le « Dune 3 » de TMDB (essayé avec une fausse réponse) ; glisser une bulle avec un vrai doigt ; ce que Wikipédia donne comme photo d'un artiste, et MusicBrainz comme titres (essayés sans réponse) ; la netteté d'une photo prise par l'app ; la recherche d'un nom de groupe mal entendu chez MusicBrainz (`dismax`, essayée avec une fausse réponse) ; les pochettes par codes affichées pour de bon (les codes, oui ; l'hôte des images est bloqué d'ici) ; rester appuyé sur le dessin doré avec un vrai doigt ; un vrai import chez Letterboxd, Trakt, Goodreads, Lexu, Babelio, StoryGraph ou Record Club (colonnes prises dans leurs guides, ou chez des tiers) ; la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
 téléphone (celle de l'émulateur marche) ; ce que TMDB et MusicBrainz répondent vraiment pour un ensemble (essayé avec de fausses réponses ; Open Library, pour de vrai) ; un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.

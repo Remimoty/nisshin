@@ -6,8 +6,10 @@ import { suivreLeClavier } from "./clavier";
 
 /* La version ordinateur : la même app, les mêmes pages, autrement posées. Rien d'ici ne se charge sur un téléphone. */
 const large = matchMedia(GRAND),
-  poser = () => document.body.toggleAttribute("data-large", large.matches);
+  // Un univers a son propre dessin, pensé pour une colonne : il la garde, au milieu de l'écran.
+  poser = () => document.body.toggleAttribute("data-large", large.matches && !document.body.dataset.u);
 poser();
+new MutationObserver(poser).observe(document.body, { attributeFilter: ["data-u"] });
 large.addEventListener("change", poser);
 suivreLesColonnes();
 suivreLeClavier();

@@ -15,6 +15,7 @@ import {
   PLANNER,
   RACONTE,
 } from "../outils/navigation";
+import { grandEcran } from "../outils/ecran";
 import { etatDeLIa } from "../outils/ia";
 import { journal, type Journal } from "../outils/journal";
 import { garder } from "../outils/magasin";
@@ -678,6 +679,13 @@ export const GUIDE: Rubrique[] = [
           "Ton journal n'existe que sur cet appareil. Enregistre un fichier de temps en temps, et range-le ailleurs.",
         ...reglage("Copie dans un fichier", "Données"),
         absent: () => !!telephone,
+      },
+      {
+        nom: "Écrire sur l'ordinateur",
+        texte:
+          "Ouvre l'adresse web de Nisshin sur ton ordinateur : la même app, à la taille de l'écran. « Mon ordinateur » relie les deux par ta copie Google Drive, et ce que tu écris d'un côté arrive de l'autre.",
+        ...reglage("Mon ordinateur", "Données"),
+        absent: () => !telephone?.copieRelire && !grandEcran(),
       },
       {
         nom: "Verrouiller l'app",

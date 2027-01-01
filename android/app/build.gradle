@@ -13,6 +13,8 @@ android {
         applicationId 'fr.nisshin.app2'
         minSdk 26
         targetSdk 35
+        // Seules langues de l'app : les bibliothèques de Google en apportent quatre-vingts.
+        resourceConfigurations += ['fr', 'en']
         versionCode((project.findProperty('versionCode') ?: '1').toInteger())
         // Les essais lancés à la main prennent aussi un numéro : la version 3 compte depuis la publication 108, la 4 depuis la 122, puis la 123, puis la 125, puis la 131.
         versionName versionCode < 108 ? "2.${versionCode}" : versionCode < 122 ? "3.${versionCode - 108}" : "4.${versionCode - (versionCode < 124 ? 122 : versionCode < 130 ? 123 : versionCode < 138 ? 125 : 131)}"
@@ -33,11 +35,21 @@ android {
 
     buildTypes {
         // Le traducteur pèse seize mégaoctets par sorte de processeur : celle des téléphones, et celle de l'émulateur pour les essais.
+        // Tout ce que les bibliothèques de Google apportent et que l'app n'appelle jamais est retiré (R8). La version d'essai l'est aussi : ce
+        // qui passe les essais est ce qui se publie. Ce qu'il faut garder est dans proguard.pro.
         release {
             signingConfig signingConfigs.stable
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.pro'
             ndk { abiFilters 'arm64-v8a' }
         }
-        debug { ndk { abiFilters 'arm64-v8a', 'x86_64' } }
+        debug {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.pro'
+            ndk { abiFilters 'arm64-v8a', 'x86_64' }
+        }
     }
     // Compressé dans l'APK : une mise à jour plus légère à télécharger.
     packagingOptions { jniLibs { useLegacyPackaging true } }
