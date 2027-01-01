@@ -4,7 +4,9 @@ import { Curseur } from "../composants/Curseur";
 import { Dessin } from "../composants/Picto";
 import { Saisie } from "../composants/Saisie";
 import { activerLesAffiches, afficheDe, chercherLesAffiches, connue, detailsDe, useAffiches } from "../outils/affiches";
-import { dateEnBref, dateEnNombre } from "../outils/bibliotheque";
+import { dateEnBref, dateEnNombre, FAITE, nue } from "../outils/bibliotheque";
+import { BarreDeChoix } from "../composants/BarreDeChoix";
+import { aFaire } from "./Fiches";
 import type { Oeuvre } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { retenir, seRappeler } from "../outils/memoire";
@@ -108,8 +110,19 @@ export function Finies({
   aVoir,
   liste,
   autres,
-  ...gestes
+  choisis,
+  setChoisis,
+  jeter,
+  deplacer,
+  ouvrir,
+  tenir,
 }: Gestes & {
+  /** Les places choisies ; rien : on ne choisit pas. */
+  choisis?: Set<number>;
+  setChoisis: (choisis: Set<number> | undefined) => void;
+  jeter: (places: number[]) => void;
+  /** Passe de « vus » à « à voir », ou l'inverse. */
+  deplacer: (places: number[]) => void;
   titre: string;
   type: string;
   /** Pas encore vues : ni note, ni tri par note. */
@@ -123,6 +136,15 @@ export function Finies({
     { inverse } = duRayon,
     trier = (tri: string, inverse: boolean) => changer({ tris: { ...vue.tris, [type]: { tri, inverse } } }),
     univers = useUnivers(),
+    basculer = (places: number[]) => {
+      const suite = new Set(choisis),
+        tous = places.every(p => suite.has(p));
+      for (const p of places)
+        if (tous) suite.delete(p);
+        else suite.add(p);
+      setChoisis(suite);
+    },
+    gestes: Gestes = choisis ? { ouvrir: p => basculer([p]), tenir: p => basculer([p]) } : { ouvrir, tenir },
     [combien, setCombien] = useState(PAR_PAGE),
     [reglages, setReglages] = useState(false),
     [genre, setGenre] = useState(""),
@@ -302,19 +324,22 @@ export function Finies({
           personnes={personnesMontrees}
           type={type}
           colonnes={vue.grille ? vue.colonnes : undefined}
+          choisis={choisis}
+          choisir={basculer}
           {...gestes}
         />
-      ) : parAnnee && (vue.grille || !univers) ? (
+      ) : parAnnee && (vue.grille || !univers || choisis) ? (
         <ParAnnee
           rangees={montrees}
           toutes={retenues}
           anDe={({ oeuvre }) => anDe(oeuvre)}
           type={type}
           colonnes={vue.grille ? vue.colonnes : undefined}
+          choisis={choisis}
           {...gestes}
         />
-      ) : vue.grille ? (
-        <Etagere rangees={montrees} colonnes={vue.colonnes} {...gestes} />
+      ) : vue.grille || choisis ? (
+        <Etagere rangees={montrees} colonnes={vue.grille ? vue.colonnes : undefined} choisis={choisis} {...gestes} />
       ) : (
         <Piece
           nom="Etagere"
@@ -343,7 +368,90 @@ export function Finies({
           {frEn(`Voir la suite (${reste})`, `Show more (${reste})`)}
         </Bouton>
       )}
+      {choisis && (
+        <ChoixDeTitres
+          choisis={choisis}
+          lib={liste}
+          tous={retenues.map(r => r.place)}
+          setChoisis={setChoisis}
+          ailleurs={tr(aVoir ? FAITE[type] : aFaire(type))}
+          jeter={jeter}
+          deplacer={deplacer}
+        />
+      )}
     </div>
+  );
+}
+
+/** Ce qu'on fait de ceux qu'on a choisis. Une note ou une date ne part jamais sans qu'on l'ait dit. */
+function ChoixDeTitres({
+  choisis,
+  lib,
+  tous,
+  setChoisis,
+  ailleurs,
+  jeter,
+  deplacer,
+}: {
+  choisis: Set<number>;
+  lib: Rangee[];
+  tous: number[];
+  setChoisis: (choisis: Set<number> | undefined) => void;
+  ailleurs: string;
+  jeter: (places: number[]) => void;
+  deplacer: (places: number[]) => void;
+}) {
+  const [demande, setDemande] = useState(false),
+    places = [...choisis],
+    n = places.length,
+    ecrites = lib.filter(r => choisis.has(r.place) && !nue(r.oeuvre)).map(r => r.place),
+    vides = places.filter(p => !ecrites.includes(p));
+  if (demande && n)
+    return (
+      <BarreDeChoix>
+        <b>{frEn(`Supprimer ${n} titre${n > 1 ? "s" : ""} ?`, `Delete ${n} title${n > 1 ? "s" : ""}?`)}</b>
+        <p>
+          {frEn(
+            ecrites.length > 1
+              ? `${ecrites.length} portent une note, une date ou un avis, qui partiront avec eux.`
+              : "Un titre porte une note, une date ou un avis, qui partira avec lui.",
+            ecrites.length > 1
+              ? `${ecrites.length} have a rating, a date or a comment, which will go with them.`
+              : "One title has a rating, a date or a comment, which will go with it.",
+          )}
+        </p>
+        <div>
+          {vides.length > 0 && (
+            <Bouton onClick={() => jeter(vides)}>
+              {frEn(`Garder ceux-là, supprimer ${vides.length}`, `Keep those, delete ${vides.length}`)}
+            </Bouton>
+          )}
+        </div>
+        <div>
+          <Bouton onClick={() => setDemande(false)}>{tr("Retour")}</Bouton>
+          <Bouton classe="btn danger" onClick={() => jeter(places)}>
+            {tr("Tout supprimer")}
+          </Bouton>
+        </div>
+      </BarreDeChoix>
+    );
+  return (
+    <BarreDeChoix>
+      <div>
+        <Bouton onClick={() => setChoisis(new Set(n == tous.length ? [] : tous))}>
+          {tr(n == tous.length ? "Ne rien choisir" : "Tout choisir")}
+        </Bouton>
+        <Bouton disabled={!n} onClick={() => deplacer(places)}>
+          {ailleurs}
+        </Bouton>
+      </div>
+      <div>
+        <Bouton onClick={() => setChoisis(undefined)}>{tr("Annuler")}</Bouton>
+        <Bouton classe="btn danger" disabled={!n} onClick={() => (ecrites.length ? setDemande(true) : jeter(places))}>
+          {tr("Supprimer") + (n ? " " + n : "")}
+        </Bouton>
+      </div>
+    </BarreDeChoix>
   );
 }
 

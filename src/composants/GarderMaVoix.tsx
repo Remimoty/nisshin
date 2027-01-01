@@ -9,7 +9,18 @@ import { Bouton, Message, teinte } from "./Base";
 import { enMinutes, LecteurDeVoix } from "./LecteurDeVoix";
 
 /** Garder sa voix telle quelle : on parle, on réécoute, on garde. Rien n'est écrit, ni compris, ni envoyé. */
-export function GarderMaVoix({ jour, fermer }: { jour: string; fermer: () => void }) {
+export function GarderMaVoix({
+  jour,
+  fermer,
+  titre = "Garde ta voix",
+  garder: ailleurs,
+}: {
+  jour: string;
+  fermer: () => void;
+  titre?: string;
+  /** Où ranger la prise, si ce n'est pas la voix du jour. */
+  garder?: (prise: Prise) => Promise<void>;
+}) {
   const [temps, setTemps] = useState(0),
     [ecoute, setEcoute] = useState(false),
     [prise, setPrise] = useState<Prise | null>(null),
@@ -44,7 +55,8 @@ export function GarderMaVoix({ jour, fermer }: { jour: string; fermer: () => voi
   };
   const garder = async () => {
     try {
-      await garderLaVoix(jour, prise!.son, { s: prise!.s, onde: prise!.onde });
+      if (ailleurs) await ailleurs(prise!);
+      else await garderLaVoix(jour, prise!.son, { s: prise!.s, onde: prise!.onde });
       fermer();
     } catch {
       setMessage("Plus assez de place sur ce téléphone.");
@@ -64,7 +76,7 @@ export function GarderMaVoix({ jour, fermer }: { jour: string; fermer: () => voi
   }, []);
   return (
     <div className="talk" style={teinte("#3fa9c9")}>
-      <h3>{tr(ecoute ? "Je t’écoute…" : prise ? "C'est dans la boîte" : "Garde ta voix")}</h3>
+      <h3>{tr(ecoute ? "Je t’écoute…" : prise ? "C'est dans la boîte" : titre)}</h3>
       <small>{tr(ecoute ? "Touche l’orbe quand tu as fini." : "Deux minutes au plus, gardées telles quelles.")}</small>
       <Orbe ecoute={ecoute} toucher={() => void parler()} />
       <div className="temps-de-voix" role="timer">
@@ -76,14 +88,16 @@ export function GarderMaVoix({ jour, fermer }: { jour: string; fermer: () => voi
       <Message>{tr(message)}</Message>
       <div className="actions">
         {/* Une prise ratée se refait en touchant l'orbe. */}
-        <Bouton onClick={fermer}>{tr("Annuler")}</Bouton>
+        <Bouton id={ailleurs && "back"} onClick={fermer}>
+          {tr("Annuler")}
+        </Bouton>
         <Bouton classe="btn plein" disabled={!prise} onClick={() => void garder()}>
           {tr("Garder")}
         </Bouton>
       </div>
-      <small>
+      {!ailleurs && <small>
         {tr("Elle reste sur ce téléphone, sans passer par Google. Réglages, Données : de quoi l'emporter ailleurs.")}
-      </small>
+      </small>}
     </div>
   );
 }

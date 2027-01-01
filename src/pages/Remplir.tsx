@@ -47,6 +47,7 @@ const NOMS: Record<string, [string, string, string, string]> = {
   Animé: ["animé", "animés", "anime", "anime"],
   Jeu: ["jeu", "jeux", "game", "games"],
   Album: ["album", "albums", "album", "albums"],
+  Morceau: ["morceau", "morceaux", "song", "songs"],
 };
 export const combienDe = (type: string, n: number) =>
   n + " " + frEn(NOMS[type][n > 1 ? 1 : 0], NOMS[type][n == 1 ? 2 : 3]);

@@ -8,12 +8,16 @@ import { galerie } from "../outils/duJour";
 import { A_VOIR, modifier, useJournal, type Journal } from "../outils/journal";
 import { langue, tr } from "../outils/langue";
 import { simplifier } from "../outils/recit";
+import { ARTISTE, changerLArtiste, useArtistes, useImageDArtiste } from "../outils/artistes";
+import { MORCEAU, useImageDeMorceau } from "../outils/morceaux";
 import { Affiche } from "./Etagere";
 
 /* Le top 5 de chaque rayon, et des tableaux déjà vus. */
 
 export const RANGS = [1, 2, 3, 4, 5];
 export const ART = "Tableau";
+/** Une pochette, ou la photo d'un artiste. */
+export const CARREES = ["Album", ARTISTE, MORCEAU];
 
 /** Ce qui peut monter sur un podium. */
 export interface Candidat {
@@ -37,7 +41,18 @@ export function tableauxVus(j: Journal) {
 /** Tout ce qui est fini, rayon par rayon, avec les tableaux vus. */
 export function useCandidats(type: string): Candidat[] {
   const j = useJournal(),
-    { actives, trouvees, details } = useAffiches();
+    { actives, trouvees, details } = useAffiches(),
+    artistes = useArtistes(),
+    photo = useImageDArtiste(),
+    pochette = useImageDeMorceau();
+  if (type == ARTISTE)
+    return artistes.map(a => ({ id: a.cle, type, titre: a.nom, note: a.note, top: a.rang, image: photo(a) }));
+  if (type == MORCEAU)
+    return (j.morceaux ?? [])
+      .filter(m => m.e)
+      .map(m => ({
+        ...{ id: m.id, type, titre: m.t, par: m.par, an: m.an, note: m.note, top: m.top, image: pochette(m) },
+      }));
   if (type == ART)
     return tableauxVus(j).map(({ oeuvre }) => ({
       ...{ id: oeuvre.fichier, type, titre: oeuvre.titre, par: oeuvre.peintre, an: oeuvre.annee },
@@ -56,19 +71,39 @@ export function useCandidats(type: string): Candidat[] {
 }
 
 /** Met un titre à ce rang ; ceux qui s'y trouvaient descendent d'une marche, et le dernier sort du podium. */
-function placer({ id, type }: Candidat, rang: number) {
+function placer({ id, type, titre }: Candidat, rang: number) {
   modifier(j => {
+    const lesMorceaux = j.morceaux ?? [];
     const tops = (j.tops ??= {}),
       // Les tableaux n'ont pas de fiche dans la bibliothèque : leur rang est noté à part.
-      rangDe = (cle: string) => (type == ART ? tops[cle] : j.lib![+cle].top),
+      rangDe = (cle: string) =>
+        type == ART
+          ? tops[cle]
+          : type == ARTISTE
+            ? j.artistes?.[cle]?.top
+            : type == MORCEAU
+              ? lesMorceaux.find(m => m.id == cle)?.top
+              : j.lib![+cle].top,
       noter = (cle: string, r?: number) => {
         if (type == ART) {
           if (r) tops[cle] = r;
           else delete tops[cle];
+        } else if (type == ARTISTE) changerLArtiste(j, cle, j.artistes?.[cle]?.n ?? titre, { top: r });
+        else if (type == MORCEAU) {
+          const m = lesMorceaux.find(m => m.id == cle)!;
+          if (r) m.top = r;
+          else delete m.top;
         } else if (r) j.lib![+cle].top = r;
         else delete j.lib![+cle].top;
       },
-      tous = type == ART ? Object.keys(tops) : j.lib!.flatMap((o, i) => (o.type == type ? [String(i)] : [])),
+      tous =
+        type == ART
+          ? Object.keys(tops)
+          : type == ARTISTE
+            ? Object.keys(j.artistes ?? {})
+            : type == MORCEAU
+              ? lesMorceaux.map(m => m.id)
+              : j.lib!.flatMap((o, i) => (o.type == type ? [String(i)] : [])),
       deja = rangDe(id);
     noter(id);
     if (deja == rang) return;
@@ -83,12 +118,12 @@ function placer({ id, type }: Candidat, rang: number) {
   });
 }
 
-export function ChoixDuRang({ type, id }: { type: string; id: string }) {
+export function ChoixDuRang({ type, id, titre }: { type: string; id: string; titre?: string }) {
   const candidat = useCandidats(type).find(c => c.id == id);
   if (!candidat) return null;
   return (
     <div className="rangs">
-      <span className="lab">{tr("Dans mon top 5")}</span>
+      <span className="lab">{titre ?? tr("Dans mon top 5")}</span>
       <Choix
         options={RANGS.map(r => [r, String(r)] as const)}
         valeur={candidat.top}
@@ -133,9 +168,9 @@ export function Podium({
           onClick={() => (c ? ouvrir(c) : choisir(n))}
         >
           {c ? (
-            <Affiche image={c.image} titre={c.titre} carree={type == "Album"} />
+            <Affiche image={c.image} titre={c.titre} carree={CARREES.includes(type)} />
           ) : (
-            <span className={"affiche vide" + (type == "Album" ? " carre" : "")}>
+            <span className={"affiche vide" + (CARREES.includes(type) ? " carre" : "")}>
               <Picto nom="plus" />
             </span>
           )}
@@ -156,8 +191,8 @@ export function Podium({
     <>
       <h3>{tr("Mon top 5")}</h3>
       {/* La première marche au milieu, comme sur un vrai podium. */}
-      <div className="podium">{[2, 1, 3].map(marche)}</div>
-      <div className="podium suite">{[4, 5].map(marche)}</div>
+      <div className={"podium" + (type == ARTISTE ? " ronde" : "")}>{[2, 1, 3].map(marche)}</div>
+      <div className={"podium suite" + (type == ARTISTE ? " ronde" : "")}>{[4, 5].map(marche)}</div>
       <small>{tr("Touche un + ou un numéro pour choisir le titre, une affiche pour ouvrir sa fiche.")}</small>
     </>
   );
@@ -209,7 +244,7 @@ function Titres({
       )}
       {possibles.slice(0, MONTRES).map(c => (
         <button key={c.id} type="button" className="vu" onClick={() => choisir(c)}>
-          {c.image && <Affiche image={c.image} titre={c.titre} carree={c.type == "Album"} />}
+          {c.image && <Affiche image={c.image} titre={c.titre} carree={CARREES.includes(c.type)} />}
           <span>{c.titre}</span>
           <small>
             {[c.top && "Top " + c.top, c.an, c.note && "★ " + c.note.toLocaleString(langue())]

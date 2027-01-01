@@ -70,14 +70,33 @@ const reglageDeStyle: Convertisseur = (valeur, cle) => {
 /** Une image contenue dans la sauvegarde, jamais une adresse. */
 export const estImage = (x: unknown) => /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(String(x));
 
+const estAnnee = (x: unknown) => Number.isInteger(x) && (x as number) > 1700 && (x as number) < 2200,
+  /** Les parents et les couples d'une personne, ou les miens. */
+  famille = (e: Record<string, unknown>) => ({
+    ...(Array.isArray(e.parents) && { parents: (textes(e.parents, "") as string[]).slice(0, 2) }),
+    ...(Array.isArray(e.couples) && {
+      couples: e.couples
+        .filter(c => estObjet(c) && estTexte(c.avec) && c.avec)
+        .map(c => ({
+          avec: c.avec,
+          ...(estAnnee(c.de) && { de: c.de }),
+          ...(estAnnee(c.a) && { a: c.a }),
+          ...(c.fini === true && { fini: true }),
+        })),
+    }),
+  });
 const personnes: Convertisseur = x =>
   Array.isArray(x)
     ? x
         .filter(e => estObjet(e) && estTexte(e.name) && e.name)
         .map(e => {
-          const { img, ico, prio, tait, anniv, ...reste } = aPlat(e);
+          const { img, ico, prio, tait, anniv, ne, g, cache, ...reste } = aPlat(e);
           return {
-            ...reste,
+            ...trier(reste, texte),
+            ...famille(e),
+            ...(estAnnee(ne) && { ne }),
+            ...((g == "f" || g == "h") && { g }),
+            ...(cache === true && { cache }),
             ...(estImage(img) && { img }),
             ...(estTexte(ico) && String(ico).length < 12 && { ico }),
             ...(estNombre(prio) && { prio }),
@@ -264,6 +283,44 @@ const FORME: Record<string, Convertisseur> = {
   like: objetSimple,
   mem: objet(textes),
   people: personnes,
+  moi: x => (estObjet(x) ? famille(x) : undefined),
+  artistes: objet(x =>
+    estObjet(x) && estTexte(x.n) && x.n
+      ? { n: x.n, ...(estNombre(x.note) && { note: x.note }), ...(estNombre(x.top) && { top: x.top }) }
+      : undefined,
+  ),
+  vitrine: textes,
+  morceaux: x =>
+    Array.isArray(x)
+      ? x
+          .filter(m => estObjet(m) && [m.id, m.t].every(c => estTexte(c) && c))
+          .map(m => ({
+            ...trier(m, texte, cle => ["id", "t", "par", "alb", "an", "x", "coince", "tab"].includes(cle)),
+            ...trier(m, nombre, cle => ["note", "top", "bpm", "vise"].includes(cle)),
+            ...(m.e === true && { e: true }),
+            ...(estImage(m.img) && { img: m.img }),
+            ...(estObjet(m.log) && { log: trier(m.log, nombre, estJour) }),
+            ...(Array.isArray(m.j) && {
+              j: m.j
+                .filter((k: unknown): k is Record<string, unknown> => estObjet(k) && estTexte(k.i) && [0, 1, 2, 3].includes(k.n as number))
+                .map((k: Record<string, unknown>) => ({
+                  ...{ i: k.i, n: k.n },
+                  ...(estTexte(k.a) && k.a && { a: k.a }),
+                  ...((k.capo as number) > 0 && { capo: k.capo }),
+                })),
+            }),
+          }))
+      : undefined,
+  instruments: x =>
+    Array.isArray(x)
+      ? x
+          .filter(i => estObjet(i) && [i.id, i.s].every(c => estTexte(c) && c))
+          .map(i => ({
+            ...trier(i, texte, cle => ["id", "s", "nom"].includes(cle)),
+            ...((i.cordes as number) > 0 && { cordes: i.cordes }),
+            ...(estImage(i.img) && { img: i.img }),
+          }))
+      : undefined,
   pasProches: textes,
   lib: bibliotheque,
   hab: habitudes,

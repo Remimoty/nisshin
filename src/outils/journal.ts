@@ -9,8 +9,33 @@ export type Reponse = string | number | boolean | string[];
 export type Reponses = Record<string, Reponse>;
 type ParJour<T> = Record<string, T>;
 
+/** Deux personnes ensemble, ou qui l'ont été ; noté chez l'une des deux seulement. Voir outils/famille.ts. */
+export interface Couple {
+  avec: string;
+  /** Les années, si on les connaît. */
+  de?: number;
+  a?: number;
+  /** Séparés. */
+  fini?: boolean;
+}
 export interface Personne {
   name: string;
+  /** Nom de famille, nom de naissance, lieu de naissance, métier. */
+  nom?: string;
+  nn?: string;
+  lieu?: string;
+  metier?: string;
+  /** L'année de naissance, quand le jour n'est pas connu. */
+  ne?: number;
+  /** Sa mort : « 2015 » ou « 2015-03-02 ». */
+  mort?: string;
+  /** « f » ou « h », pour dire tante ou oncle. Sans lui, son rôle le dit souvent. */
+  g?: "f" | "h";
+  /** Ses parents, par leur nom dans le Cercle ; MOI pour moi. */
+  parents?: string[];
+  couples?: Couple[];
+  /** Hors de la carte : sa fiche, son anniversaire et sa place dans l'arbre restent. */
+  cache?: boolean;
   rel?: string;
   role?: string;
   since?: string;
@@ -47,6 +72,49 @@ export interface Fois {
   h?: string;
   /** Ses détails, sous les noms des champs du thème. */
   r: Reponses;
+}
+/** Un instrument à soi. */
+export interface Instrument {
+  id: string;
+  /** Sa sorte : « Guitare électrique », « Basse », ou un mot à soi. */
+  s: string;
+  nom?: string;
+  cordes?: number;
+  img?: string;
+}
+/** Une façon de jouer un morceau. */
+export interface Jeu {
+  /** L'instrument, ou "" quand il a été supprimé ou jamais dit. */
+  i: string;
+  /** 0 envie, 1 j'apprends, 2 je le joue, 3 par cœur. */
+  n: number;
+  /** L'accordage, de la corde grave à l'aiguë : « D A D G B E ». */
+  a?: string;
+  capo?: number;
+}
+export interface Morceau {
+  id: string;
+  t: string;
+  par?: string;
+  alb?: string;
+  an?: string;
+  /** Ma propre image ; sinon celle trouvée en ligne. */
+  img?: string;
+  /** Dans « J'écoute ». */
+  e?: boolean;
+  note?: number;
+  top?: number;
+  /** Ce qu'il me rappelle. */
+  x?: string;
+  /** Dans « Je joue », une fois par instrument. */
+  j?: Jeu[];
+  /** Le tempo atteint, et celui visé. */
+  bpm?: number;
+  vise?: number;
+  coince?: string;
+  tab?: string;
+  /** Les jours où je l'ai joué, et combien de minutes ; 0 si je ne l'ai pas dit. */
+  log?: ParJour<number>;
 }
 /** Vaut aussi pour un livre à lire : le mot est rangé dans le journal, l'écran l'adapte. */
 export const A_VOIR = "À voir";
@@ -335,6 +403,15 @@ export interface Journal extends Style {
   like?: Record<string, number>;
   mem?: Record<string, string[]>;
   people?: Personne[];
+  /** Mes parents et mes couples, pour l'arbre. */
+  moi?: { parents?: string[]; couples?: Couple[] };
+  /** Mes artistes, par leur nom simplifié : voir outils/artistes.ts. */
+  artistes?: Record<string, { n: string; note?: number; top?: number }>;
+  /** Les étagères du Hall of Fame qu'on ne montre pas. */
+  vitrine?: string[];
+  /** Les morceaux qu'on écoute et ceux qu'on joue, et ses instruments : voir outils/morceaux.ts. */
+  morceaux?: Morceau[];
+  instruments?: Instrument[];
   /** Les prénoms repérés dans un récit qu'on ne veut pas dans le Cercle. */
   pasProches?: string[];
   /** Ce qu'on est en train de dire de ses proches : voir pages/MesProches.tsx. */

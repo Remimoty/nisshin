@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { sansBouger } from "../composants/LigneRangee";
+import { Coche } from "../composants/BarreDeChoix";
 import { afficheDe, detailsDe, useAffiches, type Details } from "../outils/affiches";
 import { frEn, langue, tr } from "../outils/langue";
 import { simplifier } from "../outils/recit";
@@ -41,13 +42,19 @@ export function ParPersonne({
   personnes,
   type,
   colonnes,
+  choisis,
+  choisir,
   ...gestes
-}: Gestes & { personnes: Personne[]; type: string; /** En grille ; sans lui, une liste. */ colonnes?: number }) {
+}: Gestes & {
+  choisis?: Set<number>;
+  /** Prend, ou rend, toutes les œuvres de quelqu'un. */
+  choisir?: (places: number[]) => void;
+  personnes: Personne[]; type: string; /** En grille ; sans lui, une liste. */ colonnes?: number }) {
   const [ouverte, setOuverte] = useState(""),
     { actives, trouvees } = useAffiches(),
     basculer = (bouton: HTMLElement, cle: string) => sansBouger(bouton, () => setOuverte(ouverte == cle ? "" : cle));
   const carte = ({ cle, nom, rangees }: Personne) => {
-    if (rangees.length < 2) return <Etagere key={cle} rangees={rangees} colonnes={colonnes} nue {...gestes} />;
+    if (rangees.length < 2) return <Etagere key={cle} rangees={rangees} colonnes={colonnes} nue choisis={choisis} {...gestes} />;
     const ici = ouverte == cle,
       notes = rangees.flatMap(({ oeuvre }) => oeuvre.note ?? []),
       moyenne = notes.length && Math.round((notes.reduce((a, b) => a + b) / notes.length) * 10) / 10,
@@ -87,10 +94,21 @@ export function ParPersonne({
     return [
       <div key={cle} className="personne">
         {bouton}
+        {choisis && (
+          <button
+            type="button"
+            className="prendre-tout"
+            aria-label={tr("Tout prendre") + " : " + nom}
+            aria-pressed={rangees.every(r => choisis.has(r.place))}
+            onClick={() => choisir?.(rangees.map(r => r.place))}
+          >
+            <Coche oui={rangees.every(r => choisis.has(r.place))} />
+          </button>
+        )}
       </div>,
       ici && (
         <div key={cle + " ouverte"} className="ses-oeuvres">
-          <Etagere rangees={rangees} colonnes={colonnes ?? 3} sansNom {...gestes} />
+          <Etagere rangees={rangees} colonnes={colonnes ?? 3} sansNom choisis={choisis} {...gestes} />
         </div>
       ),
     ];
@@ -109,8 +127,10 @@ export function ParAnnee({
   anDe,
   type,
   colonnes,
+  choisis,
   ...gestes
 }: Gestes & {
+  choisis?: Set<number>;
   rangees: Rangee[];
   /** Avec celles qui attendent « Voir la suite » : le compte est juste. */
   toutes: Rangee[];
@@ -124,7 +144,7 @@ export function ParAnnee({
       <h4>
         {an || tr("Sans année")} · {combienDe(type, toutes.filter(r => (anDe(r) ?? "") == an).length)}
       </h4>
-      <Etagere rangees={rangees.filter(r => (anDe(r) ?? "") == an)} colonnes={colonnes} sansAn {...gestes} />
+      <Etagere rangees={rangees.filter(r => (anDe(r) ?? "") == an)} colonnes={colonnes} sansAn choisis={choisis} {...gestes} />
     </section>
   ));
 }
