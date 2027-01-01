@@ -4,7 +4,8 @@ import { Picto } from "../../composants/Picto";
 import { Saisie } from "../../composants/Saisie";
 import { Volet } from "../../composants/Volet";
 import { NEUTRE } from "../../donnees/categories";
-import { ajouterLeReleve, lignesDuReleve, retirerLeReleve, somme, type Tri } from "../../outils/budget";
+import { ajouterLeReleve, dejaAuCarnet, lignesDuReleve, retirerLeReleve, somme, type Tri } from "../../outils/budget";
+import { nomDuDomaine } from "../../outils/carnet";
 import { jourEtMois, nomDuMois } from "../../outils/dates";
 import { proposerDesCategories, servir } from "../../outils/ia";
 import { useJournal, type Depense } from "../../outils/journal";
@@ -70,7 +71,10 @@ export function ReleveDeBanque({
 }) {
   const p = useJournal().plan ?? {},
     [etape, setEtape] = useState<"lu" | "ranger" | "verifier">("lu"),
-    [lignes, setLignes] = useState(releve.lignes),
+    /** Ce qui ressemble à une visite du carnet de santé, et ce qu'on en a dit : la même, tant qu'on ne dit pas le contraire. */
+    [carnet] = useState(() => dejaAuCarnet(releve.lignes, p.soins)),
+    [autres, setAutres] = useState<string[]>([]),
+    [lignes, setLignes] = useState(() => releve.lignes.filter(o => !carnet.has(o.id))),
     /** Ce que la personne a décidé elle-même : c'est cela que l'app retient. */
     [regles, setRegles] = useState<Record<string, string>>({}),
     [miennes, setMiennes] = useState<string[]>([]),
@@ -86,7 +90,7 @@ export function ReleveDeBanque({
     [aLaMain, setALaMain] = useState<Set<string>>(new Set()),
     [cherche, setCherche] = useState(() => servir() && releve.lignes.some(estARanger)),
     aRelire = lignes.filter(o => proposees.has(o.id)),
-    jours = lignes.map(o => o.j).sort(),
+    jours = releve.lignes.map(o => o.j).sort(),
     ouvrirLa = (f: Filtre, c = "") => {
       setFiltre(f);
       setCategorie(c);
@@ -226,6 +230,38 @@ export function ReleveDeBanque({
         {cherche && <p role="status">{tr("Shin cherche pour les autres…")}</p>}
         <small>{tr("Rien n'entre dans ton budget avant que tu valides, à la fin.")}</small>
       </div>
+      {carnet.size > 0 && (
+        <div className="g panel deja-au-carnet" style={teinte("#2a9d8f")}>
+          <h3>{tr("Déjà dans ton carnet de santé ?")}</h3>
+          <small>{tr("La même dépense ne se compte qu'une fois.")}</small>
+          {[...carnet].map(([id, s]) => {
+            const o = releve.lignes.find(o => o.id == id)!;
+            return (
+              <div key={id}>
+                <p>
+                  <span>
+                    {nomDuDomaine(s.d)}
+                    <small>{jourEtMois(o.j) + " · " + o.x}</small>
+                  </span>
+                  <span>{(o.g ? "+ " : "") + enEuros(o.n)}</span>
+                </p>
+                <Choix
+                  options={[
+                    [true, tr("C'est la même")],
+                    [false, tr("Une autre")],
+                  ]}
+                  valeur={!autres.includes(id)}
+                  choisir={meme => {
+                    if (meme != autres.includes(id)) return;
+                    setAutres(meme ? autres.filter(x => x != id) : [...autres, id]);
+                    setLignes(meme ? lignes.filter(x => x.id != id) : [...lignes, o]);
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
       <Bouton
         classe="btn wide"
         disabled={cherche}

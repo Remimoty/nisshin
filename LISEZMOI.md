@@ -47,6 +47,8 @@ Pour changer…
 | une découverte gagnée avec les habitudes | `src/donnees/decouvertes.txt` (ne pas changer les numéros) |
 | les sortes de graines et leurs étapes | `src/outils/graines.ts` (ne pas changer les clés) |
 | les adages du matin, et quand chacun se dit | `src/donnees/adages.txt` et `src/outils/phrases.ts` ; leurs traits de pinceau dans `public/pinceau` |
+| reconnaître les prénoms et les liens | `src/outils/proches.ts`, la liste `src/donnees/prenoms.txt` ; l'écran, `src/pages/MesProches.tsx` |
+| le carnet de santé | `src/outils/carnet.ts` (domaines, agenda, à refaire) et `src/pages/planner/Carnet.tsx` |
 | un univers, ou en ajouter un | `src/outils/univers.ts` (nom, couleurs) et son dossier dans `src/univers` ; ce qu'il reçoit, `contrat.ts` ; ses polices, `public/univers` |
 | l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel), `budget.ts` et `releve.ts` (banque) |
 | les catégories d'un relevé, et ce qui s'y range seul | `src/donnees/categories.ts` ; l'écran, `src/pages/planner/ReleveDeBanque.tsx` |

@@ -25,6 +25,7 @@ import {
   GOUTS,
   lieu,
   LIVRE,
+  MES_PROCHES,
   PLANNER,
   RACONTE,
   rang,
@@ -40,6 +41,7 @@ import { Accueil } from "./pages/Accueil";
 import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
 import { Calendrier } from "./pages/Calendrier";
+import { MesProches, useTrouves } from "./pages/MesProches";
 import { Livre } from "./pages/Livre";
 import { PorteDuCercle } from "./pages/PorteDuCercle";
 import { Atlas } from "./pages/Atlas";
@@ -61,6 +63,7 @@ export function App() {
   const j = useJournal(),
     { accueil, page, courbe } = useNavigation(),
     [recit, setRecit] = useRecit(),
+    [trouves] = useTrouves(),
     { visible: ouvertureEnCours } = useOuverture(),
     bienvenue = useBienvenue(),
     partie = usePartie(),
@@ -69,7 +72,15 @@ export function App() {
     tuile = tuileDe(page);
 
   // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte, c cercle.
-  const vue = accueil ? "w" : page == null ? "h" : page == RACONTE && !recit ? "t" : page == CERCLE ? "c" : undefined;
+  const vue = accueil
+    ? "w"
+    : page == null
+      ? "h"
+      : (page == RACONTE && !recit) || (page == MES_PROCHES && !trouves)
+        ? "t"
+        : page == CERCLE
+          ? "c"
+          : undefined;
   useLayoutEffect(() => {
     appliquerApparence(j, vue);
     preparerLaMatiere();
@@ -120,6 +131,8 @@ export function App() {
             <Raconte recit={recit} setRecit={setRecit} />
           ) : page == CERCLE ? (
             <PorteDuCercle />
+          ) : page == MES_PROCHES ? (
+            <MesProches />
           ) : page == BIBLIOTHEQUE ? (
             <Bibliotheque />
           ) : page == CALENDRIER ? (

@@ -27,7 +27,7 @@ export type Morceau =
   | "annee"
   | "planner"
   | PartieDuPlanner;
-export type PartieDuPlanner = "plObj" | "plRoue" | "plMonde" | "plMots" | "plCiel" | "plBudget";
+export type PartieDuPlanner = "plObj" | "plRoue" | "plMonde" | "plMots" | "plCiel" | "plBudget" | "plSante";
 
 /** Les questions gardées en version rapide. */
 const RAPIDES: Record<string, string[]> = {

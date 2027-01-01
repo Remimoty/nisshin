@@ -1,9 +1,10 @@
-import { aujourdhui } from "./dates";
+import { aRappeler, nomDuDomaine } from "./carnet";
+import { aujourdhui, decaler } from "./dates";
 import { habitudesDe, routineFinie } from "./habitudes";
 import { FICTIF, type Journal } from "./journal";
-import { tr } from "./langue";
+import { frEn, tr } from "./langue";
 import { PICTOS } from "../donnees/pictos";
-import { dessinDe, FAMILLES, messagesAVenir, TEXTES, type Famille } from "./messages";
+import { dessinDe, FAMILLES, messagesAVenir, TEXTES, type Famille, type Message } from "./messages";
 import { photographier } from "./photographier";
 import { creerMagasin } from "./magasin";
 import { retenir, seRappeler } from "./memoire";
@@ -23,12 +24,20 @@ interface Reglage {
   familles: Famille[];
   /** Vibrer franchement, même si le téléphone ne le fait pas pour les autres : utile à qui n'entend pas. */
   vibre?: boolean;
+  /** Dire ce qui est à refaire dans le carnet de santé, même sans les autres rappels. */
+  sante?: boolean;
 }
 function charger(): Reglage {
   try {
-    const { actifs, heures, familles = [], vibre } = JSON.parse(seRappeler("rappels") ?? "");
+    const { actifs, heures, familles = [], vibre, sante } = JSON.parse(seRappeler("rappels") ?? "");
     if (Array.isArray(heures) && heures.length)
-      return { actifs: !!actifs, heures, familles: FAMILLES.filter(f => familles.includes(f)), vibre: !!vibre };
+      return {
+        actifs: !!actifs,
+        heures,
+        familles: FAMILLES.filter(f => familles.includes(f)),
+        vibre: !!vibre,
+        sante: !!sante,
+      };
   } catch {
     // Jamais réglé.
   }
@@ -45,7 +54,7 @@ export const rappelsActifs = () => rappels.lire().actifs && !!telephone?.rappels
 export function reglerLesRappels(partie: Partial<Reglage>, j: Journal) {
   rappels.changer(partie);
   retenir("rappels", JSON.stringify(rappels.lire()));
-  if (partie.actifs && !telephone?.rappelsPermis?.()) telephone?.rappelsAutoriser?.();
+  if ((partie.actifs || partie.sante) && !telephone?.rappelsPermis?.()) telephone?.rappelsAutoriser?.();
   envoyerLesRappels(j);
 }
 
@@ -80,19 +89,53 @@ async function preparerLesImages(j: Journal) {
   envoyerLesRappels(j);
 }
 
+/** L'heure du rappel de santé, quand il est seul : assez tard pour appeler un cabinet. */
+const HEURE_DU_CARNET = "10:00";
+/** Ajoute ce qui est à refaire, au premier rappel du jour. */
+function avecLeCarnet(
+  j: Journal,
+  messages: Record<string, (Message | null)[]>,
+  heures: string[],
+  voulu: boolean,
+): Record<string, (Message | null)[]> {
+  if (!voulu || !heures.length) return messages;
+  const rang = heures.indexOf(heures.toSorted()[0]),
+    tous = { ...messages };
+  for (let n = 0; n < 60; n++) {
+    const jour = decaler(aujourdhui(), n),
+      soins = aRappeler(j, jour);
+    if (!soins.length) continue;
+    const texte =
+        frEn("Carnet de santé, à refaire : ", "Health record, due again: ") +
+        soins.map(s => nomDuDomaine(s.d)).join(", ") +
+        ".",
+      avant = tous[jour]?.[rang];
+    tous[jour] = heures.map((_, i) =>
+      i != rang
+        ? (tous[jour]?.[i] ?? null)
+        : // Un anniversaire le même jour : les deux se disent.
+          { texte: avant?.toujours ? avant.texte + " " + texte : texte, page: "Carnet", toujours: true },
+    );
+  }
+  return tous;
+}
+
 let dernier = "";
 /** Donne à Android les heures, les textes, et la date si la journée est déjà faite. */
 export function envoyerLesRappels(j: Journal) {
   if (FICTIF || !telephone?.rappels) return;
-  const { actifs, heures, familles, vibre } = rappels.lire(),
+  const { actifs, heures, familles, vibre, sante } = rappels.lire(),
+    voulues = actifs ? heures.slice(0, MAXIMUM) : sante ? [HEURE_DU_CARNET] : [],
     personnels = actifs && familles.length > 0,
     contenu = JSON.stringify({
-      heures: actifs ? heures.slice(0, MAXIMUM) : [],
+      heures: voulues,
+      // Sans les autres rappels, un jour sans rien à dire reste silencieux.
+      seul: !actifs,
       faite: journeeFaite(j) ? aujourdhui() : "",
       canal: tr("Rappels"),
       vibre: !!vibre,
       textes: TEXTES.map(tr),
-      messages: personnels ? messagesAVenir(j, familles, heures.slice(0, MAXIMUM)) : {},
+      messages: avecLeCarnet(j, personnels ? messagesAVenir(j, familles, voulues) : {}, voulues, !!sante),
       images: personnels ? images : {},
     });
   if (contenu == dernier) return;

@@ -1,4 +1,4 @@
-import { aujourdhui, enJour } from "./dates";
+import { aujourdhui, decaler, enJour } from "./dates";
 import { journal } from "./journal";
 import { creerMagasin } from "./magasin";
 import { montre } from "./panneaux";
@@ -11,6 +11,9 @@ export interface Evenement {
   fin: number;
   /** Toute la journée. */
   jour: boolean;
+  /** Son numéro dans l'agenda, et s'il revient. Seulement dans la lecture de l'année. */
+  id?: string;
+  rep?: boolean;
 }
 export interface Agenda {
   /** permission : pas encore autorisé ; aucun : pas d'agenda Google sur ce téléphone. */
@@ -55,3 +58,19 @@ export function evenementsDu(jour: string): Evenement[] {
     return [];
   }
 }
+
+/** Tout ce qui vient d'ici un an ; rien sans autorisation, ou avec une ancienne version de l'app. */
+export function evenementsDeLAnnee(): Evenement[] {
+  try {
+    const lu = telephone?.agendaEntre && voulu() && telephone.agendaEntre(aujourdhui(), decaler(aujourdhui(), 365));
+    return (lu && (JSON.parse(lu) as Agenda).evenements) || [];
+  } catch {
+    return [];
+  }
+}
+/** Ouvre l'agenda du téléphone sur un événement déjà rempli ; c'est la personne qui l'enregistre. */
+export const peutAjouter = () => !!telephone?.agendaAjouter;
+export const ajouterALAgenda = (titre: string, jour: string, heure?: string) => {
+  const debut = heure ? +new Date(`${jour}T${heure}`) : Date.parse(jour);
+  telephone!.agendaAjouter!(titre, debut, debut + (heure ? 45 * 60_000 : 86_400_000), !heure);
+};

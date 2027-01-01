@@ -11,6 +11,8 @@ export const RACONTE = "Raconte",
   ATLAS = "Atlas des rêves",
   /** Ce que ma bibliothèque dit de moi. */
   GOUTS = "Mes goûts",
+  /** Présenter tous ses proches d'une traite. */
+  MES_PROCHES = "Mes proches",
   /** Une saison en images, en musique. */
   FILM = "Film de saison",
   /** Une saison ou une année à relire. */

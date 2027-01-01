@@ -117,6 +117,8 @@ public class Rappel extends BroadcastReceiver {
             JSONObject messages = json.optJSONObject("messages");
             JSONArray today = messages == null ? null : messages.optJSONArray(LocalDate.now().toString());
             JSONObject message = today == null ? null : today.optJSONObject(rank);
+            // Seul le carnet de santé rappelle : sans rien à refaire, silence.
+            if (message == null && json.optBoolean("seul")) return;
             // Journée déjà remplie : on se tait, sauf pour un anniversaire ou le bilan de la semaine.
             if (doneToday(content) && (message == null || !message.optBoolean("toujours"))) return;
             text = message == null ? neutral : message.optString("texte", neutral);

@@ -12,6 +12,7 @@ import {
   CERCLE,
   HABITUDES,
   LIVRE,
+  MES_PROCHES,
   PLANNER,
   RACONTE,
   REGLAGES,
@@ -21,7 +22,20 @@ import { brancher, protection, relireLeTelephone, telephone } from "./telephone"
 
 /** Une page du menu, ou le nom d'une tuile. null : la page des tuiles. */
 export type Page = string | null;
-export { RACONTE, CERCLE, BIBLIOTHEQUE, REGLAGES, HABITUDES, CALENDRIER, LIVRE, PLANNER, ATLAS, FILM, GOUTS };
+export {
+  RACONTE,
+  CERCLE,
+  BIBLIOTHEQUE,
+  REGLAGES,
+  HABITUDES,
+  CALENDRIER,
+  LIVRE,
+  PLANNER,
+  ATLAS,
+  FILM,
+  GOUTS,
+  MES_PROCHES,
+};
 
 /** Un endroit quitté pour aller plus loin, et la hauteur où on l'avait laissé. */
 interface Endroit {
@@ -58,6 +72,7 @@ export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
         ...TUILES.map(t => t.nom),
         RACONTE,
         CERCLE,
+        MES_PROCHES,
         BIBLIOTHEQUE,
         PLANNER,
         ATLAS,
@@ -162,6 +177,11 @@ export function ouvrirDepuisLeWidget(page: string) {
   if (page == "Accueil") return accueil || retourAccueil();
   // Android demande pourquoi l'app lit la santé : c'est écrit dans ce réglage.
   if (page == "Sante") return ouvrirReglage("Montre et santé", "Moi");
+  // Un rappel du carnet de santé : voir RANGEMENT, dans planner.ts.
+  if (page == "Carnet") {
+    garder("partie du planner", "plSante");
+    return ouvrir(PLANNER);
+  }
   if (page == BILAN) garder("partie du calendrier", "tendances");
   const voulue = page == BILAN ? CALENDRIER : page == "Tuiles" ? null : page;
   if (voulue && ![RACONTE, CERCLE, BIBLIOTHEQUE, HABITUDES, CALENDRIER, LIVRE, PLANNER].includes(voulue)) return;

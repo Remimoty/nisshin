@@ -1475,3 +1475,87 @@ body[data-m="light"] :is(.relecture b, .trier-le-releve button:not([aria-pressed
 body[data-m="light"] .a-cocher .traitee i {
   color: #8a5a10;
 }
+
+/* Le carnet de santé. */
+.soin {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.soin + .soin {
+  border-top: 1px solid var(--edge);
+}
+.soin > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.soin small {
+  display: block;
+  color: var(--soft);
+}
+.soin .chips {
+  margin: 8px 0 2px;
+}
+.soin .prix {
+  flex: none;
+}
+.jour-du-soin {
+  flex: none;
+  width: 42px;
+  color: color-mix(in srgb, var(--c) 78%, var(--ink));
+  font-size: calc(13px * var(--fs, 1));
+  line-height: 1.15;
+  text-align: center;
+}
+.jour-du-soin b {
+  display: block;
+  font-size: calc(21px * var(--fs, 1));
+  font-weight: inherit;
+}
+.soin .jour-du-soin small {
+  color: inherit;
+  font-size: inherit;
+}
+.planner > .panel.bilan-des-soins {
+  padding-block: 16px;
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  text-align: center;
+}
+.bilan-des-soins b {
+  display: block;
+  font-size: calc(22px * var(--fs, 1));
+  font-weight: inherit;
+}
+.bilan-des-soins small {
+  color: var(--soft);
+}
+.sans-mot-de-passe {
+  margin-top: 16px;
+}
+.sans-mot-de-passe p {
+  margin: 0 0 8px;
+}
+.deja-au-carnet > div {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.deja-au-carnet > div p {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 8px;
+}
+.deja-au-carnet p small {
+  display: block;
+  color: var(--soft);
+}

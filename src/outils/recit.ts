@@ -17,10 +17,13 @@ export interface Trouvaille {
   /** Décoché : l'information ne sera pas enregistrée. */
   garde: boolean;
 }
-interface Evoquee {
+/** « En vrai », « Appel », « Message », ou seulement évoqué : celui-là ne compte pas comme une rencontre. */
+export const EVOQUE = "Évoqué";
+export interface Evoquee {
   nom: string;
   comment: string;
-  garde: boolean;
+  /** Pas encore dans le Cercle : ce qu'on en sait, et ce que la personne veut en faire. */
+  neuf?: { role: string; rel: string; since?: string; choix: "" | "ajouter" | "ignorer" };
 }
 export interface Recit {
   phrases: Phrase[];
@@ -94,6 +97,13 @@ const morceaux = (phrase: string) =>
       return liste;
     }, []);
 
+/** Ce qui dit qu'on a vu quelqu'un, et ce qui dit qu'on n'a fait qu'y penser. Dans le doute, évoqué : mieux vaut une rencontre à
+ *  ajouter d'un toucher qu'une rencontre inventée. */
+const VU =
+    /\bavec\b|\bvue?s?\b|\bvoir\b|\bmang|dejeun|\bdine|\bchez\b|rejoin|retrouv|rencontr|visite|accompagn|\binvite|\bvenue?s?\b|ensemble|\bcrois|\bsorti|\bpassee?s? |embrass|\baide|\bsaw\b|\bsee\b|\bmet\b|\bwith\b|lunch|dinner|visited|together/,
+  PENSE = /\bpens|\bmanqu|\breve|souvien|\bparl\w* de\b|\banniversaire de\b|\bthought|\bthink|\bmiss|remember|dream/,
+  ORDRE = [EVOQUE, "Message", "Appel", "En vrai"];
+
 /** Place d'un prénom, en mots entiers, ou -1. */
 const placeDuNom = (morceau: string, nom: string) => {
   const mots = (texte: string) => " " + texte.replace(/[^a-z0-9]/g, " ") + " ";
@@ -127,6 +137,8 @@ export function trierLeRecit(recit: string, nomsConnus: string[]): Recit {
     const points: Record<string, number> = {},
       compter = (theme: string, n: number) => (points[theme] = (points[theme] ?? 0) + n),
       phrase = simplifier(texte);
+    /** « avec Théo et Marie » : ce qui vaut pour l'un vaut pour l'autre. */
+    let meme = "";
 
     for (let m of morceaux(phrase)) {
       const pas = m.match(/(\d[\d ]*)(pas|steps)\b/);
@@ -198,12 +210,21 @@ export function trierLeRecit(recit: string, nomsConnus: string[]): Recit {
           place = placeDuNom(m, simple);
         if (place < 0 || estNie(m, place, simple.length)) continue;
         compter("soc", 1);
-        const comment = /telephon|\bappel|\bcalled\b|\bphone\b/.test(m)
-          ? "Appel"
-          : /\bsms\b|message|\btexted\b/.test(m)
-            ? "Message"
-            : "En vrai";
-        personnes.set(nom, { nom, comment, garde: true });
+        const seul = m.trim().split(" ").length <= simple.split(" ").length + 2,
+          dit = /telephon|\bappel|\bcalled\b|\bphone\b/.test(m)
+            ? "Appel"
+            : /\bsms\b|message|\btexted\b/.test(m)
+              ? "Message"
+              : PENSE.test(m)
+                ? EVOQUE
+                : VU.test(m)
+                  ? "En vrai"
+                  : "",
+          comment = dit || (seul && meme) || EVOQUE;
+        meme = comment;
+        // Évoqué ici, vu plus loin : le plus fort l'emporte.
+        if (ORDRE.indexOf(comment) > ORDRE.indexOf(personnes.get(nom)?.comment ?? ""))
+          personnes.set(nom, { nom, comment });
       }
     }
 

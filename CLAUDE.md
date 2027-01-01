@@ -148,6 +148,12 @@ personne, ici comme dans les messages d'enregistrement.
 - Le moteur de Safari passe toute l'app sur GitHub (`safari1` à `safari4`, dans `GROUPES`) : un essai nouveau s'ajoute à un groupe, sinon il n'y passe pas.
 - L'accueil lit la bibliothèque : une donnée abîmée ne doit pas l'emporter (`Array.isArray`), l'essai `retours` le vérifie.
 - Un essai avec une seule habitude ne montre rien : en mettre cinq, le rang va jusqu'au bord.
+- Lire des prénoms (`proches.ts`, liste dans `donnees/prenoms.txt`) : la liste, la majuscule et les mots d'à côté. Un motif de plus s'essaie sur de vraies
+  phrases dictées, souvent sans ponctuation. « Mes proches » n'écrit rien dans la journée ; `dicterDans` dit à la dictée où écrire. Dans un récit, quelqu'un
+  est « Juste évoqué » dans le doute : mieux vaut une rencontre à ajouter qu'une rencontre inventée. Ignoré, un prénom va dans `pasProches`.
+- Le carnet de santé (`carnet.ts`, `plan.soins`) : sa dépense (`soin:` + identifiant) se pose par `garderLeSoin`, le jour venu, pour ce qui reste à charge ;
+  le relevé la reconnaît (`dejaAuCarnet`) et demande. L'agenda se lit un an d'un coup (`agendaEntre`) ; un rendez-vous suivi garde son numéro (`a`), et l'app
+  n'y écrit jamais : `agendaAjouter` ouvre l'appli d'agenda. Son rappel (`sante` dans `rappels.ts`) marche sans les autres (`seul`, lu par `Rappel.java`).
 - Les univers (`src/univers`, réglages dans `outils/univers.ts`) : cinq façons de redessiner l'app, coupées d'un seul interrupteur (`univOn`). Éteint,
   rien ne se charge et la page est identique au caractère près : l'essai `univers` le prouve. Allumé, `habiller` remplace les réglages de style sans
   toucher au journal, et `accorder` ramène chaque couleur à la palette. Un univers dessine ce que `contrat.ts` lui donne, jamais plus ; `<Piece>`
@@ -171,7 +177,7 @@ Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
+**Jamais vérifié** : le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.
 

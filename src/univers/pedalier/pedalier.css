@@ -119,7 +119,7 @@ body[data-u="pedalier"] {
     border: 1.5px solid var(--edge);
     background: var(--glass);
   }
-  :is(.btn.plein, .deux-vues .on) {
+  :is(.btn.plein, .btn.wide.start, .clavier-fini, .deux-vues .on) {
     background: linear-gradient(#d53a2c, #a82315);
     border-color: #1f1712;
     color: #fff;

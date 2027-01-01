@@ -3,6 +3,7 @@ import { Bouton, BoutonIcone, Icone, teinte } from "../composants/Base";
 import { traceDe } from "../composants/Picto";
 import { useJournal, type Personne } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
+import { allerVoir, MES_PROCHES } from "../outils/navigation";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { Anneaux, AnneauxDeGrains } from "./Anneaux";
 import { useHorloge } from "./horloge";
@@ -332,6 +333,11 @@ function Legende({ personnes, selection, changer }: Omit<Proprietes, "jeter">) {
       <Bouton classe="chip" onClick={() => changer({ ajout: { rel: selection.lien ?? undefined }, personne: null })}>
         {tr("+ Ajouter quelqu’un")}
       </Bouton>
+      {personnes.length < 5 && (
+        <Bouton classe="chip" onClick={() => allerVoir(MES_PROCHES)}>
+          {tr("Présenter mes proches")}
+        </Bouton>
+      )}
       {LIENS.map(lien => {
         const n = personnes.filter(p => lienDe(p) == lien).length,
           actif = selection.lien == lien;

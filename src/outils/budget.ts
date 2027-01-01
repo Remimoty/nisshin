@@ -1,6 +1,7 @@
 import { NEUTRE } from "../donnees/categories";
 import { aujourdhui, moisDe } from "./dates";
 import {
+  journal,
   modifier,
   repondre,
   type Depense,
@@ -9,9 +10,11 @@ import {
   type Journal,
   type Planner,
   type ReleveGarde,
+  type Soin,
 } from "./journal";
 import { tr } from "./langue";
 import { nouvelIdentifiant } from "./planner";
+import { simplifier } from "./recit";
 
 /* Le budget, mois par mois. Une dépense qui revient n'est notée qu'une fois : elle se retrouve dans chaque mois, à son jour. */
 
@@ -23,7 +26,7 @@ export interface Operation extends Depense {
 /** Les questions de « Finances » qui suivent le budget, et si c'est une rentrée. */
 export const SUIVI: Record<string, boolean> = { "Dépense (€)": false, "Revenu (€)": true };
 /** Le budget sert : sinon, ce qui est noté dans « Finances » ne s'y accumule pas en silence. */
-const sert = (p?: Planner) => !!p?.env?.length || !!p?.avoirs;
+export const sert = (p?: Planner) => !!p?.env?.length || !!p?.avoirs;
 const duJour = (ops: Depense[] | undefined, jour: string, rentree: boolean) =>
   // « À la louche » vaut pour le mois, pas pour le jour où le curseur a bougé.
   somme((ops ?? []).filter(o => o.j == jour && !!o.g == rentree && !o.l));
@@ -243,6 +246,8 @@ export function garderLOperation({ fixe, l: _, ...o }: Operation, chaqueMois: bo
 export const peutSArreter = ({ fixe, j }: Operation) => !!fixe && fixe.depuis < moisDe(j) && fixe.fin != moisDe(j);
 export const oterLOperation = (o: Operation) =>
   changer(p => {
+    // Retirée d'ici, une visite du carnet ne doit pas revenir toute seule.
+    if (o.id.startsWith(DU_CARNET)) for (const s of p.soins ?? []) if (DU_CARNET + s.id == o.id) delete s.b;
     if (peutSArreter(o)) p.fixes!.find(f => f.id == o.fixe!.id)!.fin = moisDe(o.j);
     else if (o.fixe) arreter(p, o.fixe, moisDe(o.j));
     else p.ops = p.ops?.filter(x => x.id != o.id);
@@ -262,6 +267,50 @@ export const garderLesEnveloppes = (liste: (Enveloppe & { avant: string })[]) =>
     for (const l of (p.releves ?? []).flatMap(r => r.louches)) l[1] = noms.get(l[1]) ?? l[1];
     p.env = liste.map(({ avant: _, ...e }) => e);
   });
+
+/* Le carnet de santé : ce qui reste à charge entre dans le budget, une seule fois, le jour venu. */
+const DU_CARNET = "soin:";
+/** Ce qui reste à payer une fois remboursé. */
+export const aCharge = ({ n = 0, r = 0 }: Pick<Soin, "n" | "r">) => net(Math.max(0, n - r));
+function poserLeSoin(p: Planner, s: Soin) {
+  const id = DU_CARNET + s.id,
+    sante = /^(?:sante|health)s?$/,
+    c = p.env?.find(e => sante.test(simplifier(e.nom).trim()))?.nom ?? tr("Santé");
+  if (p.ops) p.ops = p.ops.filter(o => o.id != id);
+  if (!s.b || !aCharge(s) || s.j > aujourdhui()) return;
+  if (p.env?.length && !p.env.some(e => e.nom == c)) p.env.push({ nom: c, max: 0, ico: "medicament" });
+  (p.ops ??= []).push({ id, j: s.j, x: [tr(s.d), s.p].filter(Boolean).join(" · "), n: aCharge(s), c });
+}
+export const garderLeSoin = (s: Soin) =>
+  changer(p => {
+    p.soins = [...(p.soins ?? []).filter(x => x.id != s.id), s];
+    poserLeSoin(p, s);
+  });
+export const oterLeSoin = (s: Soin) =>
+  changer(p => {
+    p.soins = p.soins?.filter(x => x.id != s.id);
+    poserLeSoin(p, { ...s, b: false });
+  });
+/** Un soin noté d'avance n'entre qu'à sa date. */
+export function poserLesSoins() {
+  const { soins = [], ops = [] } = journal().plan ?? {},
+    manquent = soins.filter(s => s.b && aCharge(s) && s.j <= aujourdhui() && !ops.some(o => o.id == DU_CARNET + s.id));
+  if (manquent.length) changer(p => manquent.forEach(s => poserLeSoin(p, s)));
+}
+/** Les lignes d'un relevé qui ressemblent à une visite déjà comptée : son prix, ou son remboursement. À confirmer. */
+export function dejaAuCarnet(lignes: Depense[], soins: Soin[] = []) {
+  const trouves = new Map<string, Soin>(),
+    jours = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
+  for (const s of soins.filter(s => s.b && s.j <= aujourdhui())) {
+    const libre = (o: Depense) => !trouves.has(o.id),
+      payee = lignes.find(o => libre(o) && !o.g && o.n == s.n && jours(o.j, s.j) >= -2 && jours(o.j, s.j) <= 10),
+      rendue = lignes.find(
+        o => libre(o) && o.g && !!s.r && o.n == s.r && jours(o.j, s.j) >= 0 && jours(o.j, s.j) <= 90,
+      );
+    for (const o of [payee, rendue]) if (o) trouves.set(o.id, s);
+  }
+  return trouves;
+}
 
 export type Tri = "date" | "montant" | "nom";
 /** inverse : du plus ancien, du plus petit, ou de Z à A. */

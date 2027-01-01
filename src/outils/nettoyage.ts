@@ -195,6 +195,23 @@ const PLANNER: Record<string, Convertisseur> = {
           )
           .map(aPlat)
       : undefined,
+  pasSoins: textes,
+  soins: x =>
+    Array.isArray(x)
+      ? x
+          .filter(s => estObjet(s) && [s.id, s.d].every(c => estTexte(c) && c) && estTexte(s.j) && estJour(s.j))
+          .map(s => {
+            const { n, r, dans, b, h, ...reste } = aPlat(s);
+            return {
+              ...trier(reste, texte, cle => ["id", "j", "d", "p", "x", "a"].includes(cle)),
+              ...(/^\d\d:\d\d$/.test(String(h)) && { h }),
+              ...((n as number) > 0 && { n }),
+              ...((r as number) > 0 && { r }),
+              ...((dans as number) > 0 && { dans: Math.round(dans as number) }),
+              ...(b === true && { b }),
+            };
+          })
+      : undefined,
   ops: x =>
     Array.isArray(x)
       ? x
@@ -230,6 +247,7 @@ const FORME: Record<string, Convertisseur> = {
   like: objetSimple,
   mem: objet(textes),
   people: personnes,
+  pasProches: textes,
   lib: bibliotheque,
   hab: habitudes,
   graines: liste("id", "x"),
@@ -282,9 +300,22 @@ const FORME: Record<string, Convertisseur> = {
   lang: siBon(x => x == "fr" || x == "en"),
   preset: objet(reglageDeStyle, cle => (CLES_DE_STYLE as string[]).includes(cle)),
   ...Object.fromEntries(
-    ["name", "draft", "mur", "cases", "playlist", "mus", "air", "clic", "intro", "hr", "noms", "univ", "univOn"].map(
-      cle => [cle, texte],
-    ),
+    [
+      "name",
+      "draft",
+      "presente",
+      "mur",
+      "cases",
+      "playlist",
+      "mus",
+      "air",
+      "clic",
+      "intro",
+      "hr",
+      "noms",
+      "univ",
+      "univOn",
+    ].map(cle => [cle, texte]),
   ),
   ...Object.fromEntries(CLES_DE_STYLE.map(cle => [cle, reglageDeStyle])),
 };

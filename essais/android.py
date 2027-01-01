@@ -432,14 +432,14 @@ def telephone():
     # Agenda : l'événement d'un agenda Google doit apparaître sur l'accueil, pas celui d'un agenda propre au téléphone.
     adb("shell", "am", "force-stop", APP)
 
-    def add_event(kind, title):
+    def add_event(kind, title, days=0):
         sync = f"?caller_is_syncadapter=true&account_name=essai&account_type={kind}"
         adb("shell", f"content insert --uri 'content://com.android.calendar/calendars{sync}' --bind account_name:s:essai "
             f"--bind account_type:s:{kind} --bind name:s:{title} --bind calendar_displayName:s:essai --bind calendar_color:i:255 "
             "--bind calendar_access_level:i:700 --bind ownerAccount:s:essai --bind visible:i:1 --bind sync_events:i:1")
         found = re.search(rb"_id=(\d+)", adb("shell", f"content query --uri content://com.android.calendar/calendars --projection _id --where \"name='{title}'\""))
         assert found, "Calendrier d'essai non créé"
-        now = int(adb("shell", "date", "+%s"))
+        now = int(adb("shell", "date", "+%s")) + days * 86400
         adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1].decode()} "
             f"--bind title:s:{title} --bind dtstart:l:{(now - 60) * 1000} --bind dtend:l:{(now + 1200) * 1000} --bind eventTimezone:s:UTC")
 
@@ -448,6 +448,7 @@ def telephone():
     time.sleep(10)
     add_event("LOCAL", "Dentiste")
     add_event("com.google", "Karting")
+    add_event("com.google", "Osteopathe", 200)
     launch()
     tap(find("Connecter Google Agenda"))
     shot("8-autorisation")
@@ -463,6 +464,18 @@ def telephone():
         sys.exit("L'événement n'apparaît pas")
     assert not any("Dentiste" in label(n) for n in screen()), "Un agenda hors Google est affiché"
     print("Agenda lu", flush=True)
+    # Le carnet de santé lit l'année d'un coup, avec le numéro de chaque rendez-vous, et sait en ouvrir un nouveau.
+    year = json.loads(ask_page("""(() => { const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+        return Telephone.agendaEntre(d(0), d(365)); })()"""))
+    print("Année :", year, flush=True)
+    far = [e for e in year["evenements"] if e["titre"] == "Osteopathe"]
+    assert len(far) == 1 and far[0]["id"] and far[0]["rep"] is False, year
+    assert not any(e["titre"] == "Dentiste" for e in year["evenements"]), year
+    ask_page("Telephone.agendaAjouter('Ostéopathe', Date.now() + 864e5, Date.now() + 9e7, false)")
+    time.sleep(6)
+    shot("8-dans-l-agenda")
+    print("Devant :", adb("shell", "dumpsys activity activities | grep -m1 -iE 'ResumedActivity'").decode(), flush=True)
+    launch()
 
     # Météo : vraie recherche de ville et vrai relevé.
     tap(find("Choisir ma ville"))
