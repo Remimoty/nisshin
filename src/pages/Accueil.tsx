@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Bouton, Icone, LienExterne, teinte } from "../composants/Base";
 import { MotDeLAnnee } from "../composants/MotDeLAnnee";
 import { CapsuleDuJour } from "../composants/Capsule";
@@ -7,6 +7,7 @@ import { Logo } from "../composants/Logo";
 import { VoixRevenue } from "../composants/VoixRevenue";
 import { Volet } from "../composants/Volet";
 import { Picto } from "../composants/Picto";
+import { CommandesDeLecture, HautParleur, PhraseDite, useEcouter, useSeTaire } from "../composants/Lecture";
 import { Musique } from "../composants/Musique";
 import { SorteDeJour } from "../composants/SorteDeJour";
 import { bientot, direLAnniversaire } from "../outils/anniversaires";
@@ -21,7 +22,9 @@ import { wikipedia } from "../outils/liens";
 import { ciel, rafraichirMeteo, releveUtile, useMeteo } from "../outils/meteo";
 import { auMur, preparerLeMur, tirerUneAutre, useMur } from "../outils/mur";
 import { montre } from "../outils/panneaux";
-import { CERCLE, commencer, allerVoir, ouvrirReglage } from "../outils/navigation";
+import { arreter, raconter, saitParler, useLecteur, type Phrase } from "../outils/lecture";
+import { aRaconter, raconterLeMatin, seDit } from "../outils/raconter";
+import { CERCLE, choisirJour, commencer, allerVoir, MA_JOURNEE, ouvrirReglage } from "../outils/navigation";
 import { ActionsDuJour } from "./ActionsDuJour";
 import { Appui } from "./Etagere";
 import { protection, telephone } from "../outils/telephone";
@@ -38,23 +41,30 @@ export function Accueil() {
     commencer();
     direLaPhrase();
   };
-  const univers = useUnivers();
+  const univers = useUnivers(),
+    o = useOeuvre(montre(j, "oeuvre")),
+    lecture = useLecteur(),
+    parle = lecture.id == "matin",
+    ici = parle ? lecture.phrases[lecture.rang] : undefined,
+    /** Ce dont la voix parle s'éclaire ; le reste attend dans l'ombre. */
+    dit = (...ou: string[]) => (!parle ? "" : ou.includes(ici?.ou ?? "") ? " se-dit" : " se-tait");
   return (
-    <div className="home">
+    <div className={"home" + (parle ? " qui-raconte" : "")}>
       {!univers && <Logo />}
       <div className="tools">
+        <Ecouter oeuvre={montre(j, "oeuvre") && !o.hier ? o.oeuvre : undefined} />
         <SorteDeJour jour={aujourdhui()} />
         <Musique />
       </div>
       {univers &&
         (montre(j, "oeuvre") ? (
-          <SeuilAvecOeuvre commencer={commencerLaJournee} />
+          <SeuilAvecOeuvre commencer={commencerLaJournee} o={o} classe={dit("oeuvre")} />
         ) : (
           <Seuil commencer={commencerLaJournee} cadre={null} />
         ))}
       {/* L'agenda n'est lisible que dans l'app Android ; ailleurs, sa place revient à la météo. */}
-      <div className={"g panel " + (avecAgenda ? "duo" : "")} style={teinte("#f2a541")}>
-        <div>
+      <div className={"g panel " + (avecAgenda ? "duo" : "") + dit("jour", "agenda")} style={teinte("#f2a541")}>
+        <div className={dit("jour")}>
           <h3>{saluer(bonjour)}</h3>
           {!j.name && !Object.keys(j.d).length && (
             <Bouton classe="chip" style={{ margin: "0 6px 6px" }} onClick={() => ouvrirReglage("Prénom", "Moi")}>
@@ -64,22 +74,33 @@ export function Accueil() {
           {montre(j, "meteo") && <Meteo />}
         </div>
         {avecAgenda && (
-          <div>
+          <div className={dit("agenda")}>
             <h3>{tr("Agenda")}</h3>
             <AgendaDuJour />
           </div>
         )}
       </div>
       <VoixRevenue />
-      <Anniversaires />
-      <CapsuleDuJour />
-      <MotDeLAnnee />
-      <LivreTermine />
-      <FilmTermine />
-      <GoutsDuMois />
-      {!univers && montre(j, "oeuvre") && <OeuvreEncadree />}
-      {montre(j, "mot") && <MotDuJour />}
-      {!univers && (
+      <Anniversaires classe={dit("fetes")} />
+      {/* La voix a besoin de place : ces invitations reviennent après. */}
+      {!parle && (
+        <>
+          <CapsuleDuJour />
+          <MotDeLAnnee />
+          <LivreTermine />
+          <FilmTermine />
+          <GoutsDuMois />
+        </>
+      )}
+      {!univers && montre(j, "oeuvre") && <LegendeDeLOeuvre {...o} classe={dit("oeuvre")} point={ici?.point} />}
+      {montre(j, "mot") && <MotDuJour classe={dit("mot")} />}
+      {parle && (
+        <div className="barre-de-lecture">
+          <PhraseDite />
+          <CommandesDeLecture />
+        </div>
+      )}
+      {!univers && !parle && (
         <Bouton classe="btn start" onClick={commencerLaJournee}>
           {tr("Commencer la journée")}
         </Bouton>
@@ -88,12 +109,73 @@ export function Accueil() {
   );
 }
 
+/** Le haut-parleur : le matin, l'accueil se raconte ; à partir de dix-huit heures, c'est la journée qui finit, s'il y a de quoi. */
+const SOIR = 18;
+function Ecouter({ oeuvre }: { oeuvre?: OeuvreDuJour }) {
+  const j = useJournal(),
+    { id } = useLecteur(),
+    { releve } = useMeteo(),
+    agenda = useAgenda(),
+    leSoir = new Date().getHours() >= SOIR && seDit(j, "lireSoir") && aRaconter(j, aujourdhui()),
+    { ecouter, volet } = useEcouter(() =>
+      raconter(
+        "matin",
+        raconterLeMatin(j, {
+          ...{ releve: releveUtile(releve, j.city), evenements: agenda?.evenements ?? [], oeuvre },
+          ...{ mot: montre(j, "mot"), discret: !!protection().verrou },
+        }),
+      ),
+    );
+  useSeTaire("matin");
+  if (!saitParler() || !(leSoir || seDit(j, "lireMatin"))) return null;
+  return (
+    <>
+      <HautParleur
+        nom={tr(leSoir ? "Écouter ma journée" : "Écouter ma page d'accueil")}
+        actif={id == "matin"}
+        onClick={
+          id == "matin"
+            ? arreter
+            : leSoir
+              ? () => {
+                  choisirJour(aujourdhui());
+                  allerVoir(MA_JOURNEE);
+                }
+              : ecouter
+        }
+      />
+      {volet}
+    </>
+  );
+}
+
+/** S'approche d'un détail du tableau, sans jamais montrer le vide autour. */
+function useApprocher(panneau: RefObject<HTMLDivElement | null>, point: Phrase["point"]) {
+  useEffect(() => {
+    const image = panneau.current?.querySelector<HTMLImageElement>(".frame img"),
+      cadre = image?.closest<HTMLElement>(".frame");
+    if (!image || !cadre) return;
+    if (!point || !image.naturalWidth) return void (image.style.transform = "");
+    const [x, y, voulu] = point,
+      { offsetWidth: L, offsetHeight: H } = image,
+      reduit = Math.min(L / image.naturalWidth, H / image.naturalHeight),
+      [l, h] = [image.naturalWidth * reduit, image.naturalHeight * reduit],
+      // Assez près pour remplir le cadre, même quand il est tout en largeur.
+      k = Math.max(voulu, cadre.offsetWidth / l),
+      borner = (n: number, trop: number) => Math.max(-trop, Math.min(trop, n)),
+      dx = borner((0.5 - x / 100) * l * k, Math.max(0, (l * k - cadre.offsetWidth) / 2)),
+      dy = borner((0.5 - y / 100) * h * k, Math.max(0, (h * k - cadre.offsetHeight) / 2));
+    image.style.transform = `translate(${dx}px,${dy}px) scale(${k})`;
+    return () => void (image.style.transform = "");
+  }, [point?.join()]);
+}
+
 /** Les anniversaires de la semaine qui vient. Le Cercle est protégé par le verrou : on n'en dit alors pas les noms. */
-function Anniversaires() {
+function Anniversaires({ classe }: { classe: string }) {
   const fetes = bientot(useJournal(), aujourdhui(), 7);
   if (!fetes.length) return null;
   return (
-    <Bouton classe="g panel fete avec-icone" style={teinte("#d0607e")} onClick={() => allerVoir(CERCLE)}>
+    <Bouton classe={"g panel fete avec-icone" + classe} style={teinte("#d0607e")} onClick={() => allerVoir(CERCLE)}>
       <Picto nom="gateau" />
       <span>
         {protection().verrou
@@ -179,7 +261,7 @@ const NOMS_DU_JOUR: Record<string, [string, string]> = {
 };
 
 /** L'œuvre du jour, son cadre qui se touche ou se tient, et les fenêtres qu'il ouvre. */
-function useOeuvre() {
+function useOeuvre(montree: boolean) {
   const [hier, setHier] = useState(false),
     [agrandie, setAgrandie] = useState(false),
     [tenue, setTenue] = useState(false),
@@ -196,7 +278,7 @@ function useOeuvre() {
     { genre = "" } = oeuvre,
     image = genre ? adresse : undefined,
     enAttente = !!genre && !image;
-  useEffect(() => void preparerLeMur(aujourdhui()), [mur, autre]);
+  useEffect(() => void (montree && preparerLeMur(aujourdhui())), [montree, mur, autre]);
   return {
     ...{ oeuvre, genre, hier, setHier },
     autreTirage: !hier && !autre?.[jour] ? () => tirerUneAutre(jour) : null,
@@ -231,10 +313,6 @@ function useOeuvre() {
   };
 }
 
-function OeuvreEncadree() {
-  return <LegendeDeLOeuvre {...useOeuvre()} />;
-}
-
 /** sansCadre : l'univers a déjà accroché l'image plus haut. */
 function LegendeDeLOeuvre({
   oeuvre,
@@ -245,10 +323,14 @@ function LegendeDeLOeuvre({
   cadre,
   volets,
   sansCadre,
-}: ReturnType<typeof useOeuvre> & { sansCadre?: boolean }) {
-  const { fichier, titre, peintre, annee, anecdote } = oeuvre;
+  classe = "",
+  point,
+}: ReturnType<typeof useOeuvre> & { sansCadre?: boolean; classe?: string; point?: Phrase["point"] }) {
+  const { fichier, titre, peintre, annee, anecdote } = oeuvre,
+    panneau = useRef<HTMLDivElement>(null);
+  useApprocher(panneau, point);
   return (
-    <div className={"g panel art " + genre} style={teinte("#ee5a3f")}>
+    <div ref={panneau} className={"g panel art " + genre + classe} style={teinte("#ee5a3f")}>
       <h3>{tr(NOMS_DU_JOUR[genre][+hier])}</h3>
       {autreTirage && (
         <button type="button" className="des" aria-label={tr("Tirer une autre œuvre")} onClick={autreTirage}>
@@ -282,12 +364,19 @@ function LegendeDeLOeuvre({
 }
 
 /** Le haut de la page dans un univers : son dessin, l'œuvre du jour dedans, et de quoi commencer. */
-function SeuilAvecOeuvre({ commencer }: { commencer: () => void }) {
-  const o = useOeuvre();
+function SeuilAvecOeuvre({
+  commencer,
+  o,
+  classe,
+}: {
+  commencer: () => void;
+  o: ReturnType<typeof useOeuvre>;
+  classe: string;
+}) {
   return (
     <>
       <Seuil commencer={commencer} cadre={o.cadre} />
-      <LegendeDeLOeuvre {...o} sansCadre />
+      <LegendeDeLOeuvre {...o} classe={classe} sansCadre />
     </>
   );
 }
@@ -342,10 +431,10 @@ function PleinEcran({ oeuvre, image, fermer }: { oeuvre: OeuvreDuJour; image?: s
   );
 }
 
-function MotDuJour() {
+function MotDuJour({ classe }: { classe: string }) {
   const { mot, nature, sens, exemple } = motDuJour(aujourdhui());
   return (
-    <div className="g panel " style={teinte("#2a9d8f")}>
+    <div className={"g panel" + classe} style={teinte("#2a9d8f")}>
       <h3>{tr("Mot du jour")}</h3>
       <div>
         <b>{mot}</b>

@@ -51,6 +51,16 @@ interface Telephone {
   ludiqueRepondre?(question: string, reponse: number): void;
   /** Répondu à « On continue ? » : « 1 », une par jour ; « 2 », on arrête ; vide, rien de neuf. */
   ludiqueLasse?(): string;
+  /** La voix qui raconte. paroleVoix : les fichiers déjà là, séparés par des virgules. Tout le reste répond plus tard, par parole(). */
+  paroleVoix?(): string;
+  paroleTelecharger?(fichier: string): void;
+  paroleAnnuler?(): void;
+  paroleEffacer?(fichier: string): void;
+  /** fichier vide : la voix du téléphone. */
+  paroleDire?(numero: number, texte: string, fichier: string, locuteur: number, langue: string): void;
+  /** Ce qui a été demandé avant ce numéro ne sert plus. */
+  paroleOublier?(numero: number): void;
+  paroleFinie?(): void;
   /** Les pastilles NFC : « absent », « coupe » ou « ok ». Écrire répond plus tard, par pastille(). */
   nfcEtat?(): string;
   nfcEcrire?(identifiant: string): void;
@@ -97,6 +107,7 @@ interface AppelsDuTelephone {
   ia: (type: string, valeur: string) => void;
   traducteur: (type: string, valeur: string) => void;
   ouvrirPage: (page: string) => void;
+  parole: (type: string, valeur: string) => void;
   /** Une pastille NFC écrite, ou pourquoi elle ne l'est pas. */
   pastille: (type: string) => void;
 }

@@ -137,7 +137,9 @@ const estAPart = (cle: string) =>
     "idee",
     "secouer",
     "alleger",
-  ].includes(cle) || cle.startsWith("pl");
+  ].includes(cle) ||
+  cle.startsWith("pl") ||
+  cle.startsWith("lire");
 
 export function appliquerFormule(j: Journal, formule: Formule) {
   const gardes = Object.entries(j.pan ?? {}).filter(([cle]) => estAPart(cle));

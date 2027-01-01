@@ -3474,6 +3474,146 @@ const PHRASE_DITE = () => {
     assert.ok(remplis[0] < 16 && remplis[1] > 120 && remplis[1] < 185 && remplis[2] > 300, remplis.join());
   }
 
+  /** La voix qui raconte : le choix de la voix, l'accueil phrase par phrase, le tableau qui s'approche, et la journée du soir. */
+  async function lecture() {
+    const jourDans = n => new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv"),
+      jour = jourDans(0),
+      plein = {
+        som: { "Heure du coucher": "23:40", "Heure du réveil": "07:00", "État au réveil": "En forme" },
+        men: { "Petit bonheur du jour": "Un riff trouvé par hasard", Émotions: ["Joie"] },
+        bil: { "Note de la journée": 8 },
+      },
+      base = {
+        ...{ d: { [jour]: plein }, w: {}, name: "Alix", mode: "dark", autre: { [jour]: "menines" } },
+        ...{ hab: [{ id: "a", nom: "Méditer", ico: "lotus", fois: 5 }], hd: { [jour]: { a: 1 } } },
+        meet: { [jour]: [{ name: "Théo", how: "En vrai", ok: true }] },
+      },
+      // Un son muet d'un cinquième de seconde, rendu comme Android le ferait.
+      telephoneQuiParle = new Function(`${FAUX_TELEPHONE}
+        const muet = (() => {
+          const u = new Uint8Array(44 + 1600).fill(128), q = new DataView(u.buffer), dire = (o, t) => [...t].forEach((c, i) => (u[o + i] = c.charCodeAt(0)));
+          dire(0, "RIFF"); q.setUint32(4, 36 + 1600, true); dire(8, "WAVEfmt "); q.setUint32(16, 16, true); q.setUint16(20, 1, true);
+          q.setUint16(22, 1, true); q.setUint32(24, 8000, true); q.setUint32(28, 8000, true); q.setUint16(32, 1, true); q.setUint16(34, 8, true);
+          dire(36, "data"); q.setUint32(40, 1600, true);
+          return btoa(String.fromCharCode(...u));
+        })();
+        window.dits = [];
+        const demain = new Date(Date.now() + 86400000); demain.setHours(10, 0, 0, 0);
+        Object.assign(window.Telephone, {
+          agendaDu: () => JSON.stringify({ etat: "ok", evenements: [{ titre: "Repérages", debut: +demain, fin: +demain + 36e5, jour: false }] }),
+          paroleVoix: () => localStorage.voixLa ?? "", paroleOublier() {}, paroleFinie: () => (window.finie = true), paroleAnnuler() {},
+          paroleTelecharger(f) { setTimeout(() => window.parole("avance", f + " 40"), 50); setTimeout(() => { localStorage.voixLa = f; window.parole("installee", f); }, 400); },
+          paroleEffacer(f) { localStorage.voixLa = ""; window.parole("effacee", f); },
+          paroleDire(n, texte, fichier, locuteur) { window.dits.push([texte, fichier, locuteur]); setTimeout(() => window.parole("son", n + " " + muet), 20); },
+        });`),
+      options = { reducedMotion: "reduce", serviceWorkers: "block" },
+      dits = page => page.evaluate(() => window.dits.map(d => d[0]));
+    // Le matin : on choisit une voix, elle arrive, puis l'accueil se raconte de haut en bas.
+    const aHeure = async (heure, journal) => {
+      const page = await ouvrir(
+        options,
+        journal,
+        new Function(`const V = Date, t0 = V.now(), cible = new V("${jour}T${heure}:00").getTime();
+          Date = class extends V { constructor(...x) { super(...(x.length ? x : [cible + V.now() - t0])); } static now() { return cible + V.now() - t0; } };
+          (${telephoneQuiParle})();`),
+      );
+      await page.locator(".start").waitFor();
+      return page;
+    };
+    let page = await aHeure("09:00", base);
+    await page.click(`[aria-label="Écouter ma page d'accueil"]`);
+    await page.click('.voix-a-choisir:has-text("Pierre")');
+    await page.locator("text=Jessica et Pierre : 40 %").waitFor();
+    await page.locator('.voix-a-choisir.choisie:has-text("Pierre")').waitFor();
+    await page.click('[role="dialog"] >> text="Écouter"');
+    await page.locator('.panel.se-dit:has-text("Bonjour Alix")').waitFor();
+    await page.locator(".art.se-dit").waitFor();
+    // Le tableau s'approche, sans jamais montrer le vide sur les côtés.
+    await page.waitForFunction(() => /scale/.test(document.querySelector(".frame img").style.transform));
+    await page.waitForTimeout(100);
+    if (MOTEUR == "chromium")
+      assert.ok(
+        await page.evaluate(() => {
+          const i = document.querySelector(".frame img"),
+            c = i.closest(".frame").getBoundingClientRect(),
+            r = i.getBoundingClientRect(),
+            k = Math.min(i.offsetWidth / i.naturalWidth, i.offsetHeight / i.naturalHeight) * (r.width / i.offsetWidth),
+            l = (i.naturalWidth * k) / 2,
+            milieu = (r.left + r.right) / 2;
+          return !/scale/.test(i.style.transform) || (milieu - l <= c.left + 2 && milieu + l >= c.right - 2);
+        }),
+        "du vide autour du tableau",
+      );
+    await page.locator(".barre-de-lecture").waitFor({ state: "detached" });
+    await page.locator(".start").waitFor();
+    const matin = await dits(page);
+    assert.match(matin[0], /^Bonjour Alix\. On est /);
+    assert.ok(matin.some(t => /miroir/.test(t)) && matin.some(t => /^Le mot du jour/.test(t)), matin.join("\n"));
+    assert.ok(!matin.some(t => /undefined|null|NaN|\d°/.test(t)), matin.join("\n"));
+    assert.deepEqual(await page.evaluate(() => [window.dits[0].slice(1), window.finie]), [["upmc", 1], true]);
+    // Passer saute au sujet suivant ; Retour l'arrête, sans quitter la page.
+    await page.click(`[aria-label="Écouter ma page d'accueil"]`);
+    await page.locator(".commandes-de-lecture").waitFor();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop().click());
+    await page.locator(".commandes-de-lecture").waitFor({ state: "detached" });
+    await page.locator(".start").waitFor();
+    // Dans les réglages : de quoi elle parle, effacer la voix, et couper.
+    await page.click(".start");
+    await page.click('nav [aria-label="Réglages"]');
+    await page.click('.onglet:has-text("Sons")');
+    await page.click('.chip:text-is("Mot du jour")');
+    await page.click('.ma-pastille >> text="Effacer"');
+    await page.locator('.voix-a-choisir.choisie:has-text("Celle du téléphone")').waitFor();
+    assert.equal((await garde(page)).pan.lireMot, "0");
+    await page.click('[data-nom="Raconter l\'accueil"]');
+    await page.click('nav [aria-label="Accueil"]');
+    await page.click(`header [aria-label="Page d’accueil"]`);
+    await page.locator(".start").waitFor();
+    assert.equal(await page.locator(".haut-parleur").count(), 0);
+    await page.context().close();
+
+    // Le soir : la journée, dans l'ordre, jusqu'à demain. Un jour dur se dit en peu de mots ; un jour vide ne se propose pas.
+    page = await aHeure("20:30", { ...base, pan: { lireGens: "0" }, quetes: { [jour]: { q: "1", e: "fait" } } });
+    await page.evaluate(() => (localStorage["nisshin2.voixLue"] = '{"fr":"telephone"}'));
+    await page.reload();
+    await page.click('[aria-label="Écouter ma journée"]');
+    await page.locator('h1:text-is("Ta journée")').waitFor();
+    assert.deepEqual(await page.locator(".ligne-du-soir .picto").count(), 5);
+    await page.click('.commandes-de-lecture >> text="Écouter"');
+    await page.locator('.en-cours:has-text("7 h 20 de sommeil")').waitFor();
+    await page.locator('.en-cours:has-text("Demain")').waitFor();
+    await page.locator('.commandes-de-lecture >> text="Écouter"').waitFor();
+    const soir = await dits(page);
+    assert.match(soir[0], /^Bonsoir Alix/);
+    assert.ok(soir.some(t => /7 heures 20/.test(t)) && !soir.some(t => /Théo/.test(t)), soir.join("\n"));
+    assert.match(soir.at(-2), /^Demain, une seule chose : Repérages, à 10 heures\.$/);
+    await page.evaluate(() => [...document.querySelectorAll("#back")].pop().click());
+    await page.locator(".start").waitFor();
+    await page.context().close();
+    page = await aHeure("20:30", {
+      ...base,
+      d: {
+        [jour]: {
+          ...plein,
+          bil: { "Note de la journée": 2 },
+          men: { "Petit bonheur du jour": "Le café", Émotions: ["Tristesse"] },
+        },
+      },
+    });
+    await page.evaluate(() => (localStorage["nisshin2.voixLue"] = '{"fr":"telephone"}'));
+    await page.reload();
+    await page.click('[aria-label="Écouter ma journée"]');
+    await page.click('.commandes-de-lecture >> text="Écouter"');
+    await page.waitForFunction(() => window.dits.length > 4);
+    const dur = await dits(page);
+    assert.match(dur[0], /On fait court/);
+    assert.ok(!dur.some(t => /dormi|habitude|Note/.test(t)), dur.join("\n"));
+    await page.context().close();
+    page = await aHeure("20:30", { ...base, d: {}, hd: {}, meet: {} });
+    await page.locator(`[aria-label="Écouter ma page d'accueil"]`).waitFor();
+    await page.context().close();
+  }
+
   /** La visite du début, les mots de première fois, et le guide, dont chaque « Montre-moi » doit mener quelque part. */
   async function guide() {
     const bulle = page => page.locator(".bulle-de-visite"),
@@ -4943,6 +5083,7 @@ const PHRASE_DITE = () => {
       ludique,
       cases,
       envies,
+      lecture,
       soins,
       monNisshin,
       sons,
@@ -4961,7 +5102,7 @@ const PHRASE_DITE = () => {
   const GROUPES = {
     // « usage » en dernier : il coupe le serveur, pour essayer hors ligne.
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "envies", "usage"],
-    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases"],
+    safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases", "lecture"],
     safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres"],
     safari4: [
       "suites",
@@ -5019,6 +5160,7 @@ const PHRASE_DITE = () => {
     await ludique();
     await cases();
     await envies();
+    await lecture();
     await soins();
     await monNisshin();
     await reprendreLaVersion1();

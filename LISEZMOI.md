@@ -58,6 +58,7 @@ Pour changer…
 | le bingo | `src/pages/planner/Bingo.tsx`, `src/outils/bingo.ts` et les idées de `src/donnees/bingo.txt` |
 | le tirage à l'aveugle, secouer | `src/outils/aveugle.ts`, `src/outils/secouer.ts` |
 | les pastilles NFC | `src/outils/pastilles.ts`, `src/pages/reglages/Pastilles.tsx` ; Android, `Pastille.java` |
+| la voix qui raconte | ce qu'elle dit, `src/outils/raconter.ts` et `src/donnees/tableaux-dits.txt` ; la lecture, `src/outils/lecture.ts` et `src/composants/Lecture.tsx` ; le soir, `src/pages/MaJournee.tsx` ; Android, `Parole.java` |
 | le carnet de santé | `src/outils/carnet.ts` (domaines, agenda, à refaire) et `src/pages/planner/Carnet.tsx` |
 | un univers, ou en ajouter un | `src/outils/univers.ts` (nom, couleurs) et son dossier dans `src/univers` ; ce qu'il reçoit, `contrat.ts` ; ses polices, `public/univers` |
 | l'onglet Planner | une page par partie dans `src/pages/planner` ; `src/outils/planner.ts`, `astres.ts` (ciel), `budget.ts` et `releve.ts` (banque) |
@@ -122,3 +123,8 @@ Pour changer…
 Sinon le journal des téléphones serait perdu : la clé `nisshin2.journal`, l'identifiant Android `fr.nisshin.app2`,
 l'adresse de la page dans `MainActivity.java`, les intitulés français des questions, et le nom du fichier
 `.github/workflows/v2.yml`, dont le compteur donne le numéro de version.
+
+## Les voix
+
+Le moteur est sherpa-onnx (Apache 2.0), qui contient eSpeak NG (GPL 3) pour la prononciation. Les voix viennent du projet Piper : Jessica et Pierre (UPMC), Claire
+(SIWIS), Tom, Amy et Ryan. Elles se téléchargent sur le téléphone, à la demande, et rien de ce qui est dit n'en sort.

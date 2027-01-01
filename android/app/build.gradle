@@ -14,8 +14,8 @@ android {
         minSdk 26
         targetSdk 35
         versionCode((project.findProperty('versionCode') ?: '1').toInteger())
-        // Les essais lancés à la main prennent aussi un numéro : la version 3 compte depuis la publication 108, la 4 depuis la 122, puis la 123, puis la 125, puis la 129.
-        versionName versionCode < 108 ? "2.${versionCode}" : versionCode < 122 ? "3.${versionCode - 108}" : "4.${versionCode - (versionCode < 124 ? 122 : versionCode < 130 ? 123 : versionCode < 135 ? 125 : 129)}"
+        // Les essais lancés à la main prennent aussi un numéro : la version 3 compte depuis la publication 108, la 4 depuis la 122, puis la 123, puis la 125, puis la 131.
+        versionName versionCode < 108 ? "2.${versionCode}" : versionCode < 122 ? "3.${versionCode - 108}" : "4.${versionCode - (versionCode < 124 ? 122 : versionCode < 130 ? 123 : versionCode < 138 ? 125 : 131)}"
     }
 
     signingConfigs {
@@ -47,11 +47,14 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    sourceSets.main.assets.srcDirs = [page]
+    // « parole » : ce qu'il faut pour prononcer le français et l'anglais. Les voix, elles, se téléchargent.
+    sourceSets.main.assets.srcDirs = [page, 'src/main/parole']
 }
 
 dependencies {
     implementation project(':widget')
+    // Le moteur des voix qui racontent la journée, pris par essais/outils/parole.sh.
+    implementation files('libs/sherpa.aar')
     // L'IA du téléphone, pour ranger les récits. Ses statistiques sont coupées dans AndroidManifest.xml.
     implementation 'com.google.mlkit:genai-prompt:1.0.0'
     // Le japonais des phrases de la personne, traduit sur le téléphone.

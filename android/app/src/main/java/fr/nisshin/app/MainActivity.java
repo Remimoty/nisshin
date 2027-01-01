@@ -96,6 +96,7 @@ public class MainActivity extends Activity {
     private Video video;
     private Ia ia;
     private Traducteur traducteur;
+    private Parole parole;
     /** Le fichier à écrire dès que la personne aura choisi où. */
     private String toExport;
     private Verrou verrou;
@@ -117,6 +118,7 @@ public class MainActivity extends Activity {
         video = new Video(this);
         ia = new Ia((type, value) -> tell("ia", type, value));
         traducteur = new Traducteur((type, value) -> tell("traducteur", type, value));
+        parole = new Parole(this, (type, value) -> tell("parole", type, value));
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.fond));
         root.addView(web, new FrameLayout.LayoutParams(
@@ -578,6 +580,42 @@ public class MainActivity extends Activity {
             Ludique.answered(MainActivity.this, question, answer);
         }
 
+        /** La voix qui raconte la journée : voir Parole.java. Les réponses arrivent plus tard, par parole() dans la page. */
+        @JavascriptInterface
+        public String paroleVoix() {
+            return parole.installed();
+        }
+
+        @JavascriptInterface
+        public void paroleTelecharger(String voice) {
+            parole.fetch(voice);
+        }
+
+        @JavascriptInterface
+        public void paroleAnnuler() {
+            parole.stopFetch();
+        }
+
+        @JavascriptInterface
+        public void paroleEffacer(String voice) {
+            parole.erase(voice);
+        }
+
+        @JavascriptInterface
+        public void paroleDire(int number, String text, String voice, int speaker, String language) {
+            parole.say(number, text, voice, speaker, language);
+        }
+
+        @JavascriptInterface
+        public void paroleOublier(int number) {
+            parole.forget(number);
+        }
+
+        @JavascriptInterface
+        public void paroleFinie() {
+            parole.rest();
+        }
+
         /** Les pastilles NFC : voir Pastille.java. */
         @JavascriptInterface
         public String nfcEtat() {
@@ -726,6 +764,7 @@ public class MainActivity extends Activity {
         sante.close();
         ia.close();
         traducteur.close();
+        parole.close();
         web.destroy();
         super.onDestroy();
     }

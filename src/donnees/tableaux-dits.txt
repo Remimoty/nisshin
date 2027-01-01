@@ -1,0 +1,132 @@
+adam|20,55,1.9|À gauche, Adam, allongé, tend la main sans force.|On the left, Adam lies back and holds out a weary hand.
+adam|39,45,3.6|*|*
+amandier|45,65,2|Des branches en fleurs, rien d'autre, sur un bleu presque turquoise.|Blossoming branches, nothing else, on an almost turquoise blue.
+amandier|28,75,3|Le tronc reste hors du cadre : on regarde l'arbre comme si l'on était couché dessous.|The trunk stays out of the frame: you see the tree as if lying beneath it.
+ambassadeurs|24,35,2.1|Deux hommes riches et savants posent de chaque côté d'un meuble.|Two rich and learned men pose on either side of a stand.
+ambassadeurs|55,50,2.4|Entre eux, des globes, des instruments, un luth et un livre ouvert.|Between them, globes, instruments, a lute and an open book.
+ambassadeurs|52,88,2.2|*|*
+angelus|34,45,2.3|L'homme a retiré son chapeau, et baisse la tête.|The man has taken off his hat and bows his head.
+angelus|77,31,3.4|Cherche l'église : elle est toute petite, à l'horizon.|Look for the church: it is tiny, on the horizon.
+arnolfini|52,42,2.4|Un couple se tient par la main, dans une chambre.|A couple hold hands in a bedroom.
+arnolfini|47,91,3.2|À leurs pieds, un petit chien nous regarde.|At their feet, a little dog looks at us.
+arnolfini|50,30,4.2|*|*
+artemisia|52,35,2.3|Elle se penche vers sa toile, le bras levé, sans nous voir.|She leans towards her canvas, arm raised, without seeing us.
+artemisia|16,14,3|Son pinceau est tout en haut, prêt à toucher.|Her brush is right at the top, ready to touch.
+athenes|50,40,1.9|Des dizaines de philosophes se retrouvent sous une architecture immense.|Dozens of philosophers meet beneath immense architecture.
+athenes|51,45,4.2|*|*
+averse|45,65,2.1|Des passants traversent le pont, courbés sous la pluie.|People cross the bridge, bent under the rain.
+averse|30,52,3|Derrière eux, un homme seul pousse son radeau sur le fleuve.|Behind them, a lone man steers his raft down the river.
+babel|48,35,1.9|Une tour immense monte en spirale, jusque dans les nuages.|An immense tower spirals up into the clouds.
+babel|18,86,2.9|En bas à gauche, des tailleurs de pierre travaillent, et certains sont à genoux devant un visiteur.|At the bottom left, stonecutters are at work, and some kneel before a visitor.
+bain|50,30,2.2|Une femme tient une petite fille sur ses genoux, leurs deux têtes penchées ensemble.|A woman holds a little girl on her lap, their two heads bent together.
+bain|38,78,2.6|Ses pieds trempent dans une bassine.|Her feet soak in a basin.
+baiser|56,13,3|Il l'embrasse sur la joue, elle ferme les yeux.|He kisses her cheek; she closes her eyes.
+baiser|50,50,1.8|Lui porte des rectangles, elle des fleurs rondes : les motifs racontent le couple.|He wears rectangles, she wears round flowers: the patterns tell of the couple.
+balancoire|55,60,2.4|Une jeune femme en rose s'envole sur une balançoire.|A young woman in pink flies up on a swing.
+balancoire|15,82,2.6|En bas à gauche, caché dans les buissons, un homme la regarde.|At the bottom left, hidden in the bushes, a man watches her.
+balancoire|19,53,3|*|*
+berceau|32,40,2.2|Une femme regarde, la tête posée sur sa main.|A woman watches, her head resting on her hand.
+berceau|74,67,2.8|Sous le voile, le bébé dort.|Under the veil, the baby sleeps.
+bohemienne|60,40,2|Un lion s'approche d'une femme endormie, et ne lui fait rien.|A lion comes up to a sleeping woman, and does her no harm.
+bohemienne|78,82,2.8|À côté d'elle, sa mandoline et sa cruche.|Beside her, her mandolin and her jug.
+canotiers|42,65,2|Des amis finissent de déjeuner sur une terrasse, au bord de l'eau.|Friends finish lunch on a terrace by the water.
+canotiers|18,58,2.8|*|*
+chambre|72,55,1.9|Un lit de bois jaune prend presque toute la place.|A yellow wooden bed takes up almost all the room.
+chambre|76,14,2.6|Aux murs, ses propres tableaux.|On the walls, his own paintings.
+charrette|62,80,2.6|Une charrette vide traverse la rivière.|An empty cart crosses the river.
+charrette|36,88,3|Sur la rive, un chien la regarde passer.|On the bank, a dog watches it go by.
+chasseurs|28,72,2.1|À gauche, des chasseurs rentrent, la tête basse, avec leurs chiens.|On the left, hunters come home, heads down, with their dogs.
+chasseurs|74,63,2.6|En bas, tout le village patine sur la glace.|Below, the whole village is skating on the ice.
+corbeaux|68,30,2.2|Les corbeaux s'envolent sous un ciel presque noir.|Crows take off beneath an almost black sky.
+corbeaux|54,70,2|Le chemin, au milieu du blé, semble ne mener nulle part.|The path through the wheat seems to lead nowhere.
+cri|50,60,2.6|Une silhouette se tient la tête, sur un pont.|A figure holds its head, on a bridge.
+cri|8,42,3.2|Derrière, deux promeneurs continuent, comme si de rien n'était.|Behind, two walkers carry on as if nothing had happened.
+delices|50,60,1.9|Au milieu, une foule s'amuse parmi des fruits géants et des oiseaux.|In the middle, a crowd plays among giant fruit and birds.
+delices|88,40,2.6|À droite, la fête est finie : c'est l'enfer, dans le noir.|On the right, the party is over: this is hell, in the dark.
+dou-venons|56,35,2.2|Au centre, quelqu'un cueille un fruit, les bras levés.|In the centre, someone picks a fruit, arms raised.
+dou-venons|85,80,2.8|À droite, un bébé endormi : c'est là que tout commence.|On the right, a sleeping baby: this is where it all begins.
+folies|49,25,2.4|La serveuse nous regarde, l'air absent.|The barmaid looks at us, her mind elsewhere.
+folies|86,18,2.8|*|*
+fuji-rouge|74,42,2.1|Le sommet garde un peu de neige, en fines coulées.|The summit keeps a little snow, in thin streaks.
+fuji-rouge|28,35,2|Derrière lui, le ciel est rempli de petits nuages en lignes.|Behind it, the sky is full of small clouds in rows.
+galette|50,45,2.2|Deux amies discutent, au premier plan, pendant que tout le monde danse.|Two friends chat in the foreground while everyone dances.
+galette|20,55,2.4|À gauche, un couple tourne dans la lumière.|On the left, a couple turn in the light.
+glaneuses|36,58,2.1|Trois femmes ramassent des épis, le dos cassé.|Three women gather ears of wheat, bent double.
+glaneuses|36,28,2.6|Au loin, presque effacée, la grande récolte des autres.|Far away, almost faded, the big harvest of others.
+horaces|22,50,2.1|Trois frères jurent de vaincre ou de mourir.|Three brothers swear to win or die.
+horaces|46,45,2.6|Leur père tient leurs épées.|Their father holds up their swords.
+horaces|84,68,2.5|À droite, les femmes ont déjà compris ce qu'elles vont perdre.|On the right, the women already know what they will lose.
+ile-morts|42,84,3.2|Une barque approche, avec une silhouette blanche, debout.|A boat draws near, with a white figure standing.
+ile-morts|50,40,1.9|Devant elle, une île de rochers et de cyprès noirs.|Ahead of it, an island of rocks and black cypresses.
+impression|61,31,3|Un petit soleil orange, et tout le port s'éveille.|A small orange sun, and the whole harbour wakes.
+impression|47,72,2.8|Sur l'eau, une barque n'est faite que de quelques traits.|On the water, a boat is made of just a few strokes.
+jatte|85,45,2.1|À droite, un couple se promène, très droit, avec un singe en laisse.|On the right, a couple stroll, very upright, with a monkey on a leash.
+jatte|50,45,2.6|Au milieu, une petite fille en blanc est la seule à nous regarder.|In the middle, a little girl in white is the only one looking at us.
+joconde|43,28,3|Son sourire semble changer selon l'endroit où l'on regarde.|Her smile seems to change depending on where you look.
+joconde|50,82,2.6|Ses mains sont croisées, calmes.|Her hands are crossed, calm.
+joueurs|50,50,2.2|Deux hommes face à face, et tout se joue dans leurs mains.|Two men face to face, and it all happens in their hands.
+joueurs|22,28,2.6|Celui de gauche fume la pipe, sans rien laisser paraître.|The one on the left smokes his pipe, giving nothing away.
+laitiere|57,25,2.6|Elle est toute à ce qu'elle fait.|She is absorbed in what she is doing.
+laitiere|33,58,3|*|*
+laitiere|25,70,2.6|Sur la table, du pain, peint par petits points de lumière.|On the table, bread, painted in small dots of light.
+liberte|57,20,2.4|Une femme brandit le drapeau tricolore, et entraîne la foule.|A woman raises the French flag and leads the crowd on.
+liberte|75,42,2.8|À côté d'elle, un garçon, un pistolet dans chaque main.|Beside her, a boy with a pistol in each hand.
+marat|18,48,2.6|Marat vient d'être assassiné, dans sa baignoire.|Marat has just been murdered, in his bath.
+marat|76,57,3|Il tient encore une lettre.|He is still holding a letter.
+matthieu|85,45,2.4|À droite, le Christ entre, la main tendue.|On the right, Christ comes in, his hand outstretched.
+matthieu|32,50,2.3|Autour de la table, des hommes comptent de l'argent.|Around the table, men are counting money.
+meduse|70,25,2.6|Tout en haut, un homme agite un tissu vers un bateau, au loin.|At the very top, a man waves a cloth towards a distant ship.
+meduse|30,68,2.3|En bas, un vieil homme a cessé d'y croire.|Below, an old man has stopped believing.
+menines|48,74,2.5|Au centre, une petite infante en robe claire, avec ses demoiselles d'honneur.|In the centre, a little princess in a pale dress, with her maids of honour.
+menines|27,57,2.8|*|*
+menines|42,56,4.2|Au fond, dans un petit miroir, on devine le roi et la reine.|At the back, in a small mirror, you can make out the king and queen.
+mer-de-glace|48,42,2|Des plaques de glace se sont empilées, comme une pyramide brisée.|Slabs of ice have piled up like a broken pyramid.
+mer-de-glace|84,46,3.2|*|*
+mere-whistler|77,25,2.7|Elle est assise de profil, le regard droit devant elle.|She sits in profile, looking straight ahead.
+mere-whistler|61,48,3|Ses mains serrent un mouchoir de dentelle, seule tache claire de sa robe.|Her hands hold a lace handkerchief, the only pale spot on her dress.
+moine|36,86,4|Un seul homme, minuscule, debout devant la mer.|A single man, tiny, standing before the sea.
+moulin-rouge|45,32,2.3|Un petit groupe est assis autour d'une table.|A small group sits around a table.
+moulin-rouge|92,42,2.8|À droite, un visage éclairé de vert surgit, presque hors du cadre.|On the right, a face lit in green looms up, almost out of the frame.
+moulin-rouge|44,16,3.2|*|*
+nuit-etoilee|52,35,2|Le ciel tourne, comme une mer.|The sky turns, like a sea.
+nuit-etoilee|20,60,2|À gauche, un cyprès monte comme une flamme.|On the left, a cypress rises like a flame.
+nuit-etoilee|57,78,2.6|En bas, le village dort.|Below, the village sleeps.
+nuit-hiver|50,30,2.6|Une seule étoile, entre deux montagnes.|A single star, between two mountains.
+nuit-hiver|8,60,2.2|Des arbres noirs encadrent la neige, qui semble éclairée de l'intérieur.|Black trees frame the snow, which seems lit from within.
+odalisque|20,25,2.5|Elle se retourne, et nous regarde par-dessus l'épaule.|She turns and looks at us over her shoulder.
+odalisque|56,72,2.6|Dans sa main, un éventail en plumes de paon.|In her hand, a peacock-feather fan.
+olympia|24,25,2.7|*|*
+olympia|70,30,2.5|Une servante lui apporte un bouquet.|A maid brings her a bouquet.
+olympia|94,62,3.2|Au pied du lit, un chat noir fait le gros dos.|At the foot of the bed, a black cat arches its back.
+ophelie|30,65,2.3|Ophélie flotte dans la rivière, les mains ouvertes.|Ophelia floats in the river, hands open.
+ophelie|68,20,2.4|Autour d'elle, chaque plante est peinte une par une.|Around her, each plant is painted one by one.
+perle|42,42,2.2|Elle se retourne, les lèvres entrouvertes, comme si l'on venait de l'appeler.|She turns, lips parted, as if someone had just called her.
+perle|61,54,4|La perle tient en deux touches de blanc.|The pearl is just two touches of white.
+pie|20,46,4|Une petite pie noire, posée sur la barrière.|A small black magpie, perched on the gate.
+pluie-vapeur|67,62,2.8|Un train surgit de la brume, droit vers nous.|A train bursts out of the mist, straight at us.
+pluie-vapeur|25,70,2.3|Tout le reste se dissout dans la pluie.|Everything else dissolves in the rain.
+pommes-de-terre|45,28,2.6|Une seule lampe éclaire toute la famille.|A single lamp lights the whole family.
+pommes-de-terre|45,65,2.6|*|*
+proverbes|52,78,2.3|Cherche l'homme qui jette des fleurs aux cochons, ou celui qui se cogne la tête contre un mur.|Look for the man scattering flowers before pigs, or the one banging his head against a wall.
+raboteurs|50,48,2.2|Deux ouvriers rabotent le parquet, à genoux, et semblent se parler.|Two workers plane the floor on their knees, and seem to be talking.
+raboteurs|94,62,3|À droite, leur bouteille de vin attend.|On the right, their bottle of wine waits.
+ronde|54,55,2.3|Un capitaine, en noir, donne l'ordre de marcher.|A captain, in black, gives the order to march.
+ronde|31,62,2.9|Derrière lui, une petite fille toute dorée, en pleine lumière.|Behind him, a little girl all in gold, in full light.
+shalott|42,42,2.4|Assise dans sa barque, elle lâche la chaîne qui la retient.|Sitting in her boat, she lets go of the chain that holds it.
+shalott|73,50,2.6|À l'avant, trois bougies : une seule brûle encore.|At the bow, three candles: only one still burns.
+temeraire|32,65,2.3|Le grand voilier est pâle, presque un fantôme, derrière le petit remorqueur noir.|The great sailing ship is pale, almost a ghost, behind the small black tug.
+temeraire|78,65,2.3|En face, le soleil se couche.|Opposite, the sun is setting.
+temps-de-pluie|68,55,2.1|Un couple avance vers nous, sous le même parapluie.|A couple walk towards us under the same umbrella.
+temps-de-pluie|28,50,2.3|Derrière, chacun marche seul, à distance des autres.|Behind, everyone walks alone, apart from the others.
+terrasse|38,62,2|La terrasse est inondée de jaune.|The terrace is flooded with yellow.
+terrasse|68,12,2.5|Au-dessus, le ciel bleu est rempli d'étoiles.|Above, the blue sky is full of stars.
+tres-de-mayo|33,48,2.6|Un homme lève les bras, face aux fusils.|A man raises his arms before the rifles.
+tres-de-mayo|68,55,2.3|*|*
+vague|40,35,1.9|La vague se dresse, et son écume ressemble à des griffes.|The wave rears up, and its foam looks like claws.
+vague|62,71,3.6|*|*
+vague|55,90,2.6|Dans les creux, trois barques, et des hommes couchés sur leurs rames.|In the troughs, three boats, with men bent over their oars.
+venus|53,35,2.3|Vénus se tient debout dans sa coquille, pudique.|Venus stands in her shell, modestly.
+venus|24,28,2.4|À gauche, les vents soufflent des roses.|On the left, the winds blow roses.
+venus|80,42,2.2|À droite, on lui tend un manteau fleuri.|On the right, a flowered cloak is held out to her.
+voyageur|50,55,2.1|Un homme, seul, debout sur un rocher.|A man, alone, standing on a rock.
+voyageur|78,45,2.3|Sous lui, les nuages ont tout recouvert.|Below him, the clouds have covered everything.

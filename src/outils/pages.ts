@@ -16,6 +16,8 @@ export const RACONTE = "Raconte",
   MES_TITRES = "Mes titres",
   PAGE_GUIDE = "Guide",
   APPRIS = "Ce que j'ai appris",
+  /** La journée racontée, le soir ou un jour passé. */
+  MA_JOURNEE = "Ta journée",
   /** Une saison en images, en musique. */
   FILM = "Film de saison",
   /** Une saison ou une année à relire. */

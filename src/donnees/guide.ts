@@ -18,6 +18,7 @@ import {
 import { etatDeLIa } from "../outils/ia";
 import { journal, type Journal } from "../outils/journal";
 import { garder } from "../outils/magasin";
+import { saitParler } from "../outils/lecture";
 import { montre, niveau, tuilesDe, type PartieDuPlanner } from "../outils/panneaux";
 import { pastillesPossibles } from "../outils/pastilles";
 import { rythmeDesQuetes } from "../outils/quetes";
@@ -159,6 +160,20 @@ export const GUIDE: Rubrique[] = [
         aller: () => allerVoir(RACONTE),
         cible: ".orb, .orb-d-univers",
         cache: cachee("raconte"),
+      },
+      {
+        nom: "Écouter ma journée qui commence",
+        texte:
+          "Le haut-parleur, en haut de l'accueil, raconte la page : météo, agenda, œuvre et mot du jour. Dans les réglages, tu choisis la voix et ce dont elle parle.",
+        ...reglage("La voix qui raconte", "Sons"),
+        absent: () => !saitParler(),
+      },
+      {
+        nom: "Écouter ma journée qui finit",
+        texte:
+          "À partir de 18 h, le même haut-parleur la résume en une demi-minute, s'il y a au moins trois choses à en dire. Un jour passé se réécoute depuis le calendrier.",
+        ...reglage("La voix qui raconte", "Sons"),
+        absent: () => !saitParler(),
       },
       {
         nom: "Garder une photo, ou une seconde",

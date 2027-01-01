@@ -19,7 +19,9 @@ import { useJournal } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { garder, useGarde } from "../outils/magasin";
 import { direLeScore } from "../outils/ludique";
-import { allerVoir, CALENDRIER, choisirJour, LIVRE, lieu, useNavigation } from "../outils/navigation";
+import { saitParler } from "../outils/lecture";
+import { aRaconter, seDit } from "../outils/raconter";
+import { allerVoir, CALENDRIER, choisirJour, LIVRE, lieu, MA_JOURNEE, useNavigation } from "../outils/navigation";
 import { montre } from "../outils/panneaux";
 import { enVoyage } from "../outils/voyages";
 import { Piece, useUnivers } from "../univers";
@@ -366,6 +368,11 @@ function Jour() {
       )}
       {!themes.length && !habitudes.length && !recits.length && !voix && !appris.length && (
         <p>{tr(jour > aujourdhui() ? "Pas encore vécu." : "Rien de noté ce jour-là.")}</p>
+      )}
+      {saitParler() && seDit(j, "lireSoir") && aRaconter(j, jour) && (
+        <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => allerVoir(MA_JOURNEE)}>
+          {tr("Écouter cette journée")}
+        </Bouton>
       )}
       <Bouton classe="btn wide" style={{ marginTop: 12 }} onClick={() => allerVoir(null)}>
         {tr("Remplir ou corriger cette journée")}
