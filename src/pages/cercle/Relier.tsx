@@ -5,6 +5,7 @@ import {
   descendDe,
   enfantDe,
   familleDe,
+  generations,
   genreDe,
   MOI,
   mettreEnCouple,
@@ -134,6 +135,7 @@ export function Relier({
             <ChoisirQuelquun
               f={f}
               unSeul
+              rel={generations(f).has(b) ? undefined : f.gens.get(b)?.rel}
               sauf={[a, b, ...moities, ...f.enfants(a)]}
               choisir={setAvec}
               fermer={() => setAutre(false)}

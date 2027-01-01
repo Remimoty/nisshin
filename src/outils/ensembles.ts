@@ -1,5 +1,6 @@
 import { aujourdhui } from "./dates";
 import { anglais } from "./langue";
+import { gardee } from "./listesGardees";
 import { depuisTmdb, enLettresLatines, estUnAnime, proposer, type DeTmdb, type Proposition } from "./propositions";
 import { chercherDesJeux, chercherLaDiscographie, CLE_TMDB, demander, enMots, TMDB } from "./sources";
 import { ressemblance } from "./titres";
@@ -305,7 +306,12 @@ export async function contenu(type: string, e: Ensemble): Promise<Membre[]> {
 /** Ce que quelqu'un a fait, et personne d'autre : ses albums, ses films ou ses livres. Vide pour les autres rayons. */
 export async function autresDe(type: string, nom: string): Promise<Membre[]> {
   if (!["Album", "Film", "Livre"].includes(type)) return [];
-  const lus = await contenu(type, { nom, lien: "de", sauf: [] });
+  const lus = await gardee(
+    type + "|" + simple(nom),
+    () => contenu(type, { nom, lien: "de", sauf: [] }),
+    // Wikipédia dépanne quand MusicBrainz se tait, mais sa liste est incomplète : on ne la garde pas.
+    l => l.length > 1 && (type != "Album" || l.some(m => m.img.includes("coverartarchive"))),
+  );
   // Un nom mal entendu a été corrigé : il ne ressemble plus tout à fait à ce qui a été dit.
   if (type == "Album") return lus;
   const voulus = enMots(nom);

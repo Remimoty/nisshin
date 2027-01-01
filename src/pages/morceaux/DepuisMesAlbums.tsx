@@ -12,16 +12,18 @@ import {
 } from "../../outils/affiches";
 import { A_VOIR, useJournal, type Jeu, type Journal, type Oeuvre } from "../../outils/journal";
 import { frEn, tr } from "../../outils/langue";
+import { gardee } from "../../outils/listesGardees";
 import { retenir, seRappeler } from "../../outils/memoire";
 import { ajouterLeMorceau, enOeuvre, memeMorceau, oterDUnCote } from "../../outils/morceaux";
 import { simplifier } from "../../outils/recit";
-import { chercherLesPistes } from "../../outils/sources";
+import { chercherLesPistes, useBaseOccupee } from "../../outils/sources";
 import { Affiche } from "../Etagere";
 import { Niveaux } from "./FicheDeMorceau";
 
 /* « Je joue », à partir des albums déjà rangés : on touche l'album, puis les morceaux qu'on joue. Rien ne se cherche avant d'avoir
    touché un album, et seuls son titre et son artiste partent en ligne. */
 
+const OCCUPEE = "La base est occupée, je réessaie…";
 const PLUS = 40;
 /** Ceux des artistes que je joue déjà d'abord, puis les mieux notés. */
 function albumsDe({ lib = [], morceaux = [] }: Journal) {
@@ -98,6 +100,7 @@ export function PistesDeLAlbum({
     cle = o.title + "|" + par,
     [pistes, setPistes] = useState(dejaLues.get(cle)),
     [etat, setEtat] = useState<"" | "cherche" | "rate">(""),
+    occupee = useBaseOccupee(),
     [niveau, setNiveau] = useState(2),
     [aLaMain, setALaMain] = useState(""),
     [message, setMessage] = useState(""),
@@ -106,7 +109,12 @@ export function PistesDeLAlbum({
   const chercher = async () => {
     setEtat("cherche");
     try {
-      const lues = await chercherLesPistes(o.title, par);
+      const lues = await gardee(
+        "pistes|" + simplifier(cle),
+        () => chercherLesPistes(o.title, par),
+        l => l.length > 0,
+        true,
+      );
       if (lues.length) dejaLues.set(cle, lues);
       setPistes(lues);
       setEtat("");
@@ -157,7 +165,7 @@ export function PistesDeLAlbum({
           </Bouton>
         </div>
       )}
-      {etat == "cherche" && <Message>{tr("Je cherche…")}</Message>}
+      {etat == "cherche" && <Message>{tr(occupee ? OCCUPEE : "Je cherche…")}</Message>}
       {etat == "rate" && (
         <div className="a-chercher">
           <Message>{tr("La recherche en ligne ne répond pas.")}</Message>

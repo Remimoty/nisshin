@@ -6,6 +6,7 @@ import {
   basculerLeParent,
   enfantDe,
   familleDe,
+  generations,
   MOI,
   mettreEnCouple,
   mettreEnFratrie,
@@ -38,6 +39,7 @@ export function Liens({ id }: { id: string }) {
       ...new Set([...couples.map(c => c.avec), ...enfants.flatMap(e => autreDe(e) ?? [])]),
     ],
     moi = id == MOI,
+    rel = generations(f).has(id) ? undefined : f.gens.get(id)?.rel,
     fermer = () => setAjout(""),
     basculer = (cle: string) => setAjout(ajout == cle ? "" : cle);
   if (seuls.length || !groupes.length) groupes.push(undefined);
@@ -71,6 +73,7 @@ export function Liens({ id }: { id: string }) {
       {ajout == "parent" && parents.length < 2 && (
         <ChoisirQuelquun
           f={f}
+          rel={rel}
           sauf={[id, ...parents, ...enfants, ...fratrie]}
           fermer={fermer}
           choisir={p => basculerLeParent(id, p)}
@@ -128,6 +131,7 @@ export function Liens({ id }: { id: string }) {
       {ajout == "fratrie" && (
         <ChoisirQuelquun
           f={f}
+          rel={rel}
           sauf={[...f.gens.keys()].filter(x => x == id || fratrie.includes(x) || !possibleEnFratrie(f, id, x))}
           fermer={fermer}
           choisir={x => mettreEnFratrie(id, x)}
@@ -143,6 +147,7 @@ export function Liens({ id }: { id: string }) {
       {ajout == "couple" && (
         <ChoisirQuelquun
           f={f}
+          rel={rel}
           unSeul
           sauf={[id, ...parents, ...enfants, ...fratrie, ...couples.map(c => c.avec)]}
           fermer={fermer}
@@ -192,6 +197,7 @@ export function Liens({ id }: { id: string }) {
             {ajout == cle && (
               <ChoisirQuelquun
                 f={f}
+                rel={rel}
                 sauf={[id, autre ?? "", ...parents, ...enfants, ...couples.map(c => c.avec), ...fratrie]}
                 incomplets
                 fermer={fermer}

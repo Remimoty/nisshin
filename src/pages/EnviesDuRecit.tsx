@@ -8,6 +8,7 @@ import { A_VOIR, type Journal, type Oeuvre } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { proposer, type Proposition } from "../outils/propositions";
 import { simplifier, type Recit } from "../outils/recit";
+import { useBaseOccupee } from "../outils/sources";
 import { Affiche } from "./Etagere";
 import { aFaire, FAITE } from "./Fiches";
 import { A_COCHER } from "./Remplir";
@@ -154,6 +155,7 @@ function Lesquels({
   fermer: () => void;
 }) {
   const { actives } = useAffiches(),
+    occupee = useBaseOccupee(),
     [lus, setLus] = useState<Proposition[]>(),
     [rate, setRate] = useState(false),
     [pris, setPris] = useState<Proposition[]>(e.choix);
@@ -182,7 +184,9 @@ function Lesquels({
           <Bouton onClick={() => activerLesAffiches(true)}>{tr("Chercher en ligne")}</Bouton>
         </div>
       )}
-      {actives && !lus && !rate && <Message>{tr("Je cherche…")}</Message>}
+      {actives && !lus && !rate && (
+        <Message>{tr(occupee ? "La base est occupée, je réessaie…" : "Je cherche…")}</Message>
+      )}
       {rate && (
         <div className="a-chercher">
           <Message>{tr("La recherche en ligne ne répond pas.")}</Message>

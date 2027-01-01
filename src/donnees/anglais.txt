@@ -2706,7 +2706,6 @@ Voir mon arbre généalogique|See my family tree
 Cacher quelqu'un de la carte|Hide someone from the map
 « Choisir », au bout des groupes : touche des bulles ou un groupe entier. Cacher garde la fiche et l'anniversaire ; tu les retrouves en bas de « Âges ».|“Select”, at the end of the groups: tap bubbles or a whole group. Hiding keeps the page and the birthday; you'll find them at the bottom of “Ages”.
 Ajouter un frère ou une sœur|Add a brother or sister
-Autour de moi|Around me
 Autre parent pas encore dit|Other parent not said yet
 C'était quoi ?|What was it?
 Ceux que je touche|The ones I tap
@@ -2721,7 +2720,6 @@ Le déplacer|Move it
 Le suivant ?|Who's next?
 Le titre exact et l'affiche se cherchent en ligne. Seuls ces titres sont envoyés.|The exact title and poster are looked up online. Only these titles are sent.
 Les deux|Both
-Lâche-la sur quelqu'un pour les relier|Drop it on someone to link them
 Lâche-la sur quelqu'un, ou entre deux parents|Drop it on someone, or between two parents
 Mes frères et sœurs|My brothers and sisters
 Ses frères et sœurs|Their brothers and sisters
@@ -2743,9 +2741,11 @@ Un titre qui manque|A missing title
 c'est bien ça ?|is this it?
 « Arbre », dans le Cercle. Dis qui sont tes parents et les leurs : les oncles, les cousins et les beaux-parents se trouvent tout seuls. Ceux qui attendent en bas se glissent dans l'arbre.|“Tree”, in the Circle. Say who your parents and theirs are: uncles, cousins and in-laws are worked out. Those waiting at the bottom can be dragged into the tree.
 Relier deux personnes|Linking two people
-Appuie longtemps sur une bulle, puis lâche-la sur une autre : sa fille, son frère, sa moitié… Dans l'arbre, lâche-la entre deux parents. En zoomant sur la carte, chacun se range à son étage.|Long-press a bubble, then drop it on another: daughter, brother, partner… In the tree, drop it between two parents. Zoom in on the map and everyone settles on their floor.
+Appuie longtemps sur une bulle, puis lâche-la sur une autre : sa fille, son frère, sa moitié… Lâchée entre deux parents, elle devient leur enfant. En zoomant sur la carte, chacun se range à son étage.|Long-press a bubble, then drop it on another: daughter, brother, partner… Dropped between two parents, it becomes their child. Zoom in on the map and everyone settles on their floor.
 Noter une envie en racontant|Noting a wish while telling
 « Il faut que j'écoute l'album de Gojira », « je veux voir Dune » : dis-le dans « Raconte », et l'app propose de le ranger dans ce qui t'attend.|“I need to listen to the album Magma”, “I want to watch the movie Dune”: say it in “Tell me”, and the app offers to put it with what awaits you.
 Ajouter les morceaux que je joue|Adding the songs I play
 Dans « Morceaux », « Je joue » montre tes albums : touche-en un, puis les titres que tu joues. Rien à taper.|In “Songs”, “I play” shows your albums: tap one, then the songs you play. Nothing to type.
 La coupe, en haut : tes cinq préférés de chaque rayon. En haut, le marque-page ouvre ton portrait de goûts ; l'autre dessin change la taille des étagères, et celles que tu montres.|The cup, at the top: your five favourites on each shelf. There, the bookmark opens your taste portrait; the other icon changes the size of the shelves, and which ones you show.
+La base est occupée, je réessaie…|The database is busy, trying again…
+Famille à relier|Family to link

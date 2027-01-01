@@ -3,7 +3,7 @@ import { activerLesAffiches, useAffiches } from "../outils/affiches";
 import { autresDe, type Membre } from "../outils/ensembles";
 import { A_VOIR } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
-import { Patience } from "../outils/sources";
+import { Patience, useBaseOccupee } from "../outils/sources";
 import { Affiche } from "../pages/Etagere";
 import { aFaire, FAITE } from "../pages/Fiches";
 import { Bouton, Message } from "./Base";
@@ -62,6 +62,7 @@ export function SesAutres({ type, nom, estMoi, etatDe, poser, oter }: Rangement 
     [etat, setEtat] = useState<"" | "cherche" | "rate">(""),
     [mode, setMode] = useState("Terminé"),
     [tous, setTous] = useState(false),
+    occupee = useBaseOccupee(),
     [message, setMessage] = useState(""),
     /** Ce que « Tout cocher » vient d'ajouter, à reprendre d'un toucher. */
     [dUnCoup, setDUnCoup] = useState<Membre[]>([]);
@@ -129,7 +130,9 @@ export function SesAutres({ type, nom, estMoi, etatDe, poser, oter }: Rangement 
           </Bouton>
         </div>
       )}
-      {ouvert && etat == "cherche" && <Message>{tr("Je cherche…")}</Message>}
+      {ouvert && etat == "cherche" && (
+        <Message>{tr(occupee ? "La base est occupée, je réessaie…" : "Je cherche…")}</Message>
+      )}
       {ouvert && etat == "rate" && (
         <div className="a-chercher">
           <Message>{tr("La recherche en ligne ne répond pas.")}</Message>
