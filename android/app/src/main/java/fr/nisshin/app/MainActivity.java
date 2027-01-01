@@ -551,6 +551,22 @@ public class MainActivity extends Activity {
             Rappel.save(MainActivity.this, content);
         }
 
+        /** Les questions des notifications ludiques, et ce qui a été répondu sans ouvrir l'app. */
+        @JavascriptInterface
+        public void ludique(String content) {
+            Ludique.save(MainActivity.this, content);
+        }
+
+        @JavascriptInterface
+        public String ludiqueReponses() {
+            return Ludique.answers(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void ludiqueRepondre(String question, int answer) {
+            Ludique.answered(MainActivity.this, question, answer);
+        }
+
         @JavascriptInterface
         public boolean rappelsPermis() {
             return getSystemService(NotificationManager.class).areNotificationsEnabled();

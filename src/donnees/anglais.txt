@@ -2254,3 +2254,50 @@ Compris|Got it
 Guide|Guide
 Tout ce que l'app sait faire|Everything the app can do
 Un ensemble : sa liste se cherche en ligne.|A set: its list is looked up online.
+Ce que j'ai appris|What I've learned
+Apprendre en passant|Learn in passing
+Une ou deux petites questions par jour, en notification. Tu touches une réponse, elle s'en va, et le résultat t'attend ici.|One or two small questions a day, as notifications. You tap an answer, it goes away, and the result waits for you here.
+Une ou deux petites questions par jour : un mot, un tableau, un album. Elles t'attendent ici.|One or two small questions a day: a word, a painting, an album. They wait for you here.
+Choisir dans les réglages|Choose in the settings
+Tout voir|Show all
+Rien encore : la première question arrive bientôt.|Nothing yet: the first question is coming soon.
+Bien vu|Right
+Raté|Missed
+Appris ce jour-là|Learned that day
+Notifications ludiques|Playful notifications
+Une petite question en notification. Tu réponds d'un toucher, sans ouvrir l'app.|A small question as a notification. You answer with one tap, without opening the app.
+Une page web ne peut pas te prévenir : les questions t'attendent dans la bibliothèque, sous l'ampoule.|A web page can't notify you: the questions wait in the library, under the light bulb.
+Combien par jour|How many a day
+Entre ces deux heures|Between these times
+Pas avant|Not before
+Pas après|Not after
+Ce que je veux apprendre|What I want to learn
+Le résultat, le soir|The result, in the evening
+Avec ton dernier rappel : une seule notification pour les deux.|With your last reminder: one notification for both.
+À la place de ton rappel de 21 h, s'il y en a un : une seule notification pour les deux.|In place of your 9 pm reminder, if there is one: one notification for both.
+Avec un son|With a sound
+Éteint, elles arrivent sans bruit ni vibration.|Off, they arrive without sound or vibration.
+Selon ton téléphone, il faut dérouler la notification pour voir les réponses.|On some phones, you have to expand the notification to see the answers.
+# sur # aujourd'hui|# out of # today
+À retenir : |Worth keeping: 
+Voir les réponses|See the answers
+Raconter ma journée|Tell my day
+Un mot|A word
+Un peintre|A painter
+Vrai ou faux|True or false
+Un film|A film
+Un album|An album
+Un artiste|An artist
+Un morceau|A song
+Quel est ce mot ?|Which word is it?
+Qui a peint ce tableau ?|Who painted this?
+Vrai ou faux ?|True or false?
+Qui a réalisé ce film ?|Who directed this film?
+Quel est cet album ?|Which album is it?
+Qui a sorti cet album ?|Who released this album?
+De qui est ce morceau ?|Whose song is this?
+Apprendre par notification|Learn by notification
+Un mot, un tableau, un morceau : une petite question par notification, et trois boutons. Le résultat t'attend le soir, et dans la bibliothèque sous l'ampoule.|A word, a painting, a song: one small question per notification, and three buttons. The result waits in the evening, and in the library under the light bulb.
+Revoir ce que j'ai appris|Look back at what I've learned
+L'ampoule, en haut de la bibliothèque. Ce que tu rates revient une semaine plus tard, et chaque jour du calendrier garde ce que tu y as appris.|The light bulb, at the top of the library. What you miss comes back a week later, and each day in the calendar keeps what you learned.
+Les jours d'avant|Earlier days

@@ -1,0 +1,66 @@
+Abstruse|adj.|Very hard to understand.
+Acerbic|adj.|Sharp and critical in tone.
+Affable|adj.|Friendly and easy to talk to.
+Ambiguous|adj.|Open to more than one meaning.
+Amiable|adj.|Pleasant and good-natured.
+Apathy|noun|A lack of interest or feeling.
+Arduous|adj.|Needing great effort.
+Aloof|adj.|Distant and not friendly.
+Banal|adj.|So ordinary that it is boring.
+Benevolent|adj.|Kind, and wishing others well.
+Brazen|adj.|Bold and without shame.
+Brevity|noun|The quality of being short.
+Callous|adj.|Cruel, with no care for others.
+Capricious|adj.|Changing suddenly, without reason.
+Clandestine|adj.|Done in secret.
+Cogent|adj.|Clear and convincing.
+Conjecture|noun|A guess based on little evidence.
+Contrite|adj.|Truly sorry for a wrong.
+Copious|adj.|In large amounts.
+Cryptic|adj.|With a hidden meaning.
+Dearth|noun|A lack of something.
+Diligent|adj.|Careful and hard-working.
+Disdain|noun|The feeling that something is beneath you.
+Dormant|adj.|Asleep or not active, for now.
+Ebullient|adj.|Full of cheerful energy.
+Elusive|adj.|Hard to find or catch.
+Enigma|noun|A person or thing that is a mystery.
+Epitome|noun|The perfect example of something.
+Erratic|adj.|Not regular, impossible to predict.
+Exacerbate|verb|To make a problem worse.
+Fastidious|adj.|Very careful about every detail.
+Feasible|adj.|Possible to do.
+Fickle|adj.|Often changing one's mind.
+Forlorn|adj.|Sad, alone and abandoned.
+Frivolous|adj.|Not serious, of no importance.
+Furtive|adj.|Done quickly, hoping not to be seen.
+Gregarious|adj.|Fond of company.
+Gullible|adj.|Easily fooled.
+Hapless|adj.|Always unlucky.
+Hinder|verb|To make something harder to do.
+Impeccable|adj.|Without a single fault.
+Incessant|adj.|Never stopping.
+Indolent|adj.|Lazy, avoiding effort.
+Inept|adj.|Without skill.
+Ingenuous|adj.|Innocent and trusting.
+Insipid|adj.|Without taste or interest.
+Jaded|adj.|Bored from having had too much.
+Languid|adj.|Slow and relaxed, without energy.
+Lethargy|noun|A lack of energy.
+Lucid|adj.|Clear and easy to understand.
+Meander|verb|To wander along a winding path.
+Mundane|adj.|Ordinary, part of everyday life.
+Nostalgia|noun|Tender longing for the past.
+Oblivious|adj.|Not aware of what is happening.
+Obsolete|adj.|No longer used.
+Opulent|adj.|Rich and luxurious.
+Placate|verb|To calm someone who is angry.
+Pristine|adj.|As clean as if it were new.
+Quaint|adj.|Charming in an old-fashioned way.
+Reticent|adj.|Unwilling to say much.
+Scarce|adj.|Hard to find, in short supply.
+Sullen|adj.|Silent and in a bad mood.
+Tenacious|adj.|Never letting go.
+Tedious|adj.|Long, slow and dull.
+Vivid|adj.|Bright, clear and full of life.
+Wary|adj.|Careful because of possible danger.

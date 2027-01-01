@@ -45,6 +45,10 @@ interface Telephone {
   silencieux?(): boolean;
   /** Rappels : les heures voulues et leurs textes. */
   rappels?(contenu: string): void;
+  /** Les notifications ludiques : les questions à venir, et ce qui a été répondu. */
+  ludique?(contenu: string): void;
+  ludiqueReponses?(): string;
+  ludiqueRepondre?(question: string, reponse: number): void;
   rappelsPermis?(): boolean;
   rappelsAutoriser?(): void;
   /** Enregistre un fichier CSV là où la personne le choisit. */

@@ -10,9 +10,11 @@ import { detailsDe, useAffiches } from "../outils/affiches";
 import { derniereFois, seVoitAPlusieurs } from "../outils/bibliotheque";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
+import { useLudique } from "../outils/ludique";
 import { useGarde } from "../outils/magasin";
+import { useNouveau } from "../outils/nouveautes";
 import { retenir, seRappeler } from "../outils/memoire";
-import { allerVoir, BIBLIOTHEQUE, MES_TITRES, useNavigation } from "../outils/navigation";
+import { allerVoir, APPRIS, BIBLIOTHEQUE, MES_TITRES, useNavigation } from "../outils/navigation";
 import { simplifier } from "../outils/recit";
 import { EnLigne } from "./EnLigne";
 import { Etagere, type Gestes, type Rangee } from "./Etagere";
@@ -54,7 +56,7 @@ const AUTRE_RAYON: Record<string, string> = { Série: "Animé", Animé: "Série"
 
 /** Mes livres, films, séries et albums, la galerie, et le Hall of Fame. */
 export function Bibliotheque() {
-  const { lib = [] } = useJournal(),
+  const { lib = [], appris = {} } = useJournal(),
     [type, setType] = useGarde("onglet", "Livre"),
     [rayon, setRayon] = useGarde<"fait" | "envie">("rayon", "fait"),
     [titre, setTitre] = useState(""),
@@ -67,6 +69,10 @@ export function Bibliotheque() {
     [marche, setMarche] = useState<number | null>(null),
     { jour } = useNavigation(),
     [, setTitres] = useTitres(),
+    [ampouleNeuve, ampouleVue] = useNouveau("appris"),
+    ludiques = useLudique(),
+    // Coupées, et rien d'appris : l'ampoule s'en va, une fois vue.
+    avecAmpoule = ampouleNeuve || ludiques.actifs || !!Object.keys(appris).length,
     /** Le petit volet ouvert depuis les dessins du haut. */
     [volet, setVolet] = useState<"facons" | "fichier" | "liste" | "podium" | null>(null),
     /** Le rayon dont on voit le podium, et s'il s'est ouvert droit sur une place vide de la vitrine. */
@@ -160,6 +166,19 @@ export function Bibliotheque() {
                 }}
               >
                 <Picto nom="tiroir" />
+              </button>
+            )}
+            {avecAmpoule && (
+              <button
+                type="button"
+                className={"outil" + (ampouleNeuve ? " invite" : "")}
+                aria-label={tr("Ce que j'ai appris")}
+                onClick={() => {
+                  ampouleVue();
+                  allerVoir(APPRIS);
+                }}
+              >
+                <Picto nom="idee" />
               </button>
             )}
             <Bouton classe="btn semis trophee" aria-label="Hall of Fame" onClick={() => setVitrine(true)}>

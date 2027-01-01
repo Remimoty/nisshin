@@ -321,6 +321,8 @@ export interface Journal extends Style {
   /** Tuiles marquées terminées. */
   end?: ParJour<Record<string, boolean>>;
   quiz?: ParJour<{ ok: boolean }>;
+  /** Les notifications ludiques : la clé de chaque question (outils/questions.ts), la réponse donnée, et si c'était la bonne. */
+  appris?: ParJour<{ c: string; r: string; ok: boolean }[]>;
   like?: Record<string, number>;
   mem?: Record<string, string[]>;
   people?: Personne[];

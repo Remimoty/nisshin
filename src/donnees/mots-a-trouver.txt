@@ -1,0 +1,235 @@
+Abscons|adj.|Si difficile à comprendre qu'on s'y perd.
+Acerbe|adj.|Blessant, dit avec une ironie piquante.
+Acrimonie|nom f.|Mauvaise humeur qui s'exprime par des paroles dures.
+Adage|nom m.|Une formule ancienne qui dit une vérité pratique.
+Affable|adj.|Accueillant, qui parle volontiers et avec douceur.
+Alambiqué|adj.|Inutilement compliqué, tourné dans tous les sens.
+Ambivalent|adj.|Qui contient deux sens ou deux sentiments opposés.
+Amène|adj.|Agréable et courtois dans sa façon d'être.
+Anachronique|adj.|Placé dans une époque qui n'est pas la sienne.
+Anathème|nom m.|Une condamnation publique et sans appel.
+Antinomie|nom f.|Opposition totale entre deux idées ou deux lois.
+Apathie|nom f.|Absence d'énergie et d'envie de réagir.
+Aphorisme|nom m.|Une phrase courte qui résume une idée forte.
+Apocryphe|adj.|Dont l'authenticité est douteuse, en parlant d'un texte.
+Aporie|nom f.|Un raisonnement sans issue, une difficulté qu'on ne peut résoudre.
+Arcane|nom m.|Un secret réservé à ceux qui sont initiés.
+Ardu|adj.|Très difficile à faire ou à comprendre.
+Assidu|adj.|Présent et appliqué, sans jamais relâcher.
+Astreinte|nom f.|Une obligation stricte et contraignante.
+Atone|adj.|Sans vie, sans expression.
+Auspices|nom m. pl.|Les signes, bons ou mauvais, sous lesquels une chose commence.
+Austère|adj.|Sévère, sans aucun ornement ni plaisir.
+Avatar|nom m.|Une transformation, une nouvelle forme que prend quelque chose.
+Aveu|nom m.|Le fait de reconnaître ce qu'on a fait ou caché.
+Béotien|nom m.|Quelqu'un qui ne connaît rien à un sujet.
+Bévue|nom f.|Une erreur grossière, commise par maladresse.
+Boniment|nom m.|Un discours trompeur pour séduire ou vendre.
+Brimade|nom f.|Une petite vexation répétée, infligée par plus fort que soi.
+Caduc|adj.|Qui n'est plus valable, dépassé.
+Calembour|nom m.|Un jeu de mots fondé sur des sons qui se ressemblent.
+Cantonner|verbe|Limiter quelqu'un ou quelque chose à un seul domaine.
+Caustique|adj.|Mordant, d'une moquerie qui brûle.
+Chimère|nom f.|Un rêve impossible, une idée sans réalité.
+Circonvenir|verbe|Manipuler quelqu'un avec ruse pour obtenir ce qu'on veut.
+Clairvoyant|adj.|Qui voit juste et loin, qui comprend avant les autres.
+Coercition|nom f.|Le fait de forcer quelqu'un à agir.
+Collusion|nom f.|Une entente secrète pour tromper un tiers.
+Compendieux|adj.|Résumé, dit en peu de mots, contrairement à ce qu'on croit.
+Componction|nom f.|Un air de gravité un peu affecté.
+Concis|adj.|Qui dit beaucoup avec peu de mots.
+Concomitant|adj.|Qui arrive en même temps qu'autre chose.
+Connivence|nom f.|Une complicité silencieuse.
+Contrition|nom f.|Le regret sincère d'une faute.
+Conjecture|nom f.|Une supposition fondée sur des apparences.
+Corollaire|nom m.|Ce qui découle forcément d'autre chose.
+Cupide|adj.|Avide d'argent, sans limite.
+Cursif|adj.|Rapide, en parlant d'une écriture ou d'une lecture.
+Débonnaire|adj.|D'une bonté tranquille, parfois un peu faible.
+Décati|adj.|Qui a perdu sa fraîcheur avec l'âge.
+Déférence|nom f.|Un respect marqué envers quelqu'un.
+Délétère|adj.|Nuisible à la santé ou à l'esprit.
+Démiurge|nom m.|Celui qui crée un monde à lui seul.
+Dérisoire|adj.|Si petit ou si faible que c'en est ridicule.
+Désinvolte|adj.|D'une aisance un peu trop légère, presque insolente.
+Diatribe|nom f.|Une critique violente, en paroles ou par écrit.
+Didactique|adj.|Fait pour enseigner.
+Dilettante|nom m.|Quelqu'un qui pratique une activité sans vraiment s'y engager.
+Dirimant|adj.|Qui empêche tout, qui annule.
+Disparate|adj.|Fait d'éléments qui ne vont pas ensemble.
+Dissiper|verbe|Faire disparaître peu à peu, comme une brume ou un doute.
+Docte|adj.|Savant, et qui le montre.
+Dogme|nom m.|Une idée qu'on n'a pas le droit de discuter.
+Ébaudir|verbe|Amuser, mettre en joie, dans la langue d'autrefois.
+Éclectique|adj.|Qui a des goûts très variés.
+Édulcorer|verbe|Adoucir un propos en retirant ce qui dérange.
+Effervescence|nom f.|Une agitation vive et passagère.
+Égide|nom f.|La protection de quelqu'un de puissant.
+Élucubration|nom f.|Une théorie compliquée et sans fondement.
+Éluder|verbe|Éviter une question avec adresse.
+Emphase|nom f.|Une exagération dans le ton, qui sonne faux.
+Endémique|adj.|Propre à une région, et qui ne se trouve que là.
+Engouement|nom m.|Un enthousiasme soudain, et souvent bref.
+Enjoué|adj.|D'une gaieté aimable et légère.
+Entériner|verbe|Rendre officiel, valider pour de bon.
+Entregent|nom m.|L'art de se lier utilement avec les autres.
+Épicurien|adj.|Qui aime profiter des plaisirs de la vie.
+Épilogue|nom m.|La fin d'une histoire, après son dénouement.
+Éponyme|adj.|Qui donne son nom à quelque chose.
+Éreinter|verbe|Critiquer sans aucune pitié, ou épuiser.
+Errance|nom f.|Le fait d'aller sans but précis.
+Erratique|adj.|Irrégulier, imprévisible.
+Esquisse|nom f.|Un premier dessin, rapide, avant l'œuvre.
+Étayer|verbe|Soutenir une idée avec des preuves.
+Exacerber|verbe|Rendre plus vif, pousser à l'extrême.
+Exégèse|nom f.|L'explication détaillée d'un texte difficile.
+Exhumer|verbe|Sortir de terre, ou de l'oubli.
+Exsangue|adj.|Vidé de son sang, ou de ses forces.
+Extrapoler|verbe|Tirer une conclusion au-delà de ce qu'on sait.
+Exutoire|nom m.|Ce qui permet de se libérer d'une tension.
+Fallacieux|adj.|Trompeur sous une apparence de vérité.
+Fastidieux|adj.|Long, répétitif et ennuyeux.
+Fatuité|nom f.|Une satisfaction de soi un peu sotte.
+Faconde|nom f.|Une grande facilité de parole.
+Félon|adj.|Traître à sa parole.
+Fervent|adj.|Animé d'une passion sincère.
+Feutré|adj.|Discret, dont les bruits sont étouffés.
+Fortuit|adj.|Arrivé par hasard.
+Fourbe|adj.|Qui trompe avec une fausse gentillesse.
+Fustiger|verbe|Critiquer très durement.
+Galvauder|verbe|Gâcher quelque chose de valeur en l'utilisant mal ou trop.
+Glabre|adj.|Sans poils ni barbe.
+Gouaille|nom f.|Une verve populaire, moqueuse et insolente.
+Hagard|adj.|L'air perdu, le regard égaré.
+Hégémonie|nom f.|La domination d'un seul sur tous les autres.
+Hétéroclite|adj.|Fait de morceaux étrangement mélangés.
+Hiatus|nom m.|Un écart, une rupture entre deux choses.
+Homérique|adj.|Énorme et mémorable, digne d'une épopée.
+Iconoclaste|adj.|Qui s'attaque aux traditions et aux idées admises.
+Idoine|adj.|Exactement ce qui convient.
+Idylle|nom f.|Une histoire d'amour tendre et légère.
+Ignare|adj.|Qui ne sait rien.
+Imberbe|adj.|Qui n'a pas de barbe.
+Immanent|adj.|Contenu dans la nature même d'une chose.
+Impéritie|nom f.|Le manque de compétence dans son métier.
+Impétueux|adj.|Plein de fougue, difficile à retenir.
+Impromptu|adj.|Improvisé, fait sans préparation.
+Impudent|adj.|D'une effronterie qui choque.
+Incongru|adj.|Déplacé, qui surprend parce que ce n'est pas le moment.
+Indicible|adj.|Qu'aucun mot ne peut exprimer.
+Indolent|adj.|Qui évite l'effort, mou et nonchalant.
+Ineffable|adj.|Si beau ou si fort qu'on ne peut le dire.
+Inepte|adj.|Absurde et stupide.
+Infatué|adj.|Trop content de soi.
+Ingénu|adj.|D'une franchise naïve et innocente.
+Inhiber|verbe|Bloquer une réaction ou un élan.
+Inique|adj.|Profondément injuste.
+Inopiné|adj.|Qui arrive sans qu'on s'y attende.
+Insatiable|adj.|Qui n'en a jamais assez.
+Insidieux|adj.|Qui progresse sans se faire remarquer, comme un piège.
+Insipide|adj.|Sans goût ni intérêt.
+Intègre|adj.|D'une honnêteté absolue.
+Intrépide|adj.|Qui ne craint pas le danger.
+Invective|nom f.|Une parole violente lancée contre quelqu'un.
+Irascible|adj.|Qui se met en colère pour un rien.
+Itinérant|adj.|Qui se déplace de lieu en lieu.
+Jargon|nom m.|Un langage propre à un métier, obscur pour les autres.
+Labile|adj.|Instable, qui change facilement.
+Lancinant|adj.|Qui revient sans cesse et fait souffrir.
+Languir|verbe|Attendre avec ennui et impatience.
+Larvé|adj.|Présent mais pas encore déclaré.
+Latent|adj.|Caché, mais prêt à apparaître.
+Léthargie|nom f.|Un engourdissement profond, sans réaction.
+Licencieux|adj.|Contraire à la pudeur.
+Litanie|nom f.|Une longue liste répétée sur le même ton.
+Livide|adj.|D'une pâleur inquiétante.
+Lubie|nom f.|Une envie soudaine et un peu folle.
+Lucide|adj.|Qui voit les choses comme elles sont.
+Lugubre|adj.|Triste et sombre, qui fait penser à la mort.
+Luxuriant|adj.|Qui pousse en abondance, touffu.
+Macabre|adj.|Qui évoque la mort et les cadavres.
+Madré|adj.|Rusé sous des airs simples.
+Maïeutique|nom f.|L'art de faire trouver les réponses par des questions.
+Malversation|nom f.|Un détournement d'argent par quelqu'un de confiance.
+Mansuétude|nom f.|Une grande indulgence, prête à pardonner.
+Marasme|nom m.|Un profond découragement, ou une activité au plus bas.
+Méandre|nom m.|Le détour d'une rivière, ou d'une pensée.
+Mirifique|adj.|Trop merveilleux pour être vrai.
+Misanthrope|nom m.|Quelqu'un qui fuit les autres parce qu'il ne les aime pas.
+Morne|adj.|Triste et sans éclat.
+Mortifier|verbe|Humilier quelqu'un dans son amour-propre.
+Munificent|adj.|Très généreux, avec grandeur.
+Mutin|adj.|Espiègle, qui aime taquiner.
+Mystifier|verbe|Tromper quelqu'un pour s'amuser de lui.
+Narquois|adj.|Moqueur, avec un petit air de malice.
+Néophyte|nom m.|Un débutant qui vient d'entrer dans une activité.
+Nimbé|adj.|Entouré d'un halo de lumière.
+Nonchalant|adj.|Lent et détendu, sans se presser.
+Notoire|adj.|Connu de tous.
+Obédience|nom f.|L'obéissance à une autorité ou à un groupe.
+Obséquieux|adj.|Poli à l'excès, jusqu'à la servilité.
+Obvier|verbe|Prendre des mesures pour éviter un problème.
+Occulter|verbe|Cacher, passer sous silence.
+Ode|nom f.|Un poème qui célèbre quelqu'un ou quelque chose.
+Oisif|adj.|Qui n'a pas d'occupation.
+Opportun|adj.|Qui arrive au bon moment.
+Opulent|adj.|Très riche, dans l'abondance.
+Ostensible|adj.|Fait exprès pour être vu.
+Panacée|nom f.|Un remède qui guérirait tout.
+Panégyrique|nom m.|Un éloge sans aucune réserve.
+Parangon|nom m.|Le modèle parfait d'une qualité.
+Parcimonie|nom f.|Une économie très attentive, presque avare.
+Parodie|nom f.|Une imitation moqueuse d'une œuvre.
+Pastiche|nom m.|Une imitation du style de quelqu'un.
+Patibulaire|adj.|Qui a une tête de criminel, l'air inquiétant.
+Pécuniaire|adj.|Qui concerne l'argent.
+Péremptoire|adj.|Qui n'admet aucune réplique.
+Pérenne|adj.|Fait pour durer très longtemps.
+Périphrase|nom f.|Plusieurs mots à la place d'un seul.
+Pernicieux|adj.|Nuisible sans en avoir l'air.
+Pittoresque|adj.|Original et plein de charme, digne d'être peint.
+Placide|adj.|Calme en toute circonstance.
+Plausible|adj.|Qui pourrait bien être vrai.
+Poncif|nom m.|Une idée banale, répétée par tout le monde.
+Précaire|adj.|Fragile, dont l'avenir n'est pas assuré.
+Prégnant|adj.|Qui s'impose fortement à l'esprit.
+Probité|nom f.|Une honnêteté scrupuleuse.
+Prodigue|adj.|Qui dépense ou donne sans compter.
+Propension|nom f.|Une tendance naturelle à faire quelque chose.
+Prosaïque|adj.|Banal, trop terre à terre.
+Prosélyte|nom m.|Quelqu'un qui veut convertir les autres à ses idées.
+Pugnace|adj.|Qui aime se battre et ne lâche rien.
+Quidam|nom m.|Une personne dont on ne connaît pas le nom.
+Quolibet|nom m.|Une moquerie lancée à quelqu'un.
+Rasséréner|verbe|Rendre le calme et la confiance.
+Réfractaire|adj.|Qui résiste et refuse d'obéir.
+Rémanent|adj.|Qui reste après que la cause a disparu.
+Retors|adj.|D'une ruse compliquée.
+Rocambolesque|adj.|Plein de péripéties incroyables.
+Sardonique|adj.|D'une moquerie froide et méchante.
+Sédentaire|adj.|Qui bouge peu, qui reste au même endroit.
+Séditieux|adj.|Qui pousse à la révolte.
+Semonce|nom f.|Un avertissement sévère.
+Spolier|verbe|Dépouiller quelqu'un de ce qui lui revient.
+Stoïque|adj.|Qui supporte la douleur sans se plaindre.
+Suave|adj.|D'une douceur délicieuse.
+Subreptice|adj.|Fait en cachette, sans qu'on le remarque.
+Subterfuge|nom m.|Une ruse pour se tirer d'affaire.
+Succinct|adj.|Court, réduit à l'essentiel.
+Suranné|adj.|Démodé, avec parfois un certain charme.
+Taquin|adj.|Qui aime embêter gentiment.
+Ténu|adj.|Très mince, presque imperceptible.
+Tergiverser|verbe|Hésiter et chercher des détours pour ne pas décider.
+Thésauriser|verbe|Amasser de l'argent sans le dépenser.
+Torpeur|nom f.|Un engourdissement du corps et de l'esprit.
+Trivial|adj.|Banal, ou d'une vulgarité de mauvais goût.
+Turpitude|nom f.|Une conduite honteuse.
+Urbanité|nom f.|Une politesse raffinée.
+Vénal|adj.|Prêt à tout pour de l'argent.
+Véracité|nom f.|Le caractère de ce qui est vrai.
+Versatile|adj.|Qui change souvent d'avis.
+Vétille|nom f.|Une chose sans importance.
+Vindicatif|adj.|Qui cherche à se venger.
+Virulent|adj.|D'une violence mordante.
+Volubile|adj.|Qui parle beaucoup et vite.
+Vorace|adj.|Qui mange avec avidité.

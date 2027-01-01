@@ -29,6 +29,7 @@ import {
   MES_PROCHES,
   MES_TITRES,
   PAGE_GUIDE,
+  APPRIS,
   PLANNER,
   RACONTE,
   rang,
@@ -39,12 +40,14 @@ import {
 } from "./outils/navigation";
 import { tuilesDe } from "./outils/panneaux";
 import { usePartie } from "./outils/planner";
+import { envoyerLesLudiques } from "./outils/ludique";
 import { envoyerLesRappels } from "./outils/rappels";
 import { Accueil } from "./pages/Accueil";
 import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
 import { Calendrier } from "./pages/Calendrier";
 import { MesProches, useTrouves } from "./pages/MesProches";
+import { Appris } from "./pages/Appris";
 import { Guide } from "./pages/Guide";
 import { MesTitres, useTitres } from "./pages/MesTitres";
 import { Livre } from "./pages/Livre";
@@ -96,6 +99,7 @@ export function App() {
     actualiserLeWidget(j);
     actualiserLesMiens(j);
     envoyerLesRappels(j);
+    envoyerLesLudiques(j);
   }, [j]);
   // Une partie du Planner s'ouvre comme une page.
   const dedans = !accueil && page == PLANNER ? partie : "";
@@ -157,6 +161,8 @@ export function App() {
             <Habitudes />
           ) : page == PLANNER ? (
             <Planner />
+          ) : page == APPRIS ? (
+            <Appris />
           ) : page == PAGE_GUIDE ? (
             <Guide />
           ) : page == REGLAGES ? (

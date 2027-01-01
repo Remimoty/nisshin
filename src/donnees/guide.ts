@@ -1,5 +1,6 @@
 import {
   allerVoir,
+  APPRIS,
   ATLAS,
   BIBLIOTHEQUE,
   CALENDRIER,
@@ -336,6 +337,13 @@ export const GUIDE: Rubrique[] = [
         cache: cachee("biblio"),
       },
       {
+        nom: "Revoir ce que j'ai appris",
+        texte:
+          "L'ampoule, en haut de la bibliothèque. Ce que tu rates revient une semaine plus tard, et chaque jour du calendrier garde ce que tu y as appris.",
+        aller: () => allerVoir(APPRIS),
+        cible: "h1",
+      },
+      {
         nom: "Mon portrait de goûts",
         texte: "Ce que ta bibliothèque dit de toi, et une affiche à garder en image.",
         aller: () => allerVoir(GOUTS),
@@ -431,6 +439,13 @@ export const GUIDE: Rubrique[] = [
         nom: "Recevoir un rappel",
         texte: "Trois par jour au plus. Journée déjà remplie : rien, sauf un anniversaire ou le bilan du dimanche.",
         ...reglage("Rappels", "Moi"),
+      },
+      {
+        nom: "Apprendre par notification",
+        texte:
+          "Un mot, un tableau, un morceau : une petite question par notification, et trois boutons. Le résultat t'attend le soir, et dans la bibliothèque sous l'ampoule.",
+        ...reglage("Notifications ludiques", "Moi"),
+        absent: surAndroid,
       },
       {
         nom: "Poser un widget",

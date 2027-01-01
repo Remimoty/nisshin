@@ -15,6 +15,7 @@ export const RACONTE = "Raconte",
   MES_PROCHES = "Mes proches",
   MES_TITRES = "Mes titres",
   PAGE_GUIDE = "Guide",
+  APPRIS = "Ce que j'ai appris",
   /** Une saison en images, en musique. */
   FILM = "Film de saison",
   /** Une saison ou une année à relire. */

@@ -2,12 +2,14 @@ import { Saisie } from "../../composants/Saisie";
 import { useAgenda } from "../../outils/agenda";
 import { direHeure, surDouze } from "../../outils/heures";
 import { modifier, useJournal } from "../../outils/journal";
-import { tr } from "../../outils/langue";
+import { frEn, tr } from "../../outils/langue";
+import { useLudique } from "../../outils/ludique";
 import { montre } from "../../outils/panneaux";
 import { etatDeLaSante, etatDeLEcran } from "../../outils/sante";
 import { telephone, useTelephone } from "../../outils/telephone";
 import { rappelsActifs, useRappels } from "../../outils/rappels";
 import { Famille, Menu, Rangee, Segment } from "./Menu";
+import { Ludiques } from "./Ludiques";
 import { AgendaGoogle, VilleDeLaMeteo } from "./Meteo";
 import { MesWidgets } from "./MesWidgets";
 import { Montre, TempsDEcran } from "./Montre";
@@ -18,7 +20,8 @@ export function Moi() {
   const j = useJournal(),
     { city } = j,
     agenda = useAgenda(),
-    { heures } = useRappels();
+    { heures } = useRappels(),
+    ludiques = useLudique();
   useTelephone();
   return (
     <Famille>
@@ -61,6 +64,12 @@ export function Moi() {
       </Rangee>
       <Menu nom="Rappels" valeur={rappelsActifs() ? heures.map(direHeure).join(" · ") : tr("Aucun")}>
         <Rappels />
+      </Menu>
+      <Menu
+        nom="Notifications ludiques"
+        valeur={ludiques.actifs ? frEn(`${ludiques.combien} par jour`, `${ludiques.combien} a day`) : tr("Aucune")}
+      >
+        <Ludiques />
       </Menu>
       {etatDeLEcran() != "absent" && (
         <Menu
