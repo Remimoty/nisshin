@@ -234,6 +234,10 @@ tempo, ce qui coince, lien de la tablature, prises. « Pratique », dans Loisirs
 Le rayon s'appelle « Morceaux ». Un instrument est un objet à soi : sa sorte, un nom facultatif (« Ma 7 cordes »), ses cordes, qui ouvrent la bonne liste d'accordages,
 et sa photo, réduite, avec le pictogramme dans le coin ; sans photo, le pictogramme seul. Un « + » en ajoute autant qu'on veut, même hors de la liste.
 
+**Maquette montrée, accord attendu** : deux moitiés dans « Morceaux », « J'écoute » (ceux qu'on adore : une note, un top 5, une étagère au Hall of Fame) et « Je joue ».
+Un même morceau peut être dans les deux, et n'a qu'une fiche. Chaque moitié se montre en détail, avec l'image, ou serrée, sans. Cela fait neuf étagères : on choisit
+celles qu'on montre.
+
 L'accordage se montre en entier (« D A D G B E »), de la corde grave à l'aiguë, puis son nom. Il se choisit dans une liste de 6, 7 ou 8 cordes, qui se cherche par nom
 ou par notes, ou se règle corde par corde, au demi-ton. Pas de « ma guitare est en ce moment en… » : un filtre par accordage suffit.
 
