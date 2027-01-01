@@ -4,7 +4,7 @@ import { A_VOIR, modifier, type Journal, type Oeuvre } from "./journal";
 import { instrumentHabituel, memeMorceau } from "./morceaux";
 import { nouvelIdentifiant } from "./planner";
 import { simplifier } from "./recit";
-import { LIKES, type Destination, type ListeDeReserve, type Reserve } from "./reserve";
+import { LIKES, sansEdition, type Destination, type ListeDeReserve, type Reserve } from "./reserve";
 
 /* Lire le fichier que TuneMyMusic tire de Tidal (ou d'un autre service : les colonnes sont les mêmes), deviner où va chaque playlist, et
    n'apporter que ce qui est nouveau. */
@@ -16,9 +16,10 @@ export function lireLeFichier(texte: string): Reserve | null {
   const [entetes = [], ...lignes] = lireCsv(texte),
     noms = entetes.map(e => cle(e)),
     place = (motif: RegExp) => noms.findIndex(n => motif.test(n)),
-    [T, P, A, L, G, I] = [
+    [T, P, A, L, G, I, C] = [
       ...[place(/^track name$/), place(/^artist name$/), place(/^album$/), place(/^playlist name$/), place(/^type$/)],
       place(/ id$/),
+      place(/^isrc$/),
     ];
   if ([T, P, L, G].some(i => i < 0)) return null;
   const r: Reserve = { le: aujourdhui(), titres: {}, listes: [], albums: [], artistes: [] },
@@ -34,7 +35,8 @@ export function lireLeFichier(texte: string): Reserve | null {
     else if (l[G] == "Album") r.albums.push([id, t, par]);
     else {
       const n = l[G] == "Favorite" ? LIKES : l[L]?.trim() || "?";
-      r.titres[id] = [t, par, alb];
+      const code = l[C]?.trim().toUpperCase() ?? "";
+      r.titres[id] = /^[A-Z0-9]{12}$/.test(code) ? [t, par, alb, code] : [t, par, alb];
       if (!listes.has(n)) listes.set(n, new Set());
       listes.get(n)!.add(id);
     }
@@ -67,15 +69,6 @@ const A_APPRENDRE = /\b(?:riffs?|guitare?|learn|learning|apprendre|a apprendre|p
 /** Une première idée, à confirmer. */
 export const deviner = (r: Reserve, liste: ListeDeReserve): Destination =>
   artisteDe(r, liste) ? "pref" : A_APPRENDRE.test(cle(liste.n)) ? "apprendre" : "ambiance";
-
-/** « AB III (Special Edition) » : le même album, sans ce que l'édition ajoute. */
-export const sansEdition = (t: string) =>
-  t
-    .replace(
-      /\s*[([-]\s*[^()[\]]*\b(?:edition|deluxe|remaster(?:ed)?|expanded|anniversary|bonus|reissue|explicit|version longue)\b[^()[\]]*[)\]]?\s*$/i,
-      "",
-    )
-    .trim() || t;
 
 export type SortDUnAlbum = "fait" | "envie" | "non";
 /** Un album dont j'aime des titres, je l'ai sans doute écouté ; sinon, il attend. */

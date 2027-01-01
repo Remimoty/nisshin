@@ -3,6 +3,7 @@ import { passerLOuverture } from "./animations/reglage";
 import { App } from "./App";
 import { Secours } from "./composants/Secours";
 import { archiverLaSemaine } from "./outils/archives";
+import { chargerLesPochettes } from "./outils/pochettes";
 import { chargerLaReserve } from "./outils/reserve";
 import { chargerLesPhotos } from "./outils/photos";
 import { releverLesPastilles } from "./outils/pastilles";
@@ -129,6 +130,7 @@ void Promise.race([
       chargerLesSecondes(),
       chargerLesSouvenirs(),
       chargerLaReserve(),
+      chargerLesPochettes(),
       archiverLaSemaine(),
     ]),
   ),

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarreDeChoix, Coche, LE_TEMPS_DE_REPRENDRE, Repris } from "../../composants/BarreDeChoix";
 import { Bouton, Choix, teinte } from "../../composants/Base";
-import { Saisie } from "../../composants/Saisie";
+import { Dessin } from "../../composants/Picto";
 import { chercherLesAffiches, useAffiches } from "../../outils/affiches";
 import {
   enOeuvre,
@@ -17,6 +17,8 @@ import { useGarde } from "../../outils/magasin";
 import { simplifier } from "../../outils/recit";
 import { RondDArtiste } from "../../composants/MonArtiste";
 import { Appui } from "../Etagere";
+import { EnTeteDeMusique } from "./EnTeteDeMusique";
+import { useGrille } from "./grille";
 import { combienDePersonnes } from "../ParPersonne";
 import { combienDe } from "../Remplir";
 
@@ -29,11 +31,13 @@ export function Artistes({ ouvrir, importer }: { ouvrir: (cle: string) => void; 
   const { actives } = useAffiches(),
     image = useImageDArtiste(),
     [tri, setTri] = useGarde("tri des artistes", "prefs"),
-    [cherche, setCherche] = useState(""),
+    [cherche, setCherche] = useState<string | null>(null),
+    [grille, basculerLaGrille] = useGrille(),
+    [reglages, setReglages] = useState(false),
     [combien, setCombien] = useState(PAGE),
     [choisis, setChoisis] = useState<Set<string>>(),
     [avant, setAvant] = useState<{ n: number; j: Pick<Journal, "artistes" | "reserve"> } | null>(null),
-    mot = simplifier(cherche).trim(),
+    mot = simplifier(cherche ?? "").trim(),
     tous = useArtistes().filter(a => !a.ote),
     liste = tous
       .filter(a => !mot || a.cle.includes(mot))
@@ -76,78 +80,81 @@ export function Artistes({ ouvrir, importer }: { ouvrir: (cle: string) => void; 
         : "";
   return (
     <div style={teinte(COULEUR_DES_ARTISTES)}>
-      <div className="outils">
-        <Saisie
-          valeur={cherche}
-          saisir={setCherche}
-          placeholder={tr("Chercher ou ajouter")}
-          aria-label={tr("Chercher ou ajouter")}
-          enterKeyHint="search"
-          onKeyDown={e => e.key == "Enter" && e.currentTarget.blur()}
-        />
-        {mot && !tous.some(a => a.cle == mot) && (
-          <Bouton
-            onClick={() => {
-              suivreLArtiste(cherche);
-              setCherche("");
-            }}
-          >
-            {tr("Ajouter")}
-          </Bouton>
+      <div className="g panel">
+        <EnTeteDeMusique
+          titre={choisis ? frEn("Choix", "Selected") : tr("Artistes")}
+          combien={choisis?.size ?? liste.length}
+          cherche={cherche}
+          chercher={setCherche}
+          ajouter={
+            tous.some(a => a.cle == mot)
+              ? undefined
+              : () => {
+                  suivreLArtiste(cherche!);
+                  setCherche(null);
+                }
+          }
+        >
+          <Dessin
+            nom={tr("En choisir plusieurs")}
+            picto="choisir"
+            actif={!!choisis}
+            onClick={() => setChoisis(choisis ? undefined : new Set())}
+          />
+          <Dessin
+            nom={tr(grille ? "Voir en liste" : "Voir en grille")}
+            picto={grille ? "rangs" : "grille"}
+            onClick={basculerLaGrille}
+          />
+          <Dessin nom={tr("Trier")} picto="filtres" actif={reglages} onClick={() => setReglages(!reglages)} />
+        </EnTeteDeMusique>
+        {reglages && (
+          <div className="filtres">
+            <span className="lab">{tr("Trier par")}</span>
+            <Choix
+              options={[
+                ["prefs", tr("Préférés")],
+                ["nom", tr("Nom")],
+                ["note", tr("Note")],
+              ]}
+              valeur={tri}
+              choisir={setTri}
+            />
+          </div>
+        )}
+        {!tous.length && (
+          <>
+            <p>{tr("Tes artistes viendront de tes albums, de tes playlists, ou de la loupe.")}</p>
+            {importer && <Bouton onClick={importer}>{tr("Importer mes playlists")}</Bouton>}
+          </>
+        )}
+        <div className={"mur-d-artistes" + (grille ? "" : " en-liste")}>
+          {montres.map(a => {
+            const img = image(a);
+            return (
+              <Appui
+                key={a.cle}
+                aria-pressed={choisis?.has(a.cle)}
+                toucher={() => (choisis ? prendre(a.cle) : ouvrir(a.cle))}
+                tenir={() => (choisis ? prendre(a.cle) : setChoisis(new Set([a.cle])))}
+              >
+                <RondDArtiste artiste={a} image={img} />
+                {choisis && <Coche oui={choisis.has(a.cle)} />}
+                <b>{a.nom}</b>
+                <small>{detail(a)}</small>
+              </Appui>
+            );
+          })}
+        </div>
+        {!liste.length && tous.length > 0 && <p>{tr("Personne de ce nom.")}</p>}
+        {liste.length > combien && (
+          <div className="chips">
+            <Bouton classe="chip" onClick={() => setCombien(combien + PAGE * 2)}>
+              {tr("Voir la suite")}
+            </Bouton>
+          </div>
         )}
       </div>
-      {!tous.length ? (
-        <div className="g panel">
-          <p>{tr("Tes artistes viendront de tes albums, de tes playlists, ou du champ juste au-dessus.")}</p>
-          {importer && <Bouton onClick={importer}>{tr("Importer mes playlists")}</Bouton>}
-        </div>
-      ) : (
-        <div className="g panel">
-          <div className="entete-de-liste">
-            <h3>{combienDePersonnes("Album", liste.length)}</h3>
-            {!choisis && (
-              <Bouton classe="chip" onClick={() => setChoisis(new Set())}>
-                {tr("Choisir")}
-              </Bouton>
-            )}
-          </div>
-          <Choix
-            options={[
-              ["prefs", tr("Préférés")],
-              ["nom", tr("Nom")],
-              ["note", tr("Note")],
-            ]}
-            valeur={tri}
-            choisir={setTri}
-          />
-          <div className="mur-d-artistes">
-            {montres.map(a => {
-              const img = image(a);
-              return (
-                <Appui
-                  key={a.cle}
-                  aria-pressed={choisis?.has(a.cle)}
-                  toucher={() => (choisis ? prendre(a.cle) : ouvrir(a.cle))}
-                  tenir={() => (choisis ? prendre(a.cle) : setChoisis(new Set([a.cle])))}
-                >
-                  <RondDArtiste artiste={a} image={img} />
-                  {choisis && <Coche oui={choisis.has(a.cle)} />}
-                  <b>{a.nom}</b>
-                  <small>{detail(a)}</small>
-                </Appui>
-              );
-            })}
-          </div>
-          {!liste.length && <p>{tr("Personne de ce nom.")}</p>}
-          {liste.length > combien && (
-            <div className="chips">
-              <Bouton classe="chip" onClick={() => setCombien(combien + PAGE * 2)}>
-                {tr("Voir la suite")}
-              </Bouton>
-            </div>
-          )}
-        </div>
-      )}
       {choisis && (
         <BarreDeChoix>
           <div>

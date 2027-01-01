@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { tr } from "../../outils/langue";
 import { simplifier } from "../../outils/recit";
 import { useReserve, type TitreRange } from "../../outils/reserve";
-import { TitreDeReserve } from "./TitreDeReserve";
+import { DesTitres } from "./TitreDeReserve";
 
 const COMBIEN = 8;
 /** Ce qu'on tape se trouve d'abord dans mes playlists : tout de suite, et sans réseau. */
@@ -25,9 +25,7 @@ export function DansMaReserve({ mot }: { mot: string }) {
   return (
     <div className="g panel">
       <h3>{tr("Dans mes playlists")}</h3>
-      {trouves.map(([, x]) => (
-        <TitreDeReserve key={x.id} titre={x} />
-      ))}
+      <DesTitres titres={trouves.map(([, x]) => x)} enListe />
     </div>
   );
 }

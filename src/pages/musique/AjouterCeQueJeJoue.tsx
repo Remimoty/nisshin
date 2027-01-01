@@ -42,9 +42,9 @@ export function AjouterCeQueJeJoue({ instrument, importer }: { instrument: strin
   }
   if (!possibles.length)
     return importer ? (
-      <div className="g panel depuis-mes-albums">
-        <h3>{tr("Ajouter ce que je joue")}</h3>
-        <p>{tr("Écris un titre juste au-dessus, ou apporte tes playlists pour piocher dedans.")}</p>
+      <div className="depuis-mes-albums">
+        <span className="lab">{tr("Ajouter ce que je joue")}</span>
+        <p>{tr("Écris un titre avec la loupe, ou apporte tes playlists pour piocher dedans.")}</p>
         <Bouton onClick={importer}>{tr("Importer mes playlists")}</Bouton>
       </div>
     ) : null;
@@ -56,8 +56,8 @@ export function AjouterCeQueJeJoue({ instrument, importer }: { instrument: strin
   );
   const fermer = () => setOuvert(null);
   return (
-    <div className="g panel depuis-mes-albums">
-      <h3>{tr("Ajouter ce que je joue")}</h3>
+    <div className="depuis-mes-albums">
+      <span className="lab">{tr("Ajouter ce que je joue")}</span>
       <div className="chips">
         {possibles.map(([cle, texte]) => (
           <Bouton

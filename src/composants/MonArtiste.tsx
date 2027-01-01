@@ -6,11 +6,13 @@ import { initiales } from "../outils/liens";
 import { frEn, langue, tr } from "../outils/langue";
 import { Affiche, Etagere } from "../pages/Etagere";
 import { AutresOeuvres } from "../pages/AutresOeuvres";
-import { TitreDeReserve } from "../pages/musique/TitreDeReserve";
+import { useGrille } from "../pages/musique/grille";
+import { DesTitres } from "../pages/musique/TitreDeReserve";
 import { ChoixDuRang } from "../pages/Podium";
 import { combienDe } from "../pages/Remplir";
 import { Bouton } from "./Base";
 import { Curseur } from "./Curseur";
+import { Dessin } from "./Picto";
 
 /** Sa photo, sinon ses initiales. */
 export const RondDArtiste = ({ artiste: { cle, nom }, image }: { artiste: Artiste; image?: string }) => (
@@ -69,7 +71,8 @@ export function MonArtiste({ oeuvre }: { oeuvre: Oeuvre }) {
 export function FicheDArtiste({ cle, ouvrir }: { cle: string; ouvrir: (place: number) => void }) {
   const artiste = useArtistes().find(a => a.cle == cle),
     image = useImageDArtiste(),
-    [tous, setTous] = useState(false);
+    [tous, setTous] = useState(false),
+    [grille, basculer] = useGrille();
   if (!artiste) return null;
   const { nom, albums, prefs } = artiste,
     notes = albums.flatMap(a => a.oeuvre.note ?? []),
@@ -94,11 +97,16 @@ export function FicheDArtiste({ cle, ouvrir }: { cle: string; ouvrir: (place: nu
       <Avis artiste={artiste} />
       {prefs.length > 0 && (
         <>
-          <span className="lab">{frEn(`Mes préférés · ${prefs.length}`, `My favourites · ${prefs.length}`)}</span>
-          {(tous ? prefs : prefs.slice(0, 5)).map(x => (
-            <TitreDeReserve key={x.id} titre={x} sansArtiste />
-          ))}
-          {prefs.length > 5 && !tous && (
+          <div className="entete-de-liste">
+            <h3>{frEn(`Mes préférés · ${prefs.length}`, `My favourites · ${prefs.length}`)}</h3>
+            <Dessin
+              nom={tr(grille ? "Voir en liste" : "Voir en grille")}
+              picto={grille ? "rangs" : "grille"}
+              onClick={basculer}
+            />
+          </div>
+          <DesTitres titres={tous ? prefs : prefs.slice(0, 6)} sansArtiste />
+          {prefs.length > 6 && !tous && (
             <div className="chips">
               <Bouton classe="chip" onClick={() => setTous(true)}>
                 {frEn(`Voir les ${prefs.length}`, `Show all ${prefs.length}`)}

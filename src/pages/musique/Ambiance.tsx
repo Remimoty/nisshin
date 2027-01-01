@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Dessin } from "../../composants/Picto";
 import { BarreDeChoix, LE_TEMPS_DE_REPRENDRE, Repris } from "../../composants/BarreDeChoix";
 import { Bouton, Choix } from "../../composants/Base";
 import { modifier } from "../../outils/journal";
@@ -6,7 +7,8 @@ import { frEn, langue, tr } from "../../outils/langue";
 import { useGarde } from "../../outils/magasin";
 import { titresDe, useMaReserve, type ListeDeReserve, type TitreRange } from "../../outils/reserve";
 import { combienDe } from "../Remplir";
-import { adorer, jouer, leMorceau, TitreDeReserve } from "./TitreDeReserve";
+import { useGrille } from "./grille";
+import { adorer, DemanderLesPochettes, DesTitres, jouer, leMorceau } from "./TitreDeReserve";
 
 const PAGE = 60,
   comparer = (a: string, b: string) => +!a - +!b || a.localeCompare(b, langue());
@@ -18,8 +20,19 @@ export const trierLesTitres = (titres: TitreRange[], tri: string) =>
       : titres;
 
 /** Une playlist de ma réserve : ses titres, à ranger un par un ou plusieurs à la fois. */
-export function Ambiance({ liste, mot }: { liste: ListeDeReserve; mot?: (x: TitreRange) => boolean }) {
-  const { j, r, nom } = useMaReserve(),
+export function Ambiance({
+  liste,
+  mot,
+  entete,
+}: {
+  liste: ListeDeReserve;
+  mot?: (x: TitreRange) => boolean;
+  /** Le haut du cadre, avec les outils d'ici. */
+  entete: (combien: number | string, outils: ReactNode, choix?: number) => ReactNode;
+}) {
+  const { j, r } = useMaReserve(),
+    [grille, basculerLaGrille] = useGrille(),
+    [reglages, setReglages] = useState(false),
     [tri, setTri] = useGarde("tri des ambiances", ""),
     [combien, setCombien] = useState(PAGE),
     [choisis, setChoisis] = useState<Set<string>>(),
@@ -49,28 +62,40 @@ export function Ambiance({ liste, mot }: { liste: ListeDeReserve; mot?: (x: Titr
     };
   return (
     <div className="g panel">
-      <div className="entete-de-liste">
-        <h3>
-          {nom(liste.n)} · {titres.length}
-        </h3>
-        {!choisis && titres.length > 1 && (
-          <Bouton classe="chip" onClick={() => setChoisis(new Set())}>
-            {tr("Choisir")}
-          </Bouton>
-        )}
-      </div>
-      <Choix
-        options={[
-          ["", tr("Ordre de la playlist")],
-          ["par", tr("Artiste")],
-          ["titre", tr("Titre")],
-        ]}
-        valeur={tri}
-        choisir={setTri}
-      />
-      {titres.slice(0, combien).map(x => (
-        <TitreDeReserve key={x.id} titre={x} choisi={choisis && choisis.has(x.id)} choisir={() => basculer(x.id)} />
-      ))}
+      {entete(
+        titres.length < tous.length ? titres.length + "/" + tous.length : tous.length,
+        <>
+          <Dessin
+            nom={tr("En choisir plusieurs")}
+            picto="choisir"
+            actif={!!choisis}
+            onClick={() => setChoisis(choisis ? undefined : new Set())}
+          />
+          <Dessin
+            nom={tr(grille ? "Voir en liste" : "Voir en grille")}
+            picto={grille ? "rangs" : "grille"}
+            onClick={basculerLaGrille}
+          />
+          <Dessin nom={tr("Trier")} picto="filtres" actif={reglages} onClick={() => setReglages(!reglages)} />
+        </>,
+        choisis?.size,
+      )}
+      {reglages && (
+        <div className="filtres">
+          <span className="lab">{tr("Trier par")}</span>
+          <Choix
+            options={[
+              ["", tr("Ordre de la playlist")],
+              ["par", tr("Artiste")],
+              ["titre", tr("Titre")],
+            ]}
+            valeur={tri}
+            choisir={setTri}
+          />
+        </div>
+      )}
+      <DemanderLesPochettes />
+      <DesTitres titres={titres.slice(0, combien)} choisis={choisis} choisir={basculer} />
       {!titres.length && <p>{tr("Rien ici pour l'instant.")}</p>}
       {titres.length > combien && (
         <div className="chips">

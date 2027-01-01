@@ -408,9 +408,9 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Mes morceaux",
         texte:
-          "« Musique » a quatre vues. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
+          "« Musique » a quatre vues, derrière le dessin doré : touche-le, ou reste appuyé, glisse et lâche. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
         aller: rayon("Morceau"),
-        cible: ".rayons + .segment, .outils",
+        cible: ".dessin.dore",
         cache: cachee("biblio"),
       },
       {
@@ -429,7 +429,7 @@ export const GUIDE: Rubrique[] = [
           garder("côté des morceaux", "joue");
           rayon("Morceau")();
         },
-        cible: ".rayons + .segment, .outils",
+        cible: ".dessin.dore",
         cache: cachee("biblio"),
       },
       {
@@ -453,7 +453,7 @@ export const GUIDE: Rubrique[] = [
         texte:
           "Les albums sont réunis par artiste : touche un nom pour voir les siens. « Filtrer et trier » change ce rangement, et par année, chaque titre reparaît seul.",
         aller: rayon("Album"),
-        cible: ".outils",
+        cible: ".tete-de-musique, .outils",
         cache: cachee("biblio"),
       },
       {

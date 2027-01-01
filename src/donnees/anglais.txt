@@ -2562,7 +2562,7 @@ Ce prénom est déjà dans ton cercle. Si c'est quelqu'un d'autre, ajoute son no
 Ce qu'il me rappelle|What it reminds me of
 Ce qui coince|What's tricky
 Celles que je montre|The ones I show
-Ceux que tu joues, ou que tu voudrais jouer. Écris un titre juste au-dessus.|The ones you play, or would like to. Write a title just above.
+Ceux que tu joues, ou que tu voudrais jouer. Touche la loupe pour en écrire un.|The ones you play, or would like to. Tap the magnifier to write one.
 Chant|Vocals
 Chercher un accordage|Search for a tuning
 Choisir un accordage|Choose a tuning
@@ -2616,7 +2616,7 @@ Joue, je t'enregistre|Play, I'm recording
 Jusqu'en|Until
 La standard|A standard
 Les courants|Common ones
-Les titres que tu ne te lasses pas d'écouter. Écris le premier juste au-dessus.|The songs you never tire of. Write the first one just above.
+Les titres que tu ne te lasses pas d'écouter. Touche la loupe pour écrire le premier.|The songs you never tire of. Tap the magnifier to write the first one.
 Lien de la tablature|Link to the tab
 Lieu de naissance|Place of birth
 Ma 7 cordes, la folk…|My 7-string, the acoustic…
@@ -2743,7 +2743,7 @@ Ajouter les morceaux que je joue|Adding the songs I play
 La coupe, en haut : tes cinq préférés de chaque rayon. En haut, le marque-page ouvre ton portrait de goûts ; l'autre dessin change la taille des étagères, et celles que tu montres.|The cup, at the top: your five favourites on each shelf. There, the bookmark opens your taste portrait; the other icon changes the size of the shelves, and which ones you show.
 La base est occupée, je réessaie…|The database is busy, trying again…
 Famille à relier|Family to link
-« Musique » a quatre vues. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“Music” has four views. “Songs” keeps the ones you love and your moods, “I play” the ones you practise, with your instruments and their tunings. The app reminds you of those you left aside.
+« Musique » a quatre vues, derrière le dessin doré : touche-le, ou reste appuyé, glisse et lâche. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“Music” has four views, behind the golden icon: tap it, or press, slide and let go. “Songs” keeps the ones you love and your moods, “I play” the ones you practise, with your instruments and their tunings. The app reminds you of those you left aside.
 Dans « Musique », « Je joue » te laisse piocher dans une playlist, chez un artiste ou dans un album : touche les titres que tu joues. Rien à taper.|In “Music”, “I play” lets you pick from a playlist, an artist or an album: tap the songs you play. Nothing to type.
 Importer mes playlists Tidal|Importing my Tidal playlists
 Le tiroir, en haut de « Musique » : un fichier tiré de Tidal apporte tes playlists, tes albums et tes artistes. L'app demande où va chaque chose. Recommence quand tu veux : seul ce qui est nouveau s'ajoute.|The drawer, at the top of “Music”: a file made from Tidal brings your playlists, albums and artists. The app asks where each thing goes. Do it again whenever you like: only what is new is added.
@@ -2781,7 +2781,7 @@ Reviens ensuite avec le fichier. Il est lu ici, et rien ne part en ligne.|Then c
 Rien de nouveau depuis la dernière fois.|Nothing new since last time.
 Rien ici pour l'instant.|Nothing here for now.
 Seulement ceux d'une playlist|Only those with a playlist
-Tes artistes viendront de tes albums, de tes playlists, ou du champ juste au-dessus.|Your artists will come from your albums, your playlists, or the field just above.
+Tes artistes viendront de tes albums, de tes playlists, ou de la loupe.|Your artists will come from your albums, your playlists, or the magnifier.
 Tes notes, tes morceaux et ce que tu as déjà rangé ne bougent pas.|Your ratings, your songs and what you already sorted don't move.
 Tes préférés de chacun, sur sa page|Your favourites of each, on their page
 Titres|Songs
@@ -2792,4 +2792,9 @@ Un par un|One by one
 Une ambiance|A mood
 Une fois l'export fini, tu peux retirer l'accès de ce site à ton compte.|Once the export is done, you can revoke that site's access to your account.
 « Écouté » si tu aimes déjà un de ses titres, « À écouter » sinon. Touche pour changer.|“Listened to” if you already like one of its songs, “To listen to” otherwise. Tap to change.
-Écris un titre juste au-dessus, ou apporte tes playlists pour piocher dedans.|Write a title just above, or bring your playlists to pick from.
+Écris un titre avec la loupe, ou apporte tes playlists pour piocher dedans.|Write a title with the magnifier, or bring your playlists to pick from.
+Changer de vue|Change view
+Fermer la recherche|Close the search
+Tu peux aussi rester appuyé, glisser, et lâcher.|You can also press, slide, and release.
+Les pochettes se cherchent en ligne. Seuls les codes des titres et les noms des albums sont envoyés.|Covers are looked up online. Only the songs' codes and album names are sent.
+Rien ici pour l'instant. Touche la loupe pour ajouter un titre.|Nothing here for now. Tap the magnifier to add a title.

@@ -6,8 +6,8 @@ import { creerMagasin } from "./magasin";
 /* Ma réserve : ce qu'un service d'écoute sait de moi, lu dans un fichier. Ses titres et ses playlists vivent dans la base de ce téléphone,
    et partent avec la copie ; ce que j'en ai décidé est dans le journal (`reserve`). Rien ici ne va en ligne. */
 
-/** Titre, artiste, album. */
-export type TitreDeReserve = [t: string, par: string, alb: string];
+/** Titre, artiste, album, et son code international (ISRC) quand il y en a un. */
+export type TitreDeReserve = [t: string, par: string, alb: string, code?: string];
 export interface ListeDeReserve {
   n: string;
   ids: string[];
@@ -43,6 +43,15 @@ export interface ChoixDeReserve {
   faits?: string[];
 }
 
+/** « AB III (Special Edition) » : le même album, sans ce que l'édition ajoute. */
+export const sansEdition = (t: string) =>
+  t
+    .replace(
+      /\s*[([-]\s*[^()[\]]*\b(?:edition|deluxe|remaster(?:ed)?|expanded|anniversary|bonus|reissue|explicit|version longue)\b[^()[\]]*[)\]]?\s*$/i,
+      "",
+    )
+    .trim() || t;
+
 const magasin = creerMagasin<{ reserve: Reserve | null; lue: boolean }>({ reserve: null, lue: false });
 export const laReserve = () => magasin.lire().reserve;
 export const useReserve = () => magasin.utiliser().reserve;
@@ -52,7 +61,9 @@ export function verifierLaReserve(lue: unknown): Reserve | null {
   const r = lue as Reserve,
     textes = (x: unknown): x is string[] => Array.isArray(x) && x.every(y => typeof y == "string");
   if (!r || typeof r != "object" || !r.titres || typeof r.titres != "object" || !Array.isArray(r.listes)) return null;
-  const titres = Object.fromEntries(Object.entries(r.titres).filter(([, t]) => textes(t) && t.length == 3));
+  const titres = Object.fromEntries(
+    Object.entries(r.titres).filter(([, t]) => textes(t) && (t.length == 3 || t.length == 4)),
+  );
   return {
     le: typeof r.le == "string" ? r.le : "",
     titres,
