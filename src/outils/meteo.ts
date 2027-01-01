@@ -4,7 +4,7 @@ import { journal, type Ville } from "./journal";
 import { langue } from "./langue";
 
 /* Météo réelle (Open-Meteo) pour la ville choisie. Seuls le nom cherché et la position de la ville sont envoyés. */
-interface Releve {
+export interface Releve {
   ville: string;
   a: number;
   degres: number;

@@ -44,6 +44,7 @@ import "./style/reglages.css";
 import "./style/bibliotheque.css";
 import "./style/carnet.css";
 import "./style/planner.css";
+import "./style/lecture.css";
 import "./style/matiere.css";
 import "./univers/base.css";
 

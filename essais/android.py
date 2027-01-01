@@ -308,7 +308,7 @@ time.sleep(10)
 # En silencieux, l'app se tait : l'émulateur n'a pas de vraie sortie audio. La partie « sons » le remet en marche.
 adb("shell", "cmd", "audio", "set-ringer-mode", "SILENT", check=False)
 # La mise à jour a sa propre partie : la refaire avant chacune des autres coûtait trois minutes à chaque publication.
-light = part in ("widget", "sons", "traduction", "univers", "ludique", "instant")
+light = part in ("widget", "sons", "traduction", "univers", "ludique", "instant", "parole")
 adb("install", v2 if light else v1)
 launch()
 # La page de bienvenue, vue une seule fois.
@@ -1105,6 +1105,76 @@ def moments():
     print("Arrêtées depuis la notification", flush=True)
 
 
+def speech():
+    """Une voix se télécharge pour de vrai, parle sur le téléphone, même sans réseau, et s'efface."""
+    def ask(voice, text):
+        """Fait dire une phrase, et rend ce que la page a reçu : la durée du son, et le temps qu'il a fallu."""
+        return json.loads(ask_page("""new Promise(fin => {
+            const avant = window.parole, debut = performance.now(), n = 90000 + Math.floor(debut);
+            window.parole = (type, valeur) => {
+                const [numero, son = ""] = valeur.split(" ");
+                if (+numero != n || (type != "son" && type != "rate")) return avant(type, valeur);
+                window.parole = avant;
+                const octets = son ? atob(son) : "", lire = o => octets.charCodeAt(o) | octets.charCodeAt(o + 1) << 8 | octets.charCodeAt(o + 2) << 16;
+                let fort = 0;
+                for (let i = 44; i < octets.length; i += 2) fort = Math.max(fort, Math.abs((octets.charCodeAt(i) | octets.charCodeAt(i + 1) << 8) << 16 >> 16));
+                fin(JSON.stringify({ type, duree: son ? (octets.length - 44) / 2 / lire(24) : 0, fort, attente: Math.round(performance.now() - debut) }));
+            };
+            window.Telephone.paroleDire(n, %s, %s, 1, "fr");
+        })""" % (json.dumps(text), json.dumps(voice))))
+
+
+    text = "Bonjour. Le mot du jour : truculent, haut en couleur."
+    ask_page("window.Telephone.paroleTelecharger('upmc')")
+    for _ in range(60):
+        if "upmc" in ask_page("window.Telephone.paroleVoix()"):
+            break
+        time.sleep(4)
+    else:
+        sys.exit("La voix ne s'est pas téléchargée")
+    print("Voix téléchargée", flush=True)
+    for state in ("disable", "disable"):
+        adb("shell", "svc", "wifi", state)
+        adb("shell", "svc", "data", state)
+    for _ in range(2):
+        said = ask("upmc", text)
+        print("Sans réseau :", said, flush=True)
+        assert said["type"] == "son" and 2 < said["duree"] < 9 and said["fort"] > 3000, said
+    adb("shell", "svc", "wifi", "enable")
+    adb("shell", "svc", "data", "enable")
+    # Celle d'Android : l'émulateur n'en a pas toujours une française, mais il répond toujours.
+    print("Celle du téléphone :", ask("", text), flush=True)
+    # L'accueil se raconte : les panneaux s'éclairent.
+    ask_page("""localStorage["nisshin2.voixLue"] = '{"fr":"pierre"}'""")
+    ask_page("setTimeout(() => location.reload(), 200)")
+    for _ in range(40):
+        time.sleep(3)
+        try:
+            if ask_page("!!document.querySelector('.haut-parleur')"):
+                break
+        except (AssertionError, OSError, StopIteration, ValueError) as e:
+            print("La page se recharge :", type(e).__name__, flush=True)
+    time.sleep(8)
+    ask_page("document.querySelector('.haut-parleur').click()")
+    for _ in range(60):
+        if ask_page("!!document.querySelector('.art.se-dit .frame img')?.style.transform"):
+            break
+        time.sleep(1)
+    else:
+        shot("v-echec")
+        sys.exit("L'accueil ne se raconte pas")
+    time.sleep(2)
+    shot("v-accueil")
+    ask_page("window.Telephone.paroleEffacer('upmc')")
+    for _ in range(20):
+        if not ask_page("window.Telephone.paroleVoix()"):
+            break
+        time.sleep(1)
+    else:
+        sys.exit("La voix ne s'efface pas")
+    print("Voix effacée", flush=True)
+
+
 def sante():
     """Health Connect, le vrai : une fausse montre y range une nuit et des pas, l'app demande l'accès et les lit."""
     for name in ("WRITE_SLEEP", "WRITE_STEPS", "WRITE_NUTRITION"):
@@ -1307,6 +1377,8 @@ elif part == "ludique":
     playful()
 elif part == "instant":
     moments()
+elif part == "parole":
+    speech()
 elif part == "widget":
     widget()
 elif part == "telephone":
@@ -1319,7 +1391,7 @@ elif part == "protection":
     protection()
 
 # Rien ne sort d'ici que par le journal : les images du widget y passent en texte.
-PICTURES = {"ludique": ("q-question", "q-resultat"), "instant": ("i-instant", "i-permission", "i-camera", "i-gardee", "i-pastille", "i-lasse"), "widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
+PICTURES = {"ludique": ("q-question", "q-resultat"), "parole": ("v-accueil",), "instant": ("i-instant", "i-permission", "i-camera", "i-gardee", "i-pastille", "i-lasse"), "widget": ("w1-proposition", "w2-accueil", "w3-lendemain"), "traduction": ("t1-japonais", "t2-sans-reseau"),
             "univers": ("u-sumi", "u-veille", "u-generique", "u-courbes", "u-pedalier", "u-ouverture", "u-ouverte")}
 for name in PICTURES.get(part, ()):
     picture(name)

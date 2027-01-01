@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { ChoixDeLaVoix, VoixTelechargees } from "../../composants/Lecture";
+import { saitParler, voixATelecharger } from "../../outils/lecture";
+import { DU_MATIN, DU_SOIR, seDit } from "../../outils/raconter";
 import { Bouton, Choix, LienExterne } from "../../composants/Base";
 import { Saisie } from "../../composants/Saisie";
 import { modifier, useJournal } from "../../outils/journal";
@@ -34,6 +37,7 @@ export function Sons() {
         </Rangee>
         {choix == "amb" ? <MusiqueNisshin /> : <Playlist />}
       </Famille>
+      {saitParler() && <LaVoix />}
       <Famille nom="À l'ouverture">
         <Bascule
           nom="Un son avec le logo"
@@ -66,6 +70,62 @@ export function Sons() {
         </p>
       </Famille>
     </>
+  );
+}
+
+/** La voix qui raconte : laquelle, et de quoi elle parle. */
+function LaVoix() {
+  const j = useJournal(),
+    regler = (cle: string, oui: boolean) => modifier(j => void ((j.pan ??= {})[cle] = oui ? "1" : "0")),
+    listes = [
+      [
+        "lireMatin",
+        "Raconter l'accueil",
+        "Le haut-parleur, en haut de l'accueil : météo, agenda, œuvre et mot du jour, sans rien lire.",
+        DU_MATIN,
+      ],
+      [
+        "lireSoir",
+        "Raconter ma journée, le soir",
+        "À partir de 18 h, le même haut-parleur résume la journée en une demi-minute.",
+        DU_SOIR,
+      ],
+    ] as const;
+  return (
+    <Famille nom="La voix qui raconte">
+      {listes.map(([cle, nom, aide, liste]) => (
+        <Fragment key={cle}>
+          <Bascule nom={nom} aide={aide} actif={seDit(j, cle)} basculer={oui => regler(cle, oui)} />
+          {seDit(j, cle) && (
+            <Rangee nom="Elle parle de">
+              <div className="chips">
+                {liste.map(([partie, mot]) => (
+                  <Bouton
+                    key={partie}
+                    classe="chip"
+                    actif={seDit(j, partie)}
+                    onClick={() => regler(partie, !seDit(j, partie))}
+                  >
+                    {tr(mot)}
+                  </Bouton>
+                ))}
+              </div>
+            </Rangee>
+          )}
+        </Fragment>
+      ))}
+      {voixATelecharger && (seDit(j, "lireMatin") || seDit(j, "lireSoir")) && (
+        <>
+          <Rangee nom="Sa voix">
+            <ChoixDeLaVoix />
+          </Rangee>
+          <VoixTelechargees />
+          <p>
+            <small>{tr("Tout se dit sur ton téléphone : rien de ton journal n'en sort.")}</small>
+          </p>
+        </>
+      )}
+    </Famille>
   );
 }
 

@@ -2444,3 +2444,56 @@ C'est écrit. Colle-la, et touche-la quand tu veux.|It's written. Stick it, and 
 Cette pastille est trop petite, ou ce n'est pas une NTAG213.|This tag is too small, or isn't an NTAG213.
 Cette pastille est verrouillée : elle ne peut plus changer.|This tag is locked: it can no longer be changed.
 Le contact a été trop court. Repose le téléphone dessus.|The contact was too short. Place the phone on it again.
+Ta journée|Your day
+Écouter ma journée|Listen to my day
+Écouter ma page d'accueil|Listen to my home page
+Écouter cette journée|Listen to this day
+Quelle voix ?|Which voice?
+sur ton téléphone|on your phone
+, pour les deux|, for both
+Celle du téléphone|The phone's own
+rien à télécharger, mais plus robotique|nothing to download, but more robotic
+Téléchargement de la voix|Voice download
+Le téléchargement s'est arrêté. Vérifie ta connexion, puis recommence.|The download stopped. Check your connection, then try again.
+La voix qui raconte|The voice that tells
+Raconter l'accueil|Read the home page
+Le haut-parleur, en haut de l'accueil : météo, agenda, œuvre et mot du jour, sans rien lire.|The speaker, at the top of the home page: weather, calendar, artwork and word of the day, with nothing to read.
+Raconter ma journée, le soir|Tell my day, in the evening
+À partir de 18 h, le même haut-parleur résume la journée en une demi-minute.|From 6 pm, the same speaker sums up the day in half a minute.
+Elle parle de|It talks about
+Sa voix|Its voice
+Tout se dit sur ton téléphone : rien de ton journal n'en sort.|Everything is spoken on your phone: nothing from your journal leaves it.
+La quête qui attend|The waiting quest
+Ma nuit|My night
+Qui j'ai vu|Who I saw
+Ma quête|My quest
+Mon petit bonheur|My small joy
+Demain|Tomorrow
+Films, séries, lectures|Films, series, reading
+Un anniversaire approche dans ton Cercle.|A birthday is coming up in your Circle.
+Une quête t'attend, cachée sur la page des tuiles.|A quest is waiting, hidden on the tiles page.
+Voilà. Passe une belle journée.|That's it. Have a lovely day.
+C'est tout. Belle journée à toi.|That's all. Enjoy your day.
+Voilà pour aujourd'hui. À toi de jouer.|That's it for today. Over to you.
+Des nouvelles|News from them
+quête faite|quest done
+ton petit bonheur|your small joy
+dans ta bibliothèque|in your library
+appris aujourd'hui|learned today
+dépensés|spent
+Voilà ce qu'il en reste.|Here is what remains of it.
+On fait court, ce soir.|We'll keep it short tonight.
+Voilà ta journée.|Here is your day.
+On repasse ta journée.|Let's go back over your day.
+C'était un jour à toi.|It was a day of yours.
+Demain est un autre jour. Repose-toi.|Tomorrow is another day. Get some rest.
+Le reste peut attendre. Bonne nuit.|The rest can wait. Good night.
+C'est gardé. Bonne nuit.|It's all kept. Good night.
+Voilà. Tu peux poser la journée.|There. You can set the day down.
+Une demi-minute pour la revoir, sans rien lire.|Half a minute to see it again, with nothing to read.
+Une demi-minute pour la réentendre.|Half a minute to hear it again.
+Rien à raconter pour ce jour-là.|Nothing to tell for that day.
+Écouter ma journée qui commence|Listen to the day ahead
+Le haut-parleur, en haut de l'accueil, raconte la page : météo, agenda, œuvre et mot du jour. Dans les réglages, tu choisis la voix et ce dont elle parle.|The speaker, at the top of the home page, reads it out: weather, calendar, artwork and word of the day. In the settings, you choose the voice and what it talks about.
+Écouter ma journée qui finit|Listen to the day behind
+À partir de 18 h, le même haut-parleur la résume en une demi-minute, s'il y a au moins trois choses à en dire. Un jour passé se réécoute depuis le calendrier.|From 6 pm, the same speaker sums it up in half a minute, if there are at least three things to say. A past day can be heard again from the calendar.

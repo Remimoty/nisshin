@@ -27,6 +27,7 @@ import {
   FILM,
   HABITUDES,
   INSTANT_DEMANDE,
+  MA_JOURNEE,
   glisserVers,
   GOUTS,
   lieu,
@@ -54,6 +55,7 @@ import { Bienvenue } from "./pages/Bienvenue";
 import { Bibliotheque } from "./pages/Bibliotheque";
 import { Calendrier } from "./pages/Calendrier";
 import { MesProches, useTrouves } from "./pages/MesProches";
+import { MaJournee } from "./pages/MaJournee";
 import { Appris } from "./pages/Appris";
 import { Guide } from "./pages/Guide";
 import { MesTitres, useTitres } from "./pages/MesTitres";
@@ -171,6 +173,8 @@ export function App() {
             <Habitudes />
           ) : page == PLANNER ? (
             <Planner />
+          ) : page == MA_JOURNEE ? (
+            <MaJournee />
           ) : page == APPRIS ? (
             <Appris />
           ) : page == PAGE_GUIDE ? (

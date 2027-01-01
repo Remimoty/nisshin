@@ -16,6 +16,7 @@ import {
   MES_TITRES,
   PAGE_GUIDE,
   APPRIS,
+  MA_JOURNEE,
   PLANNER,
   RACONTE,
   REGLAGES,
@@ -41,6 +42,7 @@ export {
   MES_TITRES,
   PAGE_GUIDE,
   APPRIS,
+  MA_JOURNEE,
 };
 
 /** Un endroit quitté pour aller plus loin, et la hauteur où on l'avait laissé. */
@@ -73,6 +75,7 @@ export const rang = ({ accueil, page }: { accueil: boolean; page: Page }) =>
     : [
         null,
         CALENDRIER,
+        MA_JOURNEE,
         LIVRE,
         HABITUDES,
         ...TUILES.map(t => t.nom),

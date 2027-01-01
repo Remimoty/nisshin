@@ -23,7 +23,7 @@ jobs:
         # deux Android, en écrivant [essai complet] dans le message de l'envoi. [rapide], posé par publier.sh quand seuls
         # des écrans ont changé, s'en tient à la mise à jour : le reste d'Android n'a pas bougé.
         api: ${{ fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '[34, 35]' || '[35]') }}
-        partie: ${{ inputs.partie && fromJSON(format('["{0}"]', inputs.partie)) || fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '["mise-a-jour", "widget", "sons", "ludique", "instant", "telephone", "protection", "sante", "traduction", "univers"]' || (contains(github.event.head_commit.message, '[rapide]') && '["mise-a-jour"]' || '["mise-a-jour", "widget", "sons", "ludique", "instant"]')) }}
+        partie: ${{ inputs.partie && fromJSON(format('["{0}"]', inputs.partie)) || fromJSON((contains(github.event.head_commit.message, '[essai complet]') || inputs.complet) && '["mise-a-jour", "widget", "sons", "ludique", "instant", "parole", "telephone", "protection", "sante", "traduction", "univers"]' || (contains(github.event.head_commit.message, '[rapide]') && '["mise-a-jour"]' || '["mise-a-jour", "widget", "sons", "ludique", "instant", "parole"]')) }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -33,7 +33,7 @@ jobs:
       - name: Construire deux versions successives
         run: |
           # Seules les parties qui essaient la mise à jour ont besoin de l'ancienne.
-          for v in ${{ contains(fromJSON('["widget", "sons", "ludique", "instant", "traduction", "univers"]'), matrix.partie) && '2' || '1 2' }}; do
+          for v in ${{ contains(fromJSON('["widget", "sons", "ludique", "instant", "parole", "traduction", "univers"]'), matrix.partie) && '2' || '1 2' }}; do
             essais/outils/gradle.sh assembleDebug -PversionCode=$v
             cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/v$v.apk"
           done

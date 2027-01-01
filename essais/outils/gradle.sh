@@ -1,6 +1,7 @@
 #!/bin/bash
 # Fabrique l'app Android, sur GitHub. Le dépôt Maven refuse parfois (429) quand vingt machines lui parlent à la fois : on attend et on
 # recommence. Une vraie erreur de fabrication, elle, s'arrête tout de suite.
+"$(dirname "$0")/parole.sh" || exit 1
 sortie=$(mktemp)
 for essai in 1 2 3 4; do
   "$(dirname "$0")/../../android/gradlew" --no-daemon -p "$(dirname "$0")/../../android" "$@" 2>&1 | tee "$sortie"
