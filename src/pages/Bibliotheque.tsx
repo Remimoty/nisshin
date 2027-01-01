@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bouton, Choix, teinte } from "../composants/Base";
+import { LE_TEMPS_DE_REPRENDRE, Repris } from "../composants/BarreDeChoix";
+import { FicheDArtiste, MonArtiste } from "../composants/MonArtiste";
 import { EnTete } from "../composants/EnTete";
 import { OuEtAvecQui } from "../composants/OuEtAvecQui";
 import { Dessin, Picto } from "../composants/Picto";
@@ -11,13 +13,17 @@ import { ASSEZ } from "../outils/aveugle";
 import { derniereFois, seVoitAPlusieurs } from "../outils/bibliotheque";
 import { A_VOIR, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
+import { ARTISTE } from "../outils/artistes";
 import { useLudique } from "../outils/ludique";
+import { MORCEAU } from "../outils/morceaux";
+import { montre } from "../outils/panneaux";
 import { useGarde } from "../outils/magasin";
 import { useNouveau } from "../outils/nouveautes";
 import { retenir, seRappeler } from "../outils/memoire";
 import { allerVoir, APPRIS, BIBLIOTHEQUE, MES_TITRES, useNavigation } from "../outils/navigation";
 import { simplifier } from "../outils/recit";
 import { AutresOeuvres } from "./AutresOeuvres";
+import { Morceaux } from "./morceaux/Morceaux";
 import { ALAveugle } from "./ALAveugle";
 import { Envoyer } from "./Envoyer";
 import { EnLigne } from "./EnLigne";
@@ -39,6 +45,7 @@ const COULEUR = "#8a6d4b",
     ["Animé", "Animés"],
     ["Jeu", "Jeux vidéo"],
     ["Album", "Albums"],
+    [MORCEAU, "Morceaux"],
     [ART, "Art"],
   ];
 
@@ -60,8 +67,11 @@ const AUTRE_RAYON: Record<string, string> = { Série: "Animé", Animé: "Série"
 
 /** Mes livres, films, séries et albums, la galerie, et le Hall of Fame. */
 export function Bibliotheque() {
-  const { lib = [], appris = {} } = useJournal(),
-    [type, setType] = useGarde("onglet", "Livre"),
+  const j = useJournal(),
+    { lib = [], appris = {} } = j,
+    [onglet, setType] = useGarde("onglet", "Livre"),
+    types = TYPES.filter(([t]) => t != MORCEAU || montre(j, "morceaux")),
+    type = types.some(([t]) => t == onglet) ? onglet : "Livre",
     [rayon, setRayon] = useGarde<"fait" | "envie">("rayon", "fait"),
     [titre, setTitre] = useState(""),
     [aConfirmer, setAConfirmer] = useState<number | null>(null),
@@ -82,11 +92,44 @@ export function Bibliotheque() {
     /** Le rayon dont on voit le podium, et s'il s'est ouvert droit sur une place vide de la vitrine. */
     [podium, setPodium] = useState("Film"),
     [direct, setDirect] = useState(false),
-    [vitrine, setVitrine] = useState(false),
+    [vitrineQuittee, oublierLaVitrine] = useGarde("vitrine quittée", false),
+    [vitrine, setVitrine] = useState(vitrineQuittee),
     /** Le tableau décroché du mur. */
     [tableau, setTableau] = useState<string | null>(null),
     /** Celui qu'on tient d'un appui long. */
-    [tableauTenu, setTableauTenu] = useState<string | null>(null);
+    [tableauTenu, setTableauTenu] = useState<string | null>(null),
+    /** L'artiste ouvert depuis le Hall of Fame. */
+    [artiste, setArtiste] = useState<string | null>(null),
+    /** Le morceau à ouvrir en arrivant dans son rayon. */
+    [morceau, setMorceau] = useState<string | null>(null),
+    /** Les places choisies, quand on en choisit plusieurs. */
+    [choisis, setChoisis] = useState<Set<number>>(),
+    /** Ce qui vient d'être supprimé, avec sa place, le temps de changer d'avis. */
+    [jetees, setJetees] = useState<[Oeuvre, number][] | null>(null);
+  useEffect(() => oublierLaVitrine(false), []);
+  useEffect(() => {
+    if (!jetees) return;
+    const minuterie = setTimeout(() => setJetees(null), LE_TEMPS_DE_REPRENDRE);
+    return () => clearTimeout(minuterie);
+  }, [jetees]);
+  const jeter = (places: number[]) => {
+      const prises = new Set(places);
+      setJetees(places.toSorted((a, b) => a - b).map(p => [lib[p], p]));
+      setChoisis(undefined);
+      modifier(j => void (j.lib = j.lib!.filter((_, i) => !prises.has(i))));
+    },
+    reprendre = () => {
+      modifier(j => {
+        for (const [o, place] of jetees!) j.lib!.splice(Math.min(place, j.lib!.length), 0, o);
+      });
+      setJetees(null);
+    },
+    deplacer = (places: number[]) => {
+      modifier(j => {
+        for (const p of places) j.lib![p].status = aVoir ? "Terminé" : A_VOIR;
+      });
+      setChoisis(undefined);
+    };
   const aVoir = rayon == "envie";
   const ajouter = () => {
     if (!titre.trim()) return;
@@ -127,7 +170,16 @@ export function Bibliotheque() {
       setVolet(null);
       setMarche(null);
     };
-  const montrer = (c: Candidat) => (c.type == ART ? setTableau(c.id) : setOuverte(+c.id)),
+  const montrer = (c: Candidat) => {
+      if (c.type == ART) setTableau(c.id);
+      else if (c.type == ARTISTE) setArtiste(c.id);
+      else if (c.type == MORCEAU) {
+        setVitrine(false);
+        setVolet(null);
+        setType(MORCEAU);
+        setMorceau(c.id);
+      } else setOuverte(+c.id);
+    },
     choisirPour = (rayon: string, rang: number | null) => {
       setPodium(rayon);
       setMarche(rang);
@@ -145,19 +197,33 @@ export function Bibliotheque() {
         }
       : choisie || prise
         ? fermer
-        : marche
-          ? () => choisirLaMarche(null)
-          : volet == "fichier" || volet == "liste" || volet == "envoyer"
-            ? () => setVolet("facons")
-            : volet
-              ? fermerLeVolet
-              : vitrine
-                ? () => setVitrine(false)
-                : undefined;
+        : artiste
+          ? () => setArtiste(null)
+          : choisis
+            ? () => setChoisis(undefined)
+            : marche
+              ? () => choisirLaMarche(null)
+              : volet == "fichier" || volet == "liste" || volet == "envoyer"
+                ? () => setVolet("facons")
+                : volet
+                  ? fermerLeVolet
+                  : vitrine
+                    ? () => setVitrine(false)
+                    : undefined;
   return (
     <>
-      <EnTete page={BIBLIOTHEQUE} titre={vitrine ? "Hall of Fame" : BIBLIOTHEQUE} retour={reculer}>
-        {!vitrine && (
+      <EnTete
+        page={BIBLIOTHEQUE}
+        titre={
+          choisis
+            ? frEn(`Choix : ${choisis.size}`, `Selected: ${choisis.size}`)
+            : vitrine
+              ? "Hall of Fame"
+              : BIBLIOTHEQUE
+        }
+        retour={reculer}
+      >
+        {!vitrine && !choisis && (
           <>
             {A_COCHER[type] && (
               <button
@@ -196,18 +262,21 @@ export function Bibliotheque() {
       ) : (
         <div className="rayons">
           <Choix
-            options={TYPES.map(([t, nom]) => [t, tr(nom)] as const)}
+            options={types.map(([t, nom]) => [t, tr(nom)] as const)}
             valeur={type}
             choisir={t => {
               setType(t);
               setTitre("");
+              setChoisis(undefined);
               fermer();
             }}
             couleur={COULEUR}
           />
         </div>
       )}
-      {vitrine ? null : type == ART ? (
+      {vitrine ? null : type == MORCEAU ? (
+        <Morceaux ouvert={morceau} ouvrir={setMorceau} />
+      ) : type == ART ? (
         <>
           <div className="outils">
             <Saisie
@@ -247,7 +316,7 @@ export function Bibliotheque() {
               {tr(TYPES.find(([t]) => t == type)![1])} · {tr(aVoir ? aFaire(type) : FAITES[type])}.
             </small>
           )}
-          {!voulu && enCours.length > 0 && (
+          {!voulu && !choisis && enCours.length > 0 && (
             <div className="g panel" style={teinte(COULEUR, { marginTop: 12 })}>
               <h3>{tr("En cours")}</h3>
               {enCours.map(({ oeuvre, place }) => (
@@ -280,13 +349,14 @@ export function Bibliotheque() {
               aVoir={aVoir}
               liste={rangees}
               autres={duType.map(r => r.oeuvre)}
+              {...{ choisis, setChoisis, jeter, deplacer }}
               {...gestes}
             />
           )}
         </>
       )}
       {/* Un seul volet à la fois : refermer une fiche ramène au podium d'où elle a été ouverte. */}
-      {volet && !choisie && !prise && !tableau && (
+      {volet && !choisie && !prise && !tableau && !artiste && (
         <Volet fermer={fermerLeVolet} style={teinte(COULEUR)}>
           {volet == "facons" && (
             <Facons
@@ -362,8 +432,37 @@ export function Bibliotheque() {
           >
             {tr(aConfirmer == tenue ? "Confirmer la suppression" : "Supprimer")}
           </Bouton>
+          {prise.status != "En cours" && (
+            <Bouton
+              classe="btn wide"
+              style={{ marginTop: 10 }}
+              onClick={() => {
+                setChoisis(new Set([tenue!]));
+                fermer();
+              }}
+            >
+              {tr("En choisir plusieurs")}
+            </Bouton>
+          )}
           <div className="chips fin">
             <Bouton onClick={fermer}>{tr("Fermer")}</Bouton>
+          </div>
+        </Volet>
+      )}
+      {jetees && (
+        <Repris
+          dit={frEn(
+            jetees.length > 1 ? `${jetees.length} titres supprimés.` : "1 titre supprimé.",
+            jetees.length > 1 ? `${jetees.length} titles deleted.` : "1 title deleted.",
+          )}
+          annuler={reprendre}
+        />
+      )}
+      {artiste && !choisie && (
+        <Volet fermer={() => setArtiste(null)} style={teinte("#c25b9c")}>
+          <FicheDArtiste cle={artiste} ouvrir={setOuverte} />
+          <div className="chips fin">
+            <Bouton onClick={() => setArtiste(null)}>{tr("Fermer")}</Bouton>
           </div>
         </Volet>
       )}
@@ -389,6 +488,7 @@ export function Bibliotheque() {
               )}
               <ChoixDuRang type={choisie.type} id={String(ouverte)} />
               <Note oeuvre={choisie} place={ouverte!} />
+              {choisie.type == "Album" && <MonArtiste key={"artiste" + ouverte} oeuvre={choisie} />}
               <Ressenti key={ouverte} oeuvre={choisie} place={ouverte!} />
             </>
           )}

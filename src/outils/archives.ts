@@ -63,6 +63,8 @@ const sansImages = (j: Journal): Journal => ({
   ...j,
   lib: j.lib?.map(({ img: _, ...reste }) => reste),
   people: j.people?.map(({ img: _, ...reste }) => reste),
+  morceaux: j.morceaux?.map(({ img: _, ...reste }) => reste),
+  instruments: j.instruments?.map(({ img: _, ...reste }) => reste),
 });
 
 /** Garde l'état actuel. À appeler avant tout remplacement. */
@@ -100,7 +102,7 @@ export async function reprendreLesArchives(lues: unknown) {
 export async function revenirA(date: string) {
   const ancien = lireSauvegarde(await decompresser(archives.lire().toutes[date].z));
   if (!ancien) throw Error("illisible");
-  const { lib, people } = journal();
+  const { lib, people, morceaux, instruments } = journal();
   await archiver();
   // Les images n'ont pas été archivées : on reprend celles d'aujourd'hui.
   ancien.lib?.forEach(o => {
@@ -111,5 +113,13 @@ export async function revenirA(date: string) {
     const img = people?.find(x => x.name == p.name)?.img;
     if (img) p.img = img;
   });
+  for (const [vieux, neufs] of [
+    [ancien.morceaux, morceaux],
+    [ancien.instruments, instruments],
+  ] as const)
+    vieux?.forEach(m => {
+      const img = neufs?.find(x => x.id == m.id)?.img;
+      if (img) m.img = img;
+    });
   remplacer(ancien);
 }

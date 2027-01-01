@@ -412,6 +412,7 @@ const PHRASE_DITE = () => {
     assert.deepEqual(await cadre(), avant);
     // La fiche garde son cadre entier dans l'écran, même quand elle défile.
     await page.locator('[aria-label^="Léa,"]').dispatchEvent("click");
+    await page.click('[role="dialog"] >> text="Modifier"');
     await page.click("text=Plus d’infos");
     await page.waitForTimeout(500);
     const fiche = await page.locator(".card").boundingBox(),
@@ -536,7 +537,7 @@ const PHRASE_DITE = () => {
       await page.click('.card >> text="Fermer"');
     }
     await page.click('[aria-label="Hall of Fame"]');
-    assert.equal(await page.locator(".etagere").count(), 7);
+    assert.equal(await page.locator(".etagere").count(), 9);
     await page.click('.nom-de-l-etagere:has-text("Films")');
     await page.locator('.m1:has-text("Le Bon")').waitFor();
     await page.locator('.m2:has-text("Dune")').waitFor();
@@ -3225,14 +3226,24 @@ const PHRASE_DITE = () => {
       page = await ouvrir({ ...options, permissions: ["camera"] }, vide, rien);
       await page.click(".start");
       await page.click('[aria-label="Photo ou film"]');
-      await page.click('.photo-ou-film button:has-text("Une seconde")');
+      // La caméra s'ouvre aussitôt, sur la photo ; la façon choisie revient la fois d'après.
+      const vu = () => page.waitForFunction(() => document.querySelector(".viseur video")?.videoWidth > 0);
+      await vu();
+      await page.click('[aria-label="Prendre la photo"]');
+      await page.locator(".viseur img").waitFor();
+      await page.click('[role="dialog"] >> text="Garder"');
+      await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+      await page.click(".case-du-jour:has(img)");
+      await page.locator("img.photo-ouverte").waitFor();
+      await page.click('[role="dialog"] >> text="Changer"');
+      await page.click('.photo-ou-seconde >> text="Une seconde"');
       await page.waitForFunction(() => document.querySelector(".viseur video")?.videoWidth > 0);
       await page.click('[aria-label="Filmer une seconde"]');
       await page.click('[role="dialog"] >> text="Refaire"');
       await page.waitForFunction(() => document.querySelector(".viseur video")?.videoWidth > 0);
       await page.click('[aria-label="Filmer une seconde"]');
       await page.click('[role="dialog"] >> text="Garder"');
-      await page.locator(".case-du-jour img").waitFor();
+      await page.locator('[role="dialog"]').waitFor({ state: "detached" });
       await page.reload();
       await page.click(".start");
       await page.click(".coin .photo-du-jour");
@@ -3245,6 +3256,7 @@ const PHRASE_DITE = () => {
       assert.ok(duree > 0.5 && duree < 2, "une seconde de " + duree);
       // Une photo la remplace, et elle s'en va.
       await page.click('[role="dialog"] >> text="Changer"');
+      await page.click('.photo-ou-seconde >> text="Une photo"');
       await page.setInputFiles('[role="dialog"] input', SITE + "/icone-180.png");
       await page.locator('[role="dialog"]').waitFor({ state: "detached" });
       await page.click(".coin .photo-du-jour");
@@ -4109,9 +4121,10 @@ const PHRASE_DITE = () => {
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
     await page.click('.rayons >> text="Albums"');
-    await page.locator('.vu:has-text("Gravity"), .grille button:has-text("Gravity")').first().click();
+    await page.locator(".personne button").click();
+    await page.click('.ses-oeuvres button:has-text("Gravity")');
     const pochette = nom => page.locator(`.ses-autres .grille button[aria-label^="${nom}"]`),
-      ligne = page.locator(".ses-autres .deplier"),
+      ligne = page.locator('.ses-autres .deplier:has-text("Ses autres")'),
       // La pochette d'un album est carrée, et pas celle d'un livre.
       cote = await page.locator(".card .cover").boundingBox();
     assert.equal(Math.round(cote.width), Math.round(cote.height));
@@ -4168,6 +4181,361 @@ const PHRASE_DITE = () => {
     await page.locator('h1:text-is("Bibliothèque")').waitFor();
     const fin = await rayon();
     assert.ok(fin.includes("Slipknot · Terminé") && fin.includes("Iowa · À voir"), fin.join(", "));
+    await page.context().close();
+  }
+
+  /** Le rayon des albums par artiste, puis par année : là, plus rien n'est caché sous un nom. */
+  async function artistes() {
+    const album = (title, an, par, note) => ({
+        type: "Album",
+        title,
+        status: "Terminé",
+        log: {},
+        an,
+        par,
+        ...(note && { note }),
+      }),
+      lib = [
+        ...[
+          album("Magma", "2016", "Gojira", 4),
+          album("Nevermind", "1991", "Nirvana"),
+          album("Fortitude", "2021", "Gojira", 5),
+        ],
+        ...[
+          album("Iowa", "2001", "Slipknot"),
+          album("Sans nom", "2021"),
+          album("Venom", "2015", "Bullet for My Valentine"),
+        ],
+        { type: "Film", title: "Tenet", status: "Terminé", log: {}, an: "2020", par: "Christopher Nolan" },
+        { type: "Film", title: "Dune", status: "Terminé", log: {}, an: "2021", par: "Denis Villeneuve" },
+        { type: "Film", title: "Memento", status: "Terminé", log: {}, an: "2000", par: "Christopher Nolan" },
+      ],
+      page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, lib }),
+      noms = async () =>
+        (await page.locator(".vu > span:not(.tas-de-pochettes):not(.affiche)").allInnerTexts()).map(t => t.trim());
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    // Les films gardent leur ordre : on ne les regroupe que si on le demande.
+    await page.click('.rayons >> text="Films"');
+    assert.deepEqual(await noms(), ["Tenet", "Dune", "Memento"]);
+    await page.click('.rayons >> text="Albums"');
+    await page.locator("h3:has-text('4 artistes')").waitFor();
+    // Seul Gojira a deux albums ; sans artiste connu, à la fin.
+    assert.deepEqual(await noms(), ["Venom", "Gojira", "Nevermind", "Iowa", "Sans nom"]);
+    const gojira = page.locator('.personne [aria-expanded]:has-text("Gojira")');
+    assert.match(await gojira.innerText(), /2 albums · ★\s4,5/);
+    await gojira.click();
+    assert.deepEqual(
+      (await page.locator(".ses-oeuvres b").allInnerTexts()).map(t => t.trim()),
+      ["Magma", "Fortitude"],
+    );
+    // Sa fiche s'ouvre ; refermée, l'artiste est toujours ouvert.
+    await page.click('.ses-oeuvres button:has-text("Fortitude")');
+    await page.locator('.card .book:has-text("Fortitude")').waitFor();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.locator(".card").waitFor({ state: "detached" });
+    assert.equal(await gojira.getAttribute("aria-expanded"), "true");
+    // En grille : une pile, et la même ouverture.
+    await page.click('[aria-label="Voir en grille"]');
+    await gojira.click();
+    await gojira.click();
+    await page.locator(".par-personne.grille .ses-oeuvres").waitFor();
+    const large = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(large <= 0, "la grille déborde");
+    await page.click('[aria-label="Voir en liste"]');
+    // Par année, chaque album de 2021 est là, seul, sous son année.
+    await page.click('[aria-label="Filtrer et trier"]');
+    await page.click('.filtres .chip:text-is("Année")');
+    assert.deepEqual(await noms(), ["Fortitude", "Sans nom", "Magma", "Venom", "Iowa", "Nevermind"]);
+    assert.equal((await page.locator(".par-annee h4").first().innerText()).trim(), "2021 · 2 albums");
+    // Le choix est propre au rayon, et il reste.
+    await page.click('.rayons >> text="Films"');
+    assert.deepEqual(await noms(), ["Tenet", "Dune", "Memento"]);
+    await page.click('[aria-label="Filtrer et trier"]');
+    await page.click('.filtres .tri .chip:text-is("Réalisateur")');
+    assert.deepEqual(await noms(), ["Christopher Nolan", "Dune"]);
+    await page.click('.rayons >> text="Albums"');
+    await page.locator(".par-annee").first().waitFor();
+    await page.context().close();
+  }
+
+  /** Mes artistes et mes étagères : une note suffit pour entrer, un rang choisi ne bouge plus. */
+  async function vitrine() {
+    const album = (title, par, plus = {}) => ({ type: "Album", title, status: "Terminé", log: {}, par, ...plus }),
+      lib = [
+        ...[album("Magma", "Gojira", { top: 1 }), album("Lateralus", "Tool"), album("Iowa", "Slipknot")],
+        { type: "Film", title: "Tenet", status: "Terminé", log: {}, top: 1 },
+      ],
+      page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, lib });
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Albums"');
+    const noter = async (titre, touche) => {
+      await page.click(`.vu:has-text("${titre}")`);
+      await page.click('.deplier:has-text("Mon avis sur")');
+      await page.locator('[aria-label^="Ma note pour"]').focus();
+      for (const t of touche) await page.keyboard.press(t);
+      await page.click('.card >> text="Fermer"');
+      await page.locator(".card").waitFor({ state: "detached" });
+    };
+    await noter("Magma", ["End", "ArrowLeft"]);
+    await noter("Lateralus", ["End"]);
+    const a = (await garde(page)).artistes;
+    assert.deepEqual([a.gojira.note, a.tool.note], [4.5, 5]);
+    await page.click('[aria-label="Hall of Fame"]');
+    const ronds = async () =>
+      (await page.locator(".ronde .expose").evaluateAll(l => l.map(b => b.ariaLabel))).map(
+        x => x.split(" : ")[1] ?? "",
+      );
+    assert.deepEqual(await ronds(), ["Tool", "Gojira", "", "", ""]);
+    // Un rang choisi passe devant la note.
+    await page.click(".ronde .expose >> nth=1");
+    await page.click('.rangs .chip:text-is("1")');
+    await page.click('.card >> text="Fermer"');
+    assert.deepEqual(await ronds(), ["Gojira", "Tool", "", "", ""]);
+    // Retour depuis un album ouvert chez l'artiste ramène à l'artiste.
+    await page.click(".ronde .expose >> nth=0");
+    await page.click('.card .grille button:has-text("Magma")');
+    await page.locator('.card .book:has-text("Magma")').waitFor();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.locator('.tete-d-artiste:has-text("Gojira")').waitFor();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.locator(".card").waitFor({ state: "detached" });
+    // Le portrait de goûts ramène à la vitrine.
+    await page.click('text="Mon portrait de goûts"');
+    await page.locator('h1:text-is("Hall of Fame")').waitFor({ state: "detached" });
+    await page.click("#back");
+    await page.locator('h1:text-is("Hall of Fame")').waitFor();
+    // Cachée, l'étagère s'en va ; grandes, les titres s'écrivent. Les deux se retrouvent à la prochaine ouverture.
+    await page.click('[aria-label="Taille et choix des étagères"]');
+    await page.click('.reglages-de-vitrine .chip:text-is("Animés")');
+    await page.click('.reglages-de-vitrine .chip:text-is("Grandes")');
+    await page.locator('.grande-etagere small:text-is("Tenet")').waitFor();
+    assert.equal(await page.locator('.nom-de-l-etagere:text-is("Animés")').count(), 0);
+    assert.deepEqual((await garde(page)).vitrine, ["Animé"]);
+    await page.reload();
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click('[aria-label="Hall of Fame"]');
+    await page.locator(".vitrine.taille-3").waitFor();
+    await page.context().close();
+  }
+
+  /** Choisir plusieurs titres : un artiste d'un coup, ce qui est noté se demande, et tout se rattrape. */
+  async function choisir() {
+    const album = (title, par, plus = {}) => ({ type: "Album", title, status: "Terminé", log: {}, par, ...plus }),
+      lib = [
+        ...[album("Magma", "Gojira", { note: 4 }), album("Lateralus", "Tool"), album("Fortitude", "Gojira")],
+        ...[album("Iowa", "Slipknot"), album("Nevermind", "Nirvana")],
+      ],
+      page = await ouvrir({ reducedMotion: "reduce", serviceWorkers: "block" }, { ...journal, lib }),
+      titres = async () => (await garde(page)).lib.map(o => o.title + (o.status == "Terminé" ? "" : " ?"));
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Albums"');
+    const tenir = async nom => {
+      // Un appui long : sur la machine d'essai, le clic droit fait la même chose.
+      await page.locator(`.vu:has-text("${nom}")`).click({ button: "right" });
+      await page.click('.card >> text="En choisir plusieurs"');
+      await page.locator(".barre-de-choix").waitFor();
+    };
+    await tenir("Iowa");
+    await page.click('.prendre-tout[aria-label="Tout prendre : Gojira"]');
+    await page.locator('h1:text-is("Choix : 3")').waitFor();
+    await page.click(".barre-de-choix .danger");
+    await page.click('.barre-de-choix >> text="Garder ceux-là, supprimer 2"');
+    assert.deepEqual(await titres(), ["Magma", "Lateralus", "Nevermind"]);
+    await page.click('.repris >> text="Annuler"');
+    assert.deepEqual(await titres(), ["Magma", "Lateralus", "Fortitude", "Iowa", "Nevermind"]);
+    // Retour quitte le choix avant la page.
+    await tenir("Iowa");
+    await page.click("#back");
+    await page.locator(".barre-de-choix").waitFor({ state: "detached" });
+    await page.locator('h1:text-is("Bibliothèque")').waitFor();
+    await tenir("Iowa");
+    await page.click('.vu:has-text("Nevermind")');
+    await page.click('.barre-de-choix >> text="À écouter"');
+    assert.deepEqual(await titres(), ["Magma", "Lateralus", "Fortitude", "Iowa ?", "Nevermind ?"]);
+    await page.context().close();
+  }
+
+  /** Les morceaux : écoutés ou joués, une seule fiche ; un instrument, ses cordes, son accordage ; la pratique du soir. */
+  async function morceaux() {
+    const jourDans = n => {
+        const d = new Date();
+        d.setDate(d.getDate() + n);
+        return new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+      },
+      page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        {
+          ...journal,
+          morceaux: [
+            {
+              id: "v",
+              t: "Nothing Else Matters",
+              par: "Metallica",
+              j: [{ i: "", n: 3 }],
+              log: { [jourDans(-40)]: 20 },
+            },
+          ],
+        },
+      ),
+      lus = async () => (await garde(page)).morceaux;
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.click('.rayons >> text="Morceaux"');
+    await page.fill('[aria-label="Chercher ou ajouter"]', "Time");
+    await page.click('.outils >> text="Ajouter"');
+    await page.locator('[role="dialog"] h3:text-is("Time")').waitFor();
+    await page.click('[role="dialog"] .rangs .chip:text-is("1")');
+    await page.fill('textarea[aria-label="Ce qu\'il me rappelle"]', "La fin du film");
+    // Il se joue aussi : la même fiche, des deux côtés.
+    await page.click(".aussi-de-l-autre-cote");
+    await page.click('[role="dialog"] >> text="Fermer"');
+    let m = (await lus()).find(m => m.t == "Time");
+    assert.deepEqual([m.e, m.top, m.x, m.j], [true, 1, "La fin du film", [{ i: "", n: 0 }]]);
+    await page.click('.morceaux .segment >> text="Je joue"');
+    // Laissé de côté depuis plus d'un mois : c'est lui qu'on propose.
+    await page.locator('.ce-soir:has-text("Nothing Else Matters")').waitFor();
+    await page.click('text="Ajouter un instrument"');
+    await page.click('[role="dialog"] .chip:text-is("7")');
+    await page.fill('[aria-label="Son nom (facultatif)"]', "Ma 7 cordes");
+    await page.setInputFiles('[role="dialog"] input[type="file"]', SITE + "/icone-180.png");
+    await page.locator(".photo-d-instrument img").waitFor();
+    await page.click('[role="dialog"] >> text="Valider"');
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    const [instrument] = (await garde(page)).instruments;
+    assert.deepEqual([instrument.s, instrument.nom, instrument.cordes], ["Guitare électrique", "Ma 7 cordes", 7]);
+    await page.click('.un-morceau:has-text("Time")');
+    await page.click('[role="dialog"] .chip:text-is("Ma 7 cordes")');
+    await page.click(".accordage-choisi");
+    // La liste s'ouvre sur sept cordes ; on y cherche un nom, ou des notes dites en français.
+    assert.equal(await page.locator(".cordes-a-la-main > div").count(), 7);
+    await page.fill('[aria-label="Chercher un accordage"]', "drop a");
+    assert.deepEqual(
+      (await page.locator(".ligne-d-accordage > span:first-child").allInnerTexts()).map(t => t.trim()),
+      ["Drop A", "Drop A♭"],
+    );
+    await page.fill('[aria-label="Chercher un accordage"]', "la mi la ré sol si mi");
+    await page.click('.ligne-d-accordage:has-text("Drop A")');
+    await page.locator('.accordage-choisi b:text-is("A E A D G B E")').waitFor();
+    // Corde par corde, d'un demi-ton.
+    await page.click(".accordage-choisi");
+    await page.click('.cordes-a-la-main > div >> nth=0 >> [aria-label="Un demi-ton plus bas"]');
+    await page.click('[role="dialog"] >> text="Garder"');
+    await page.locator('.accordage-choisi:has-text("A♭ E A D G B E")').waitFor();
+    await page.click('.niveaux >> text="J\'apprends"');
+    // Retour enlève une couche : la liste, puis la fiche.
+    await page.click(".accordage-choisi");
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.locator(".accordage-choisi").waitFor();
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    await page.click('[aria-label="Voir en liste serrée"]');
+    await page.locator('.un-morceau.serre:has-text("A♭EADGBE")').waitFor();
+    // Le soir, dans Loisirs : les morceaux se touchent, le temps se partage.
+    await page.click('nav [aria-label="Accueil"]');
+    await page.click('.tile:has-text("Découvertes")');
+    await page.click('.chip:text-is("Pratique")');
+    await page.click('.oeuvre-du-jour .chip:text-is("Time")');
+    await page.click('.oeuvre-du-jour .chip:text-is("Nothing Else Matters")');
+    await page.click('.oeuvre-du-jour .chip:text-is("30 min")');
+    const jour = jourDans(0);
+    assert.deepEqual(
+      (await lus()).map(m => m.log?.[jour]),
+      [15, 15],
+    );
+    assert.match((await garde(page)).d[jour].loi["Artiste, album, commentaire"], /Time, Nothing Else Matters/);
+    // Supprimés d'un côté, ils restent de l'autre ; et l'on peut revenir.
+    await page.click('nav [aria-label="Bibliothèque"]');
+    await page.locator('.un-morceau:has-text("Time")').click({ button: "right" });
+    await page.click(".barre-de-choix .danger");
+    m = (await lus()).find(m => m.t == "Time");
+    assert.deepEqual([m.e, m.j], [true, undefined]);
+    await page.click('.repris >> text="Annuler"');
+    assert.ok((await lus()).find(m => m.t == "Time").j);
+    await page.context().close();
+  }
+
+  /** L'arbre : trois choses à dire, et le reste se déduit, même quand la famille s'est recomposée. */
+  async function famille() {
+    const qui = (name, g, plus = {}) => ({ name, rel: "Famille proche", g, ...plus }),
+      people = [
+        qui("Hélène", "f", {
+          ...{ role: "Mère", anniv: "1962-04-18", parents: ["Jeanne"] },
+          couples: [{ avec: "Philippe" }, { avec: "Bernard", fini: true }],
+        }),
+        ...[qui("Bernard", "h"), qui("Philippe", "h"), qui("Jeanne", "f", { ne: 1938 })],
+        ...[qui("Marc", "h", { parents: ["Jeanne"] }), qui("Camille", "f", { parents: ["Marc"] })],
+        ...[
+          qui("Hugo", "h", { parents: ["Hélène", "Philippe"] }),
+          qui("Julie", "f", { parents: ["Hélène", "Bernard"] }),
+        ],
+        ...[qui("Paul", "h", { anniv: "1931-05-02", mort: "2009" }), qui("Odile", "f", { rel: "Amis" })],
+      ],
+      page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        { ...journal, people, moi: { parents: ["Hélène", "Bernard"] } },
+      ),
+      gens = async () => (await garde(page)).people,
+      retour = () => page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    await page.click(".start");
+    await page.click('nav [aria-label="Cercle"]');
+    await page.click('.segment >> text="Arbre"');
+    const dits = () => page.locator(".visage").evaluateAll(l => l.map(g => g.getAttribute("aria-label")).sort());
+    assert.deepEqual(await dits(), [
+      ...["Bernard, Ton père", "Camille, Ta cousine", "Hugo, Ton demi-frère", "Hélène, Ta mère"],
+      ...["Jeanne, Ta grand-mère maternelle", "Julie, Ta sœur", "Marc, Ton oncle", "Moi", "Philippe, Ton beau-père"],
+    ]);
+    // Deux visages ne se couvrent jamais.
+    const proches = await page.locator(".visage circle").evaluateAll(l => {
+      const b = l.map(c => c.getBoundingClientRect());
+      return b.some((x, i) => b.some((y, k) => k > i && Math.hypot(x.x - y.x, x.y - y.y) < x.width));
+    });
+    assert.equal(proches, false);
+    // Paul n'est relié à personne : il attend, et se place depuis sa fiche.
+    await page.click('.legend .chip:text-is("Paul")');
+    await page.click('[role="dialog"] >> text="Modifier"');
+    await page.click('[aria-label="Ajouter un enfant"]');
+    await page.click('.choisir-quelquun .chip:text-is("Bernard")');
+    await page.click('[aria-label="Ajouter un couple"]');
+    await page.fill('[aria-label="Un prénom, connu ou nouveau"]', "Yvette");
+    await page.click('text="Ajouter Yvette (elle)"');
+    await page.locator('.deduits:has-text("Paul : ton grand-père paternel")').waitFor();
+    await page.click('[role="dialog"] >> text="Valider"');
+    assert.ok((await dits()).includes("Paul, Ton grand-père paternel"));
+    assert.deepEqual((await gens()).find(p => p.name == "Bernard").parents, ["Paul"]);
+    // Un nom changé l'est aussi dans l'arbre.
+    await page.locator('.visage[aria-label^="Jeanne"]').dispatchEvent("click");
+    await page.click('[role="dialog"] >> text="Modifier"');
+    await page.click("text=Plus d’infos");
+    await page.fill('[aria-label="Prénom"]', "Jeannette");
+    await page.locator('[aria-label="Prénom"]').blur();
+    assert.deepEqual((await gens()).find(p => p.name == "Marc").parents, ["Jeannette"]);
+    await retour();
+    await page.locator('[role="dialog"]').waitFor({ state: "detached" });
+    // Les âges : la mort donne ses dates, et plus d'anniversaire à souhaiter.
+    await page.click('.segment >> text="Âges"');
+    await page.locator('.ligne-de-personne:has-text("Paul"):has-text("1931 – 2009")').waitFor();
+    assert.match(await page.locator(".ages > p").innerText(), /Hélène/);
+    // Cacher garde la fiche et l'arbre ; supprimer se rattrape, liens compris.
+    await page.click('.segment >> text="Carte"');
+    await page.click('.legend >> text="Choisir"');
+    await page.click('.legend .chip:has-text("Amis 1")');
+    await page.click('.barre-de-choix >> text="Cacher"');
+    assert.equal(await page.locator('.node[aria-label^="Odile"]').count(), 0);
+    assert.equal((await gens()).find(p => p.name == "Odile").cache, true);
+    await page.click('.legend >> text="Choisir"');
+    await page.locator('.node[aria-label^="Hélène"]').dispatchEvent("click");
+    await page.click(".barre-de-choix .danger");
+    assert.deepEqual((await garde(page)).moi.parents, ["Bernard"]);
+    await page.click('.annuler >> text="Annuler"');
+    assert.deepEqual((await garde(page)).moi.parents, ["Hélène", "Bernard"]);
+    await page.click('.segment >> text="Âges"');
+    await page.click('.hors-de-la-carte >> text="Sur la carte"');
+    assert.equal((await gens()).find(p => p.name == "Odile").cache, undefined);
     await page.context().close();
   }
 
@@ -5268,8 +5636,8 @@ const PHRASE_DITE = () => {
     await page.locator(".node:not(.ghost) .base").nth(2).click({ force: true });
     await page.locator(".card").waitFor();
     // La barre du bas peut recouvrir le bouton : on le remonte d'abord.
-    await page.locator('text="Valider"').evaluate(b => b.scrollIntoView({ block: "center" }));
-    await page.click('text="Valider"');
+    await page.locator('text="Fermer"').evaluate(b => b.scrollIntoView({ block: "center" }));
+    await page.click('text="Fermer"');
     await page.click('[aria-label="Réglages"]');
     await page.click('.onglet:has-text("Style")');
     await page.click('summary:has-text("Particules et vitesse")');
@@ -5319,6 +5687,11 @@ const PHRASE_DITE = () => {
       proches,
       titres,
       autres,
+      artistes,
+      vitrine,
+      choisir,
+      morceaux,
+      famille,
       guide,
       ludique,
       cases,
@@ -5344,7 +5717,18 @@ const PHRASE_DITE = () => {
     // « usage » en dernier : il coupe le serveur, pour essayer hors ligne.
     safari1: ["mouvements", "cercle", "empreinte", "bibliotheque", "versions1", "envies", "usage"],
     safari2: ["carnet", "travail", "sante", "projets", "retours", "clavier", "cases", "lecture", "envois"],
-    safari3: ["planner", "curseurs", "nouveautes", "liaisons", "proches", "soins", "titres", "autres"],
+    safari3: [
+      "planner",
+      "curseurs",
+      "nouveautes",
+      "liaisons",
+      "proches",
+      "soins",
+      "titres",
+      "autres",
+      "artistes",
+      "vitrine",
+    ],
     safari4: [
       "suites",
       "voix",
@@ -5358,6 +5742,9 @@ const PHRASE_DITE = () => {
       "ludique",
       "cases",
       "envies",
+      "choisir",
+      "morceaux",
+      "famille",
     ],
   };
   if (GROUPES[MOITIE])
@@ -5398,6 +5785,11 @@ const PHRASE_DITE = () => {
     await proches();
     await titres();
     await autres();
+    await artistes();
+    await vitrine();
+    await choisir();
+    await morceaux();
+    await famille();
     await guide();
     await ludique();
     await cases();

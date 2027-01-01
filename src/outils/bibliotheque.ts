@@ -17,6 +17,13 @@ export const FAITE: Record<string, string> = {
   Album: "Écouté",
 };
 
+/** Rien d'écrit dessus : elle peut partir, ou changer d'état, d'un simple toucher. */
+export const nue = (o: Oeuvre) =>
+  ["Terminé", A_VOIR].includes(o.status) &&
+  !Object.keys(o.log).length &&
+  !Object.keys(o.vu ?? {}).length &&
+  ![o.img, o.note, o.avis, o.emo, o.top, o.quand].some(Boolean);
+
 export const statutDuJour = (place: number, jour: string, etat: string) =>
   modifier(j => {
     const o = j.lib![place];

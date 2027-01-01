@@ -1,16 +1,10 @@
 import { useMemo } from "react";
 import { aDesAutres, SesAutres } from "../composants/SesAutres";
 import { apprendre, detailsDe, useAffiches } from "../outils/affiches";
+import { nue } from "../outils/bibliotheque";
 import type { Membre } from "../outils/ensembles";
 import { A_VOIR, journal, modifier, useJournal, type Oeuvre } from "../outils/journal";
 import { chercherLeMembre } from "./memeOeuvre";
-
-/** Rien d'écrit dessus : elle peut partir, ou changer d'état, d'un simple toucher. */
-const nue = (o: Oeuvre) =>
-  ["Terminé", A_VOIR].includes(o.status) &&
-  !Object.keys(o.log).length &&
-  !Object.keys(o.vu ?? {}).length &&
-  ![o.img, o.note, o.avis, o.emo, o.top, o.quand].some(Boolean);
 
 /** Dans la fiche d'un album, d'un film ou d'un livre : ce que la même personne a fait d'autre, rangé aussitôt dans la bibliothèque. */
 export function AutresOeuvres({

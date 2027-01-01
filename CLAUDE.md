@@ -85,10 +85,24 @@ personne, ici comme dans les messages d'enregistrement.
   de `#back` : c'est de là qu'Android quitte l'app. Une page qui plante est remplacée par `Secours.tsx`, le menu reste.
 - « Ses autres albums, films, livres » (`SesAutres.tsx`) : le dessin est commun ; `AutresOeuvres.tsx` range aussitôt, `MesTitres.tsx` attend « Ranger » (`joint`).
   Rien ne se cherche avant d'avoir déplié. Ce qui porte une note, une date ou un avis ne s'enlève ni ne recule d'un toucher. Ni séries ni jeux.
+- « Artiste », « Réalisateur » et « Auteur » sont des tris (`ParPersonne.tsx`), pas un réglage : trier par autre chose remontre chaque titre seul. Par année, un
+  titre par année. Chaque rayon retient son tri (`tris`) ; celui des albums part sur « Artiste ». Tant que trop de noms manquent, rien ne se regroupe.
 - Après « tous les albums de X », un nom qui suit est un autre artiste (`avant`, dans `titres.ts`), ou un titre si on ne lui trouve rien (`peutEtre`). MusicBrainz muette
   et un seul album chez Wikipédia : c'est une panne, pas une discographie.
 - Le calendrier marque d'un trait les jours travaillés (`jourConnu`) ; un jour jamais dit reste sans rien. `retenirLeTravail` garde ceux que l'agenda a devinés, sur
   sept jours, sauf s'ils sont écrits. Un univers reçoit `travail` dans sa case du mois.
+- Mes artistes (`artistes.ts`, `j.artistes`) : une note à eux, et cinq places. Un rang touché est fixe ; les places libres vont aux mieux notés, sans rien écrire.
+  Le Hall of Fame a trois tailles (`tailleVitrine`) et des étagères qu'on cache (`j.vitrine`), réglées là seulement.
+- Choisir plusieurs (`BarreDeChoix.tsx`) : la barre prend la place du menu, Retour la quitte d'abord, « Annuler » reste huit secondes. Ce qui porte une note, une date
+  ou un avis se demande avant. Dans le Cercle, « Choisir » est au bout des groupes : l'appui long y décroche déjà une bulle.
+- Les morceaux (`morceaux.ts`, `pages/morceaux`) ont leur liste, pas la bibliothèque. Une seule fiche, qu'il soit écouté (`e`) ou joué (`j`, une fois par instrument).
+  Supprimé d'un côté, il reste de l'autre. Les prises et la photo de la tablature (`prises.ts`) sont dans la base du téléphone, jamais dans la copie.
+- Un accordage s'écrit « D A D G B E », de la grave à l'aiguë ; `pareils` compare dièses et bémols. Les listes sont dans `donnees/accordages.ts`.
+- L'arbre (`famille.ts` pour les liens, `arbre.ts` pour les places) : on n'écrit que `parents` et `couples`, tout le reste se déduit. Un couple est noté chez un seul des deux.
+  Chacun est désigné par son nom du Cercle, moi par `MOI` ; renommer passe par `renommerDansLArbre`, ôter par `oterDuCercle`. Deux parents du même prénom : le
+  second s'écrit avec son nom. Un mort n'a plus ni anniversaire ni rappel. `cache` ôte quelqu'un de la carte, pas de l'arbre.
+- « Photo ou film » ouvre la caméra de l'app aussitôt (`Seconde.tsx`, `lesDeux`) ; la galerie est derrière « Mes photos ». Un jour passé n'a que la galerie. Une image tenue en
+  mémoire (`blob:`) ne s'affiche pas avec la règle de sécurité : l'écrire en entier (`enGrand`).
 - Un `backdrop-filter` en plein écran sous une animation se recalcule à chaque image : c'est lui qui faisait ramer le pinceau. Les traits,
   eux, s'écrivent sur une toile (`Pinceau.tsx`).
 - Un bouton qui disparaît dès qu'on le touche laisse l'appui tomber sur ce qui est derrière : agir au clic, pas au `pointerdown`.
@@ -209,11 +223,12 @@ personne, ici comme dans les messages d'enregistrement.
 Aucune ne se code sans accord ; en retirer une quand elle est faite ou refusée. Une ou deux par version, pas plus.
 
 **Acceptées, sans ordre** : lecteur d'écran à faire essayer par quelqu'un qui s'en sert.
+
 **Mises de côté** : prévenir la personne quand son journal a été réparé ou mis de côté (`journalAbime`) ; verrouiller l'adresse de l'app ; page à imprimer.
 
 **Écartées** : IA qui commente d'elle-même ou IA payante en ligne ; séries à ne pas casser ; fil social, et carte postale à envoyer (pas l'envie pour l'instant) ; mise en vente pour l'instant (données intimes, cadre légal lourd).
 
-**Jamais vérifié** : la recherche d'un nom de groupe mal entendu chez MusicBrainz (`dismax`, essayée avec une fausse réponse) ; un vrai import chez Letterboxd, Trakt, Goodreads, Lexu, Babelio, StoryGraph ou Record Club (colonnes prises dans leurs guides, ou chez des tiers) ; la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
+**Jamais vérifié** : ce que Wikipédia donne comme photo d'un artiste, et MusicBrainz comme titres (essayés sans réponse) ; la netteté d'une photo prise par l'app ; la recherche d'un nom de groupe mal entendu chez MusicBrainz (`dismax`, essayée avec une fausse réponse) ; un vrai import chez Letterboxd, Trakt, Goodreads, Lexu, Babelio, StoryGraph ou Record Club (colonnes prises dans leurs guides, ou chez des tiers) ; la vitesse des voix sur un vrai téléphone ; une vraie pastille NFC (l'essai Android `instant` envoie ce qu'elle dirait) ; secouer un vrai téléphone, et la force qu'il faut (`FORCE`) ; la caméra d'un vrai
 téléphone (celle de l'émulateur marche) ; ce que TMDB et MusicBrainz répondent vraiment pour un ensemble (essayé avec de fausses réponses ; Open Library, pour de vrai) ; un vrai fichier de Netflix, Disney+, Prime Video ou Trakt (écrits d'après leur description), et l'adresse de leurs pages ; le rappel du carnet de santé sur un vrai téléphone ; Yazio lui-même (l'essai Android invente un repas) ; l'enregistrement du film sur un vrai téléphone ; un relevé d'une autre banque que le Crédit Agricole, le seul lu pour de vrai ; la lecture de Health Connect avec une vraie montre (l'essai Android `sante` en simule une) ;
 les anecdotes de films et d'albums, écrites de mémoire ; le mail et le PDF sur Android 14 ; un vrai lecteur
 d'écran. **À rappeler à la personne** : garder une copie de la clé qui signe l'app, GitHub ne la remontre jamais.

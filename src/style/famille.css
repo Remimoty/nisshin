@@ -1,0 +1,241 @@
+/* Le Cercle en trois vues : la carte, l'arbre, les âges. */
+[data-v="c"] main > .segment {
+  flex: none;
+  margin: 0 0 10px;
+}
+.hud.qui-defile {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Ceux qu'on choisit restent vifs ; les autres attendent. */
+.node.pale {
+  opacity: 0.4;
+}
+.node .coche circle {
+  fill: var(--dawn);
+  stroke: none;
+}
+.node .coche path {
+  fill: none;
+  stroke: #14161c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.barre-de-choix > small {
+  display: block;
+  margin-top: 8px;
+  color: var(--soft);
+  text-align: center;
+}
+[data-v="c"]:has(.barre-de-choix) main,
+body[data-v="c"]:has(.barre-de-choix) main {
+  padding-bottom: 168px;
+}
+
+.arbre .liens path {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.3;
+  opacity: 0.75;
+}
+.arbre .liens .union {
+  stroke: #ff6b6b;
+  stroke-width: 2;
+  opacity: 1;
+}
+.arbre .liens .finie {
+  stroke: var(--soft);
+  stroke-dasharray: 3 5;
+}
+.visage {
+  cursor: pointer;
+  outline: none;
+}
+.visage circle {
+  fill: color-mix(in srgb, var(--c) 24%, var(--bg));
+  stroke: var(--c);
+  stroke-width: 1.6;
+}
+.visage:focus-visible circle,
+.visage:active circle {
+  stroke-width: 3.5;
+}
+.visage.moi circle {
+  stroke-width: 2.6;
+}
+.visage.parti {
+  --c: var(--soft) !important;
+}
+.visage.parti .photo {
+  filter: grayscale(1);
+}
+.visage text {
+  fill: var(--ink);
+  font-size: 13.5px;
+  text-anchor: middle;
+}
+.visage .age {
+  fill: var(--soft);
+  font-size: 11.5px;
+}
+.visage .dessin {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arbre + .legend {
+  align-items: center;
+}
+.arbre + .legend .lab {
+  flex: none;
+  margin: 0 2px 0 8px;
+}
+.arbre-vide {
+  margin: auto;
+  text-align: center;
+}
+.arbre-vide .chips {
+  justify-content: center;
+}
+
+.rond-de-personne {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: 1.5px solid var(--c);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 24%, var(--bg));
+  font-size: 15px;
+}
+.rond-de-personne.grand {
+  width: 76px;
+  height: 76px;
+  font-size: 26px;
+}
+.rond-de-personne img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rond-de-personne svg {
+  width: 56%;
+  height: 56%;
+}
+.rond-de-personne.parti {
+  --c: var(--soft) !important;
+}
+.rond-de-personne.parti img {
+  filter: grayscale(1);
+}
+.ligne-de-personne {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 58px;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  line-height: 1.3;
+  text-align: left;
+}
+.ligne-de-personne > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.ligne-de-personne small {
+  display: block;
+  color: var(--soft);
+}
+.ligne-de-personne em {
+  flex: none;
+  color: var(--soft);
+  font-style: normal;
+}
+.ages h4 {
+  margin: 16px 0 2px;
+  color: var(--soft);
+  font-weight: inherit;
+}
+.hors-de-la-carte {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hors-de-la-carte .chip {
+  flex: none;
+}
+
+.tete-de-personne {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+}
+.tete-de-personne h3 {
+  margin: 0;
+}
+.faits-de-personne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  margin: 0 0 12px;
+  padding: 12px 0;
+  border: solid var(--edge);
+  border-width: 1px 0;
+}
+.faits-de-personne > div {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.faits-de-personne dt {
+  color: var(--soft);
+  font-size: calc(13px * var(--fs, 1));
+}
+.faits-de-personne dd {
+  margin: 1px 0 0;
+  text-align: left;
+}
+
+.liens-de-famille {
+  margin: 14px 0;
+  padding: 2px 0 12px;
+  border: solid var(--edge);
+  border-width: 1px 0;
+}
+.liens-de-famille .lab {
+  display: block;
+  margin: 12px 0 6px;
+}
+.un-couple {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.un-couple input {
+  width: 92px;
+  min-width: 0;
+}
+.choisir-quelquun {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.choisir-quelquun .btn {
+  margin: 0;
+}
+.deduits {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: var(--soft);
+}

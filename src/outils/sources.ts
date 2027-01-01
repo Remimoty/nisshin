@@ -333,6 +333,64 @@ async function nomDeLArtiste(entendu: string) {
       .sort((a, b) => b[0] - a[0]);
   return meilleur && meilleur[0] > 0.72 ? meilleur[1] : undefined;
 }
+interface TitreTrouve extends Trouvaille {
+  nom: string;
+  alb: string;
+}
+/** Des titres, avec leur artiste et l'album d'où ils viennent : le disque d'origine plutôt qu'une compilation. */
+export async function chercherDesTitres(voulu: string, par = ""): Promise<TitreTrouve[]> {
+  type Disque = {
+    title: string;
+    "release-group"?: { id: string; "primary-type"?: string; "secondary-types"?: string[] };
+  };
+  type Titre = {
+    title: string;
+    score: number;
+    "first-release-date"?: string;
+    "artist-credit"?: { name: string }[];
+    releases?: Disque[];
+  };
+  const mots = enMots(voulu);
+  if (!mots.length) return [];
+  const question = mots
+      .map((mot, i) => (i == mots.length - 1 && mot.length > 1 ? `(${mot} OR ${mot}*)` : mot))
+      .map(mot => (par ? `recording:${mot}` : `(recording:${mot} OR artist:${mot})`))
+      .concat(enMots(par).map(mot => `artist:${mot}`))
+      .join(" AND "),
+    interroger = () =>
+      aSonTour(() =>
+        demander<{ recordings?: Titre[] }>("https://musicbrainz.org/ws/2/recording", {
+          ...{ fmt: "json", limit: "40", query: question + " AND status:official" },
+        }),
+      ),
+    lu = await interroger().catch(interroger),
+    vus = new Set<string>();
+  return (lu?.recordings ?? []).flatMap(r => {
+    const qui = r["artist-credit"]?.[0]?.name ?? "",
+      cle = enMots(r.title).join() + "|" + enMots(qui).join(),
+      poids = ({ "release-group": g }: Disque) =>
+        (g?.["secondary-types"]?.length ? 2 : 0) + (g?.["primary-type"] == "Album" ? 0 : 1),
+      disque = (r.releases ?? []).toSorted((a, b) => poids(a) - poids(b))[0];
+    if (!qui || vus.has(cle)) return [];
+    vus.add(cle);
+    return [
+      {
+        nom: r.title.replaceAll("’", "'"),
+        alb: disque?.title.replaceAll("’", "'") ?? "",
+        img: disque?.["release-group"]
+          ? `https://coverartarchive.org/release-group/${disque["release-group"].id}/front-250`
+          : "",
+        genres: [],
+        par: [qui],
+        an: r["first-release-date"]?.slice(0, 4) ?? "",
+      },
+    ];
+  });
+}
+async function chercherLeMorceau({ title, par }: Oeuvre): Promise<Trouvaille> {
+  const titres = await chercherDesTitres(title, par);
+  return titres.find(t => enMots(t.nom).join() == enMots(title).join()) ?? RIEN;
+}
 /** Les albums d'un artiste, sans les concerts ni les compilations. MusicBrainz d'abord ; Wikipédia si elle ne répond pas. */
 export async function chercherLaDiscographie(artiste: string): Promise<AlbumTrouve[]> {
   const exacts = await discographieExacte(artiste);
@@ -394,6 +452,24 @@ async function chercherLAlbum({ title, par }: Oeuvre): Promise<Trouvaille> {
 }
 
 const WIKIPEDIA: Source = { chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }), pas: 1500 };
+/** Un groupe ou quelqu'un qui chante ou qui joue, et pas autre chose du même nom : « Tool », « Gojira ». */
+const MUSICIEN =
+  /\b(?:band|singer|musicians?|rapper|musical group|duo|trio|composer|songwriter|guitarist|pianist|DJ|orchestra|producer)\b/i;
+async function chercherLArtiste({ title }: Oeuvre): Promise<Trouvaille> {
+  type Page = { index: number; title: string; description?: string; thumbnail?: { source: string } };
+  const lu = await demander<{ query?: { pages?: Page[] }; error?: unknown }>("https://en.wikipedia.org/w/api.php", {
+    ...{ action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrlimit: "12" },
+    ...{ prop: "pageimages|description", piprop: "thumbnail", pilicense: "any", pithumbsize: "320", pilimit: "12" },
+    gsrsearch: title + " band musician",
+  });
+  if (!lu || lu.error) throw new Patience(45);
+  const nom = enMots(title).join(),
+    page = (lu.query?.pages ?? [])
+      .sort((a, b) => a.index - b.index)
+      .find(p => enMots(p.title.replace(/ \(.*\)$/, "")).join() == nom && MUSICIEN.test(p.description ?? "")),
+    image = page?.thumbnail?.source ?? "";
+  return { ...RIEN, img: image.startsWith("https://upload.wikimedia.org/") ? image : "", par: [title] };
+}
 /** TMDB accepte une quarantaine de demandes par seconde ; il en faut deux par œuvre. */
 const PAR_TMDB: Source = { chercher: chezTmdb, pas: 80, ensemble: 4 };
 export const SOURCES: Record<string, Source> = {
@@ -403,11 +479,13 @@ export const SOURCES: Record<string, Source> = {
   Jeu: WIKIPEDIA,
   Livre: { chercher: chezOpenLibrary, pas: 1100 },
   Album: { chercher: chercherLAlbum, pas: 1500 },
+  Artiste: { chercher: chercherLArtiste, pas: 1500 },
+  Morceau: { chercher: chercherLeMorceau, pas: 1500 },
 };
 
 /** L'image que la première bibliothèque n'a pas, Wikipédia l'a peut-être. Son refus n'arrête pas les autres recherches. */
 export async function imageChezLesAutres(oeuvre: Oeuvre) {
-  if (SOURCES[oeuvre.type] == WIKIPEDIA || oeuvre.type == "Album") return "";
+  if (SOURCES[oeuvre.type] == WIKIPEDIA || ["Album", "Artiste", "Morceau"].includes(oeuvre.type)) return "";
   try {
     return await chezWikipedia(oeuvre);
   } catch {

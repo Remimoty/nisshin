@@ -7,7 +7,13 @@ import { ChoixDePicto, Picto } from "../composants/Picto";
 import { Propositions } from "../composants/Propositions";
 import { finirAvecEntree, Saisie } from "../composants/Saisie";
 import { Volet } from "../composants/Volet";
-import { modifier, useJournal, type Personne } from "../outils/journal";
+import { modifier, useJournal, type Journal, type Personne } from "../outils/journal";
+import { genreDe, MOI, oterDuCercle, renommerDansLArbre } from "../outils/famille";
+import { BarreDeChoix } from "../composants/BarreDeChoix";
+import { Ages } from "./cercle/Ages";
+import { Arbre } from "./cercle/Arbre";
+import { Liens } from "./cercle/Liens";
+import { VoirPersonne } from "./cercle/VoirPersonne";
 import { frEn, tr } from "../outils/langue";
 import { COULEURS_DES_LIENS, initiales, lienDe, LIENS, nomDuLien } from "../outils/liens";
 import { useGarde } from "../outils/magasin";
@@ -18,65 +24,170 @@ import { memeNom } from "../outils/recit";
 import { enVignette } from "../outils/vignette";
 import { Piece, useUnivers } from "../univers";
 import { useProches } from "../univers/vues";
-import { Bascule } from "./reglages/Menu";
+import { Bascule, Segment } from "./reglages/Menu";
 
 const COULEUR = "#d0607e";
 const RIEN: Selection = { personne: null, lien: null, ajout: null };
 
 /** Les gens qui comptent : une carte qui tient dans l'écran, et la fiche de chacun par-dessus. */
 export function Cercle() {
-  const { people = [] } = useJournal(),
+  const { people = [], moi } = useJournal(),
     [selection, setSelection] = useGarde("cercle", RIEN),
     changer = (partie: Partial<Selection>) => setSelection({ ...selection, ...partie });
   // La personne ou le groupe choisi a pu disparaître, par exemple après une restauration.
   const personne = people.find(p => p.name == selection.personne),
+    cestMoi = selection.personne == MOI,
     lien = people.some(p => lienDe(p) == selection.lien) ? selection.lien : null,
     fermer = () => changer({ personne: null, ajout: null }),
-    ouverte = !!(selection.ajout || personne),
+    ouverte = !!(selection.ajout || personne || cestMoi),
     // La dernière personne mise à la corbeille, le temps de pouvoir changer d'avis.
-    [jetee, setJetee] = useState<{ personne: Personne; place: number } | null>(null);
+    [jetee, setJetee] = useState<{ dit: string; gens?: Personne[]; moi?: Journal["moi"] } | null>(null),
+    [vue, setVue] = useGarde<"carte" | "arbre" | "ages">("vue du cercle", "carte"),
+    [choisies, setChoisies] = useState<Set<string>>();
   useEffect(() => {
     if (!jetee) return;
     const minuterie = setTimeout(() => setJetee(null), 6000);
     return () => clearTimeout(minuterie);
   }, [jetee]);
-  const jeter = (personne: Personne) => {
-    setJetee({ personne, place: people.findIndex(p => p.name == personne.name) });
-    modifier(j => {
-      j.people = j.people!.filter(p => p.name != personne.name);
-    });
+  /** Un instantané d'avant, liens compris : annuler remet tout. */
+  const agir = (dit: string, recette: (j: Journal) => void) => {
+    setJetee({ dit, gens: people, moi });
+    setChoisies(undefined);
+    modifier(recette);
   };
+  const jeter = ({ name }: Personne) =>
+    agir(name + frEn(" n'est plus dans ton cercle.", " has left your circle."), j => oterDuCercle(j, [name]));
   const annuler = () => {
-    modifier(j => void (j.people ??= []).splice(jetee!.place, 0, jetee!.personne));
+    modifier(j => {
+      j.people = jetee!.gens;
+      j.moi = jetee!.moi;
+    });
     setJetee(null);
   };
+  const noms = [...(choisies ?? [])],
+    n = noms.length,
+    choisir = (voulus: string[] | null) => {
+      if (!voulus) return setChoisies(undefined);
+      const suite = new Set(choisies),
+        tous = voulus.every(x => suite.has(x));
+      for (const x of voulus)
+        if (tous) suite.delete(x);
+        else suite.add(x);
+      setChoisies(suite);
+    },
+    visibles = people.filter(p => !p.cache);
   return (
     <>
       {/* Fiche ouverte, le bouton Retour la referme d'abord. */}
-      <EnTete page={CERCLE} retour={ouverte ? fermer : undefined} />
-      <div className="g panel hud" style={teinte(COULEUR)}>
-        <CarteDuCercle
-          changer={changer}
-          sinon={<Carte personnes={people} selection={{ ...selection, lien }} changer={changer} jeter={jeter} />}
+      <EnTete
+        page={CERCLE}
+        titre={choisies ? frEn(`Choix : ${n}`, `Selected: ${n}`) : CERCLE}
+        retour={ouverte ? fermer : choisies ? () => setChoisies(undefined) : undefined}
+      />
+      {people.length > 0 && !choisies && (
+        <Segment
+          options={[
+            ["carte", "Carte"],
+            ["arbre", "Arbre"],
+            ["ages", "Âges"],
+          ]}
+          valeur={vue}
+          choisir={setVue}
         />
+      )}
+      <div className={"g panel hud" + (vue == "ages" && people.length ? " qui-defile" : "")} style={teinte(COULEUR)}>
+        {vue == "arbre" && people.length > 0 ? (
+          <Arbre
+            ouvrir={personne => changer({ personne, ajout: null })}
+            ajouter={() => changer({ ajout: { rel: "Famille proche" }, personne: null })}
+          />
+        ) : vue == "ages" && people.length > 0 ? (
+          <Ages ouvrir={personne => changer({ personne, ajout: null })} />
+        ) : (
+          <CarteDuCercle
+            changer={changer}
+            choisir={choisir}
+            enChoix={!!choisies}
+            sinon={
+              <Carte
+                personnes={visibles}
+                selection={{ ...selection, lien }}
+                {...{ changer, jeter, choisies, choisir }}
+              />
+            }
+          />
+        )}
         {jetee && (
           <div className="annuler" role="status">
-            <span>{jetee.personne.name + frEn(" n'est plus dans ton cercle.", " has left your circle.")}</span>
+            <span>{jetee.dit}</span>
             <Bouton classe="chip" onClick={annuler}>
               {tr("Annuler")}
             </Bouton>
           </div>
         )}
       </div>
+      {choisies && (
+        <BarreDeChoix>
+          <p>{noms.slice(0, 6).join(", ") + (n > 6 ? "…" : "") || tr("Touche des bulles, ou un groupe entier.")}</p>
+          <div>
+            <Bouton
+              disabled={!n}
+              onClick={() =>
+                agir(
+                  frEn(
+                    n > 1 ? `${n} personnes hors de la carte.` : "1 personne hors de la carte.",
+                    `${n} off the map.`,
+                  ),
+                  j => {
+                    for (const p of j.people!) if (choisies.has(p.name)) p.cache = true;
+                  },
+                )
+              }
+            >
+              {tr("Cacher")}
+            </Bouton>
+            <Bouton
+              classe="btn danger"
+              disabled={!n}
+              onClick={() =>
+                agir(frEn(n > 1 ? `${n} personnes supprimées.` : "1 personne supprimée.", `${n} deleted.`), j =>
+                  oterDuCercle(j, noms),
+                )
+              }
+            >
+              {tr("Supprimer")}
+            </Bouton>
+            <Bouton onClick={() => setChoisies(undefined)}>{tr("Annuler")}</Bouton>
+          </div>
+          <small>{tr("Cacher garde la fiche, l'anniversaire et la place dans l'arbre.")}</small>
+        </BarreDeChoix>
+      )}
       {ouverte && (
         <Volet
           fermer={fermer}
           style={teinte(
-            COULEURS_DES_LIENS[(selection.ajout ? selection.ajout.rel : lienDe(personne!)) ?? ""] ?? COULEUR,
+            COULEURS_DES_LIENS[(selection.ajout ? selection.ajout.rel : personne && lienDe(personne)) ?? ""] ?? COULEUR,
           )}
         >
           {selection.ajout ? (
             <Ajout ajout={selection.ajout} changer={changer} />
+          ) : cestMoi ? (
+            <>
+              <h3>{frEn("Moi", "Me")}</h3>
+              <Liens id={MOI} />
+              <span className="lab">{tr("On dit de moi")}</span>
+              <Choix
+                options={[
+                  ["f", tr("Elle")],
+                  ["h", tr("Il")],
+                ]}
+                valeur={moi?.g}
+                choisir={g => modifier(j => void ((j.moi ??= {}).g = g))}
+              />
+              <div className="chips fin">
+                <Bouton onClick={fermer}>{frEn("Valider", "Done")}</Bouton>
+              </div>
+            </>
           ) : (
             <FicheDePersonne key={personne!.name} personne={personne!} lien={lien} changer={changer} />
           )}
@@ -95,9 +206,20 @@ export const Presenter = () => (
 );
 
 /** Dans un univers, sa façon à lui de montrer mes proches ; et toujours de quoi en ajouter un. */
-function CarteDuCercle({ changer, sinon }: { changer: Changer; sinon: ReactNode }) {
+function CarteDuCercle({
+  changer,
+  choisir,
+  enChoix,
+  sinon,
+}: {
+  changer: Changer;
+  choisir: (noms: string[]) => void;
+  /** On choisit sur la carte habituelle : chaque univers n'a pas à savoir le faire. */
+  enChoix: boolean;
+  sinon: ReactNode;
+}) {
   const vus = useProches(p => changer({ personne: p.name, ajout: null }));
-  if (!useUnivers()) return sinon;
+  if (!useUnivers() || enChoix) return sinon;
   return (
     <>
       {vus.proches.length > 0 ? (
@@ -110,6 +232,11 @@ function CarteDuCercle({ changer, sinon }: { changer: Changer; sinon: ReactNode 
           {tr("+ Ajouter quelqu’un")}
         </Bouton>
         {vus.proches.length < PEU_DE_MONDE && <Presenter />}
+        {vus.proches.length > 1 && (
+          <Bouton classe="chip" onClick={() => choisir([])}>
+            {tr("Choisir")}
+          </Bouton>
+        )}
       </div>
     </>
   );
@@ -150,7 +277,8 @@ function Ajout({ ajout, changer }: { ajout: Partial<Personne>; changer: Changer 
     const name = ajout.name?.trim();
     if (!name) return setMessage("Écris un prénom.");
     if (!ajout.rel) return setMessage("Choisis un lien.");
-    if (people.some(p => memeNom(p.name, name))) return setMessage("Ce prénom est déjà dans ton cercle.");
+    if (people.some(p => memeNom(p.name, name)))
+      return setMessage("Ce prénom est déjà dans ton cercle. Si c'est quelqu'un d'autre, ajoute son nom : Marie Roux.");
     modifier(j => void (j.people ??= []).push({ ...ajout, name }));
     changer({ ajout: null });
   };
@@ -204,16 +332,21 @@ const Priorite = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: E
   </>
 );
 
-/** Jour et mois suffisent ; l'année sert à dire l'âge. */
+/** Le jour et le mois disent l'anniversaire, l'année l'âge. L'année seule suffit pour l'arbre. */
 function Naissance({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ecrire }) {
-  const [frappe, setFrappe] = useState(() => lireNaissance(personne.anniv)),
+  const [frappe, setFrappe] = useState(() => ({
+      ...lireNaissance(personne.anniv),
+      ...(!personne.anniv && { annee: personne.ne }),
+    })),
     complete = !!frappe.jour && !!frappe.mois,
     naissance = ecrireNaissance(frappe),
     prochain = naissance ? prochainAnniversaire(naissance) : null,
     taper = (partie: Partial<typeof frappe>) => {
       const nouvelle = { ...frappe, ...partie };
       setFrappe(nouvelle);
-      ecrire({ anniv: ecrireNaissance(nouvelle) });
+      const anniv = ecrireNaissance(nouvelle),
+        { annee } = nouvelle;
+      ecrire({ anniv, ne: !anniv && annee && annee > 1700 && annee < 2200 ? annee : undefined });
     };
   return (
     <>
@@ -252,6 +385,38 @@ function Naissance({ personne, ecrire }: { personne: Partial<Personne>; ecrire: 
   );
 }
 
+/** Une année, ou une date entière. Ensuite, plus de rappel ni d'anniversaire à souhaiter. */
+function Deces({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ecrire }) {
+  const [ouvert, setOuvert] = useState(!!personne.mort);
+  if (!ouvert)
+    return (
+      <Bouton classe="lien-discret" onClick={() => setOuvert(true)}>
+        {tr("Ajouter une date de décès")}
+      </Bouton>
+    );
+  return (
+    <>
+      <label className="lab">{tr("Décès")}</label>
+      <Saisie
+        valeur={direLeDeces(personne.mort)}
+        saisir={texte => {
+          const mort = lireLeDeces(texte);
+          if (mort || !texte.trim()) ecrire({ mort: mort || undefined });
+        }}
+        placeholder={tr("2015, ou 02/03/2015")}
+        aria-label={tr("Décès")}
+      />
+    </>
+  );
+}
+const direLeDeces = (x = "") => x.split("-").reverse().join("/");
+function lireLeDeces(texte: string) {
+  const lu = /^\s*(?:(\d\d?)[/. ](\d\d?)[/. ])?(\d{4})\s*$/.exec(texte);
+  if (!lu) return "";
+  const date = lu[1] ? ecrireNaissance({ jour: +lu[1], mois: +lu[2], annee: +lu[3] }) : undefined;
+  return lu[1] ? (date?.length == 10 ? date : "") : lu[3];
+}
+
 const DEPUIS_QUAND = ["Toujours", "Enfance", "École", "Études", "Travail", "Quelques années", "Peu de temps"],
   RENCONTRE = ["Famille", "École", "Travail", "Sport", "Culture", "Voyage", "Soirée", "Par un proche", "En ligne"],
   MOMENTS = ["Fou rire", "Voyage", "Concert", "Fête", "Grande discussion", "Projet commun", "Coup dur traversé"];
@@ -259,12 +424,32 @@ const DEPUIS_QUAND = ["Toujours", "Enfance", "École", "Études", "Travail", "Qu
 const Details = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ecrire }) => (
   <>
     <Ligne
-      nom="Son rôle"
+      nom="Pour moi, c'est"
       aide="Mère, collègue, coach…"
       valeur={personne.role}
-      ecrire={role => ecrire({ role: role.trim() })}
+      ecrire={role => ecrire({ role: role.trim() || undefined })}
     />
     <Naissance personne={personne} ecrire={ecrire} />
+    <span className="lab">{tr("On dit")}</span>
+    <Choix
+      options={[
+        ["f", tr("Elle")],
+        ["h", tr("Il")],
+      ]}
+      valeur={genreDe(personne as Personne)}
+      choisir={g => ecrire({ g })}
+    />
+    {(
+      [
+        ["nom", "Nom de famille"],
+        ["nn", "Nom de naissance"],
+        ["lieu", "Lieu de naissance"],
+        ["metier", "Métier"],
+      ] as const
+    ).map(([cle, nom]) => (
+      <Ligne key={cle} nom={nom} valeur={personne[cle]} ecrire={x => ecrire({ [cle]: x.trim() || undefined })} />
+    ))}
+    <Deces personne={personne} ecrire={ecrire} />
     <Propositions
       nom="Depuis quand"
       options={DEPUIS_QUAND}
@@ -297,6 +482,7 @@ const Details = ({ personne, ecrire }: { personne: Partial<Personne>; ecrire: Ec
 function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien: string | null; changer: Changer }) {
   const j = useJournal(),
     [plus, setPlus] = useGarde("plus d'infos", false),
+    [modifie, setModifie] = useState(false),
     [aConfirmer, setAConfirmer] = useState(false);
   const ecrire = (partie: Partial<Personne>) =>
     modifier(
@@ -318,16 +504,25 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
         for (const f of jour["soc|Interactions"] ?? []) f.avec = f.avec?.map(n => (n == personne.name ? nom : n));
       for (const o of j.lib ?? [])
         for (const vu of Object.values(o.vu ?? {})) vu.avec = vu.avec?.map(n => (n == personne.name ? nom : n));
+      renommerDansLArbre(j, personne.name, nom);
     });
     changer({ personne: nom });
   };
   const supprimer = () => {
     if (!aConfirmer) return setAConfirmer(true);
-    modifier(j => {
-      j.people = j.people!.filter(p => p.name != personne.name);
-    });
+    modifier(j => oterDuCercle(j, [personne.name]));
     changer({ personne: null });
   };
+  if (!modifie)
+    return (
+      <VoirPersonne
+        personne={personne}
+        ouvrir={id => changer({ personne: id })}
+        modifier={() => setModifie(true)}
+        fermer={() => changer({ personne: null })}
+      />
+    );
+  const famille = lienDe(personne).startsWith("Famille");
   return (
     <>
       <h3>{personne.name}</h3>
@@ -342,6 +537,7 @@ function FicheDePersonne({ personne, lien, changer }: { personne: Personne; lien
           if (lien) changer({ lien: rel });
         }}
       />
+      {(famille || plus) && <Liens id={personne.name} />}
       {plus && (
         <>
           <Prenom nom={personne.name} renommer={renommer} />

@@ -38,10 +38,13 @@ interface Proprietes {
   changer: (partie: Partial<Selection>) => void;
   /** Une bulle a été glissée dans la corbeille. */
   jeter: (personne: Personne) => void;
+  /** On en choisit plusieurs : les noms pris. */
+  choisies?: Set<string>;
+  choisir: (noms: string[] | null) => void;
 }
 
 /** La carte : moi au centre, un quartier par lien, une bulle par personne. */
-export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
+export function Carte({ personnes, selection, changer, jeter, choisies, choisir: prendre }: Proprietes) {
   const mouvement = useMouvement(),
     { taille } = useFinesse(),
     { noms } = useJournal(),
@@ -101,7 +104,9 @@ export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
   };
 
   const choisir = ({ personne, lien }: Place) =>
-    changer(personne ? { personne: personne.name, ajout: null } : { ajout: { rel: lien }, personne: null });
+    choisies
+      ? personne && prendre([personne.name])
+      : changer(personne ? { personne: personne.name, ajout: null } : { ajout: { rel: lien }, personne: null });
   const toutMontrer = () => {
     vueEntiere();
     changer({ personne: null, lien: null, ajout: null });
@@ -130,7 +135,8 @@ export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
           {...gestes}
           onPointerDown={e => {
             gestes.onPointerDown(e);
-            prise.commencer(e, () => (aBouge.current = true));
+            // Une bulle qu'on choisit ne se décroche pas.
+            if (!choisies) prise.commencer(e, () => (aBouge.current = true));
           }}
           onPointerMove={e => prise.suivre(e) || gestes.onPointerMove(e)}
           onPointerUp={e => {
@@ -193,6 +199,8 @@ export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
                 // De près, il y a la place d'en dire plus.
                 nomme={tousLesNoms || !place.personne || prioriteDe(place.personne) == 3}
                 detaille={echelle > 1.7}
+                prise={choisies && !!place.personne && choisies.has(place.personne.name)}
+                pale={!!choisies && !(place.personne && choisies.has(place.personne.name))}
                 mouvement={mouvement}
                 element={nom => element(i, nom)}
                 bouton={{
@@ -223,7 +231,7 @@ export function Carte({ personnes, selection, changer, jeter }: Proprietes) {
           </Bouton>
         </div>
       </div>
-      <Legende personnes={personnes} selection={selection} changer={changer} />
+      <Legende {...{ personnes, selection, changer, choisies }} choisir={prendre} />
     </>
   );
 }
@@ -265,11 +273,26 @@ interface ProprietesDuNoeud {
   /** Son prénom est écrit. */
   nomme: boolean;
   detaille: boolean;
+  /** Parmi ceux qu'on a choisis ; pale : on choisit, et elle n'en est pas. */
+  prise?: boolean;
+  pale: boolean;
   mouvement: Mouvement;
   element: (nom: keyof Elements) => (e: SVGElement | null) => void;
   bouton: object;
 }
-function Noeud({ place, tenue, choisi, tailleDuNom, nomme, detaille, mouvement, element, bouton }: ProprietesDuNoeud) {
+function Noeud({
+  place,
+  tenue,
+  choisi,
+  tailleDuNom,
+  nomme,
+  detaille,
+  prise,
+  pale,
+  mouvement,
+  element,
+  bouton,
+}: ProprietesDuNoeud) {
   const { personne, lien, taille } = place,
     dessin = traceDe(personne?.ico),
     // Contours irréguliers au lieu de cercles parfaits.
@@ -285,7 +308,8 @@ function Noeud({ place, tenue, choisi, tailleDuNom, nomme, detaille, mouvement, 
   return (
     <g
       ref={element("noeud")}
-      className={"node" + (choisi || tenue ? " on" : "") + (personne ? "" : " ghost")}
+      className={"node" + (choisi || tenue ? " on" : "") + (personne ? "" : " ghost") + (pale ? " pale" : "")}
+      aria-pressed={prise}
       data-cle={place.cle}
       style={teinte(COULEURS_DES_LIENS[lien])}
       {...bouton}
@@ -317,6 +341,12 @@ function Noeud({ place, tenue, choisi, tailleDuNom, nomme, detaille, mouvement, 
           {mot}
         </text>
       ))}
+      {prise && (
+        <g className="coche" transform={`translate(19 -19) scale(${0.9 / taille})`}>
+          <circle r="11" />
+          <path d="M-4.500 .3 -1.300 3.500 4.700-3.300" />
+        </g>
+      )}
       {detaille && personne?.role && (
         <text y={29 + tailleDuNom * 2} className="cap role" style={{ fontSize: tailleDuNom * 0.75 }}>
           {personne.role}
@@ -327,21 +357,26 @@ function Noeud({ place, tenue, choisi, tailleDuNom, nomme, detaille, mouvement, 
 }
 
 /** Les liens présents et leur nombre de personnes ; toucher n'en montre qu'un. */
-function Legende({ personnes, selection, changer }: Omit<Proprietes, "jeter">) {
+function Legende({ personnes, selection, changer, choisies, choisir }: Omit<Proprietes, "jeter">) {
   return (
     <div className="legend">
-      <Bouton classe="chip" onClick={() => changer({ ajout: { rel: selection.lien ?? undefined }, personne: null })}>
-        {tr("+ Ajouter quelqu’un")}
-      </Bouton>
+      {!choisies && (
+        <Bouton classe="chip" onClick={() => changer({ ajout: { rel: selection.lien ?? undefined }, personne: null })}>
+          {tr("+ Ajouter quelqu’un")}
+        </Bouton>
+      )}
       {personnes.length < 5 && (
         <Bouton classe="chip" onClick={() => allerVoir(MES_PROCHES)}>
           {tr("Présenter mes proches")}
         </Bouton>
       )}
       {LIENS.map(lien => {
-        const n = personnes.filter(p => lienDe(p) == lien).length,
-          actif = selection.lien == lien;
+        const siens = personnes.filter(p => lienDe(p) == lien),
+          n = siens.length,
+          actif = choisies ? n > 0 && siens.every(p => choisies.has(p.name)) : selection.lien == lien;
         const basculer = () => {
+          // Tout le groupe, d'un toucher.
+          if (choisies) return choisir(siens.map(p => p.name));
           vueEntiere();
           changer({ lien: actif ? null : lien, personne: null });
         };
@@ -353,6 +388,11 @@ function Legende({ personnes, selection, changer }: Omit<Proprietes, "jeter">) {
           )
         );
       })}
+      {!choisies && personnes.length > 1 && (
+        <Bouton classe="chip" onClick={() => choisir([])}>
+          {tr("Choisir")}
+        </Bouton>
+      )}
     </div>
   );
 }

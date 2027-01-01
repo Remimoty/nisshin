@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { Coche } from "../composants/BarreDeChoix";
 import { afficheDe, detailsDe, useAffiches } from "../outils/affiches";
 import { dateEnBref } from "../outils/bibliotheque";
 import type { Oeuvre } from "../outils/journal";
@@ -29,12 +30,24 @@ export function Etagere({
   ouvrir,
   tenir,
   legende = () => [],
+  nue,
+  sansNom,
+  sansAn,
+  choisis,
 }: Gestes & {
   rangees: Rangee[];
   /** Nombre d'affiches par ligne ; sans lui, une liste. */
   colonnes?: number;
   /** Ce qu'il faut dire en plus de l'année et de la note. */
   legende?: (oeuvre: Oeuvre) => (string | undefined)[];
+  /** Les affiches seules : la grille est autour. */
+  nue?: boolean;
+  /** Sous le nom de l'artiste, inutile de le redire. */
+  sansNom?: boolean;
+  /** Sous une année, non plus. */
+  sansAn?: boolean;
+  /** On en choisit plusieurs : les places déjà prises. */
+  choisis?: Set<number>;
 }) {
   const { actives, trouvees, details } = useAffiches(),
     image = (oeuvre: Oeuvre) => oeuvre.img ?? (actives ? afficheDe(trouvees, oeuvre) : undefined),
@@ -42,15 +55,22 @@ export function Etagere({
       [
         oeuvre.top && "Top " + oeuvre.top,
         ...legende(oeuvre),
-        oeuvre.type == "Album" && detailsDe(details, oeuvre)?.par[0],
-        oeuvre.an ?? detailsDe(details, oeuvre)?.an,
+        oeuvre.type == "Album" && !sansNom && detailsDe(details, oeuvre)?.par[0],
+        !sansAn && (oeuvre.an ?? detailsDe(details, oeuvre)?.an),
         oeuvre.note && "★ " + oeuvre.note.toLocaleString(langue()),
         oeuvre.status == "Arrêté" && tr("Arrêté"),
       ]
         .filter(Boolean)
         .join(" · ");
   const carte = ({ place }: Rangee, classe: string | undefined, contenu: ReactNode) => (
-    <Appui key={place} classe={classe} toucher={() => ouvrir(place)} tenir={() => tenir(place)}>
+    <Appui
+      key={place}
+      classe={[classe, choisis && "a-choisir"].filter(Boolean).join(" ") || undefined}
+      toucher={() => ouvrir(place)}
+      tenir={() => tenir(place)}
+      aria-pressed={choisis?.has(place)}
+    >
+      {choisis && <Coche oui={choisis.has(place)} />}
       {contenu}
     </Appui>
   );
@@ -71,22 +91,24 @@ export function Etagere({
         </>,
       ),
     );
+  const affiches = rangees.map(r =>
+    carte(
+      r,
+      undefined,
+      <>
+        <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} carree={r.oeuvre.type == "Album"} />
+        <b>{r.oeuvre.title}</b>
+        <small>
+          {decrire(r.oeuvre)}
+          {dateEnBref(r.oeuvre) && <i className="date-en-bref">{dateEnBref(r.oeuvre)}</i>}
+        </small>
+      </>,
+    ),
+  );
+  if (nue) return affiches;
   return (
     <div className="grille" style={{ "--colonnes": colonnes } as CSSProperties}>
-      {rangees.map(r =>
-        carte(
-          r,
-          undefined,
-          <>
-            <Affiche image={image(r.oeuvre)} titre={r.oeuvre.title} carree={r.oeuvre.type == "Album"} />
-            <b>{r.oeuvre.title}</b>
-            <small>
-              {decrire(r.oeuvre)}
-              {dateEnBref(r.oeuvre) && <i className="date-en-bref">{dateEnBref(r.oeuvre)}</i>}
-            </small>
-          </>,
-        ),
-      )}
+      {affiches}
     </div>
   );
 }

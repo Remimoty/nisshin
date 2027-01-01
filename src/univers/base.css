@@ -253,3 +253,12 @@ body[data-u="veille"] .home .seuil .doux {
   max-width: calc(100% - 152px);
   line-height: 1.3;
 }
+
+/* Le Cercle défile dans un univers : l'arbre, et la carte quand on y choisit, prennent leur propre hauteur. */
+body[data-u][data-v="c"] .web {
+  flex: none;
+  height: max(360px, calc(100dvh - 330px));
+}
+body[data-u] :is(.niveaux [aria-pressed="true"], .coche-de-choix.oui) {
+  color: var(--bg);
+}

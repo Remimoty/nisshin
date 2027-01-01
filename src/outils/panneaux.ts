@@ -16,6 +16,7 @@ export type Morceau =
   | "mot"
   | "question"
   | "jours"
+  | "morceaux"
   | "sante"
   | "repas"
   | "google"

@@ -109,7 +109,7 @@ function proches(j: Journal, jour: string) {
   for (const [quand, rencontres] of Object.entries(j.meet ?? {}))
     for (const { name } of rencontres) if (quand > (vus[name] ?? "")) vus[name] = quand;
   return (j.people ?? [])
-    .filter(p => !p.tait && (PROCHES.includes(lienDe(p)) || p.prio == 3))
+    .filter(p => !p.tait && !p.mort && !p.cache && (PROCHES.includes(lienDe(p)) || p.prio == 3))
     .flatMap(({ name }) => {
       const jours = vus[name] ? Math.round((Date.parse(jour) - Date.parse(vus[name])) / 86_400_000) : null;
       if (jours == null)

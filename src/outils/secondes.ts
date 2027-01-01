@@ -48,14 +48,14 @@ const format = () => FORMATS.find(f => MediaRecorder.isTypeSupported(f));
 export const saitFilmer = () =>
   typeof MediaRecorder != "undefined" && !!navigator.mediaDevices?.getUserMedia && !!format();
 
-/** Ouvre la caméra, sans le son. arriere : celle qui regarde devant soi. */
-export const ouvrirLaCamera = (arriere: boolean) =>
+/** Ouvre la caméra, sans le son. arriere : celle qui regarde devant soi. nette : pour une photo, plus de détails. */
+export const ouvrirLaCamera = (arriere: boolean, nette = false) =>
   navigator.mediaDevices.getUserMedia({
     audio: false,
     video: {
       facingMode: arriere ? "environment" : "user",
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
+      width: { ideal: nette ? 2048 : 1280 },
+      height: { ideal: nette ? 1536 : 720 },
       frameRate: { ideal: 30 },
     },
   });

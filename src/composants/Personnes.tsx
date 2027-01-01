@@ -41,7 +41,7 @@ export function Personnes({
     toutes = parHabitude(j),
     trouvees = mot
       ? toutes.filter(p => simplifier(p.name).includes(mot)).slice(0, EN_VUE)
-      : toutes.filter((p, i) => i < enVue || choisies.includes(p.name)),
+      : toutes.filter(p => !p.mort && !p.cache).filter((p, i) => i < enVue || choisies.includes(p.name)),
     exacte = toutes.find(p => memeNom(p.name, voulu.trim()));
   const choisir = (nom: string) => {
     basculer(nom);

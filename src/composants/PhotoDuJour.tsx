@@ -25,9 +25,11 @@ export function PhotoDuJour({ jour, grande }: { jour: string; grande?: boolean }
     setVideo("");
     setVolet("");
   };
+  /** La caméra tout de suite. Un jour passé ne se photographie plus : il reste les photos qu'on en a. */
+  const prendre = () => setVolet(jour == aujourdhui() && saitFilmer() ? "seconde" : "choix");
   const ouvrir = async () => {
     setRate(false);
-    if (!photo) return setVolet("choix");
+    if (!photo) return prendre();
     // Lues avant d'ouvrir : le volet a tout de suite sa bonne taille.
     const [belle, seconde] = await Promise.all([lireLaGrande(jour), filmee ? lireLaSeconde(jour) : undefined]);
     setImage(belle ?? photo);
@@ -112,7 +114,7 @@ export function PhotoDuJour({ jour, grande }: { jour: string; grande?: boolean }
             <Bouton
               onClick={() => {
                 fermer();
-                setVolet("choix");
+                prendre();
               }}
             >
               {tr("Changer")}
@@ -129,7 +131,7 @@ export function PhotoDuJour({ jour, grande }: { jour: string; grande?: boolean }
           </div>
         </Volet>
       )}
-      {volet == "seconde" && <Seconde jour={jour} fermer={fermer} />}
+      {volet == "seconde" && <Seconde jour={jour} fermer={fermer} lesDeux />}
     </>
   );
 }

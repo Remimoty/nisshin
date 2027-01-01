@@ -62,6 +62,14 @@ export function Contenu() {
           actif={montre(j, "jours")}
           basculer={oui => regler("jours", oui ? "2" : "0")}
         />
+        {montre(j, "biblio") && (
+          <Bascule
+            nom="Morceaux"
+            aide="Dans la bibliothèque : ceux que tu adores écouter, et ceux que tu joues, avec tes instruments."
+            actif={montre(j, "morceaux")}
+            basculer={oui => regler("morceaux", oui ? "2" : "0")}
+          />
+        )}
         <Bascule
           nom="Cacher les questions jamais remplies"
           aide="Après trente jours où un thème a été rempli. Elles reviennent dès que tu coupes ce réglage."
