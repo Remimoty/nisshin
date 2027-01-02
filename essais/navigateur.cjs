@@ -5429,6 +5429,28 @@ const PHRASE_DITE = () => {
     await musique(page, "Je joue");
     await page.click('.depuis-mes-albums .rangee button:has-text("Blackbird")');
     await page.locator('.une-piste:has-text("Come to Life")').waitFor({ timeout: 3000 });
+    await page.evaluate(() => [...document.querySelectorAll("#back")].at(-1).click());
+    // « Titres » : mes albums se proposent d'abord, et leurs titres se trouvent sans réseau. Ceux à écouter en sont aussi.
+    await laVue(page, "Titres");
+    await page.locator('.depuis-mes-albums .rangee button:has-text("Fortress")').waitFor();
+    await chercher(page, "come");
+    await page.click('.depuis-mes-albums .un-morceau:has-text("Come to Life"):has-text("Alter Bridge · Blackbird")');
+    await page.locator('[role="dialog"] h3:text-is("Come to Life")').waitFor();
+    await page.click('[role="dialog"] >> text="Fermer"');
+    // Ou l'on ouvre l'album, et l'on touche ceux qu'on adore : pas de niveau à dire, et un second appui reprend.
+    await page.click('.tete-de-liste [aria-label="Chercher ou ajouter"]');
+    await page.click('.depuis-mes-albums .rangee button:has-text("Blackbird")');
+    assert.equal(await page.locator('[role="dialog"] .niveaux').count(), 0);
+    assert.equal(await page.locator('[role="dialog"] .une-piste[aria-pressed="true"]').count(), 1);
+    await page.click('[role="dialog"] .une-piste:has-text("Ties That Bind")');
+    await page.click('[role="dialog"] >> text="Terminé · 1 ajouté"');
+    assert.deepEqual(
+      (await garde(page)).morceaux.map(m => [m.t, m.e, !!m.j]),
+      [
+        ["Come to Life", true, false],
+        ["Ties That Bind", true, true],
+      ],
+    );
     await page.context().close();
   }
 

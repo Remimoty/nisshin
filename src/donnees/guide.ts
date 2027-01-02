@@ -410,7 +410,7 @@ export const GUIDE: Rubrique[] = [
       {
         nom: "Mes morceaux",
         texte:
-          "« Musique » a quatre vues, derrière le dessin doré : touche-le, ou reste appuyé, glisse et lâche. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
+          "« Musique » a quatre vues, derrière le dessin doré : touche-le, ou reste appuyé, glisse et lâche. « Titres » garde ceux que tu adores et tes ambiances : la loupe propose d'abord ceux de tes albums. « Je joue » garde ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.",
         aller: rayon("Morceau"),
         cible: ".dessin.dore",
         cache: cachee("biblio"),

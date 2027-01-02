@@ -122,6 +122,8 @@ personne, ici comme dans les messages d'enregistrement.
   sa réponse (`dest`, `vus`). Une playlist d'un seul artiste va sur sa page ; dans le doute, on demande. Les favoris s'appellent « Likes » (`LIKES`).
 - Les morceaux (`morceaux.ts`, `pages/morceaux`) ont leur liste, pas la bibliothèque. Une seule fiche, qu'il soit écouté (`e`) ou joué (`j`, une fois par instrument).
   Supprimé d'un côté, il reste de l'autre. Les prises et la photo de la tablature (`prises.ts`) sont dans la base du téléphone, jamais dans la copie.
+- Un titre se cherche dans cet ordre : mes albums (`DansMesAlbums.tsx`), mes playlists, puis en ligne. Les titres d'un album (`pistes.ts`) ne se demandent qu'une fois ; loupe ouverte, les
+  albums encore inconnus s'apprennent l'un après l'autre, sans gêner.
 - Un accordage s'écrit « D A D G B E », de la grave à l'aiguë ; `pareils` compare dièses et bémols. Les listes sont dans `donnees/accordages.ts`.
 - L'arbre (`famille.ts` pour les liens, `arbre.ts` pour les places) : on n'écrit que `parents` et `couples`, tout le reste se déduit ; `freres` ne sert que
   tant qu'aucun parent n'est connu (une « souche » sans nom les tient, jamais montrée). Ce qui est sûr s'affiche, ce qui est probable se demande (`suppositions`), et un « non » se retient (`pas`). Un couple est noté chez un seul des deux.

@@ -18,13 +18,14 @@ export interface Piste {
 }
 const PAGE = 80;
 
-/** Des titres, d'où qu'ils viennent : on dit son niveau, et l'on touche ceux qu'on joue. Écrire un titre n'attend jamais la liste. */
+/** Des titres, d'où qu'ils viennent : on touche ceux qu'on joue, en disant son niveau, ou ceux qu'on adore. Écrire un titre n'attend jamais la liste. */
 export function ListeACocher({
   tete,
   pistes,
   neuf,
   numeros,
   image,
+  cote = "joue",
   instrument,
   fermer,
   children,
@@ -35,6 +36,7 @@ export function ListeACocher({
   neuf: Omit<Piste, "t">;
   numeros?: boolean;
   image?: string;
+  cote?: "ecoute" | "joue";
   instrument: string;
   fermer: () => void;
   /** Où en est la recherche, s'il y en a une. */
@@ -52,21 +54,22 @@ export function ListeACocher({
     toutes = [...aLaMain, ...(pistes ?? [])],
     vues = toutes.filter(p => !mot || simplifier(p.t + " " + p.par).includes(mot)),
     cleDe = (p: Piste) => p.t + "|" + p.par,
-    joue = (p: Piste) => {
+    la = (p: Piste) => {
       const m = leMorceau(morceaux, p);
-      return m?.j ? m : undefined;
+      return (cote == "joue" ? m?.j : m?.e) ? m : undefined;
     };
   const toucher = (p: Piste) => {
     setMessage("");
-    const la = joue(p),
+    const sien = la(p),
       cle = cleDe(p);
-    if (la) {
-      if (neufs[cle] != la.id) return setMessage("Tu le joues déjà : change-le depuis sa fiche.");
-      oterDUnCote([la.id], "joue");
+    if (sien) {
+      if (neufs[cle] != sien.id)
+        return setMessage(cote == "joue" ? "Tu le joues déjà : change-le depuis sa fiche." : "Il y est déjà.");
+      oterDUnCote([sien.id], cote);
       const { [cle]: _, ...reste } = neufs;
       return setNeufs(reste);
     }
-    const id = ajouterLeMorceau(p, "joue", { i: instrument, n: niveau });
+    const id = ajouterLeMorceau(p, cote, { i: instrument, n: niveau });
     if (image) connaitreLImage(enOeuvre({ id, t: p.t, par: p.par }), image);
     setNeufs({ ...neufs, [cle]: id });
   };
@@ -74,8 +77,8 @@ export function ListeACocher({
   return (
     <>
       {tete}
-      <span className="lab">{tr("Ceux que je touche")}</span>
-      <Niveaux valeur={niveau} choisir={setNiveau} />
+      <span className="lab">{tr(cote == "joue" ? "Ceux que je touche" : "Touche ceux que tu adores")}</span>
+      {cote == "joue" && <Niveaux valeur={niveau} choisir={setNiveau} />}
       <div className="outils">
         <Saisie
           valeur={ecrit}
@@ -87,7 +90,7 @@ export function ListeACocher({
           <Bouton
             onClick={() => {
               const p = { ...neuf, t: ecrit.trim() };
-              if (!joue(p)) toucher(p);
+              if (!la(p)) toucher(p);
               setALaMain([p, ...aLaMain]);
               setEcrit("");
             }}
@@ -103,7 +106,7 @@ export function ListeACocher({
           key={i + cleDe(p)}
           type="button"
           className="une-piste"
-          aria-pressed={!!joue(p)}
+          aria-pressed={!!la(p)}
           onClick={() => toucher(p)}
         >
           {numeros && !mot && !aLaMain.length && <small>{i + 1}</small>}
@@ -111,7 +114,7 @@ export function ListeACocher({
             {p.t}
             {!numeros && <small>{p.par}</small>}
           </span>
-          <Coche oui={!!joue(p)} />
+          <Coche oui={!!la(p)} />
         </button>
       ))}
       {vues.length > combien && (
