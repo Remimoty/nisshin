@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Bouton, Message } from "../../composants/Base";
 import { activerLesAffiches, afficheDe, chercherLesAffiches, detailsDe, useAffiches } from "../../outils/affiches";
-import { A_VOIR, useJournal, type Journal, type Oeuvre } from "../../outils/journal";
+import { useJournal, type Oeuvre } from "../../outils/journal";
 import { tr } from "../../outils/langue";
-import { pistesDe, useAlbum, usePistes } from "../../outils/pistes";
-import { simplifier } from "../../outils/recit";
+import { albumsDe, pistesDe, useAlbum, usePistes } from "../../outils/pistes";
 import { useBaseOccupee } from "../../outils/sources";
 import { Affiche } from "../Etagere";
 import { ListeACocher } from "../musique/ListeACocher";
@@ -14,16 +13,6 @@ import { ListeACocher } from "../musique/ListeACocher";
 
 const OCCUPEE = "La base est occupée, je réessaie…";
 const PLUS = 40;
-/** Ceux des artistes que je joue déjà d'abord, puis les mieux notés. tous : ceux à écouter aussi, quand on cherche un titre. */
-export function albumsDe({ lib = [], morceaux = [] }: Journal, tous = false) {
-  const joues = new Set(morceaux.filter(m => m.j && m.par).map(m => simplifier(m.par!).trim())),
-    connu = (o: Oeuvre) => +joues.has(simplifier(o.par ?? "").trim());
-  return lib
-    .filter(o => o.type == "Album" && (tous || o.status != A_VOIR))
-    .toSorted((a, b) => connu(b) - connu(a) || (a.top ?? 9) - (b.top ?? 9) || (b.note ?? 0) - (a.note ?? 0))
-    .slice(0, tous ? undefined : PLUS);
-}
-
 export function DepuisMesAlbums({
   ouvrir,
   albums: choisis,

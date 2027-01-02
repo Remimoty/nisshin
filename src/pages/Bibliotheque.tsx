@@ -27,6 +27,7 @@ import { Morceaux } from "./morceaux/Morceaux";
 import { Artistes } from "./musique/Artistes";
 import { EnTeteDeListe } from "../composants/EnTeteDeListe";
 import { Importer } from "./musique/Importer";
+import { apprendreLesPistes } from "../outils/pistes";
 import { useReserve } from "../outils/reserve";
 import { ALAveugle } from "./ALAveugle";
 import { Envoyer } from "./Envoyer";
@@ -124,6 +125,9 @@ export function Bibliotheque() {
     /** Ce qui vient d'être supprimé, avec sa place, le temps de changer d'avis. */
     [jetees, setJetees] = useState<[Oeuvre, number][] | null>(null);
   useEffect(() => oublierLaVitrine(false), []);
+  // Un album qui vient d'entrer s'apprend aussitôt, pour que ses titres soient là quand on les cherchera.
+  const combienDAlbums = lib.filter(o => o.type == "Album").length;
+  useEffect(() => void (enMusique && apprendreLesPistes()), [enMusique, combienDAlbums]);
   // D'une vue de la musique à l'autre, rien ne reste ouvert ni à moitié tapé.
   useEffect(() => {
     setTitre("");

@@ -22,6 +22,8 @@ import {
   devinerLAlbum,
   lireLeFichier,
   ranger,
+  reprendreLesNumeros,
+  sansDoubles,
   type Nouveautes,
   type SortDUnAlbum,
 } from "../../outils/tidal";
@@ -64,7 +66,10 @@ export function Importer({ revoir, fermer }: { revoir: boolean; fermer: () => vo
     setMessage("Je lis…");
     const r = await fichier
       .text()
-      .then(lireLeFichier)
+      .then(texte => {
+        const lu = lireLeFichier(texte);
+        return lu && sansDoubles(reprendreLesNumeros(lu, avant, j.reserve?.ote), j.reserve?.ote);
+      })
       .catch(() => null);
     champ.value = "";
     if (!r) return setMessage("Je ne reconnais pas ce fichier. Il faut le CSV de toute ta bibliothèque.");

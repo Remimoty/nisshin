@@ -5,10 +5,10 @@ import { useAffiches } from "../../outils/affiches";
 import { useJournal, type Morceau, type Oeuvre } from "../../outils/journal";
 import { tr } from "../../outils/langue";
 import { instrumentHabituel, memeMorceau } from "../../outils/morceaux";
-import { apprendreLesPistes, useAlbum, usePistes } from "../../outils/pistes";
+import { albumsDe, apprendreLesPistes, useAlbum, usePistes } from "../../outils/pistes";
 import { simplifier } from "../../outils/recit";
 import { Affiche } from "../Etagere";
-import { albumsDe, DepuisMesAlbums, PistesDeLAlbum } from "./DepuisMesAlbums";
+import { DepuisMesAlbums, PistesDeLAlbum } from "./DepuisMesAlbums";
 
 const COMBIEN = 8;
 /** La loupe ouverte : mes albums d'abord. Rien de tapé, ils sont en haut du panneau et l'on en touche un ; un
@@ -31,7 +31,7 @@ export function DansMesAlbums({
     [ouvert, setOuvert] = useState<Oeuvre | null>(null),
     albums = albumsDe(j, true).map(enAlbum),
     lesquels = albums.map(a => a.cle).join("\n");
-  useEffect(() => apprendreLesPistes(albums, actives), [lesquels, actives]);
+  useEffect(() => void apprendreLesPistes(), [lesquels, actives]);
   if (!albums.length) return null;
   const sien = mot ? albums.filter(a => simplifier(a.o.title + " " + a.par).includes(mot)) : albums,
     titres = mot

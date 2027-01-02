@@ -4,6 +4,7 @@ import { App } from "./App";
 import { Secours } from "./composants/Secours";
 import { archiverLaSemaine } from "./outils/archives";
 import { chargerLesPochettes } from "./outils/pochettes";
+import { apprendreLesPistes } from "./outils/pistes";
 import { chargerLaReserve } from "./outils/reserve";
 import { chargerLesPhotos } from "./outils/photos";
 import { releverLesPastilles } from "./outils/pastilles";
@@ -149,5 +150,7 @@ void Promise.race([
 lireLaSante();
 lireLEcran();
 verifierLIa();
+// Une fois l'app posée : les titres de mes albums, sans rien ralentir.
+if (!FICTIF) setTimeout(() => void apprendreLesPistes(), 12_000);
 // Sur l'aperçu, rien n'est gardé hors ligne : recharger montre toujours le dernier essai.
 if (!telephone && !APERCU) void import("./horsLigne");

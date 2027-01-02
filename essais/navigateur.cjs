@@ -4992,6 +4992,32 @@ const PHRASE_DITE = () => {
     await page.click('text="Valider"');
     await page.locator(".importer").waitFor({ state: "detached" });
     assert.equal((await garde(page)).reserve.dest.Soir, "non");
+    // Le même fichier, mais Tidal a changé tous ses numéros, et un titre y est deux fois : rien de neuf, et aucun doublon.
+    const combien = async () => {
+        const { morceaux, lib } = await garde(page);
+        return [morceaux.length, lib.length];
+      },
+      deja = await combien(),
+      autres = second.buffer
+        .toString()
+        .split("\n")
+        .map((l, i) => (i ? l.replace(/"([a-z]\d)"$/, '"neuf-$1"') : l));
+    await importer({
+      ...second,
+      buffer: Buffer.from([...autres, autres.find(l => /^"Delta"/.test(l)).replace("neuf-", "encore-")].join("\n")),
+    });
+    // Seule « A7X », gardée exprès la dernière fois, manque encore au fichier.
+    await page.click('.chip:text-is("Les garder")');
+    assert.equal(
+      await page.locator('.ce-qui-a-change li:has-text("de plus"), .ce-qui-a-change li:has-text("à ranger")').count(),
+      0,
+    );
+    await page.click('text="Continuer"');
+    await page.locator(".importer").waitFor({ state: "detached" });
+    await laVue(page, "Titres");
+    await leChoix(page, "Likes");
+    assert.deepEqual(await titres(), ["Alpha", "Delta"]);
+    assert.deepEqual(await combien(), deja);
     await page.context().close();
   }
 
@@ -5306,6 +5332,85 @@ const PHRASE_DITE = () => {
       await details.first().click();
     assert.equal(await page.locator('.lab:text-is("Éléments")').count(), 0);
     assert.deepEqual((await duJour()).bil["Éléments"], ["Fierté"]);
+    await page.context().close();
+  }
+
+  /** Vite : vingt albums et vingt groupes tiennent en quelques questions, et non en quarante. Un essai qui compte, pour que ça le reste. */
+  async function vitesse() {
+    const cors = { "access-control-allow-origin": "*" },
+      vingt = Array.from({ length: 20 }, (_, i) => [
+        "Disque " + "abcdefghijklmnopqrst"[i],
+        "Groupe " + "abcdefghijklmnopqrst"[i],
+      ]),
+      demandes = { wikipedia: 0, albums: 0, pistes: 0 },
+      image = "https://upload.wikimedia.org/essai.png",
+      page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        {
+          ...journal,
+          lib: vingt.map(([title, par]) => ({ type: "Album", title, par, status: "Terminé", log: {} })),
+        },
+        () => {
+          localStorage["nisshin2.avecAffiches"] = "1";
+        },
+      );
+    await page.route("https://en.wikipedia.org/**", route => {
+      demandes.wikipedia++;
+      const titres = (new URL(route.request().url()).searchParams.get("titles") ?? "").split("|"),
+        pages = titres.flatMap(title => {
+          const groupe = /^(Groupe \w) \(band\)$/.exec(title),
+            album = /^Disque \w \((Groupe \w) album\)$/.exec(title);
+          // Le dernier album et le dernier groupe n'ont pas de page : ils se cherchent autrement.
+          if (/Groupe t/.test(title) || !(groupe || album)) return [];
+          return [
+            {
+              title,
+              description: groupe ? "French metal band" : "2007 studio album by " + album[1],
+              thumbnail: { source: image },
+            },
+          ];
+        });
+      return route.fulfill({ headers: cors, json: { query: { pages } } });
+    });
+    await page.route("https://musicbrainz.org/**", route => {
+      const { pathname, searchParams } = new URL(route.request().url()),
+        query = searchParams.get("query") ?? "";
+      if (!pathname.endsWith("/release-group")) {
+        demandes.pistes++;
+        return route.fulfill({ headers: cors, json: {} });
+      }
+      demandes.albums++;
+      // Un refus en route : la question groupée insiste.
+      if (demandes.albums == 1) return route.fulfill({ headers: cors, status: 503 });
+      const voulus = vingt.filter(([t, p]) => query.includes(t.toLowerCase()) && query.includes(p.toLowerCase()));
+      return route.fulfill({
+        headers: cors,
+        json: {
+          "release-groups": voulus.map(([title, name]) => ({
+            ...{ id: title, title, score: 100, "first-release-date": "2007", "artist-credit": [{ name }] },
+            tags: [{ name: "metal", count: 2 }],
+          })),
+        },
+      });
+    });
+    for (const hote of ["upload.wikimedia.org", "coverartarchive.org"])
+      await page.route(`https://${hote}/**`, route => route.fulfill({ path: SITE + "/icone-180.png" }));
+    await page.click("text=Juste essayer");
+    await page.click(".start");
+    await page.click('nav [aria-label="Bibliothèque"]');
+    const depart = Date.now();
+    await musique(page, "Albums");
+    const images = n => page.waitForFunction(n => document.querySelectorAll(".panel img.affiche").length >= n, n);
+    await images(20);
+    assert.ok(Date.now() - depart < 12_000, "vingt pochettes en " + (Date.now() - depart) + " ms");
+    assert.ok(demandes.albums <= 3, demandes.albums + " questions pour vingt albums");
+    await laVue(page, "Artistes");
+    await page.waitForFunction(() => document.querySelectorAll(".mur-d-artistes img").length >= 19);
+    // Deux paquets d'albums, deux d'artistes, et le seul resté sans page.
+    assert.ok(demandes.wikipedia <= 6, demandes.wikipedia + " questions à Wikipédia");
+    // Les titres des albums s'apprennent d'avance, sans qu'on ait rien ouvert.
+    await page.waitForTimeout(3500);
+    assert.ok(demandes.pistes > 0, "les titres attendent qu'on les demande");
     await page.context().close();
   }
 
@@ -6629,6 +6734,7 @@ const PHRASE_DITE = () => {
       tidal,
       ordinateur,
       questions,
+      vitesse,
       souhaits,
       guide,
       ludique,
@@ -6688,6 +6794,7 @@ const PHRASE_DITE = () => {
       "tidal",
       "ordinateur",
       "questions",
+      "vitesse",
       "souhaits",
     ],
   };

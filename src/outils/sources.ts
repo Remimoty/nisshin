@@ -50,6 +50,11 @@ interface Source {
   pas: number;
   /** Combien de demandes en même temps : une seule, sauf si la bibliothèque en accepte plus. */
   ensemble?: number;
+  /**
+   * Plusieurs œuvres dans une seule question. Une case vide : pas trouvée ainsi, à chercher seule. montrer : une image déjà sûre, avant
+   * le reste.
+   */
+  lot?: (oeuvres: Oeuvre[], montrer: (oeuvre: Oeuvre, img: string) => void) => Promise<(Trouvaille | undefined)[]>;
 }
 
 async function chezTmdb({ type, title, an, ref }: Oeuvre): Promise<Trouvaille> {
@@ -262,9 +267,9 @@ const musique = creerMagasin({ occupee: false });
 export const useBaseOccupee = () => musique.utiliser().occupee;
 /** Ce qu'on attend devant l'écran ; une recherche pendant qu'on tape ; une pochette, qui reviendra plus tard. */
 const INSISTER = 8,
-  EN_TAPANT = 4,
+  EN_TAPANT = 5,
   /** Et ce que personne n'attend. */
-  SANS_PRESSER = 2;
+  SANS_PRESSER = 4;
 export { SANS_PRESSER };
 /** Une question à MusicBrainz. Elle est souvent débordée et répond « 503, reviens dans une seconde » : on revient. */
 async function musicbrainz<T>(chemin: string, options: Record<string, string>, essais = INSISTER): Promise<T | null> {
@@ -578,7 +583,90 @@ async function chercherLAlbum({ title, par }: Oeuvre): Promise<Trouvaille> {
   return memeTitre[0] ?? albums[0] ?? RIEN;
 }
 
-const WIKIPEDIA: Source = { chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }), pas: 1500 };
+/** Seize œuvres par question : Wikipédia accepte cinquante noms de page, et chaque œuvre en a trois possibles. */
+export const PAR_LOT = 16;
+const deWikimedia = (image = "") => (image.startsWith("https://upload.wikimedia.org/") ? image : "");
+
+const WIKIPEDIA: Source = {
+  chercher: async oeuvre => ({ ...RIEN, img: await chezWikipedia(oeuvre) }),
+  pas: 1500,
+  async lot(oeuvres) {
+    const noms = oeuvres.map(pagesPossibles),
+      { trouver } = await pagesDeWikipedia(noms.flat(), "250");
+    return oeuvres.map(({ type }, i) => {
+      const img = deWikimedia(
+        noms[i].map(trouver).find(p => p?.thumbnail && BONNE_PAGE[type].test(p.title + " " + (p.description ?? "")))
+          ?.thumbnail?.source,
+      );
+      return img ? { ...RIEN, img } : undefined;
+    });
+  },
+};
+
+/** Les pochettes de Wikipédia : « 2007 studio album by Alter Bridge » dit de quel disque il s'agit. */
+async function pochettesDeWikipedia(albums: Oeuvre[]) {
+  const noms = albums.map(({ title, par }) => [`${title} (${par} album)`, `${title} (album)`, title]),
+    { trouver } = await pagesDeWikipedia(noms.flat(), "320");
+  return albums.map(({ par }, i) => {
+    const lui = enMots(par!).join(" "),
+      page = noms[i]
+        .map(trouver)
+        .find(p => /\b(album|EP)\b/i.test(p?.description ?? "") && enMots(p!.description!).join(" ").endsWith(lui));
+    return deWikimedia(page?.thumbnail?.source);
+  });
+}
+/** Seize albums d'un coup : l'image vient souvent de Wikipédia, plus rapide ; les genres, et le reste, de MusicBrainz. */
+async function lotDAlbums(oeuvres: Oeuvre[], montrer: (oeuvre: Oeuvre, img: string) => void) {
+  type Groupe = {
+    id: string;
+    title: string;
+    "first-release-date"?: string;
+    "secondary-types"?: string[];
+    "artist-credit"?: { name: string }[];
+    tags?: { name: string; count: number }[];
+  };
+  // Sans artiste, un titre seul désignerait n'importe quel disque.
+  const surs = oeuvres.filter(o => o.par && enMots(o.title).length && enMots(o.par).length);
+  if (!surs.length) return oeuvres.map(() => undefined);
+  const phrase = (texte: string) => `"${enMots(texte).join(" ")}"`,
+    images = pochettesDeWikipedia(surs)
+      .then(l => {
+        l.forEach((img, i) => img && montrer(surs[i], img));
+        return l;
+      })
+      // Son refus ne change rien : MusicBrainz a aussi les pochettes.
+      .catch(() => [] as string[]),
+    lu = await musicbrainz<{ "release-groups"?: Groupe[] }>(
+      "release-group",
+      {
+        limit: "100",
+        query:
+          "(" +
+          surs.map(o => `(releasegroup:${phrase(o.title)} AND artist:${phrase(o.par!)})`).join(" OR ") +
+          ") AND (primarytype:album OR primarytype:ep)",
+      },
+      SANS_PRESSER,
+    ),
+    deCote = await images;
+  return oeuvres.map(o => {
+    const g = (lu?.["release-groups"] ?? [])
+      .filter(
+        g =>
+          enMots(g.title).join() == enMots(o.title).join() &&
+          enMots(g["artist-credit"]?.[0]?.name ?? "").join() == enMots(o.par ?? "").join(),
+      )
+      // Le vrai disque avant un concert ou une compilation du même nom.
+      .sort((a, b) => (a["secondary-types"]?.length ?? 0) - (b["secondary-types"]?.length ?? 0))[0];
+    return (
+      g && {
+        img: deCote[surs.indexOf(o)] || `https://coverartarchive.org/release-group/${g.id}/front-250`,
+        genres: genresDe(g.tags ?? []),
+        par: [o.par!],
+        an: g["first-release-date"]?.slice(0, 4) ?? "",
+      }
+    );
+  });
+}
 /** Un groupe ou quelqu'un qui chante ou qui joue, et pas autre chose du même nom : « Tool », « Gojira ». */
 const MUSICIEN =
   /\b(?:band|singer|musicians?|rapper|musical group|duo|trio|composer|songwriter|guitarist|pianist|DJ|orchestra|producer)\b/i;
@@ -597,6 +685,17 @@ async function chercherLArtiste({ title }: Oeuvre): Promise<Trouvaille> {
     image = page?.thumbnail?.source ?? "";
   return { ...RIEN, img: image.startsWith("https://upload.wikimedia.org/") ? image : "", par: [title] };
 }
+/** Seize artistes d'un coup, par le nom de leur page ; ceux qui n'en ont pas une évidente se cherchent ensuite seuls. */
+async function lotDArtistes(oeuvres: Oeuvre[]) {
+  const noms = oeuvres.map(({ title }) => [`${title} (band)`, `${title} (musician)`, title]),
+    { trouver } = await pagesDeWikipedia(noms.flat(), "320");
+  return oeuvres.map(({ title }, i) => {
+    const img = deWikimedia(
+      noms[i].map(trouver).find(p => p?.thumbnail && MUSICIEN.test(p.description ?? ""))?.thumbnail?.source,
+    );
+    return img ? { ...RIEN, img, par: [title] } : undefined;
+  });
+}
 /** TMDB accepte une quarantaine de demandes par seconde ; il en faut deux par œuvre. */
 const PAR_TMDB: Source = { chercher: chezTmdb, pas: 80, ensemble: 4 };
 export const SOURCES: Record<string, Source> = {
@@ -605,8 +704,8 @@ export const SOURCES: Record<string, Source> = {
   Animé: CLE_TMDB ? PAR_TMDB : { chercher: ({ title }) => chezTvmaze(title), pas: 600 },
   Jeu: WIKIPEDIA,
   Livre: { chercher: chezOpenLibrary, pas: 1100 },
-  Album: { chercher: chercherLAlbum, pas: 1500 },
-  Artiste: { chercher: chercherLArtiste, pas: 1500 },
+  Album: { chercher: chercherLAlbum, pas: 1500, lot: lotDAlbums },
+  Artiste: { chercher: chercherLArtiste, pas: 1500, lot: lotDArtistes },
   Morceau: { chercher: chercherLeMorceau, pas: 1500 },
 };
 

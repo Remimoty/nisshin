@@ -7,7 +7,8 @@ import { frEn, langue, tr } from "../../outils/langue";
 import { retenir, seRappeler } from "../../outils/memoire";
 import { destinationDe, LIKES, titresDe, useMaReserve, type ListeDeReserve } from "../../outils/reserve";
 import { combienDe } from "../Remplir";
-import { albumsDe, DepuisMesAlbums, PistesDeLAlbum } from "../morceaux/DepuisMesAlbums";
+import { albumsDe } from "../../outils/pistes";
+import { DepuisMesAlbums, PistesDeLAlbum } from "../morceaux/DepuisMesAlbums";
 import { ListeACocher, type Piste } from "./ListeACocher";
 
 type Source = "" | "liste" | "artiste" | "album";
