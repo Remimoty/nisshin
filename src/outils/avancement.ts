@@ -1,9 +1,14 @@
-import type { Champ, Tuile } from "../donnees/themes";
+import { SEULEMENT_SI, type Champ, type Tuile } from "../donnees/themes";
 import { reponses, type Journal } from "./journal";
 import { champsDe } from "./panneaux";
 
 /** Champs qui n'empêchent pas une tuile d'être complète. */
-const facultatif = ({ type, nom }: Champ) => type == "case" || type == "texte" || nom == "Exercice pour le cerveau";
+const A_LA_CARTE = [
+    "Exercice pour le cerveau",
+    "Mal de tête au réveil",
+    ...Object.keys(SEULEMENT_SI).map(c => c.split("|")[1]),
+  ],
+  facultatif = ({ type, nom }: Champ) => type == "case" || type == "texte" || A_LA_CARTE.includes(nom);
 
 /** L'essentiel de la tuile est rempli. */
 export const essentielRempli = (j: Journal, jour: string, tuile: Tuile) =>

@@ -4,7 +4,7 @@
 
 /** Ce qui se range ; le reste, titre, onglets ou champ de recherche, garde toute la largeur. */
 const RANGES = ":is(.panel, .talk, .recherche-du-carnet, .indice)",
-  CONTENANTS = "main, main > .home, main > .planner:not(.grid), main > .page-guide",
+  CONTENANTS = "main, main > .planner:not(.grid), main > .page-guide",
   ECART = 16,
   PAS = 4;
 
@@ -29,7 +29,8 @@ function ranger(contenant: HTMLElement) {
         Math.floor((large + ECART) / (colonne + ECART)),
       ),
     ),
-    pistes = `repeat(${n}, ${Math.min(large, n == 1 ? lire("--seul") : colonne)}px)`,
+    // Toute la largeur se remplit ; seul un panneau qui a la page pour lui peut avoir une limite.
+    pistes = `repeat(${n}, ${n == 1 ? Math.min(large, lire("--seul")) + "px" : "minmax(0, 1fr)"})`,
     bas: number[] = Array(n).fill(0);
   // Avant de mesurer : la hauteur d'un panneau dépend de sa largeur.
   if (contenant.style.gridTemplateColumns != pistes) contenant.style.gridTemplateColumns = pistes;

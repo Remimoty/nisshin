@@ -18,6 +18,7 @@ import { APERCU } from "./outils/fictif";
 import { FICTIF, journal, useJournal } from "./outils/journal";
 import { tr } from "./outils/langue";
 import { aujourdhui } from "./outils/dates";
+import { usePC } from "./outils/ecran";
 import { useGarde } from "./outils/magasin";
 import {
   ATLAS,
@@ -78,7 +79,7 @@ import { actualiserLeWidget, actualiserLesMiens } from "./widget/envoi";
 /** Toute l'app : la page en cours, la barre du bas, et ce qui s'affiche par-dessus. */
 export function App() {
   const j = useJournal(),
-    { accueil, page, courbe } = useNavigation(),
+    { accueil, page, courbe, chemin } = useNavigation(),
     [recit, setRecit] = useRecit(),
     [trouves] = useTrouves(),
     [titres] = useTitres(),
@@ -86,20 +87,24 @@ export function App() {
     bienvenue = useBienvenue(),
     partie = usePartie(),
     univers = useUnivers(),
+    pc = usePC(),
     photos = usePhotos(),
     vuePage = accueil ? "accueil" : "page " + page,
     tuile = tuileDe(page);
 
   // Le CSS règle certaines pages d'après leur lettre : w accueil, h tuiles, t raconte, c cercle.
-  const vue = accueil
-    ? "w"
-    : page == null
-      ? "h"
-      : (page == RACONTE && !recit) || (page == MES_PROCHES && !trouves) || (page == MES_TITRES && !titres)
-        ? "t"
-        : page == CERCLE
-          ? "c"
-          : undefined;
+  const vue =
+    pc && (accueil || page == null)
+      ? undefined
+      : accueil
+        ? "w"
+        : page == null
+          ? "h"
+          : (page == RACONTE && !recit) || (page == MES_PROCHES && !trouves) || (page == MES_TITRES && !titres)
+            ? "t"
+            : page == CERCLE
+              ? "c"
+              : undefined;
   useLayoutEffect(() => {
     appliquerApparence(j, vue);
     preparerLaMatiere();
@@ -136,7 +141,13 @@ export function App() {
   const pages = (
     <>
       {/* Rien n'est touchable ni lu derrière l'animation d'ouverture. */}
-      <main id="app" inert={ouvertureEnCours} data-page={accueil ? "accueil" : tuile ? "tuile" : (page ?? "tuiles")}>
+      <main
+        id="app"
+        inert={ouvertureEnCours}
+        data-page={accueil ? "accueil" : tuile ? "tuile" : (page ?? "tuiles")}
+        // Venu du menu, il n'y a nulle part où revenir : l'ordinateur n'y montre pas de bouton Retour.
+        data-seule={chemin.length ? undefined : ""}
+      >
         {APERCU && <p className="fictif">{tr("Aperçu · tout est inventé, rien n'est gardé dans ton app")}</p>}
         {FICTIF && !APERCU && (
           <button type="button" className="fictif" onClick={quitterLeFictif}>
@@ -145,7 +156,9 @@ export function App() {
         )}
         {/* Une clé par page : en changer remet le secours à zéro. */}
         <Secours key={vuePage} revenir={reculer}>
-          {accueil ? (
+          {pc && (accueil || page == null) ? (
+            <pc.TableauDeBord />
+          ) : accueil ? (
             <Accueil />
           ) : page == null ? (
             <Tuiles />
@@ -189,7 +202,7 @@ export function App() {
       <Secours>
         <Decor />
       </Secours>
-      {!accueil && <Menu />}
+      {pc ? <pc.Lateral /> : !accueil && <Menu />}
       <ClavierFini />
       <Secours>
         <Ouverture />

@@ -219,7 +219,7 @@ export function Finies({
           />
           <Dessin
             nom={tr(vue.grille ? "Voir en liste" : "Voir en grille")}
-            picto={vue.grille ? "rangs" : "grille"}
+            picto={vue.grille ? "grille" : "rangs"}
             onClick={() => changer({ grille: !vue.grille })}
           />
           <Dessin nom={tr("Filtrer et trier")} picto="filtres" actif={reglages} onClick={() => setReglages(!reglages)}>

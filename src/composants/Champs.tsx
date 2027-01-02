@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { SORTES } from "../donnees/fois";
-import { MIEUX_SI_CA_BAISSE, RETOURS_A_LA_LIGNE, type Champ } from "../donnees/themes";
+import { MIEUX_SI_CA_BAISSE, RETOURS_A_LA_LIGNE, SEULEMENT_SI, type Champ } from "../donnees/themes";
 import { moisDe } from "../outils/dates";
 import { noterLArgent, SUIVI } from "../outils/budget";
 import { EN_DEUX, MOITIES, moities, repondreUneMoitie, reunirLaJournee, separer } from "../outils/demi";
-import { modifier, repondre, reponses, useJournal, type Reponse } from "../outils/journal";
+import { journal, modifier, repondre, reponses, useJournal, type Reponse } from "../outils/journal";
 import { frEn, tr } from "../outils/langue";
 import { Bouton, Icone, teinte } from "./Base";
 import { NombreDeReveils, Pourquoi, Temperature } from "./Complements";
@@ -37,6 +37,7 @@ export function ListeDeChamps({
   /** La couleur de chaque question, d'après son rang : elle glisse doucement de l'une à l'autre. */
   nuance?: (rang: number) => string | undefined;
 }) {
+  const r = reponses(useJournal(), jour, theme);
   // Les sports partagent une rangée : une bulle chacun, et une fiche par séance.
   if (theme == "spo" && replies && champs.length > 1)
     return (
@@ -48,7 +49,8 @@ export function ListeDeChamps({
       </div>
     );
   return champs.map((champ, i) => {
-    if (replies?.includes(theme + "|" + champ.nom)) return null;
+    const si = SEULEMENT_SI[theme + "|" + champ.nom];
+    if (replies?.includes(theme + "|" + champ.nom) || (si && r[si.champ] != si.reponse)) return null;
     const un = <UnChamp key={jour + champ.nom} champ={champ} theme={theme} jour={jour} principal={!!replies} />;
     const couleur = nuance?.(i);
     return couleur ? (
@@ -73,7 +75,7 @@ function UnChamp({ champ, theme, jour, principal }: Contexte & { champ: Champ; p
     changer = (x: Reponse | null) =>
       theme == "fin" && nom in SUIVI
         ? noterLArgent(jour, nom, x as number | null, principal)
-        : repondre(jour, theme, nom, x, principal),
+        : (repondre(jour, theme, nom, x, principal), oublierLaSuite(theme, jour, nom, x)),
     commun = { champ, theme, jour, valeur, changer },
     // Le Planner a déjà mes objectifs : on avance sur ceux-là, au lieu d'en écrire d'autres.
     avecObjectifs = nom == "Avancée sur un objectif" && montre(j, "planner") && montre(j, "plObj"),
@@ -163,6 +165,15 @@ function EnDeux(p: ProprietesDeReponse) {
   );
 }
 
+/** « Fatigué » devient « Normal » : la note qui le précisait n'a plus de sens. */
+function oublierLaSuite(theme: string, jour: string, nom: string, x: Reponse | null) {
+  for (const [cle, si] of Object.entries(SEULEMENT_SI)) {
+    const [sien, champ] = cle.split("|");
+    if (sien == theme && si.champ == nom && si.reponse != x && reponses(journal(), jour, theme)[champ] != null)
+      repondre(jour, theme, champ, null, true);
+  }
+}
+
 /** Vrai si la montre ou une appli a rempli un des détails de cette case. */
 const dejaRecus = (champ: Champ, recus: Record<string, unknown> = {}): boolean =>
   champ.sousChamps.some(c => recus[c.nom] != null || dejaRecus(c, recus));
@@ -170,6 +181,7 @@ const dejaRecus = (champ: Champ, recus: Record<string, unknown> = {}): boolean =
 function estOuvert({ type }: Champ, valeur: Reponse | undefined) {
   if (type == "case") return !!valeur;
   if (type == "ouiNon") return valeur == "Oui";
+  if (type == "choix") return !!valeur;
   if (type == "choixMultiple") return Array.isArray(valeur) && valeur.length > 0;
   return type == "nombre" && valeur != null;
 }
@@ -234,7 +246,9 @@ function Options({
 }: Pick<ProprietesDeReponse, "champ" | "valeur" | "changer"> & { children?: ReactNode }) {
   const plusieurs = champ.type == "choixMultiple",
     choisies = plusieurs ? ((valeur as string[]) ?? []) : [valeur],
-    options = champ.type == "ouiNon" ? ["Oui", "Non"] : champ.options;
+    proposees = champ.type == "ouiNon" ? ["Oui", "Non"] : champ.options,
+    // Une réponse qu'on ne propose plus, mais déjà donnée ce jour-là, reste visible et s'enlève.
+    options = [...proposees, ...(choisies as string[]).filter(x => x && !proposees.includes(x))];
   const toucher = (option: string) => {
     const deja = choisies.includes(option);
     if (!plusieurs) return changer(deja ? null : option);

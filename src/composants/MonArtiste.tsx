@@ -101,7 +101,7 @@ export function FicheDArtiste({ cle, ouvrir }: { cle: string; ouvrir: (place: nu
             <h3>{frEn(`Mes préférés · ${prefs.length}`, `My favourites · ${prefs.length}`)}</h3>
             <Dessin
               nom={tr(grille ? "Voir en liste" : "Voir en grille")}
-              picto={grille ? "rangs" : "grille"}
+              picto={grille ? "grille" : "rangs"}
               onClick={basculer}
             />
           </div>

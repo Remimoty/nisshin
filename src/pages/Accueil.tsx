@@ -112,7 +112,7 @@ export function Accueil() {
 
 /** Le haut-parleur : le matin, l'accueil se raconte ; à partir de dix-huit heures, c'est la journée qui finit, s'il y a de quoi. */
 const SOIR = 18;
-function Ecouter({ oeuvre }: { oeuvre?: OeuvreDuJour }) {
+export function Ecouter({ oeuvre }: { oeuvre?: OeuvreDuJour }) {
   const j = useJournal(),
     { id } = useLecteur(),
     { releve } = useMeteo(),
@@ -172,7 +172,7 @@ function useApprocher(panneau: RefObject<HTMLDivElement | null>, point: Phrase["
 }
 
 /** Les anniversaires de la semaine qui vient. Le Cercle est protégé par le verrou : on n'en dit alors pas les noms. */
-function Anniversaires({ classe }: { classe: string }) {
+export function Anniversaires({ classe = "" }: { classe?: string }) {
   const fetes = bientot(useJournal(), aujourdhui(), 7);
   if (!fetes.length) return null;
   return (
@@ -187,7 +187,7 @@ function Anniversaires({ classe }: { classe: string }) {
   );
 }
 
-function Meteo() {
+export function Meteo() {
   const { city } = useJournal(),
     { releve, echec } = useMeteo(),
     r = releveUtile(releve, city);
@@ -265,7 +265,7 @@ const NOMS_DU_JOUR: Record<string, [string, string]> = {
 };
 
 /** L'œuvre du jour, son cadre qui se touche ou se tient, et les fenêtres qu'il ouvre. */
-function useOeuvre(montree: boolean) {
+export function useOeuvre(montree: boolean) {
   const [hier, setHier] = useState(false),
     [agrandie, setAgrandie] = useState(false),
     [tenue, setTenue] = useState(false),
@@ -318,7 +318,7 @@ function useOeuvre(montree: boolean) {
 }
 
 /** sansCadre : l'univers a déjà accroché l'image plus haut. */
-function LegendeDeLOeuvre({
+export function LegendeDeLOeuvre({
   oeuvre,
   genre,
   hier,
@@ -435,7 +435,7 @@ function PleinEcran({ oeuvre, image, fermer }: { oeuvre: OeuvreDuJour; image?: s
   );
 }
 
-function MotDuJour({ classe }: { classe: string }) {
+export function MotDuJour({ classe = "" }: { classe?: string }) {
   const { mot, nature, sens, exemple } = motDuJour(aujourdhui());
   return (
     <div className={"g panel" + classe} style={teinte("#2a9d8f")}>

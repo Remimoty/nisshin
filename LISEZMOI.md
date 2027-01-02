@@ -25,7 +25,7 @@ La page est écrite en TypeScript avec React ; Motion fait les animations. Un fi
 | `src/animations` | l'ouverture, l'orbe, la carte du Cercle, les cadres et les éclats de chaque mouvement |
 | `src/sons` | la musique Nisshin (calculée, sans fichier audio) et les sons au toucher |
 | `src/widget` | les images du widget Android |
-| `src/ordinateur` | la mise en page du grand écran, le clavier, et le fichier partagé avec le téléphone |
+| `src/ordinateur` | l'application de bureau : barre de gauche, tableau de bord, colonnes, clavier, et le fichier partagé avec le téléphone |
 | `src/univers` | les cinq univers graphiques, un dossier chacun, et ce qu'ils partagent |
 | `src/style` | les couleurs et les styles |
 | `android/app` | l'enveloppe Android en Java : micro, agenda, rappels, verrou, Google Drive |

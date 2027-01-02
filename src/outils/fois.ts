@@ -15,6 +15,12 @@ export const champDe = (cle: string): Champ => {
   const [theme, nom] = cle.split("|");
   return themeDe(theme).champs.find(c => c.nom == nom)!;
 };
+/** De vive voix, par appel ou par message : la réponse le dit, ou la fiche (« Moment de qualité », par appel). */
+export const COMMENTS = ["En vrai", "Appel", "Message"];
+export const commentDe = ({ o, c }: Fois) => c ?? (o == "Appel" ? "Appel" : o == "Messages" ? "Message" : "En vrai");
+/** « Rencontre », « Appel » et « Messages » le disent déjà. */
+export const demandeComment = (cle: string, o?: string) =>
+  !!SORTES[cle].avec && !Object.values(COMMENT).includes(o ?? "");
 const vide = (x: unknown) => x == null || x === "" || (Array.isArray(x) && !x.length);
 export const estVide = (f: Fois) => !f.avec?.length && !f.h && Object.values(f.r).every(vide);
 
@@ -117,7 +123,7 @@ export function rangerLesFois(j: Journal, jour: string, cle: string, liste: Fois
       for (const name of f.avec ?? [])
         vus.set(name, {
           name,
-          how: f.o == "Appel" ? "Appel" : f.o == "Messages" ? "Message" : "En vrai",
+          how: commentDe(f),
           ...(f.h && { at: f.h }),
           ok: true,
         });
@@ -150,11 +156,16 @@ export const changerUneFois = (jour: string, cle: string, id: string, recette: (
   });
 export const oterUneFois = (jour: string, cle: string, id: string) =>
   changer(jour, cle, liste => liste.filter(f => f.id != id));
+/** Les pas que la montre a donnés ce jour-là. */
+export const pasDeLaMontre = (j: Journal, jour: string) => j.montre?.[jour]?.Pas as number | undefined;
+/** La marche est déjà là, comptée par la montre : sa fiche ne sert qu'à la compléter. */
+const ditParLaMontre = (jour: string, cle: string) => cle == "spo|Marche" && !!pasDeLaMontre(journal(), jour);
 /** Ouverte puis refermée sans rien écrire : elle ne reste que si elle est seule à dire que c'est arrivé. */
 export function purger(jour: string, cle: string, id: string) {
   const liste = foisDu(journal(), jour, cle),
     f = liste.find(f => f.id == id);
-  if (f && estVide(f) && liste.some(x => x != f && x.o == f.o && !x.w)) oterUneFois(jour, cle, id);
+  if (f && estVide(f) && (ditParLaMontre(jour, cle) || liste.some(x => x != f && x.o == f.o && !x.w)))
+    oterUneFois(jour, cle, id);
 }
 /** Les réponses cochées ailleurs (matin et après-midi) : une fiche pour chacune, et plus aucune pour les autres. */
 export function suivreLesReponses(j: Journal, jour: string, cle: string, options: string[]) {
@@ -199,6 +210,7 @@ export function direLaFois(cle: string, f: Fois): { nom: string; detail: string[
     nom: dit,
     detail: [
       dit != laquelle && (f.o || type == "case") ? laquelle : "",
+      f.c ? tr(f.c) : "",
       f.h ? direHeure(f.h) : "",
       ...sousChamps.filter(c => c.nom != titre && !vide(f.r[c.nom])).map(c => direLeDetail(c, f.r[c.nom])),
     ].filter(Boolean),

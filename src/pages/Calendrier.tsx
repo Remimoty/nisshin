@@ -150,7 +150,7 @@ function Entre({
 const notes = (n: number) =>
   frEn(`${n} jour${n > 1 ? "s" : ""} noté${n > 1 ? "s" : ""}`, `${n} day${n > 1 ? "s" : ""} written`);
 
-function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) => void; vue: Vue }) {
+export function Mois({ mois, setMois, vue }: { mois: string; setMois: (mois: string) => void; vue: Vue }) {
   const balayage = useBalayage(sens => setMois(moisSuivant(mois, sens))),
     j = useJournal(),
     { jour } = useNavigation(),
@@ -302,7 +302,7 @@ function Annee({
 }
 
 /** Tout ce qui est gardé du jour choisi. */
-function Jour() {
+export function Jour() {
   const j = useJournal(),
     { jour } = useNavigation(),
     connu = jourConnu(j, jour),
