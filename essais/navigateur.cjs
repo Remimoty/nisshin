@@ -5343,19 +5343,21 @@ const PHRASE_DITE = () => {
         "Groupe " + "abcdefghijklmnopqrst"[i],
       ]),
       demandes = { wikipedia: 0, albums: 0, pistes: 0 },
-      image = "https://upload.wikimedia.org/essai.png",
-      page = await ouvrir(
-        { reducedMotion: "reduce", serviceWorkers: "block" },
-        {
-          ...journal,
-          lib: vingt.map(([title, par]) => ({ type: "Album", title, par, status: "Terminé", log: {} })),
-        },
-        () => {
-          localStorage["nisshin2.avecAffiches"] = "1";
-        },
-      );
+      image = "https://upload.wikimedia.org/essai.png";
+    let refuse = true;
+    const page = await ouvrir(
+      { reducedMotion: "reduce", serviceWorkers: "block" },
+      {
+        ...journal,
+        lib: vingt.map(([title, par]) => ({ type: "Album", title, par, status: "Terminé", log: {} })),
+      },
+      () => {
+        localStorage["nisshin2.avecAffiches"] = "1";
+      },
+    );
     await page.route("https://en.wikipedia.org/**", route => {
       demandes.wikipedia++;
+      if (refuse) return route.fulfill({ headers: cors, status: 429 });
       const titres = (new URL(route.request().url()).searchParams.get("titles") ?? "").split("|"),
         pages = titres.flatMap(title => {
           const groupe = /^(Groupe \w) \(band\)$/.exec(title),
@@ -5398,16 +5400,22 @@ const PHRASE_DITE = () => {
     await page.click("text=Juste essayer");
     await page.click(".start");
     await page.click('nav [aria-label="Bibliothèque"]');
+    // Les artistes d'abord, et Wikipédia refuse : elle fait une pause, sans retenir les albums que MusicBrainz connaît.
+    await musique(page, "Artistes");
+    await page.waitForTimeout(1500);
+    assert.ok(demandes.wikipedia > 0);
     const depart = Date.now();
-    await musique(page, "Albums");
+    await laVue(page, "Albums");
     const images = n => page.waitForFunction(n => document.querySelectorAll(".panel img.affiche").length >= n, n);
     await images(20);
     assert.ok(Date.now() - depart < 12_000, "vingt pochettes en " + (Date.now() - depart) + " ms");
     assert.ok(demandes.albums <= 3, demandes.albums + " questions pour vingt albums");
+    refuse = false;
+    demandes.wikipedia = 0;
     await laVue(page, "Artistes");
     await page.waitForFunction(() => document.querySelectorAll(".mur-d-artistes img").length >= 19);
-    // Deux paquets d'albums, deux d'artistes, et le seul resté sans page.
-    assert.ok(demandes.wikipedia <= 6, demandes.wikipedia + " questions à Wikipédia");
+    // Deux paquets d'artistes, et le seul resté sans page.
+    assert.ok(demandes.wikipedia <= 4, demandes.wikipedia + " questions à Wikipédia");
     // Les titres des albums s'apprennent d'avance, sans qu'on ait rien ouvert.
     await page.waitForTimeout(3500);
     assert.ok(demandes.pistes > 0, "les titres attendent qu'on les demande");

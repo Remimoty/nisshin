@@ -77,8 +77,10 @@ export const connue = (details: Record<string, Details>, oeuvre: Oeuvre) => {
 };
 
 let attente: Oeuvre[] = [],
-  enCours = false,
-  repriseA = 0;
+  enCours = false;
+/** Jusqu'à quand chaque rayon attend : sa bibliothèque a demandé une pause. Les autres rayons, eux, continuent. */
+const reprises = new Map<string, number>(),
+  enPause = ({ type }: Oeuvre) => Date.now() < (reprises.get(type) ?? 0);
 /** Une bibliothèque demande une pause, ou il n'y a pas de réseau. */
 const PAUSE = 45_000;
 /** Ce qui arrive se montre par paquets : une page redessinée à chaque affiche scintille. */
@@ -93,16 +95,17 @@ export async function chercherLesAffiches(oeuvres: Oeuvre[]) {
     vues = new Set<string>();
   attente = oeuvres.filter(o => {
     const cle = cleDe(o);
-    if (vues.has(cle) || (connue(details, o) && (o.img || trouvees[cle] != null))) return false;
+    if (vues.has(cle) || enPause(o) || (connue(details, o) && (o.img || trouvees[cle] != null))) return false;
     vues.add(cle);
     return true;
   });
-  if (enCours || !attente.length || Date.now() < repriseA) return;
+  if (enCours || !attente.length) return;
   enCours = true;
   affiches.changer({ etat: "cherche" });
   let etat: Etat = "",
-    arret = false,
-    dernierPaquet = 0;
+    dernierPaquet = 0,
+    /** La première pause qui finit. */
+    reprise = Infinity;
   const paquet = new Map<string, Trouvaille>(),
     prises = new Set<string>();
   const ranger = () => {
@@ -121,15 +124,15 @@ export async function chercherLesAffiches(oeuvres: Oeuvre[]) {
     retenir("details", JSON.stringify(details));
   };
   /** Par seize d'abord, et sur l'écran aussitôt. Ce qu'une question groupée n'a pas donné reste dans la file, à chercher seul. */
+  const essayees = new Set<string>(),
+    refus = new Set<string>(),
+    possible = (o: Oeuvre) => !essayees.has(cleDe(o)) && !refus.has(o.type) && !!SOURCES[o.type].lot;
   const parLots = async () => {
-    const essayees = new Set<Oeuvre>(),
-      refus = new Set<string>();
     while (affiches.lire().actives) {
-      const possible = (o: Oeuvre) => !essayees.has(o) && !refus.has(o.type) && !!SOURCES[o.type].lot,
-        premiere = attente.find(possible);
+      const premiere = attente.find(possible);
       if (!premiere) return;
       const lot = attente.filter(o => o.type == premiere.type && possible(o)).slice(0, PAR_LOT);
-      lot.forEach(o => essayees.add(o));
+      lot.forEach(o => essayees.add(cleDe(o)));
       try {
         const { trouvees } = affiches.lire(),
           montrees: Affiches = {},
@@ -148,7 +151,8 @@ export async function chercherLesAffiches(oeuvres: Oeuvre[]) {
     }
   };
   const travailler = async (rang: number) => {
-    while (!arret && attente.length && affiches.lire().actives) {
+    // Un autre rayon vient de s'ouvrir : ses questions groupées passent avant la fin de celles-ci.
+    while (attente.length && affiches.lire().actives && !attente.some(possible)) {
       const { chercher, pas, ensemble = 1 } = SOURCES[attente[0].type];
       if (rang >= ensemble) return;
       const oeuvre = attente.shift()!,
@@ -163,18 +167,21 @@ export async function chercherLesAffiches(oeuvres: Oeuvre[]) {
         await attendre(pas);
       } catch (erreur) {
         const pause = erreur instanceof Patience ? Math.max(erreur.secondes * 1000, 5_000) : PAUSE;
-        arret = true;
-        repriseA = Date.now() + pause;
+        reprises.set(oeuvre.type, Date.now() + pause);
+        attente = attente.filter(o => !enPause(o));
         etat = navigator.onLine ? "pause" : "horsLigne";
+        reprise = Math.min(reprise, pause);
       }
     }
   };
-  await parLots();
-  await Promise.all([0, 1, 2, 3].map(travailler));
+  do {
+    await parLots();
+    await Promise.all([0, 1, 2, 3].map(travailler));
+  } while (affiches.lire().actives && attente.some(possible));
   ranger();
   enCours = false;
   affiches.changer({ etat });
-  if (arret) setTimeout(() => void chercherLesAffiches(oeuvres), repriseA - Date.now() + 500);
+  if (reprise < Infinity) setTimeout(() => void chercherLesAffiches(oeuvres), reprise + 500);
   // Un autre rayon a été ouvert pendant ce temps, et sa bibliothèque n'accepte pas autant de demandes.
   else if (attente.length) void chercherLesAffiches(attente);
 }
