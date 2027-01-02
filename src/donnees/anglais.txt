@@ -2739,7 +2739,7 @@ Ajouter les morceaux que je joue|Adding the songs I play
 La coupe, en haut : tes cinq préférés de chaque rayon. En haut, le marque-page ouvre ton portrait de goûts ; l'autre dessin change la taille des étagères, et celles que tu montres.|The cup, at the top: your five favourites on each shelf. There, the bookmark opens your taste portrait; the other icon changes the size of the shelves, and which ones you show.
 La base est occupée, je réessaie…|The database is busy, trying again…
 Famille à relier|Family to link
-« Musique » a quatre vues, derrière le dessin doré : touche-le, ou reste appuyé, glisse et lâche. « Titres » garde ceux que tu adores et tes ambiances, « Je joue » ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“Music” has four views, behind the golden icon: tap it, or press, slide and let go. “Songs” keeps the ones you love and your moods, “I play” the ones you practise, with your instruments and their tunings. The app reminds you of those you left aside.
+« Musique » a quatre vues, derrière le dessin doré : touche-le, ou reste appuyé, glisse et lâche. « Titres » garde ceux que tu adores et tes ambiances : la loupe propose d'abord ceux de tes albums. « Je joue » garde ceux que tu travailles, avec tes instruments et leurs accordages. L'app te rappelle ceux que tu as laissés de côté.|“Music” has four views, behind the golden icon: tap it, or press, slide and let go. “Songs” keeps the ones you love and your moods: the magnifier suggests those from your albums first. “I play” keeps the ones you practise, with your instruments and their tunings. The app reminds you of those you left aside.
 Dans « Musique », « Je joue » te laisse piocher dans une playlist, chez un artiste ou dans un album : touche les titres que tu joues. Rien à taper.|In “Music”, “I play” lets you pick from a playlist, an artist or an album: tap the songs you play. Nothing to type.
 Importer mes playlists Tidal|Importing my Tidal playlists
 Le tiroir, en haut de « Musique » : un fichier tiré de Tidal apporte tes playlists, tes albums et tes artistes. L'app demande où va chaque chose. Recommence quand tu veux : seul ce qui est nouveau s'ajoute.|The drawer, at the top of “Music”: a file made from Tidal brings your playlists, albums and artists. The app asks where each thing goes. Do it again whenever you like: only what is new is added.
@@ -2833,3 +2833,6 @@ Ma journée|My day
 Relier mon téléphone|Link my phone
 Échange en attente : toucher ici|Exchange on hold: tap here
 Échange en cours…|Exchanging…
+Dans mes albums|In my albums
+Touche ceux que tu adores|Tap the ones you love
+Il y est déjà.|Already there.

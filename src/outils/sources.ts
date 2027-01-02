@@ -263,7 +263,9 @@ export const useBaseOccupee = () => musique.utiliser().occupee;
 /** Ce qu'on attend devant l'écran ; une recherche pendant qu'on tape ; une pochette, qui reviendra plus tard. */
 const INSISTER = 8,
   EN_TAPANT = 4,
+  /** Et ce que personne n'attend. */
   SANS_PRESSER = 2;
+export { SANS_PRESSER };
 /** Une question à MusicBrainz. Elle est souvent débordée et répond « 503, reviens dans une seconde » : on revient. */
 async function musicbrainz<T>(chemin: string, options: Record<string, string>, essais = INSISTER): Promise<T | null> {
   const presse = essais > SANS_PRESSER;
@@ -426,7 +428,12 @@ export async function chercherDesTitres(voulu: string, par = "", essais = EN_TAP
   });
 }
 /** Les pistes d'un album, dans l'ordre : sa première édition, sans les titres ajoutés aux rééditions. Vide si l'on ne le trouve pas. */
-export async function chercherLesPistes(album: string, par: string, pochette = ""): Promise<string[]> {
+export async function chercherLesPistes(
+  album: string,
+  par: string,
+  pochette = "",
+  essais = INSISTER,
+): Promise<string[]> {
   type Disque = {
     id: string;
     title: string;
@@ -441,9 +448,13 @@ export async function chercherLesPistes(album: string, par: string, pochette = "
   // L'adresse de la pochette porte le numéro de l'album : une seule question suffit alors.
   const numero = /release-group\/([\w-]{36})\//.exec(pochette)?.[1];
   if (numero) {
-    const lu = await musicbrainz<{ releases?: (Disque & Contenu)[] }>("release", {
-        ...{ "release-group": numero, status: "official", inc: "recordings", limit: "25" },
-      }),
+    const lu = await musicbrainz<{ releases?: (Disque & Contenu)[] }>(
+        "release",
+        {
+          ...{ "release-group": numero, status: "official", inc: "recordings", limit: "25" },
+        },
+        essais,
+      ),
       [premiere] = (lu?.releases ?? [])
         .filter(r => lesTitres(r).length)
         .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
@@ -455,9 +466,13 @@ export async function chercherLesPistes(album: string, par: string, pochette = "
       .map(m => `release:${m}`)
       .concat(enMots(par).map(m => `artist:${m}`))
       .join(" AND "),
-    lu = await musicbrainz<{ releases?: Disque[] }>("release", {
-      ...{ limit: "50", query: question + " AND status:official" },
-    }),
+    lu = await musicbrainz<{ releases?: Disque[] }>(
+      "release",
+      {
+        ...{ limit: "50", query: question + " AND status:official" },
+      },
+      essais,
+    ),
     disque = (lu?.releases ?? [])
       .filter(r => enMots(r.title).join() == mots.join())
       // Un single porte parfois le nom de l'album ; une date absente passe après les autres.
@@ -468,7 +483,7 @@ export async function chercherLesPistes(album: string, par: string, pochette = "
           (a["track-count"] ?? 99) - (b["track-count"] ?? 99),
       )[0];
   if (!disque) return [];
-  const contenu = await musicbrainz<Contenu>("release/" + disque.id, { inc: "recordings" });
+  const contenu = await musicbrainz<Contenu>("release/" + disque.id, { inc: "recordings" }, essais);
   return lesTitres(contenu ?? undefined);
 }
 /** La pochette de chaque titre, d'après son code : soixante codes dans une seule question. Absent : inconnu de la base. */

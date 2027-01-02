@@ -30,6 +30,7 @@ import { combienDe } from "../Remplir";
 import { Notes } from "./Accordages";
 import { Ambiance } from "../musique/Ambiance";
 import { AjouterCeQueJeJoue } from "../musique/AjouterCeQueJeJoue";
+import { DansMesAlbums } from "./DansMesAlbums";
 import { DansMaReserve } from "../musique/DansMaReserve";
 import { EnTeteDeListe } from "../../composants/EnTeteDeListe";
 import { useGrille } from "../musique/grille";
@@ -350,6 +351,10 @@ export function Morceaux({
               )}
             </div>
           )}
+          {/* Avant la liste : elle peut être longue. */}
+          {!joue && !mot && !choisis && (cherche != null || !duCote.length) && (
+            <DansMesAlbums mot="" cote={cote} deja={duCote} ajouter={ajouter} />
+          )}
           {joue && !instruments.length && !mot && (
             <div className="sans-instrument">
               <b>{tr("Tu joues de quoi ?")}</b>
@@ -388,6 +393,7 @@ export function Morceaux({
           )}
         </div>
       )}
+      {mot && !choisis && <DansMesAlbums mot={mot} cote={cote} deja={duCote} ajouter={ajouter} />}
       {mot && !laquelle && r && <DansMaReserve mot={mot} />}
       {mot && <EnLigne voulu={cherche!.trim()} ajouter={ajouter} deja={duCote} />}
       {choisis && (
@@ -484,7 +490,13 @@ function EnLigne({
     [trouves, setTrouves] = useState<Trouve[]>([]),
     [etat, setEtat] = useState<"" | "cherche" | "rate">(""),
     numero = useRef(0),
-    connus = useMemo(() => new Set(deja.map(m => simplifier(m.t + "|" + (m.par ?? "")))), [deja]);
+    connus = useMemo(() => new Set(deja.map(m => simplifier(m.t + "|" + (m.par ?? "")))), [deja]),
+    { lib } = useJournal(),
+    /** Les artistes de mes albums : un de leurs titres a plus de chances d'être le bon. */
+    miens = useMemo(
+      () => new Set((lib ?? []).flatMap(o => (o.type == "Album" && o.par ? [simplifier(o.par).trim()] : []))),
+      [lib],
+    );
   useEffect(() => {
     const moi = ++numero.current;
     if (!actives || voulu.length < 3) return setTrouves([]);
@@ -494,7 +506,8 @@ function EnLigne({
         void chercherDesTitres(voulu).then(
           l => {
             if (moi != numero.current) return;
-            setTrouves(l.slice(0, 8));
+            const mien = (t: Trouve) => +miens.has(simplifier(t.par[0] ?? "").trim());
+            setTrouves(l.toSorted((a, b) => mien(b) - mien(a)).slice(0, 8));
             setEtat("");
           },
           () => moi == numero.current && setEtat("rate"),

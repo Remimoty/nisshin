@@ -3,9 +3,9 @@ import { Bouton, Message } from "../../composants/Base";
 import { activerLesAffiches, afficheDe, chercherLesAffiches, detailsDe, useAffiches } from "../../outils/affiches";
 import { A_VOIR, useJournal, type Journal, type Oeuvre } from "../../outils/journal";
 import { tr } from "../../outils/langue";
-import { gardee } from "../../outils/listesGardees";
+import { pistesDe, useAlbum, usePistes } from "../../outils/pistes";
 import { simplifier } from "../../outils/recit";
-import { chercherLesPistes, useBaseOccupee } from "../../outils/sources";
+import { useBaseOccupee } from "../../outils/sources";
 import { Affiche } from "../Etagere";
 import { ListeACocher } from "../musique/ListeACocher";
 
@@ -14,20 +14,27 @@ import { ListeACocher } from "../musique/ListeACocher";
 
 const OCCUPEE = "La base est occupée, je réessaie…";
 const PLUS = 40;
-/** Ceux des artistes que je joue déjà d'abord, puis les mieux notés. */
-export function albumsDe({ lib = [], morceaux = [] }: Journal) {
+/** Ceux des artistes que je joue déjà d'abord, puis les mieux notés. tous : ceux à écouter aussi, quand on cherche un titre. */
+export function albumsDe({ lib = [], morceaux = [] }: Journal, tous = false) {
   const joues = new Set(morceaux.filter(m => m.j && m.par).map(m => simplifier(m.par!).trim())),
     connu = (o: Oeuvre) => +joues.has(simplifier(o.par ?? "").trim());
   return lib
-    .filter(o => o.type == "Album" && o.status != A_VOIR)
+    .filter(o => o.type == "Album" && (tous || o.status != A_VOIR))
     .toSorted((a, b) => connu(b) - connu(a) || (a.top ?? 9) - (b.top ?? 9) || (b.note ?? 0) - (a.note ?? 0))
-    .slice(0, PLUS);
+    .slice(0, tous ? undefined : PLUS);
 }
 
-export function DepuisMesAlbums({ ouvrir }: { ouvrir: (album: Oeuvre) => void }) {
+export function DepuisMesAlbums({
+  ouvrir,
+  albums: choisis,
+}: {
+  ouvrir: (album: Oeuvre) => void;
+  /** Ceux-là seulement. */
+  albums?: Oeuvre[];
+}) {
   const j = useJournal(),
     { actives, trouvees, details } = useAffiches(),
-    albums = albumsDe(j),
+    albums = (choisis ?? albumsDe(j)).slice(0, PLUS),
     sansImage = albums
       .filter(o => !o.img && !afficheDe(trouvees, o))
       .map(o => o.title)
@@ -48,36 +55,30 @@ export function DepuisMesAlbums({ ouvrir }: { ouvrir: (album: Oeuvre) => void })
   );
 }
 
-/** Ce qui a déjà été lu, tant que l'app reste ouverte. */
-const dejaLues = new Map<string, string[]>();
-
 export function PistesDeLAlbum({
   album: o,
+  cote = "joue",
   instrument,
   fermer,
 }: {
   album: Oeuvre;
+  cote?: "ecoute" | "joue";
   instrument: string;
   fermer: () => void;
 }) {
-  const { actives, trouvees, details } = useAffiches(),
-    par = o.par ?? detailsDe(details, o)?.par[0] ?? "",
-    image = o.img ?? (actives ? afficheDe(trouvees, o) : undefined),
-    cle = o.title + "|" + par,
-    [pistes, setPistes] = useState(dejaLues.get(cle)),
+  const { actives } = useAffiches(),
+    album = useAlbum()(o),
+    { par, image } = album,
+    connues = usePistes()[album.cle],
+    /** Cherchées ici, et introuvables. */
+    [vaines, setVaines] = useState(false),
+    pistes = connues ?? (vaines ? [] : undefined),
     [etat, setEtat] = useState<"" | "cherche" | "rate">(""),
     occupee = useBaseOccupee();
   const chercher = async () => {
     setEtat("cherche");
     try {
-      const lues = await gardee(
-        "pistes|" + simplifier(cle),
-        () => chercherLesPistes(o.title, par, image),
-        l => l.length > 0,
-        true,
-      );
-      if (lues.length) dejaLues.set(cle, lues);
-      setPistes(lues);
+      setVaines(!(await pistesDe(album)).length);
       setEtat("");
     } catch {
       setEtat("rate");
@@ -100,7 +101,7 @@ export function PistesDeLAlbum({
       numeros
       pistes={pistes?.map(t => ({ t, par, alb: o.title, an: o.an }))}
       neuf={{ par, alb: o.title, an: o.an }}
-      {...{ image, instrument, fermer }}
+      {...{ image, cote, instrument, fermer }}
     >
       {!actives && !pistes && (
         <div className="a-chercher">
