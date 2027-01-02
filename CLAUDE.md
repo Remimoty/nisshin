@@ -124,7 +124,7 @@ personne, ici comme dans les messages d'enregistrement.
   Supprimé d'un côté, il reste de l'autre. Les prises et la photo de la tablature (`prises.ts`) sont dans la base du téléphone, jamais dans la copie.
 - **Ce qui vient d'ailleurs (images, titres, listes) va toujours au plus vite**, c'est une demande ferme : une question groupée plutôt qu'une par œuvre, prendre de l'avance app ouverte, garder ce
   qu'on a reçu, montrer ce qui est sûr sans attendre le reste. Seule limite : si quelque chose d'autre en pâtit (batterie, données, autre écran, politesse due à une base), poser la question avant.
-  Une source nouvelle donne son `lot` dans `SOURCES` (`sources.ts`) : seize œuvres par question ; une case vide se cherche ensuite seule. L'essai `vitesse` compte les questions.
+  Une source nouvelle donne son `lot` dans `SOURCES` (`sources.ts`) : seize œuvres par question ; une case vide se cherche ensuite seule. L'essai `vitesse` compte les questions. Une base qui refuse ne met en pause que son rayon (`reprises`, `affiches.ts`).
 - Réimporter un fichier ne double rien : un titre garde son ancien numéro même si le service l'a changé (`reprendreLesNumeros`), deux fois le même dans une playlist n'en font qu'un (`sansDoubles`), et un
   morceau porte le numéro du fichier (`lu-…`), pour que le téléphone et l'ordinateur ne le rangent pas chacun de leur côté.
 - Un titre se cherche dans cet ordre : mes albums (`DansMesAlbums.tsx`), mes playlists, puis en ligne. Les titres d'un album (`pistes.ts`) ne se demandent qu'une fois, et
