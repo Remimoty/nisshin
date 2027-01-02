@@ -169,6 +169,7 @@ personne, ici comme dans les messages d'enregistrement.
 - Choisir une affirmation allume `plan.reveil` ; la phrase du jour se relit à chaque fois (`phraseDuJour`), jamais figée. Son japonais est dans `plan.ja`,
   « haut/bas ». Le traducteur (`Traducteur.java`) pèse par processeur : l'APK publié ne sert que l'arm64, l'essai Android `traduction` le prouve.
   Il se trompe parfois de sens (« au bout » devient « en dernier ») : montrer toujours ce que le japonais redit en français.
+- Un geste à la souris vise une place relevée par `placeDe` (`navigateur.cjs`), qui attend que la cible ne bouge plus : sinon il part à côté sur une machine lente.
 - `uiautomator` lit parfois un arbre périmé dans une longue page : passer par `ask_page` (`android.py`), et `picture` pour voir l'écran d'un échec.
 - La relecture (`francais.ts`) ne signale que ce qui est sûr et laisse toujours garder : une règle de plus s'essaie d'abord sur de vraies phrases.
 - « Finances » et le budget disent la même chose (`noterLArgent` et `changer`, dans `budget.ts`) : toute écriture de `plan.ops` passe par `changer`.

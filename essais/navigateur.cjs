@@ -139,6 +139,19 @@ const PHRASE_DITE = () => {
       return JSON.parse(localStorage["nisshin2.journal"]);
     });
 
+  /** La place d'un dessin, une fois qu'il ne bouge plus. Sur une machine lente, la page glisse encore quand l'essai arrive : le geste partait à côté. */
+  const placeDe = async cible => {
+    let avant = "";
+    for (let n = 0; n < 50; n++) {
+      const b = await cible.boundingBox(),
+        ici = JSON.stringify(b);
+      if (b && ici == avant) return b;
+      avant = ici;
+      await new Promise(fin => setTimeout(fin, 120));
+    }
+    assert.fail("ne s'arrête pas de bouger : " + cible);
+  };
+
   /** L'ampoule : en grand sous les habitudes tant que l'idée n'est pas lue, en petit ensuite. */
   const AMPOULE = ':is(.pastille-de-decouverte, .case-du-jour[aria-label="Idée du jour"])';
   /** La photo du jour : la case, le choix, puis le fichier. */
@@ -4604,7 +4617,7 @@ const PHRASE_DITE = () => {
       ),
       qui_ = async nom => (await garde(page)).people.find(p => p.name == nom),
       milieu = async cible => {
-        const b = await page.locator(cible).first().boundingBox();
+        const b = await placeDe(page.locator(cible).first());
         return [b.x + b.width / 2, b.y + b.height / 2];
       },
       /** attente : un appui long avant de bouger. */
@@ -4614,8 +4627,12 @@ const PHRASE_DITE = () => {
         await page.mouse.down();
         if (attente) await page.waitForTimeout(600);
         else await page.mouse.move(x, y - 30, { steps: 3 });
+        // Sur la carte, la corbeille dit que la bulle est vraiment prise.
+        if (attente && de.startsWith(".node")) await page.locator(".corbeille").waitFor();
         const [a, b] = await milieu(vers);
         await page.mouse.move(a, b, { steps: 6 });
+        // Le temps qu'un doigt met à se lever : la cible s'éclaire, puis on lâche.
+        await page.waitForTimeout(150);
         await page.mouse.up();
       };
     await page.click(".start");
@@ -5780,7 +5797,7 @@ const PHRASE_DITE = () => {
         await page.click('[data-tuile="Sommeil et rêves"]');
         const potard = page.locator(".potard").first();
         await potard.scrollIntoViewIfNeeded();
-        const { x, y } = await potard.boundingBox(),
+        const { x, y } = await placeDe(potard),
           lire = async () => JSON.stringify((await garde(page)).d[jour]?.som ?? {});
         await page.mouse.move(x + 40, y + 40);
         await page.mouse.down();
