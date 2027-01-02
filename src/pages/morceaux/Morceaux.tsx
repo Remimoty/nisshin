@@ -291,13 +291,13 @@ export function Morceaux({
               {joue ? (
                 <Dessin
                   nom={tr(vue.serre ? "Voir en détail" : "Voir en liste serrée")}
-                  picto={vue.serre ? "grille" : "rangs"}
+                  picto={vue.serre ? "rangs" : "grille"}
                   onClick={() => changer({ serre: !vue.serre })}
                 />
               ) : (
                 <Dessin
                   nom={tr(grille ? "Voir en liste" : "Voir en grille")}
-                  picto={grille ? "rangs" : "grille"}
+                  picto={grille ? "grille" : "rangs"}
                   onClick={basculerLaGrille}
                 />
               )}

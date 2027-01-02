@@ -262,7 +262,7 @@ const FORME: Record<string, Convertisseur> = {
         ? x
             .filter(f => estObjet(f) && estTexte(f.id) && f.id && estObjet(f.r))
             .map(f => ({
-              ...trier(f, texte, cle => ["id", "o", "w", "h"].includes(cle)),
+              ...trier(f, texte, cle => ["id", "o", "w", "h", "c"].includes(cle)),
               ...(Array.isArray(f.avec) && { avec: textes(f.avec, "") }),
               r: trier(f.r, reponse),
             }))

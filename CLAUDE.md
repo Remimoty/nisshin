@@ -101,9 +101,14 @@ personne, ici comme dans les messages d'enregistrement.
   loupe, le dessin doré qui mène aux autres vues, et les outils. En 360 px, un dessin de plus couperait le titre.
 - Les pochettes des titres (`pochettes.ts`) se demandent à MusicBrainz par codes ISRC, soixante d'un coup ; par leur nom seulement ce qu'on regarde. La clé est
   l'album, pas le titre. Elles sont dans la base du téléphone (`pochettes`), jamais dans la copie. Tidal ne donne pas ses images sans clé.
-- La version ordinateur est la même page web, au-delà de 1 000 px (`grandEcran`, `src/ordinateur`) : chargée à part, jamais dans l'APK. `data-large` sur la page, `data-page` sur
-  `main` ; `colonnes.ts` range les panneaux, et un panneau ne change pas de colonne quand on en ouvre un autre. Un univers garde sa colonne unique. Une page nouvelle se regarde aussi
-  en 2560x1080.
+- La version ordinateur est la même page web, au-delà de 1 000 px (`src/ordinateur`), chargée à part, jamais dans l'APK. Elle doit ressembler à une application de bureau, pas à un
+  téléphone étiré : toute la largeur, barre de gauche (`Lateral.tsx`), tableau de bord à la place de l'accueil et des tuiles (`TableauDeBord.tsx`), fiches dans un volet à droite. `usePC()`
+  donne ces pièces à `App.tsx` et vaut `null` ailleurs. `data-large` sur la page, `data-page` sur `main` ; `colonnes.ts` range les panneaux, et un panneau ne change pas de colonne quand on
+  en ouvre un autre. Un univers garde sa colonne unique. Une page nouvelle se regarde aussi en 2560x1080 et 1366x768.
+- Une question qui n'a de sens qu'après une réponse s'inscrit dans `SEULEMENT_SI` ; une qu'on ne pose plus, dans `RETIREES` (`themes.ts`), pour que les jours écrits se relisent. Une réponse
+  retirée d'une liste reste visible les jours où elle a été donnée. Une question de plus parmi les principales empêche une tuile d'être finie, sauf dans `A_LA_CARTE` (`avancement.ts`).
+- La marche comptée par la montre n'a pas de fiche à elle : toucher la bulle ou la ligne ouvre la même, déjà remplie ; refermée sans rien changer, elle ne laisse rien.
+- Un dessin de grille ou de liste montre où l'on est ; son nom dit où il mène.
 - L'échange téléphone-ordinateur : le fichier de la copie, rien d'autre. Android le relit (`copieRelire`, sans le télécharger s'il n'a pas bougé) ; l'ordinateur l'ouvre dans le dossier
   de Google Drive (`ordinateur/fichier.ts`, Chrome et Edge seulement). `echange.ts` lit, réunit, puis écrit ; `synchro.ts` retrouve le dernier point commun (`synchro` dans le fichier : qui a
   écrit, son numéro, ce qu'il avait lu) ; `fusion.ts` réunit à trois. **Dans le doute, on garde.** Une liste nouvelle du journal s'y réunit par `id`, `name` ou `title` ; si c'est la place qui

@@ -103,7 +103,7 @@ export function Artistes({ ouvrir, importer }: { ouvrir: (cle: string) => void; 
           />
           <Dessin
             nom={tr(grille ? "Voir en liste" : "Voir en grille")}
-            picto={grille ? "rangs" : "grille"}
+            picto={grille ? "grille" : "rangs"}
             onClick={basculerLaGrille}
           />
           <Dessin nom={tr("Trier")} picto="filtres" actif={reglages} onClick={() => setReglages(!reglages)} />

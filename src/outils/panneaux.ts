@@ -1,4 +1,4 @@
-import { CHAMPS_PRINCIPAUX, themeDe, TUILES, type Champ, type Tuile } from "../donnees/themes";
+import { CHAMPS_PRINCIPAUX, RETIREES, themeDe, TUILES, type Champ, type Tuile } from "../donnees/themes";
 import type { Journal } from "./journal";
 
 /* Ce que la personne veut voir. Chaque thème est caché, rapide ou détaillé ; chaque page et chaque morceau de l'accueil est
@@ -36,7 +36,7 @@ export type PartieDuPlanner = "plObj" | "plRoue" | "plMonde" | "plMots" | "plCie
 
 /** Les questions gardées en version rapide. */
 const RAPIDES: Record<string, string[]> = {
-  som: ["Heure du coucher", "Heure du réveil", "État au réveil"],
+  som: ["Heure du coucher", "Heure du réveil", "État au réveil", "Fatigue au réveil"],
   san: ["État physique"],
   spo: ["Séance de sport", "Marche"],
   men: ["Émotions", "Anxiété"],
@@ -81,7 +81,11 @@ const enBref = (champ: Champ): Champ => ({ ...champ, sousChamps: champ.sousChamp
 /** Assez de journées pour savoir ce qui ne sert pas. */
 const ASSEZ = 30;
 /** Les questions arrivées ou sorties de leur cachette : on leur laisse le temps d'être vues. À vider quand la date est passée. */
-const NEUVES: Record<string, string> = { "ali|Apports détaillés": "2027-06-01" };
+const NEUVES: Record<string, string> = {
+  "ali|Apports détaillés": "2027-06-01",
+  "som|Fatigue au réveil": "2027-07-01",
+  "som|Mal de tête au réveil": "2027-07-01",
+};
 const jamais = new WeakMap<object, Map<string, string[]>>();
 /** Celles auxquelles on n'a jamais répondu, en trente jours où ce thème a été rempli. Rien tant que la personne ne l'a pas demandé. */
 export function jamaisRemplies(j: Journal, theme: string): string[] {
@@ -110,7 +114,7 @@ export function jamaisRemplies(j: Journal, theme: string): string[] {
 /** Les questions d'un thème : celles montrées d'emblée, et celles derrière « Détails ». */
 export function champsDe(j: Journal, theme: string): { principaux: Champ[]; autres: Champ[] } {
   const { champs: tous } = themeDe(theme),
-    champs = tous.filter(c => !jamaisRemplies(j, theme).includes(c.nom));
+    champs = tous.filter(c => !RETIREES.includes(theme + "|" + c.nom) && !jamaisRemplies(j, theme).includes(c.nom));
   if (niveau(j, theme) == "1")
     return { principaux: RAPIDES[theme].flatMap(nom => champs.filter(c => c.nom == nom)).map(enBref), autres: [] };
   const estPrincipal = (c: Champ) => CHAMPS_PRINCIPAUX[theme].includes(c.nom);

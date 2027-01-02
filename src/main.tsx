@@ -125,7 +125,8 @@ if (univers) {
     delete dataset.attente;
     montrer();
   });
-} else montrer();
+} else if (ordinateur) void Promise.race([ordinateur, new Promise(fin => setTimeout(fin, 1_500))]).then(montrer);
+else montrer();
 // Les photos et les archives partent avec la copie : on les relit d'abord, sans jamais l'attendre plus de cinq secondes.
 void Promise.race([
   // Le filet d'abord : l'archive et la copie doivent partir du journal le plus récent.

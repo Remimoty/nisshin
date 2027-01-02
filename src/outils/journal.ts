@@ -75,6 +75,8 @@ export interface Fois {
   w?: string;
   avec?: string[];
   h?: string;
+  /** « Appel » ou « Message », quand la réponse ne le dit pas ; sans rien, en vrai. */
+  c?: string;
   /** Ses détails, sous les noms des champs du thème. */
   r: Reponses;
 }

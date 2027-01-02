@@ -5055,13 +5055,13 @@ const PHRASE_DITE = () => {
     await carte.locator("text=✓ Relié à nisshin-sauvegarde.json").waitFor();
     await attendre("le journal sur l'ordinateur", async () => (await garde(pc)).lib?.[0].title == "Dune");
     await pc.click("text=C'est parti");
-    await pc.locator(".start").waitFor();
+    await pc.locator(".bureau").waitFor();
 
     // Chacun ajoute, et l'un efface, sans avoir vu l'autre.
     const change = (page, recette) =>
         page.evaluate(recette).then(async () => {
           await page.reload();
-          await page.locator(".start").waitFor();
+          await page.locator(".start, .bureau").first().waitFor();
         }),
       versPc = () => pc.evaluate(t => poserIci(t), drive.texte),
       versTel = async () => pose(await pc.evaluate(() => lireIci()));
@@ -5143,7 +5143,6 @@ const PHRASE_DITE = () => {
     clair.lib.push({ type: "Film", title: "Secret", status: "Terminé", log: {} });
     await pc.evaluate(t => poserIci(t), fermer(JSON.stringify(clair)));
     await pc.reload();
-    await pc.click(".start");
     await pc.click('nav [aria-label="Réglages"]');
     await pc.click('.onglet:has-text("Données")');
     await pc.click('summary:has-text("Mon ordinateur")');
@@ -5163,9 +5162,21 @@ const PHRASE_DITE = () => {
     });
 
     // La page s'étale : le menu est debout à gauche, les panneaux côte à côte, rien ne dépasse, et Échap fait Retour.
-    await pc.click(".start");
     const nav = await pc.locator("nav").boundingBox();
     assert.ok(nav.height > nav.width && nav.x < 40, "le menu n'est pas debout");
+    // Le tableau de bord remplit l'écran : trois colonnes, le récit au clavier, et chaque tuile à un clic, d'où qu'on soit.
+    const colonnes = await pc
+      .locator(".bureau > div")
+      .evaluateAll(l => l.map(x => x.getBoundingClientRect()).map(b => [b.x, b.right]));
+    assert.equal(colonnes.length, 3);
+    assert.ok(colonnes[0][0] < 300 && colonnes[2][1] > 1660, "le tableau de bord ne va pas d'un bord à l'autre");
+    await pc.fill(".au-clavier textarea", "J'ai couru 30 minutes.");
+    await pc.click('.au-clavier >> text="Ranger"');
+    await pc.locator('h1:text-is("Raconte")').waitFor();
+    await pc.locator("text=/couru/").first().waitFor();
+    await pc.click('.lateral .tuile:has-text("Mental")');
+    await pc.locator('h1:text-is("Mental")').waitFor();
+    await pc.click('.lateral [aria-label="Tableau de bord"]');
     await pc.click('nav [aria-label="Réglages"]');
     await pc.click(".vers-le-guide");
     const places = () =>
@@ -5178,6 +5189,14 @@ const PHRASE_DITE = () => {
     assert.ok((await pc.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
     await pc.keyboard.press("Escape");
     await pc.locator('h1:text-is("Réglages")').waitFor();
+    // Une fiche s'ouvre dans un volet à droite, sur toute la hauteur ; Échap la referme.
+    await pc.click('nav [aria-label="Bibliothèque"]');
+    await pc.click('.rayons >> text="Musique"');
+    await pc.click(".outil");
+    const fiche = await pc.locator(".card").boundingBox();
+    assert.ok(Math.round(fiche.x + fiche.width) == 1720 && Math.round(fiche.height) == 720, JSON.stringify(fiche));
+    await pc.keyboard.press("Escape");
+    await pc.locator(".card").waitFor({ state: "detached" });
     // Redevenue étroite, c'est la page du téléphone.
     await pc.setViewportSize({ width: 390, height: 800 });
     await attendre("le menu recouché", async () => {
@@ -5187,6 +5206,90 @@ const PHRASE_DITE = () => {
     assert.equal(await pc.locator("main").evaluate(m => m.style.gridTemplateColumns), "");
     await tel.context().close();
     await pc.context().close();
+  }
+
+  /** Les questions qui n'en appellent une autre que s'il le faut, la marche déjà comptée, et un bon moment passé par téléphone. */
+  async function questions() {
+    const jour = new Date().toLocaleDateString("sv"),
+      page = await ouvrir(
+        { reducedMotion: "reduce", serviceWorkers: "block" },
+        {
+          ...journal,
+          montre: { [jour]: { Pas: 8431 } },
+          d: { [jour]: { spo: { Pas: 8431 }, men: { "Bien-être": ["Journal"] }, bil: { Éléments: ["Fierté"] } } },
+        },
+      ),
+      tuile = async nom => {
+        await page.click('nav [aria-label="Accueil"]');
+        await page.click(`.tile:has-text("${nom}")`);
+      },
+      duJour = async () => (await garde(page)).d[jour];
+    await page.click(".start");
+    await tuile("Sommeil");
+    const fatigue = page.locator('.lab:has-text("Fatigue au réveil")');
+    assert.equal(await fatigue.count(), 0);
+    await page.click('.chip:text-is("Fatigué")');
+    await fatigue.waitFor();
+    await page.locator('[aria-label^="Fatigue au réveil"]').first().focus();
+    await page.keyboard.press("End");
+    assert.equal((await duJour()).som["Fatigue au réveil"], 10);
+    // Plus fatigué : la question s'en va, et sa note avec.
+    await page.click('.chip:text-is("En forme")');
+    await fatigue.waitFor({ state: "detached" });
+    assert.equal((await duJour()).som["Fatigue au réveil"], undefined);
+    await page.click('.chip:text-is("Migraine")');
+    await page.click('.chip:text-is("Fort")');
+    const { som } = await duJour();
+    assert.deepEqual([som["Mal de tête au réveil"], som["Force du mal de tête"]], ["Migraine", "Fort"]);
+
+    // La marche de la montre : la bulle ouvre sa fiche, déjà remplie, et n'en ajoute pas une seconde.
+    await tuile("Santé");
+    await page.click('.chip:text-is("Marche")');
+    assert.equal(await page.inputValue('.oeuvre-du-jour [aria-label="Pas"]'), "8431");
+    assert.equal(await page.locator('.rangees:has-text("Marche")').count(), 0);
+    await page.click('.oeuvre-du-jour >> text="Valider"');
+    // Rien de changé : elle reste celle de la montre, et aucune marche n'est dite.
+    await page.locator('.rangees:has-text("de ta montre")').waitFor();
+    assert.equal((await duJour()).spo.Marche, undefined);
+    await page.click('.rangees button:has-text("Marche")');
+    await page.fill('.oeuvre-du-jour [aria-label^="Durée marche"] >> nth=1', "40");
+    await page.click('.oeuvre-du-jour >> text="Valider"');
+    assert.equal(await page.locator(".rangees button:has-text('Marche')").count(), 1);
+    await page
+      .locator('.rangees button:has-text("8 431 pas"), .rangees button:has-text("8\u202f431 pas")')
+      .first()
+      .waitFor();
+    assert.deepEqual([(await duJour()).spo.Marche, (await duJour()).spo.Pas], [true, 8431]);
+
+    // Ce qui ne se propose plus reste lisible s'il a été dit, et s'enlève.
+    await tuile("Mental");
+    await page.click('text="Détails"');
+    const bien = page.locator('.row:has(> .lab:has-text("Bien-être"))');
+    assert.deepEqual(
+      (await bien.locator(".chip").allInnerTexts()).map(t => t.trim()),
+      ["Méditation", "Respiration", "Détente", "Temps pour moi", "Journal"],
+    );
+    await bien.locator('.chip:text-is("Journal")').click();
+    assert.equal(await bien.locator(".chip").count(), 4);
+
+    // Un moment de qualité, par appel : une seule ligne, et le Cercle sait que c'était au téléphone.
+    await tuile("Relations");
+    await page.click('.chip:text-is("Moment de qualité")');
+    await page.click(".oeuvre-du-jour .personnes .chip >> nth=0");
+    await page.click('.oeuvre-du-jour .chip:text-is("Appel")');
+    await page.click('.oeuvre-du-jour >> text="Valider"');
+    const vu = await garde(page);
+    assert.equal(vu.meet[jour].length, 1);
+    assert.equal(vu.meet[jour][0].how, "Appel");
+    assert.deepEqual(vu.d[jour].soc.Interactions, ["Moment de qualité"]);
+    await page.locator('.rangees button:has-text("Moment de qualité"):has-text("Appel")').waitFor();
+    // « Éléments » ne se demande plus dans le bilan ; ce qui était écrit reste.
+    await tuile("Quotidien");
+    for (const details = page.locator('button:text-is("Détails")'); await details.count();)
+      await details.first().click();
+    assert.equal(await page.locator('.lab:text-is("Éléments")').count(), 0);
+    assert.deepEqual((await duJour()).bil["Éléments"], ["Fierté"]);
+    await page.context().close();
   }
 
   /** Une envie dite en racontant se retrouve dans ce qui attend ; et les albums proposent les morceaux qu'on joue. */
@@ -6486,6 +6589,7 @@ const PHRASE_DITE = () => {
       pyramide,
       tidal,
       ordinateur,
+      questions,
       souhaits,
       guide,
       ludique,
@@ -6544,6 +6648,7 @@ const PHRASE_DITE = () => {
       "pyramide",
       "tidal",
       "ordinateur",
+      "questions",
       "souhaits",
     ],
   };

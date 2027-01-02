@@ -90,7 +90,7 @@ export function Raconte({ recit, setRecit }: { recit: Recit | null; setRecit: (r
 }
 export const useRecit = () => useGarde<Recit | null>("recit", null);
 
-function Ecoute({ trier, children }: { trier: (recit: Recit) => void; children: ReactNode }) {
+export function Ecoute({ trier, children }: { trier: (recit: Recit) => void; children?: ReactNode }) {
   const j = useJournal(),
     { draft = "", people = [], pasProches = [], capsule } = j,
     /** Le texte promis à la capsule, tant qu'on choisit sa date. */

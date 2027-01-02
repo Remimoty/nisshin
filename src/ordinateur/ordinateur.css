@@ -1,106 +1,235 @@
-/* Le grand écran. Tout commence par body[data-large] : la page du téléphone n'en sait rien. */
+/* L'app sur un ordinateur. Tout commence par body[data-large] : la page du téléphone n'en sait rien. */
 body[data-large] {
-  /* La place du menu, à gauche. */
-  --rail: 104px;
-  /* Combien de colonnes au plus, leur largeur, et celle d'un panneau seul. */
+  /* La place de la barre de gauche. */
+  --barre: 248px;
+  /* Combien de colonnes au plus, la largeur qu'il leur faut, et la limite d'un panneau seul. */
   --colonnes: 4;
-  --colonne: 440;
-  --seul: 760;
+  --colonne: 420;
+  --seul: 4000;
 }
 
-/* Le menu, debout. */
-body[data-large] nav {
-  top: 50%;
-  right: auto;
-  bottom: auto;
-  left: 18px;
+/* La barre de gauche, sur toute la hauteur. */
+body[data-large] nav.lateral {
+  inset: 0 auto 0 0;
   flex-direction: column;
-  gap: 6px;
-  width: 68px;
+  gap: 2px;
+  width: var(--barre);
+  max-width: none;
   margin: 0;
-  transform: translateY(-50%);
+  padding: 20px 14px 14px;
+  overflow: hidden auto;
+  border: 0;
+  border-right: 1px solid var(--edge);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  box-shadow: none;
+  touch-action: auto;
 }
-body[data-large] nav button {
-  position: relative;
+body[data-large] nav.lateral::after {
+  content: none;
+}
+.lateral .logo {
   flex: none;
-  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 8px 14px;
+  font-size: 22px;
+  text-align: left;
+  white-space: nowrap;
 }
-body[data-large] nav button.on::before {
-  content: "";
-  position: absolute;
-  inset: 13px auto 13px 0;
-  width: 4px;
-  border-radius: 4px;
-  background: var(--sun);
+.lateral .logo svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
 }
-/* Le nom, à côté de celui qu'on survole. */
-body[data-large] nav button::after {
-  content: attr(aria-label);
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 16px);
-  padding: 6px 14px;
+.lateral .a-decouvrir {
+  position: static;
+  margin-left: auto;
+}
+.lateral button {
+  flex: none;
+  padding: 0;
+  font-size: calc(15px * var(--fs, 1));
+  text-align: left;
+}
+.lateral svg {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.quel-jour {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-bottom: 12px;
   border: 1px solid var(--edge);
   border-radius: 14px;
-  background: var(--bg);
-  color: var(--ink);
-  font-size: calc(15px * var(--fs, 1));
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-6px, -50%);
-  transition:
-    opacity 0.15s,
-    transform 0.15s;
 }
-body[data-large] nav button:is(:hover, :focus-visible)::after {
+.quel-jour button {
+  width: 36px;
+  height: 46px;
+}
+.quel-jour button:disabled {
   opacity: 1;
-  transform: translate(0, -50%);
 }
-body[data-large] .trait-du-menu {
-  display: none;
+.quel-jour .dessin:disabled {
+  opacity: 0.25;
+}
+.quel-jour button:not(.dessin) {
+  flex: 1;
+  color: var(--ink);
+  line-height: 1.25;
+  text-align: center;
+}
+.quel-jour small {
+  display: block;
+  color: var(--dawn);
+}
+.lateral > .lab {
+  margin: 16px 12px 4px;
+  font-size: calc(13px * var(--fs, 1));
+}
+.entrees {
+  display: grid;
+  flex: none;
+  gap: 2px;
+}
+.lateral .entree {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--soft);
+}
+.lateral .entree.on {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  color: var(--ink);
+}
+.lateral .entree.on::before {
+  content: "";
+  position: absolute;
+  inset: 9px auto 9px 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--sun);
+}
+.lateral .tuile > svg:first-of-type {
+  color: var(--c);
+}
+.lateral .tuile.faite {
+  color: var(--ink);
+}
+.lateral .tuile > svg + svg {
+  width: 15px;
+  margin-left: auto;
+  color: #4ee08a;
+  stroke-width: 2.6;
+}
+.lateral .liaison {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 14px 12px 4px;
+  color: var(--soft);
+  font-size: calc(13px * var(--fs, 1));
+}
+.liaison > i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--soft) 50%, transparent);
+}
+.liaison.reliee > i {
+  background: #4ee08a;
+}
+.liaison.bloquee > i {
+  background: var(--sun);
 }
 
-/* La page : des colonnes, que colonnes.ts remplit. */
-body[data-large] main:not(.bienvenue, [data-page="Cercle"]),
-body[data-large] main > :is(.home, .planner:not(.grid), .page-guide) {
+/* La page : toute la largeur, en colonnes que colonnes.ts remplit. */
+body[data-large] main:not([data-page="Cercle"]),
+body[data-large] main > :is(.planner:not(.grid), .page-guide) {
   display: grid;
   grid-auto-rows: 4px;
-  gap: 0 16px;
+  gap: 0 20px;
   align-items: start;
-  justify-content: center;
 }
-body[data-large] main:not(.bienvenue, [data-page="Cercle"]) {
+body[data-large] main {
   max-width: none;
-  padding: 28px 32px 48px var(--rail);
+  margin: 0;
+  padding: 26px 32px 48px calc(var(--barre) + 32px);
 }
 body[data-large] #racine:has(nav)::after {
   content: none;
 }
-body[data-large] header {
-  margin-bottom: 4px;
+body[data-large] main > header {
+  margin-bottom: 6px;
+}
+/* Venu de la barre de gauche, il n'y a nulle part où revenir. Échap, lui, marche toujours. */
+body[data-large] main[data-seule] > header > #back {
+  display: none;
 }
 body[data-large] .fictif {
   margin-bottom: 0;
 }
+body[data-large] main :is(.segment, .onglets) {
+  justify-self: start;
+  min-width: min(560px, 100%);
+}
+body[data-large] .onglet {
+  flex-direction: row;
+  justify-content: center;
+  padding: 10px 18px;
+}
+body[data-large] .rayons .chips {
+  flex-wrap: wrap;
+}
+body[data-large] main > :is(input, .recherche-du-carnet) {
+  max-width: 620px;
+}
 
-/* Un volet s'ouvre au milieu, et la page reste visible derrière. */
+/* Une fiche s'ouvre dans un volet à droite : la page reste là, à côté. */
 body[data-large] .fond-de-fiche {
-  align-items: center;
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
 }
 body[data-large] .fond-de-fiche .card {
-  max-width: 600px;
-  max-height: min(86dvh, 900px);
+  width: 540px;
+  max-width: none;
+  max-height: none;
+  border-width: 0 0 0 1.6px;
+  border-radius: 0;
+  box-shadow: -30px 0 80px #0006;
+  animation-name: venir-de-droite;
+}
+body[data-large] .fond-de-fiche .defile {
+  padding: 24px 28px;
 }
 body[data-large]:has(.fond-de-fiche) #racine {
   visibility: visible;
 }
+@keyframes venir-de-droite {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
 
 /* La souris montre ce qui se touche. */
 @media (hover: hover) {
-  body[data-large] :is(.tile, .vu, .une-piste, .chip, .btn, .dessin, summary):hover {
+  body[data-large] :is(.tile, .vu, .une-piste, .case-de-titre, .chip, .btn, .dessin, summary):hover {
     filter: brightness(1.12);
+  }
+  body[data-large] .entree:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
   }
   body[data-large] ::-webkit-scrollbar {
     width: 10px;
@@ -112,55 +241,139 @@ body[data-large]:has(.fond-de-fiche) #racine {
   }
 }
 
+/* Le tableau de bord. */
+body[data-large] .tete-de-bord {
+  gap: 14px;
+}
+.tete-de-bord h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.tete-de-bord h1 small {
+  color: var(--soft);
+  font-size: calc(17px * var(--fs, 1));
+}
+.temps-qu-il-fait {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: 10px;
+}
+.bureau {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.bureau > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.bureau > div > * {
+  width: 100%;
+  margin: 0 !important;
+}
+@media (max-width: 1420px) {
+  .bureau {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .bureau > :last-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+/* Ici, on écrit au clavier : l'orbe laisse la place à la page blanche. */
+.au-clavier .talk {
+  gap: 12px;
+  align-items: stretch;
+  text-align: left;
+}
+.au-clavier .talk > :is(h3, .orb, h3 + small) {
+  display: none;
+}
+.au-clavier .talk textarea {
+  min-height: calc(7lh + 22px);
+  max-height: 46vh;
+  padding: 14px 16px;
+}
+.bureau .art .frame {
+  height: auto;
+  background: none;
+}
+.bureau .art .frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 46vh;
+  margin: auto;
+}
+
 /* Page par page. */
-body[data-large] main:has(> :is(.home, .planner:not(.grid), .page-guide)) {
-  --seul: 1808;
-}
-body[data-large] main[data-page="accueil"] .home {
+body[data-large] main.bienvenue {
   --colonnes: 3;
-  --colonne: 480;
-  align-content: start;
-  padding-top: 5vh;
+  padding-left: 32px;
 }
-body[data-large] .home > * {
-  margin-block: 0;
-}
-/* Les tuiles : quatre de front. */
-body[data-large] main[data-page="tuiles"] > .grid,
 body[data-large] main > .grid.planner {
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 20px;
   width: 100%;
 }
 body[data-large] main > .grid .tile {
-  min-height: 168px;
+  min-height: 200px;
 }
 body[data-large] main > .grid .tile:last-child:nth-child(odd) {
   grid-column: auto;
 }
-body[data-large] main[data-page="tuiles"] {
-  --colonnes: 2;
-  --colonne: 620;
-  --seul: 1256;
-}
 body[data-large] main[data-page="Planner"] {
   --colonnes: 2;
-  --colonne: 620;
-  --seul: 1256;
+  --colonne: 540;
 }
-/* Une tuile à plusieurs thèmes : un panneau par thème, côte à côte. */
+body[data-large] main[data-page="Réglages"] {
+  --seul: 900;
+}
+/* Une tuile : ses thèmes côte à côte, et les questions de chacun sur plusieurs colonnes. */
 body[data-large] main[data-page="tuile"] {
   --colonnes: 3;
-  --colonne: 560;
+  --colonne: 600;
+}
+body[data-large] main[data-page="tuile"] > .panel.long {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+  gap: 10px 36px;
+  align-items: start;
+  padding: 16px 24px 24px;
+}
+body[data-large] main[data-page="tuile"] > .panel.long > :is(.ttl, .stats) {
+  grid-column: 1 / -1;
+}
+/* Les voisines sont dans la barre de gauche. */
+body[data-large] main[data-page="tuile"] > .entre {
+  display: none;
+}
+body[data-large] main[data-page="tuile"] > .act {
+  max-width: 320px;
 }
 body[data-large] main[data-page="Raconte"] {
   --colonnes: 2;
-  --colonne: 620;
+  --colonne: 560;
+}
+body[data-large] main[data-page="Calendrier"] {
+  --colonnes: 3;
+  --colonne: 520;
+}
+body[data-large] main[data-page="Calendrier"] .mois > button {
+  aspect-ratio: 1.55;
+}
+body[data-large] .tableau {
+  max-height: 62vh;
 }
 /* La bibliothèque : des titres sur plusieurs colonnes, et des affiches autant qu'il en tient. */
 body[data-large] main[data-page="Bibliothèque"] {
   --colonnes: 1;
-  --seul: 1808;
 }
 body[data-large] main[data-page="Bibliothèque"] > .panel:has(> .vu),
 body[data-large] main[data-page="Bibliothèque"] :is(.par-personne:not(.grille), .par-annee, .en-cours),
@@ -178,11 +391,10 @@ body[data-large] .en-cours > .lab {
 body[data-large] main[data-page="Bibliothèque"] .grille,
 body[data-large] .titres-en-grille,
 body[data-large] .mur-d-artistes:not(.en-liste) {
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
 }
 /* La carte du Cercle prend tout l'écran. */
 body[data-large] main[data-page="Cercle"] {
   height: 100dvh;
-  max-width: none;
-  padding: 20px 28px 20px var(--rail);
+  padding: 20px 28px 20px calc(var(--barre) + 28px);
 }

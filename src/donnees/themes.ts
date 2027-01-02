@@ -67,13 +67,15 @@ export const THEMES: Theme[] = [
     "#5b7fd6",
     `
 o:État au réveil=Fatigué,Normal,En forme,Énergie débordante
+n:Fatigue au réveil
+o:Mal de tête au réveil=Maux de tête,Migraine
+>o:Force du mal de tête=Léger,Moyen,Fort
 n:Énergie au réveil
 t:Heure du coucher
 t:Heure du réveil
 n:Qualité du sommeil
 y:Réveils nocturnes
 >k:Nombre de réveils
-n:Fatigue au réveil
 y:Souvenir d'un rêve
 >m:Type de rêve=Agréable,Étrange,Cauchemar,Récurrent,Lucide
 >m:Émotion du rêve=${EMOTIONS}
@@ -174,7 +176,7 @@ n:Confiance en soi
 n:Charge mentale
 n:Anxiété
 n:Solitude
-m:Bien-être=Méditation,Respiration,Détente,Journal,Temps pour moi,Seul volontairement,Sans écran,Ça m'a fait du bien
+m:Bien-être=Méditation,Respiration,Détente,Temps pour moi
 y:Événement émotionnel
 >x:Description
 >x:Émotion provoquée
@@ -365,7 +367,15 @@ export const TUILES: Tuile[] = [
 
 /** Champs montrés d'emblée ; les autres sont derrière « Détails ». */
 export const CHAMPS_PRINCIPAUX: Record<string, string[]> = {
-  som: ["État au réveil", "Énergie au réveil", "Heure du coucher", "Heure du réveil", "Souvenir d'un rêve"],
+  som: [
+    "État au réveil",
+    "Fatigue au réveil",
+    "Mal de tête au réveil",
+    "Énergie au réveil",
+    "Heure du coucher",
+    "Heure du réveil",
+    "Souvenir d'un rêve",
+  ],
   san: ["État physique", "Médicament pris"],
   spo: ["Séance de sport", "Marche", "Cardio", "Étirements", "Mobilité", "Activité inhabituelle"],
   men: ["Émotions", "Esprit", "Petit bonheur du jour", "Exercice pour le cerveau", "Anxiété", "Événement émotionnel"],
@@ -382,6 +392,14 @@ export const CHAMPS_PRINCIPAUX: Record<string, string[]> = {
   obj: ["Avancée sur un objectif"],
   exp: ["Moment particulier"],
 };
+
+/** Les questions qui ne se posent qu'après une certaine réponse, dans le même thème. */
+export const SEULEMENT_SI: Record<string, { champ: string; reponse: string }> = {
+  "som|Fatigue au réveil": { champ: "État au réveil", reponse: "Fatigué" },
+};
+
+/** Les questions qu'on ne pose plus. Elles restent ici pour que les jours déjà écrits se relisent. */
+export const RETIREES = ["bil|Éléments"];
 
 /** Pour ces champs, une baisse est une bonne nouvelle. */
 export const MIEUX_SI_CA_BAISSE = [
@@ -421,7 +439,6 @@ const APRES_LES_EMOTIONS = ["Tristesse", "Stress", "Autre"];
 export const RETOURS_A_LA_LIGNE: Record<string, string[]> = {
   Émotions: APRES_LES_EMOTIONS,
   "Émotion du rêve": APRES_LES_EMOTIONS,
-  "Bien-être": ["Journal"],
   Activités: ["Prospection", "Montage", "Réseau"],
   Interactions: ["Famille", "Conversation importante"],
   Découvertes: ["Difficulté dépassée"],

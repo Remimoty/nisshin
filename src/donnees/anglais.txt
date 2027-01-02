@@ -107,9 +107,6 @@ Respiration|Breathing
 Détente|Relaxation
 Journal|Journaling
 Temps pour moi|Time for myself
-Seul volontairement|Alone by choice
-Sans écran|Screen-free
-Ça m'a fait du bien|It did me good
 Événement émotionnel|Emotional event
 Émotion provoquée|Emotion it caused
 Réaction|Reaction
@@ -2823,3 +2820,16 @@ Délier cet ordinateur|Unlink this computer
 Ton journal reste ici et sur le téléphone ; ils ne s'échangent plus rien.|Your journal stays here and on the phone; they no longer exchange anything.
 Écrire sur l'ordinateur|Write on the computer
 Ouvre l'adresse web de Nisshin sur ton ordinateur : la même app, à la taille de l'écran. « Mon ordinateur » relie les deux par ta copie Google Drive, et ce que tu écris d'un côté arrive de l'autre.|Open Nisshin's web address on your computer: the same app, fitted to the screen. “My computer” links the two through your Google Drive copy, and what you write on one side reaches the other.
+Mal de tête au réveil|Headache on waking
+Migraine|Migraine
+Force du mal de tête|How strong
+Fort|Strong
+Comment|How
+Tableau de bord|Dashboard
+La veille|The day before
+Le lendemain|The day after
+Revenir à aujourd'hui|Back to today
+Ma journée|My day
+Relier mon téléphone|Link my phone
+Échange en attente : toucher ici|Exchange on hold: tap here
+Échange en cours…|Exchanging…

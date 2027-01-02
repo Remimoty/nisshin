@@ -4,17 +4,21 @@ import { RETOURS_A_LA_LIGNE, type Champ } from "../donnees/themes";
 import {
   ajouterUneFois,
   changerUneFois,
+  commentDe,
+  COMMENTS,
   dejaNotees,
+  demandeComment,
   direLaFois,
   estVide,
   foisDu,
   oterUneFois,
+  pasDeLaMontre,
   purger,
 } from "../outils/fois";
 import { journal, repondre, reponses, useJournal, type Fois } from "../outils/journal";
 import { frEn, langue, tr } from "../outils/langue";
 import { simplifier } from "../outils/recit";
-import { Bouton } from "./Base";
+import { Bouton, Choix } from "./Base";
 import { ReponseDuChamp } from "./Champs";
 import { montre } from "../outils/panneaux";
 import { Pratique } from "./Pratique";
@@ -101,11 +105,16 @@ export function PlusieursFois({
     } else if (enAttente) setOuverte({ cle, reponse: o, fois: enAttente.id });
     else ajouter(champ, o);
   };
-  // Les pas de la montre se voient sans qu'une marche soit dite : c'est à la personne de l'ajouter.
+  // Les pas de la montre se voient sans qu'une marche soit dite. Toucher cette ligne, ou la bulle, ouvre la même fiche, déjà remplie.
   const marche = champs.find(c => c.nom == "Marche"),
     marches = toutes.filter(t => t.champ == marche),
-    pas = marche && !marches.some(t => t.f.r.Pas != null) ? j.montre?.[jour]?.Pas : undefined,
+    pas = marche && !marches.length ? pasDeLaMontre(j, jour) : undefined,
     sortes = new Set(toutes.map(({ champ, f }) => champ.nom + "|" + (f.o ?? ""))),
+    /** La première marche porte les pas de la montre, tant que la personne n'en a pas écrit d'autres. */
+    avecLesPas = (f: Fois, champ: Champ): Fois =>
+      champ == marche && f == marches[0]?.f && !marches.some(t => t.f.r.Pas != null) && pasDeLaMontre(j, jour)
+        ? { ...f, r: { Pas: pasDeLaMontre(j, jour)!, ...f.r } }
+        : f,
     [seule] = toutes,
     sorte = seule && SORTES[cleDe(seule.champ)];
   return (
@@ -132,7 +141,7 @@ export function PlusieursFois({
           cle={cleDe(enCours.champ)}
           theme={theme}
           jour={jour}
-          f={enCours.f}
+          f={avecLesPas(enCours.f, enCours.champ)}
           fermer={fermer}
         />
       )}
@@ -141,17 +150,15 @@ export function PlusieursFois({
           {rangees.map(({ champ, f }) => (
             <Ligne
               key={f.id + champ.nom}
-              {...direLaFois(cleDe(champ), f)}
+              {...direLaFois(cleDe(champ), avecLesPas(f, champ))}
               ouvrir={() => setOuverte({ cle: cleDe(champ), reponse: f.o, fois: f.id })}
             />
           ))}
           {!!pas && (
             <Ligne
               nom={tr("Marche")}
-              detail={[(pas as number).toLocaleString(langue()) + frEn(" pas", " steps"), tr("de ta montre")]}
-              ouvrir={() =>
-                marches[0] ? setOuverte({ cle: cleDe(marche!), fois: marches[0].f.id }) : ajouter(marche!)
-              }
+              detail={[pas.toLocaleString(langue()) + frEn(" pas", " steps"), tr("de ta montre")]}
+              ouvrir={() => ajouter(marche!)}
             />
           )}
           {!enCours && sortes.size == 1 && !sorte.seul && !sansBulles && (
@@ -215,6 +222,21 @@ export function UneFois({
       )}
       {cle == "loi|Musique" && f.o == "Pratique" && montre(journal(), "morceaux") && montre(journal(), "biblio") && (
         <Pratique jour={jour} cle={cle} f={f} />
+      )}
+      {demandeComment(cle, f.o) && (
+        <div className="detail">
+          <span className="lab">{tr("Comment")}</span>
+          <Choix
+            options={COMMENTS.map(c => [c, tr(c)] as const)}
+            valeur={commentDe(f)}
+            choisir={c =>
+              changer(f => {
+                if (c == "En vrai") delete f.c;
+                else f.c = c;
+              })
+            }
+          />
+        </div>
       )}
       {ordre.map(c => (
         <div key={c.nom} className="detail">
