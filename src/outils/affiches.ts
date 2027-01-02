@@ -1,7 +1,7 @@
 import type { Oeuvre } from "./journal";
 import { creerMagasin } from "./magasin";
 import { retenir, seRappeler } from "./memoire";
-import { imageChezLesAutres, Patience, SOURCES, type Trouvaille } from "./sources";
+import { imageChezLesAutres, PAR_LOT, Patience, SOURCES, type Trouvaille } from "./sources";
 
 /* Les affiches viennent de bibliothèques publiques (sources.ts), seulement si la personne l'a demandé : il faut leur envoyer
    les titres. On garde l'adresse de chaque image, le genre et qui l'a fait, à part du journal. */
@@ -36,6 +36,7 @@ const affiches = creerMagasin({
   etat: "" as Etat,
 });
 export const useAffiches = affiches.utiliser;
+export const lireLesAffiches = affiches.lire;
 export function activerLesAffiches(oui: boolean) {
   retenir("avecAffiches", oui ? 1 : 0);
   affiches.changer({ actives: oui });
@@ -119,6 +120,33 @@ export async function chercherLesAffiches(oeuvres: Oeuvre[]) {
     retenir("affiches", JSON.stringify(trouvees));
     retenir("details", JSON.stringify(details));
   };
+  /** Par seize d'abord, et sur l'écran aussitôt. Ce qu'une question groupée n'a pas donné reste dans la file, à chercher seul. */
+  const parLots = async () => {
+    const essayees = new Set<Oeuvre>(),
+      refus = new Set<string>();
+    while (affiches.lire().actives) {
+      const possible = (o: Oeuvre) => !essayees.has(o) && !refus.has(o.type) && !!SOURCES[o.type].lot,
+        premiere = attente.find(possible);
+      if (!premiere) return;
+      const lot = attente.filter(o => o.type == premiere.type && possible(o)).slice(0, PAR_LOT);
+      lot.forEach(o => essayees.add(o));
+      try {
+        const { trouvees } = affiches.lire(),
+          montrees: Affiches = {},
+          lues = await SOURCES[premiere.type].lot!(lot, (o, img) => {
+            montrees[cleDe(o)] = img;
+            affiches.changer({ trouvees: { ...trouvees, ...affiches.lire().trouvees, ...montrees } });
+          });
+        lues.forEach((t, i) => t && (paquet.set(cleDe(lot[i]), t), prises.add(cleDe(lot[i]))));
+        attente = attente.filter(o => !prises.has(cleDe(o)));
+        ranger();
+      } catch {
+        // Une question groupée refusée : ce rayon se cherche à l'ancienne, un par un.
+        refus.add(premiere.type);
+      }
+      await attendre(300);
+    }
+  };
   const travailler = async (rang: number) => {
     while (!arret && attente.length && affiches.lire().actives) {
       const { chercher, pas, ensemble = 1 } = SOURCES[attente[0].type];
@@ -141,6 +169,7 @@ export async function chercherLesAffiches(oeuvres: Oeuvre[]) {
       }
     }
   };
+  await parLots();
   await Promise.all([0, 1, 2, 3].map(travailler));
   ranger();
   enCours = false;

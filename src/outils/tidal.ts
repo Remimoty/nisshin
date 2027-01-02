@@ -2,14 +2,85 @@ import { lireCsv } from "./csv";
 import { aujourdhui } from "./dates";
 import { A_VOIR, modifier, type Journal, type Oeuvre } from "./journal";
 import { instrumentHabituel, memeMorceau } from "./morceaux";
-import { nouvelIdentifiant } from "./planner";
 import { simplifier } from "./recit";
-import { LIKES, sansEdition, type Destination, type ListeDeReserve, type Reserve } from "./reserve";
+import {
+  LIKES,
+  sansEdition,
+  type Destination,
+  type ListeDeReserve,
+  type Reserve,
+  type TitreDeReserve,
+} from "./reserve";
 
 /* Lire le fichier que TuneMyMusic tire de Tidal (ou d'un autre service : les colonnes sont les mêmes), deviner où va chaque playlist, et
    n'apporter que ce qui est nouveau. */
 
 const cle = (x: string) => simplifier(x).trim();
+
+/** Un titre et son artiste, quelle que soit l'édition. */
+const nomDuTitre = ([t, par]: TitreDeReserve) => cle(sansEdition(t)) + "|" + cle(par);
+
+/**
+ * Un service change parfois le numéro d'un titre, et un autre service a les siens. Le même titre garde ici son ancien numéro : ce que
+ * j'en avais décidé, l'ôter ou le jouer, tient toujours.
+ */
+export function reprendreLesNumeros(r: Reserve, avant: Reserve | null, otes: string[] = []): Reserve {
+  if (!avant) return r;
+  const parCode = new Map<string, string>(),
+    parNom = new Map<string, string>(),
+    ote = new Set(otes),
+    /** Dans chaque playlist, le numéro que ce titre y portait : il passe avant un jumeau rangé ailleurs, ou que j'ai ôté. */
+    parListe = new Map(
+      avant.listes.map(({ n, ids }) => {
+        const siens = new Map<string, string>();
+        for (const id of ids) {
+          const nom = nomDuTitre(avant.titres[id]),
+            la = siens.get(nom);
+          if (!la || ote.has(n + "|" + la)) siens.set(nom, id);
+        }
+        return [n, siens] as const;
+      }),
+    );
+  for (const [id, x] of Object.entries(avant.titres)) {
+    if (x[3] && !parCode.has(x[3])) parCode.set(x[3], id);
+    if (!parNom.has(nomDuTitre(x))) parNom.set(nomDuTitre(x), id);
+  }
+  const titres: Reserve["titres"] = {},
+    ancien = (id: string, n: string) => {
+      const x = r.titres[id],
+        nom = nomDuTitre(x),
+        garde =
+          parListe.get(n)?.get(nom) ??
+          (id in avant.titres ? id : ((x[3] && parCode.get(x[3])) ?? parNom.get(nom) ?? id));
+      titres[garde] = x;
+      return garde;
+    },
+    parAlbum = new Map(avant.albums.map(([id, t, par]) => [nomDuTitre([t, par, ""]), id]));
+  return {
+    ...r,
+    listes: r.listes.map(({ n, ids }) => ({ n, ids: [...new Set(ids.map(id => ancien(id, n)))] })),
+    titres,
+    albums: r.albums.map(([id, t, par]) => [parAlbum.get(nomDuTitre([t, par, ""])) ?? id, t, par]),
+  };
+}
+
+/** Le même morceau est parfois deux fois dans une playlist, pris sur un single et sur l'album : une seule ligne suffit, celle que je n'ai pas
+ *  ôtée. */
+export function sansDoubles(r: Reserve, otes: string[] = []): Reserve {
+  const ote = new Set(otes);
+  return {
+    ...r,
+    listes: r.listes.map(({ n, ids }) => {
+      const gardes = new Map<string, string>();
+      for (const id of ids) {
+        const nom = nomDuTitre(r.titres[id]),
+          la = gardes.get(nom);
+        if (!la || (ote.has(n + "|" + la) && !ote.has(n + "|" + id))) gardes.set(nom, id);
+      }
+      return { n, ids: [...gardes.values()] };
+    }),
+  };
+}
 
 /** Rien si ce n'est pas un tel fichier. */
 export function lireLeFichier(texte: string): Reserve | null {
@@ -150,7 +221,8 @@ export function ranger(r: Reserve, { dest, albums = {}, sansEux = [] }: Reponses
         faits.add(cote + "|" + id);
         const voulu = { t: x[0], ...(x[1] && { par: x[1] }), ...(x[2] && { alb: sansEdition(x[2]) }) };
         let m = morceaux.find(m => memeMorceau(m, voulu)) ?? neufs.find(m => memeMorceau(m, voulu));
-        if (!m) neufs.push((m = { id: nouvelIdentifiant(), ...voulu }));
+        // Son numéro vient du fichier : lu aussi sur l'ordinateur, c'est le même morceau et non un second.
+        if (!m) neufs.push((m = { id: "lu-" + id, ...voulu }));
         if (cote == "e") m.e = true;
         else m.j ??= [{ i: instrument, n: ou == "joue" ? 2 : 0 }];
       }
